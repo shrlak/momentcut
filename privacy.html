@@ -34,11 +34,19 @@
 </style>
 </head>
 <body>
-<!-- Owner: replace {{DEVELOPER_NAME}} and {{CONTACT_EMAIL}}, and confirm the effective date before publishing.
-     Facts this policy relies on (check again if the app changes): no developer servers, no analytics/ads/tracking, no accounts,
-     camera only (no microphone), localStorage keys merrycut:*, IndexedDB recovery copy cleared at new session,
-     PeerJS cloud signalling (0.peerjs.com), Metered.ca TURN, Google STUN (stun.l.google.com), RevenueCat, Apple/Google payments,
-     GitHub Pages hosting of the web version / QR receive page, Google Fonts. -->
+<!-- Owner: replace {{DEVELOPER_NAME}} (operator's legal name), {{OPERATOR_ADDRESS}} (mailing address) and {{CONTACT_EMAIL}}, and confirm the effective date before publishing.
+     EU/UK and US sections added 2026-12-26; have the final text reviewed by a lawyer before launch.
+     Facts this policy relies on (check again if the app changes; checked against the code 2026-12-26):
+     login with Firebase Authentication (project moment-cut; Google and Kakao on, Apple built but off — js/backend-config.js PROVIDERS),
+     silent anonymous Firebase accounts the first time a server feature is used, native/Kakao login through the Worker broker
+     (server/src/oauth.js, one-time tickets 3 min, Kakao: member number, nickname, profile image URL; no e-mail),
+     Cloudflare Worker moment-cut-api with D1 (moment-cut, moment-cut-album, moment-cut-market, moment-cut-social) and KV (messages),
+     Cloudflare Realtime TURN through the Worker (the Metered fallback is used only while js/backend-config.js is not configured),
+     rooms kept ≤ 24 h + 1 day, rate limits with salted IP / uid hashes ≈ 1 day, deleted_users 2 days,
+     PeerJS cloud signalling (0.peerjs.com), STUN stun.cloudflare.com / stun.l.google.com, RevenueCat (app user id = account ID when signed in),
+     Stripe (test mode; customer metadata = account ID), MET Norway, BigDataCloud, GitHub Pages, Google Fonts,
+     no analytics/ads/tracking, microphone only for 사진 속 메시지 recordings, account deletion server/src/index.js delete-account
+     (+ each module's deleteUser; payment records kept 5 years under a keyed pseudonym). Retention as in wrangler.toml [vars]. -->
 <div class="wrap">
 <header>
   <a class="logo" href="./">Moment Cut</a>
@@ -52,11 +60,12 @@
 <div class="card">
   <b>한눈에 보기</b>
   <ul>
-    <li>회원가입·로그인이 없고, 광고·분석 도구·추적을 쓰지 않아요.</li>
-    <li>사진과 촬영 영상은 기기 안에서 만들어지고 저장돼요. 개발자는 서버를 운영하지 않아서 사진을 받거나 보관하지 않아요.</li>
-    <li>마이크는 사용하지 않아요. 카메라 영상만 써요.</li>
+    <li>로그인하지 않아도 촬영·꾸미기·저장은 모두 할 수 있어요. 로그인은 Google·카카오 등 이용자가 고른 계정으로 하며, 구독·이용권·크레딧을 여러 기기에서 쓰거나 온라인 기능을 쓸 때 필요해요.</li>
+    <li>사진과 촬영 영상은 기기 안에서 만들어지고 저장돼요. 온라인 앨범, 사진 속 메시지, 릴레이 네컷, 선물 링크처럼 이용자가 직접 올리기로 한 것만 서버에 정해진 기간 동안 보관돼요.</li>
+    <li>광고·분석 도구·추적을 쓰지 않아요.</li>
+    <li>카메라는 촬영할 때, 마이크는 '사진 속 메시지'를 녹음할 때만 써요.</li>
     <li>QR 전송과 '멀리 있는 친구와 같이 찍기'는 기기끼리 직접(P2P) 암호화해서 주고받아요.</li>
-    <li>유료 구매를 하면 구매 확인을 위해 구매 기록이 RevenueCat에 익명 ID로 저장돼요.</li>
+    <li>설정 › 계정에서 언제든 계정과 서버에 있는 내 정보를 지울 수 있어요.</li>
   </ul>
 </div>
 
@@ -65,10 +74,13 @@
 <h2>제1조 개인정보의 처리 목적</h2>
 <p>개발자는 다음 목적으로만 개인정보를 처리하며, 목적이 바뀌면 미리 알리고 필요한 동의를 받습니다.</p>
 <ol>
+  <li><b>로그인과 계정 관리</b>: 본인 확인, 여러 기기에서 같은 계정 쓰기, 계정 삭제 처리</li>
   <li><b>유료 기능 제공</b>: 구매 확인, 이용 권한(베이직·프로 월 구독, 행사 7일 이용권, 내 프레임) 부여·복원, 부정 이용 방지, 판매 통계</li>
-  <li><b>기기 간 전송 연결</b>: QR로 사진·영상 받기, 손님 폰 갤러리, 멀리 있는 친구와 같이 찍기에서 두 기기를 연결</li>
-  <li><b>문의 응대</b>: 고객 문의 확인과 답변, 삭제 요청 처리</li>
+  <li><b>기기 간 전송 연결</b>: QR로 사진·영상 받기, 손님 폰 갤러리, 멀리 있는 친구와 같이 찍기, 폰으로 셔터에서 두 기기를 연결</li>
+  <li><b>온라인 기능</b>(이용자가 쓰는 경우): 온라인 공유 앨범, 사진 속 메시지, 릴레이 네컷, 선물 링크 제공</li>
   <li><b>내 계정·크레딧·프레임 마켓</b>(로그인한 이용자가 쓰는 경우): 개인 페이지 제공, Moment Cut 크레딧 충전·사용·환불 처리와 거래 기록 보관, 프레임 판매·구매·후기·신고 처리, 판매 수익 기록, 부정 거래 방지, (동의한 경우에만) 이벤트·새 기능 안내</li>
+  <li><b>서비스 안정성</b>: 요청 횟수 제한으로 남용 막기, 오류 확인</li>
+  <li><b>문의 응대</b>: 고객 문의 확인과 답변, 삭제 요청 처리</li>
 </ol>
 
 <h2>제2조 처리하는 개인정보의 항목</h2>
@@ -79,27 +91,46 @@
   <li>설정(타이머, 좌우반전, 소리 등)과 저장한 프레임, 구매한 내 프레임 표시, 웹 테스트 결제 기록(실제 결제 아님) — 기기 저장소(localStorage)</li>
   <li>촬영 중인 사진의 임시 복구본 — 기기 저장소(IndexedDB). 새 촬영을 시작하면 지워집니다.</li>
   <li>행사 모드 PIN — 기기 안에만 저장</li>
+  <li>로그인 상태(로그인 토큰) — 기기 저장소(IndexedDB·localStorage). 로그아웃하거나 계정을 삭제하면 지워집니다.</li>
+  <li>가격을 알맞은 통화(원·달러·유로)로 보여 주기 위한 기기의 시간대·언어 설정 — 기기 안에서만 확인</li>
 </ul>
 <p>이용자가 '사진 앱에 저장', '공유', '인쇄'를 누르면 이용자가 고른 곳(사진 앱, 공유 대상 앱, 프린터)으로 전달됩니다.</p>
 
-<h3>2. 기기 간 전송·연결 시 처리되는 정보</h3>
+<h3>2. 로그인과 계정</h3>
+<ul>
+  <li><b>로그인 계정</b>(Firebase Authentication): 계정 ID(무작위 값), 로그인 방법, 로그인 서비스의 회원 식별값, 가입·최근 로그인 일시
+    <ul>
+      <li>Google로 로그인하면: 이메일 주소, 이름, 프로필 사진 주소</li>
+      <li>카카오로 로그인하면: 카카오 회원번호, 닉네임과 프로필 사진 주소(카카오 동의 화면에서 허용한 경우). 카카오 계정의 이메일은 받지 않습니다.</li>
+      <li>Apple로 로그인하면(제공하는 경우): Apple이 알려 주는 이메일(가린 주소일 수 있음), 처음 로그인할 때 알려 주는 이름</li>
+    </ul>
+  </li>
+  <li><b>익명 계정</b>: 로그인하지 않아도 서버를 쓰는 기능(같이 찍기, 손님 갤러리, 폰으로 셔터, 온라인 기능 등)을 처음 쓸 때 이 기기에 이름·이메일이 없는 무작위 계정 ID가 자동으로 만들어집니다. 요청 횟수 제한과 이용자가 올린 항목 관리에 쓰이며, 나중에 로그인하면 같은 계정 ID가 로그인 계정으로 이어집니다.</li>
+  <li><b>카카오 연결 정보</b>: 카카오 회원번호와 계정 ID의 연결 — 서버: Cloudflare D1</li>
+  <li><b>로그인 중계</b>: 앱에서의 로그인과 카카오 로그인은 개발자 서버(Cloudflare Workers)를 거쳐 처리되며, 이때 만드는 일회용 로그인 확인값은 3분 안에 만료되고 한 번 쓰면 바로 지워집니다.</li>
+</ul>
+
+<h3>3. 기기 간 전송·연결 시 처리되는 정보</h3>
 <ul>
   <li><b>연결 정보</b>: 임시 연결 ID(무작위 값), 6자리 연결 코드, IP 주소, 연결에 필요한 네트워크 후보 정보</li>
+  <li><b>연결 방 기록</b>(같이 찍기, 손님 갤러리, 폰으로 셔터): 방 ID, 연결 코드, 방을 연 계정 ID, 참여한 계정 ID(로그인 세션이 없는 손님은 IP 주소를 알아볼 수 없게 바꾼 값), 만든·끝나는 일시 — 서버: Cloudflare D1</li>
+  <li><b>중계(TURN)</b>: 직접 연결이 안 될 때 Cloudflare 중계 서버를 쓰며, 중계용 임시 접속 정보를 받을 때 계정 ID를 알아볼 수 없게 바꾼 값이 함께 전달됩니다.</li>
   <li><b>전송 내용</b>: 이용자가 보내기로 한 사진·영상, 같이 찍기의 실시간 카메라 영상(소리 없음). 이 내용은 종단 간 암호화(WebRTC DTLS/SRTP)되어 상대 기기에서만 열 수 있으며, 중계 서버와 개발자는 내용을 볼 수 없습니다.</li>
 </ul>
 
-<h3>2-1. 온라인 공유 앨범을 만들 때 (선택)</h3>
+<h3>3-1. 온라인 공유 앨범을 만들 때 (선택)</h3>
 <ul>
   <li>로그인한 이용자가 '온라인 앨범 만들기'를 누른 경우에만: 행사 이름·종류·날짜·문구, 이용자가 올린 네컷 사진(JPEG), 앨범을 만든 계정 ID</li>
   <li>앨범은 추측할 수 없는 링크(무작위 ID)로만 열리며, 링크를 아는 사람은 누구나 보고 저장할 수 있습니다. 서버: Cloudflare Workers·D1</li>
 </ul>
 
-<h3>2-2. 사진 속 메시지를 넣을 때 (선택)</h3>
+<h3>3-2. 사진 속 메시지를 넣을 때 (선택)</h3>
 <ul>
   <li>이용자가 직접 녹음한 목소리 메시지나 영상 편지를 사진 QR에 넣은 경우에만: 그 파일, (이용자가 고르면) 작은 네컷 사진, 올린 사람의 계정 ID(익명 포함), 형식·크기·길이, 올린 날짜와 만료일</li>
   <li>QR이나 링크를 가진 사람은 누구나 로그인 없이 열 수 있습니다. 서버: Cloudflare Workers·KV·D1</li>
 </ul>
-<h3>2-3. 릴레이 네컷 · 선물 링크를 쓸 때 (선택)</h3>
+
+<h3>3-3. 릴레이 네컷 · 선물 링크를 쓸 때 (선택)</h3>
 <ul>
   <li>릴레이 네컷: 릴레이를 만든 경우 그 이름과 프레임 설정, 각 참여자가 올린 한 컷 사진(JPEG)과 참여자가 적은 이름(별명), 올린 사람의 계정 ID(익명 포함), 올린 날짜</li>
   <li>선물 링크: 이용자가 올린 네컷 사진(JPEG), 적은 메모와 보내는 사람 이름, 카드 무늬, 계정 ID(익명 포함), 받은 사람이 열어 봤는지 여부</li>
@@ -107,9 +138,9 @@
   <li>타임캡슐과 우리 앨범은 이 기기 안에서만 처리되며 개발자에게 전송되지 않습니다.</li>
 </ul>
 
-<h3 id="profile">2-3. 내 계정(개인 페이지), 크레딧, 프레임 마켓을 쓸 때 (선택)</h3>
+<h3 id="profile">3-4. 내 계정(개인 페이지), 크레딧, 프레임 마켓을 쓸 때 (선택)</h3>
 <ul>
-  <li><b>개인 페이지</b>(이용자가 직접 적은 경우에만): 이름, 프로필 사진(작게 줄인 사진, 다른 사람에게 보이지 않음), 연락용 이메일, 전화번호(문자 인증은 하지 않음), 생일, 소개, 마케팅 정보 수신 동의 여부와 동의·철회 일시. 로그인 이메일은 Apple·Google·카카오 계정의 것으로, 해당 계정에서 바꿉니다.</li>
+  <li><b>개인 페이지</b>(이용자가 직접 적은 경우에만): 이름, 프로필 사진(작게 줄인 사진, 다른 사람에게 보이지 않음), 연락용 이메일, 전화번호(문자 인증은 하지 않음), 생일, 소개, 마케팅 정보 수신 동의 여부와 동의·철회 일시. 로그인 이메일(Google 등에서 받은 것)은 해당 로그인 서비스의 계정에서 바꿉니다.</li>
   <li><b>판매자 정보</b>(프레임을 올리는 경우): 판매자 이름(마켓과 후기에 공개), 판매자 약관 동의 일시. 정산(출금) 기능은 아직 없으며, 계좌번호·신분증·주민등록번호는 받지 않습니다.</li>
   <li><b>크레딧</b>: 잔액, 충전·사용·판매 수익·환불 내역(일시, 수량, 주문 번호), 결제 서비스의 주문 ID·결제 ID. 카드 번호 등 결제 수단 정보는 결제 서비스(웹: Stripe, 앱: Apple·Google)가 직접 처리하며 개발자는 받지 않습니다.</li>
   <li><b>프레임 마켓</b>: 올린 프레임 파일(프레임 그림·로고 포함)과 미리보기 이미지, 제목·설명·태그·가격, 받은·산 프레임 목록, 좋아요, 후기(별점·내용·판매자 이름 또는 '구매자'), 신고 내용</li>
@@ -118,86 +149,118 @@
   <li>서버: Cloudflare Workers·D1</li>
 </ul>
 
-<h3>3. 유료 구매 시 처리되는 정보</h3>
+<h3>4. 유료 구매 시 처리되는 정보</h3>
 <ul>
-  <li>RevenueCat이 만드는 익명 사용자 ID, 구매 기록(상품, 구매·만료 일시, 거래 ID, 스토어 영수증), 앱 버전·기기 플랫폼, IP 주소로 추정한 국가</li>
-  <li>이름, 이메일, 카드 번호 등 결제 정보는 Apple 또는 Google이 직접 처리하며 개발자는 받지 않습니다.</li>
+  <li><b>앱 안 구매</b>: RevenueCat 고객 ID(로그인한 경우 Moment Cut 계정 ID, 아니면 RevenueCat이 만드는 익명 ID), 구매 기록(상품, 구매·만료 일시, 거래 ID, 스토어 영수증), 앱 버전·기기 플랫폼, IP 주소로 추정한 국가. 개발자 서버에는 이 구매로 열린 이용 권한(상품, 만료 일시, 스토어)이 계정 ID와 함께 저장됩니다.</li>
+  <li><b>웹 결제</b>(월 구독, 행사 이용권, 내 프레임): 주문 번호, 상품, 금액과 통화, 결제 상태, 구독 상태와 다음 결제일, Stripe 고객 ID — 서버: Cloudflare D1. Stripe에는 계정 ID가 함께 전달됩니다.</li>
+  <li>이름, 이메일, 카드 번호 등 결제 정보는 Apple·Google·Stripe가 직접 처리하며 개발자는 받지 않습니다.</li>
 </ul>
 
-<h3>4. 웹사이트 이용 시</h3>
+<h3>5. 서비스 운영 기록</h3>
+<ul>
+  <li>요청 횟수 제한: 계정 ID 또는 IP 주소를 알아볼 수 없게 바꾼 값(비밀값을 섞은 해시)과 요청 횟수. IP 주소 자체는 저장하지 않습니다.</li>
+  <li>서버 오류 기록: 요청 경로, 오류 내용, 시각 등 — Cloudflare Workers의 운영 기록으로 Cloudflare 정책에 따라 짧은 기간 남습니다.</li>
+</ul>
+
+<h3>6. 웹사이트 이용 시</h3>
 <ul>
   <li>웹 버전과 QR 받기 페이지는 GitHub Pages에서 제공되며, 접속 시 IP 주소·브라우저 정보가 GitHub의 서버 기록에 남을 수 있습니다.</li>
   <li>글꼴을 Google Fonts에서 불러오는 경우, 글꼴 요청 시 IP 주소·브라우저 정보가 Google에 전달됩니다.</li>
-  <li>쿠키를 쓰지 않습니다.</li>
+  <li>개발자는 쿠키를 쓰지 않습니다(제9조).</li>
 </ul>
 
-<h3>5. 문의 시</h3>
+<h3>7. 문의 시</h3>
 <ul><li>이메일 주소, 문의 내용(이용자가 보낸 경우 스크린샷)</li></ul>
 
 <h2>제3조 개인정보의 처리 및 보유 기간</h2>
 <table>
   <tr><th>항목</th><th>보유 기간</th></tr>
-  <tr><td>기기 안 정보(사진·영상·설정·프레임·로고)</td><td>이용자가 지우거나 앱을 삭제할 때까지 이용자 기기에 있음. 개발자는 보관하지 않음</td></tr>
+  <tr><td>기기 안 정보(사진·영상·설정·프레임·로고·로그인 상태)</td><td>이용자가 지우거나 앱을 삭제할 때까지 이용자 기기에 있음. 개발자는 보관하지 않음</td></tr>
   <tr><td>임시 복구본</td><td>새 촬영을 시작할 때 자동 삭제</td></tr>
-  <tr><td>연결 정보(연결 ID·코드·IP)</td><td>연결하는 동안만 사용, 개발자는 저장하지 않음. 연결 중계 서비스의 운영 기록은 각 회사 정책에 따름</td></tr>
+  <tr><td>로그인 계정(계정 ID, 로그인 방법, 이메일·이름·프로필 사진 주소, 로그인 일시)</td><td>계정을 삭제할 때까지. 계정을 삭제하면 지체 없이 삭제</td></tr>
+  <tr><td>익명 계정 ID</td><td>이 기기에서 쓰는 동안. 로그인하면 로그인 계정으로 이어짐. 요청하면 삭제</td></tr>
+  <tr><td>카카오 연결 정보</td><td>계정을 삭제할 때까지</td></tr>
+  <tr><td>일회용 로그인 확인값</td><td>3분 뒤 만료, 쓰면 바로 삭제. 만료된 값은 하루 안에 자동 삭제</td></tr>
+  <tr><td>연결 정보(연결 ID·코드·IP)</td><td>연결하는 동안만 사용. 연결 중계 서비스의 운영 기록은 각 회사 정책에 따름</td></tr>
+  <tr><td>연결 방 기록(방 ID·코드·계정 ID)</td><td>방이 닫히거나 끝난 뒤(최대 24시간) 하루가 지나면 자동 삭제. 계정을 삭제하면 함께 삭제</td></tr>
+  <tr><td>요청 횟수 기록(알아볼 수 없게 바꾼 값)</td><td>약 하루 뒤 자동 삭제</td></tr>
+  <tr><td>삭제한 계정 표시(계정 ID)</td><td>삭제 직후 남은 로그인 토큰을 막기 위해 2일 보관 뒤 자동 삭제</td></tr>
   <tr><td>온라인 공유 앨범(사진·행사 정보)</td><td>만든 날부터 최대 90일 뒤 자동 삭제. 만든 이용자가 언제든 지울 수 있고, 계정을 삭제하면 함께 삭제</td></tr>
   <tr><td>사진 속 메시지(녹음·영상·사진)</td><td>올린 날부터 1년 뒤 자동 삭제. 그 전에 앱 설정에서 언제든 지울 수 있고, 계정을 삭제하면 함께 삭제</td></tr>
   <tr><td>릴레이 네컷(컷 사진·이름·프레임)</td><td>만든 날부터 30일(최대 90일) 뒤 자동 삭제. 만든 이용자가 언제든 지울 수 있고, 참여자는 자기 컷을 뺄 수 있으며, 계정을 삭제하면 함께 삭제</td></tr>
   <tr><td>선물 링크(사진·메모)</td><td>만든 날부터 30일(최대 90일) 뒤 자동 삭제. 앱 설정에서 언제든 지울 수 있고, 계정을 삭제하면 함께 삭제</td></tr>
   <tr><td>구매 기록(RevenueCat)</td><td>이용 권한을 제공하는 동안. 삭제 요청 시 지체 없이 삭제. 다만 관련 법령이 보존을 요구하면 그 기간</td></tr>
+  <tr><td>이용 권한(구독·이용권 상태), Stripe 고객 연결</td><td>계정을 삭제할 때까지. 계정을 삭제하면 삭제</td></tr>
   <tr><td>개인 페이지 정보(이름, 사진, 연락처, 생일, 소개, 판매자 이름)</td><td>이용자가 지우거나 계정을 삭제할 때까지. 계정을 삭제하면 지체 없이 삭제</td></tr>
   <tr><td>크레딧 잔액</td><td>계정을 삭제할 때까지(삭제하면 남은 크레딧과 판매 수익은 소멸)</td></tr>
-  <tr><td>크레딧 충전·사용·환불 기록, 프레임 판매·구매 기록</td><td>「전자상거래 등에서의 소비자보호에 관한 법률」에 따라 5년(대금 결제·재화 공급 기록). 계정을 삭제하면 계정 ID를 알아볼 수 없는 값으로 바꿔 보관</td></tr>
+  <tr><td>크레딧 충전·사용·환불 기록, 프레임 판매·구매 기록, 웹 결제(구독·이용권·내 프레임) 주문·구독 기록</td><td>「전자상거래 등에서의 소비자보호에 관한 법률」에 따라 5년(대금 결제·재화 공급 기록). 계정을 삭제하면 계정 ID를 알아볼 수 없는 값으로 바꿔 보관</td></tr>
   <tr><td>신고 기록</td><td>3년(소비자 불만·분쟁 처리 기록). 계정을 삭제하면 내용 없이 알아볼 수 없는 값으로 바꿔 보관</td></tr>
   <tr><td>마켓에 올린 프레임, 좋아요, 후기</td><td>이용자가 내리거나 지울 때까지. 계정을 삭제하면 삭제(이미 받은 사람의 기기에 저장된 프레임은 그 기기에 남음)</td></tr>
+  <tr><td>서버 오류 기록</td><td>Cloudflare 정책에 따른 짧은 기간</td></tr>
   <tr><td>문의 이메일</td><td>답변 완료 후 1년, 이후 삭제</td></tr>
 </table>
 
 <h2>제4조 개인정보의 제3자 제공</h2>
-<p>개발자는 이용자의 개인정보를 제3자에게 제공하지 않습니다. 다만 이용자가 직접 보내기로 한 사진·영상이 이용자가 고른 상대 기기로 전달되는 경우, 법령에 특별한 규정이 있는 경우는 예외입니다.</p>
+<p>개발자는 이용자의 개인정보를 제3자에게 제공하지 않습니다. 다만 이용자가 직접 보내기로 한 사진·영상이 이용자가 고른 상대 기기로 전달되는 경우, 이용자가 만든 링크(앨범·메시지·릴레이·선물)를 받은 사람이 그 내용을 보는 경우, 마켓에 판매자 이름이 공개되는 경우, 법령에 특별한 규정이 있는 경우는 예외입니다.</p>
 
 <h2>제5조 개인정보 처리의 위탁 및 국외 이전</h2>
-<p>서비스 제공을 위해 아래 업체가 개인정보를 처리하며, 서버가 국외에 있어 이용 시점에 네트워크를 통해 국외로 전송됩니다. 이용자는 해당 기능(구매, 기기 간 전송)을 쓰지 않는 방법으로 이전을 거부할 수 있으며, 이 경우 그 기능을 쓸 수 없습니다.</p>
+<p>서비스 제공을 위해 아래 업체가 개인정보를 처리하며, 서버가 국외에 있어 이용 시점에 네트워크를 통해 국외로 전송됩니다. 이용자는 해당 기능(로그인, 구매, 기기 간 전송, 온라인 기능)을 쓰지 않는 방법으로 이전을 거부할 수 있으며, 이 경우 그 기능을 쓸 수 없습니다.</p>
 <table>
   <tr><th>받는 자</th><th>국가</th><th>항목</th><th>목적</th><th>보유 기간</th></tr>
-  <tr><td>RevenueCat, Inc.</td><td>미국</td><td>익명 ID, 구매 기록, IP로 추정한 국가, 앱·기기 정보</td><td>구매 확인, 이용 권한 관리, 판매 통계</td><td>제3조와 같음</td></tr>
+  <tr><td>Google LLC (Firebase Authentication)</td><td>미국 등</td><td>계정 ID, 로그인 방법, 이메일·이름·프로필 사진 주소(로그인 서비스가 준 경우), 가입·최근 로그인 일시, IP 주소</td><td>로그인·계정 관리, 익명 계정, 부정 가입 방지</td><td>계정을 삭제할 때까지</td></tr>
+  <tr><td>Cloudflare, Inc. (Workers·D1·KV·Realtime TURN·STUN)</td><td>미국 등(이용자와 가까운 리전)</td><td>계정 ID, 카카오 연결 정보, 개인 페이지 정보, 이용 권한·크레딧·결제·거래 기록, 마켓 프레임·후기·신고, 온라인 앨범·사진 속 메시지·릴레이·선물 링크, 연결 방 기록, 알아볼 수 없게 바꾼 IP·계정 ID, IP 주소와 암호화된 중계 데이터(내용 열람 불가), 서버 오류 기록</td><td>서버 기능 전체(로그인 중계, 연결 방, 온라인 기능, 내 계정·크레딧·마켓·웹 결제), 직접 연결이 안 될 때 데이터 중계</td><td>제3조와 같음(중계는 연결 중)</td></tr>
+  <tr><td>RevenueCat, Inc.</td><td>미국</td><td>RevenueCat 고객 ID(로그인한 경우 계정 ID), 구매 기록, IP로 추정한 국가, 앱·기기 정보</td><td>구매 확인, 이용 권한 관리, 판매 통계</td><td>제3조와 같음</td></tr>
+  <tr><td>Stripe, Inc. (웹에서 결제하는 경우에만: 크레딧 충전, 월 구독, 행사 이용권, 내 프레임)</td><td>미국</td><td>주문 번호, 상품, 결제 금액, 계정 ID, 구독 상태, 결제 시 이용자가 Stripe에 직접 입력한 결제 정보</td><td>웹 결제·정기 결제 처리, 구독 관리, 환불</td><td>Stripe의 정책과 관련 법령</td></tr>
   <tr><td>PeerJS 클라우드 신호 서버 (0.peerjs.com)</td><td>국외(운영자 서버 위치)</td><td>임시 연결 ID, IP 주소, 연결 정보</td><td>두 기기 연결 중개</td><td>연결 중</td></tr>
-  <tr><td>Metered (TURN 중계, metered.ca)</td><td>이용자와 가까운 국외 리전</td><td>IP 주소, 암호화된 전송 데이터(내용 열람 불가)</td><td>직접 연결이 안 될 때 데이터 중계</td><td>연결 중</td></tr>
   <tr><td>Google LLC (STUN 서버, Google Fonts)</td><td>미국 등</td><td>IP 주소, 브라우저 정보</td><td>네트워크 주소 확인, 글꼴 제공</td><td>각 회사 정책</td></tr>
   <tr><td>GitHub, Inc. (GitHub Pages)</td><td>미국</td><td>웹사이트 접속 기록</td><td>웹 버전·받기 페이지 제공</td><td>각 회사 정책</td></tr>
-  <tr><td>Cloudflare, Inc. (Workers·D1)</td><td>미국 등(가까운 리전)</td><td>계정 ID, 개인 페이지 정보, 크레딧·거래 기록, 마켓 프레임·후기·신고</td><td>내 계정·크레딧·프레임 마켓 서버</td><td>제3조와 같음</td></tr>
-  <tr><td>Stripe, Inc. (웹에서 결제하는 경우에만: 크레딧 충전, 월 구독, 행사 이용권, 내 프레임)</td><td>미국</td><td>주문 번호, 상품, 결제 금액, 계정 ID, 구독 상태, 결제 시 이용자가 Stripe에 직접 입력한 결제 정보</td><td>웹 결제·정기 결제 처리, 구독 관리, 환불</td><td>Stripe의 정책과 관련 법령</td></tr>
   <tr><td>노르웨이 기상청 MET Norway (api.met.no)</td><td>노르웨이</td><td>약 1km 단위로 줄인 위치(위도·경도 소수 둘째 자리), IP 주소</td><td>날짜·날씨 도장에 넣을 지금 날씨 (이용자가 켜고 "위치로 가져오기"를 누를 때만)</td><td>각 회사 정책, 개발자는 저장하지 않음</td></tr>
   <tr><td>BigDataCloud Pty Ltd (api.bigdatacloud.net)</td><td>호주 등</td><td>약 1km 단위로 줄인 위치, IP 주소</td><td>날짜·날씨 도장에 넣을 도시 이름 (위와 같은 때만)</td><td>각 회사 정책, 개발자는 저장하지 않음</td></tr>
 </table>
+<p><b>로그인 서비스</b>: Google LLC, 주식회사 카카오(와 Apple 로그인을 제공하는 경우 Apple Inc.)는 이용자가 그 서비스에 로그인할 때 자체 개인정보 처리방침에 따라 처리하며, 개발자는 제2조 2항의 항목만 받습니다.</p>
 <p><b>결제</b>: 인앱 결제는 Apple Inc.(App Store) 또는 Google LLC(Google Play)가 자체 개인정보 처리방침에 따라 처리합니다. 개발자는 결제 수단 정보를 받지 않습니다.</p>
 
 <h2>제6조 개인정보의 파기</h2>
 <ul>
-  <li>보유 기간이 끝나거나 목적을 달성하면 지체 없이 파기합니다.</li>
+  <li>보유 기간이 끝나거나 목적을 달성하면 지체 없이 파기합니다. 기간이 정해진 서버 기록은 매일 한 번 자동으로 지웁니다.</li>
   <li>찍은 사진은 앱 안의 '처음부터 다시'로, 꾸미기 설정은 '꾸미기 초기화'로 지울 수 있고, 기기 안의 모든 정보는 브라우저의 사이트 데이터 삭제 또는 앱 삭제로 지워집니다.</li>
+  <li>계정과 서버의 내 정보는 제7조의 '계정 삭제'로 지웁니다.</li>
   <li>RevenueCat의 구매 기록은 요청을 받으면 RevenueCat 관리 화면에서 해당 고객 기록을 삭제합니다. 전자 파일은 복구할 수 없는 방법으로 지웁니다.</li>
 </ul>
 
 <h2>제7조 정보주체의 권리와 행사 방법</h2>
-<p>이용자는 언제든지 개인정보 열람, 정정, 삭제, 처리 정지를 요구할 수 있습니다. 아래 연락처로 이메일을 보내 주세요. 계정이 없으므로 구매 기록 삭제를 요청할 때는 스토어 영수증의 주문 번호나 구매 일시를 함께 알려 주시면 찾을 수 있어요. 만 14세 미만 아동의 법정대리인도 같은 권리를 행사할 수 있습니다. 요청은 10일 안에 처리 결과를 알려 드립니다.</p>
+<p>이용자는 언제든지 개인정보 열람, 정정, 삭제, 처리 정지를 요구할 수 있습니다. 개인 페이지 정보는 설정 › 계정 › 내 정보에서 직접 보고 고칠 수 있고, 그 밖의 요청은 아래 연락처로 이메일을 보내 주세요. 로그인하지 않고 구매했다면 스토어 영수증의 주문 번호나 구매 일시를 함께 알려 주시면 찾을 수 있어요. 만 14세 미만 아동의 법정대리인도 같은 권리를 행사할 수 있습니다. 요청은 10일 안에 처리 결과를 알려 드립니다.</p>
+<h3>계정 삭제</h3>
+<ul>
+  <li>설정 › 계정 › 계정 관리 · 삭제 › 계정 삭제(또는 홈 화면 오른쪽 위의 계정 버튼 › 계정 삭제)에서 할 수 있어요. 보안을 위해 로그인한 지 오래됐다면 한 번 더 로그인해야 할 수 있어요.</li>
+  <li>삭제하면 로그인 계정(Firebase)이 지워지고, 서버에 있는 개인 페이지, 이용 권한, 크레딧 잔액, 카카오 연결 정보, 연결 방 기록, 좋아요·후기, 온라인 앨범, 사진 속 메시지, 릴레이 네컷(만든 릴레이와 내가 올린 컷), 선물 링크가 지워지며, 프레임 마켓에 올린 프레임은 내려갑니다.</li>
+  <li>웹에서 결제한 월 구독은 계정을 삭제할 때 Stripe에서 바로 해지됩니다. 서버에 연결되지 않아 해지할 수 없을 때는 아무것도 지우지 않고 구독을 먼저 해지하도록 안내해요.</li>
+  <li>App Store·Google Play에서 시작한 구독은 계정을 지워도 자동으로 해지되지 않으니 스토어의 구독 관리에서 따로 해지해 주세요.</li>
+  <li>결제·거래·신고 기록은 제3조의 기간 동안 계정 ID를 알아볼 수 없는 값으로 바꿔 보관합니다. 기기에 저장한 사진은 그대로 남아요.</li>
+  <li>카카오로 로그인했다면 카카오 계정의 연결된 서비스 관리에서 Moment Cut 연결을 끊을 수도 있어요.</li>
+  <li>서버 정리가 끝나지 않았다는 안내를 받았거나 남은 정보가 있다면 고객지원으로 알려 주세요. 바로 정리해 드려요.</li>
+</ul>
 
 <h2>제8조 안전성 확보 조치</h2>
 <ul>
   <li>모든 전송은 암호화(HTTPS, WebRTC DTLS/SRTP)합니다.</li>
-  <li>개발자 서버에 사진·영상을 저장하지 않아 유출 위험을 최소화합니다.</li>
+  <li>서버는 모든 요청의 로그인 토큰(Firebase)을 확인하며, 서버의 비밀 키는 앱에 넣지 않고 서버의 비밀값으로만 보관합니다.</li>
+  <li>찍은 사진·영상은 이용자가 올리기로 한 경우에만 서버에 저장되며, 올린 항목은 추측할 수 없는 무작위 링크로만 열립니다.</li>
+  <li>요청 횟수 제한에는 IP 주소 대신 알아볼 수 없게 바꾼 값만 저장합니다.</li>
   <li>RevenueCat 관리 계정은 이중 인증으로 보호합니다.</li>
 </ul>
 
 <h2>제9조 자동 수집 장치</h2>
-<p>쿠키, 광고 식별자(IDFA·광고 ID), 분석 도구를 사용하지 않습니다. 기기 저장소(localStorage·IndexedDB)는 위 제2조의 정보를 기기 안에 보관하는 용도로만 씁니다.</p>
+<p>개발자는 쿠키, 광고 식별자(IDFA·광고 ID), 분석 도구를 사용하지 않습니다. 기기 저장소(localStorage·IndexedDB)는 위 제2조의 정보와 로그인 상태를 기기 안에 보관하는 용도로만 씁니다. Google 등 로그인 서비스의 로그인 화면은 그 회사의 쿠키를 쓸 수 있습니다.</p>
 
 <h2>제10조 아동의 개인정보</h2>
-<p>서비스는 계정을 만들지 않고 이름·연락처를 수집하지 않습니다. 만 14세 미만 아동이 유료 구매를 하려면 보호자의 동의가 필요하며, 스토어의 가족 공유·구매 승인 기능을 이용할 수 있습니다.</p>
+<p>로그인 없이도 서비스를 쓸 수 있습니다. 만 14세 미만 아동이 로그인하거나 개인 페이지 정보를 적으려면 법정대리인의 동의가 필요하며, 동의 없이 수집된 사실을 알게 되면 지체 없이 삭제합니다. 만 14세 미만 아동이 유료 구매를 하려면 보호자의 동의가 필요하며, 스토어의 가족 공유·구매 승인 기능을 이용할 수 있습니다.</p>
+<p>미국에서는 만 13세 미만, 유럽(EU·EEA)·영국에서는 그 나라가 정한 나이(만 13~16세) 미만 아동이 로그인하려면 보호자의 동의가 필요합니다. 서비스는 만 13세 미만 아동을 대상으로 하지 않으며, 동의 없이 그런 아동의 정보를 받은 것을 알게 되면 지체 없이 지웁니다.</p>
 
 <h2>제11조 개인정보 보호책임자</h2>
 <div class="card">
-  개인정보 보호책임자: {{DEVELOPER_NAME}}<br>
+  운영자 겸 개인정보 보호책임자: {{DEVELOPER_NAME}}<br>
+  주소: {{OPERATOR_ADDRESS}}<br>
   이메일: <a href="mailto:{{CONTACT_EMAIL}}">{{CONTACT_EMAIL}}</a>
 </div>
 
@@ -210,8 +273,27 @@
   <li>경찰청 (ecrm.police.go.kr / 국번 없이 182)</li>
 </ul>
 
+<h2>제12조의2 유럽(EU·EEA)·영국 이용자를 위한 안내</h2>
+<p>유럽연합·유럽경제지역·영국에 있는 이용자에게는 GDPR(일반 개인정보 보호법)과 영국 GDPR이 적용됩니다. 개인정보처리자(controller)는 제11조의 운영자이며, 미국에 있습니다.</p>
+<h3>처리의 법적 근거</h3>
+<table>
+  <tr><th>처리</th><th>법적 근거</th></tr>
+  <tr><td>로그인·계정, 구독·이용권·크레딧·내 프레임 제공, 기기 간 연결, 이용자가 고른 온라인 기능(앨범·메시지·릴레이·선물), 프레임 마켓 거래</td><td>계약 이행(제6조 제1항 (b))</td></tr>
+  <tr><td>요청 횟수 제한, 부정 이용·남용 방지, 오류 확인, 신고 처리</td><td>정당한 이익(제6조 제1항 (f)): 서비스를 안전하게 유지하고 다른 이용자를 보호하는 것</td></tr>
+  <tr><td>결제·거래 기록 보관</td><td>법적 의무(제6조 제1항 (c))</td></tr>
+  <tr><td>마이크 녹음(사진 속 메시지), 날씨 도장의 위치, 이벤트·새 기능 안내</td><td>동의(제6조 제1항 (a)). 언제든 철회할 수 있으며, 철회 전 처리에는 영향이 없습니다.</td></tr>
+</table>
+<h3>이용자의 권리</h3>
+<p>열람, 정정, 삭제, 처리 제한, 처리 반대(정당한 이익에 근거한 처리), 개인정보 이동(내 정보를 기계가 읽을 수 있는 형식으로 받기), 동의 철회를 요구할 수 있습니다. 제11조의 이메일로 요청하면 1개월 안에 답합니다. 이용자가 사는 나라의 개인정보 감독기관에 불만을 제기할 수도 있습니다.</p>
+<h3>유럽 밖으로의 이전</h3>
+<p>제5조의 업체 대부분은 미국 등 유럽 밖에서 정보를 처리합니다. 이 이전에는 해당 업체가 제공하는 보호 장치(EU 표준계약조항, EU-미국 데이터 프라이버시 프레임워크 등)를 적용합니다. 자세한 내용은 제11조의 이메일로 요청할 수 있습니다.</p>
+<p>자동화된 결정(프로파일링)으로 이용자에게 법적 효과나 그와 비슷한 중대한 영향을 주는 처리는 하지 않습니다.</p>
+
+<h2>제12조의3 미국 이용자를 위한 안내</h2>
+<p>개발자는 개인정보를 팔지 않고, 맞춤 광고를 위해 공유하지 않습니다. 제2조의 항목을 제1조의 목적으로만 쓰며, 민감한 정보를 추론하는 데 쓰지 않습니다. 캘리포니아 등 개인정보 법이 있는 주에 사는 이용자는 내 정보 열람, 정정, 삭제를 요청할 수 있으며, 요청했다는 이유로 불이익을 받지 않습니다. 제11조의 이메일로 요청해 주세요. 대리인을 통해 요청할 수도 있으며, 이때는 본인 확인을 위해 추가 정보를 요청할 수 있습니다.</p>
+
 <h2>제13조 처리방침의 변경</h2>
-<p>이 처리방침은 2027년 1월 1일부터 적용됩니다. 내용이 바뀌면 시행 7일 전(이용자에게 불리한 변경은 30일 전)부터 이 페이지에 알립니다.</p>
+<p>이 처리방침은 2027년 1월 1일부터 적용됩니다. 한국어와 영어 내용이 다르면, 이용자가 사는 나라의 법이 요구하는 경우 이용자가 쓰는 언어의 내용을, 그 밖에는 한국어 내용을 따릅니다. 내용이 바뀌면 시행 7일 전(이용자에게 불리한 변경은 30일 전)부터 이 페이지에 알립니다.</p>
 
 <hr>
 </div>
@@ -224,11 +306,12 @@
 <div class="card">
   <b>At a glance</b>
   <ul>
-    <li>No sign-up or login. No ads, no analytics, no tracking.</li>
-    <li>Photos and session videos are created and stored on your device. The developer runs no servers and never receives or stores your photos.</li>
-    <li>The microphone is never used; only the camera picture is.</li>
+    <li>You can shoot, decorate and save without signing in. You sign in with an account you choose, such as Google or Kakao; it is needed to use subscriptions, passes and credits on several devices and for the online features.</li>
+    <li>Photos and session videos are created and stored on your device. Only what you choose to upload, such as online albums, messages in photos, relay 4-cuts and gift links, is kept on our servers, for a set time.</li>
+    <li>No ads, no analytics, no tracking.</li>
+    <li>The camera is used for shooting; the microphone only to record a "message in the photo".</li>
     <li>QR transfer and "Shoot together from far away" send data directly between devices (peer-to-peer), encrypted.</li>
-    <li>If you buy something, your purchase record is kept by RevenueCat under an anonymous ID to confirm it.</li>
+    <li>You can delete your account and your data on our servers at any time in Settings › Account.</li>
   </ul>
 </div>
 
@@ -236,8 +319,12 @@
 
 <h2>1. Purposes</h2>
 <ul>
+  <li><b>Sign-in and accounts</b>: confirming who you are, using one account on several devices, deleting accounts.</li>
   <li><b>Paid features</b>: confirming purchases, granting and restoring access (Basic and Pro monthly subscriptions, the Event 7-day pass, custom frames), fraud prevention, sales statistics.</li>
-  <li><b>Device-to-device connections</b>: receiving photos and videos by QR, the Guest phone gallery, and Duo ("shoot together from far away").</li>
+  <li><b>Device-to-device connections</b>: receiving photos and videos by QR, the Guest phone gallery, Duo ("shoot together from far away") and Phone shutter.</li>
+  <li><b>Online features</b> (if you use them): online shared albums, messages in photos, relay 4-cuts and gift links.</li>
+  <li><b>My account, credits and the Frame market</b> (signed-in users who use them): the personal page, topping up, spending and refunding Moment Cut credits and keeping those records, frame sales, purchases, reviews and reports, sales earnings, fraud prevention and (only with your consent) news about events and features.</li>
+  <li><b>Reliability</b>: rate limits against abuse, finding errors.</li>
   <li><b>Support</b>: answering your messages and handling deletion requests.</li>
 </ul>
 
@@ -247,11 +334,28 @@
   <li>Camera picture, photos, session videos, text, stickers and dates you add.</li>
   <li>Logo images for the logo frame and photos you pick as a background.</li>
   <li>Settings, saved frames, which saved frames are paid custom frames, and web test-payment records (no real payment) (localStorage); a temporary recovery copy of the photos being taken (IndexedDB), deleted when you start a new session; the Event mode PIN.</li>
+  <li>Your sign-in state (sign-in token) (IndexedDB, localStorage), removed when you sign out or delete your account.</li>
+  <li>Your device's time zone and language settings, checked on the device only, to show prices in the right currency (KRW, USD or EUR).</li>
 </ul>
 <p>When you tap Save, Share or Print, the result goes where you choose (Photos, the app you share to, your printer).</p>
+<h3>Sign-in and accounts</h3>
+<ul>
+  <li><b>Sign-in account</b> (Firebase Authentication): account ID (a random value), sign-in method, the sign-in service's member identifier, and the sign-up and last sign-in times.
+    <ul>
+      <li>With Google: email address, name and profile photo URL.</li>
+      <li>With Kakao: Kakao member number, and nickname and profile photo URL if you allow them on Kakao's consent screen. We do not receive your Kakao account's email.</li>
+      <li>With Apple (where offered): the email Apple gives us (it may be a hidden relay address) and the name Apple sends at the first sign-in.</li>
+    </ul>
+  </li>
+  <li><b>Anonymous account</b>: even without signing in, the first time you use a feature that needs our server (Duo, the Guest gallery, Phone shutter, the online features and so on), this device silently gets a random account ID with no name or email. It is used for rate limits and to manage what you upload; if you sign in later, the same account ID carries over to your sign-in account.</li>
+  <li><b>Kakao link</b>: which Kakao member number belongs to which account ID. Server: Cloudflare D1.</li>
+  <li><b>Sign-in broker</b>: sign-in inside the app and Kakao sign-in go through our server (Cloudflare Workers); the one-time sign-in ticket it makes expires within 3 minutes and is deleted as soon as it is used.</li>
+</ul>
 <h3>When devices connect</h3>
 <ul>
   <li><b>Connection data</b>: a random temporary connection ID, the 6-digit code, your IP address and network candidates needed to connect.</li>
+  <li><b>Room records</b> (Duo, Guest gallery, Phone shutter): room ID, code, the host's account ID, the guests' account IDs (for guests without a session, an unidentifiable value derived from the IP address), and the start and end times. Server: Cloudflare D1.</li>
+  <li><b>Relay (TURN)</b>: when a direct connection fails, Cloudflare's relay servers are used; an unidentifiable value derived from your account ID is sent along when temporary relay credentials are requested.</li>
   <li><b>Content</b>: the photos and videos you choose to send, and the live camera picture in Duo (no sound). Content is end-to-end encrypted (WebRTC DTLS/SRTP) and can only be opened on the other device; relay servers and the developer cannot see it.</li>
 </ul>
 <h3>Online shared album (optional)</h3>
@@ -266,13 +370,13 @@
 </ul>
 <h3>Relay 4-cut and gift links (optional)</h3>
 <ul>
-  <li>Relay 4-cut: the relay's name and frame settings, each participant's single photo (JPEG) and the nickname they type, the uploader's account ID (anonymous included) and the upload date. Deleted automatically 30 days (at most 90) after it was made; the host can delete it at any time and each participant can remove their own photo.</li>
-  <li>Gift link: the 4-cut photo (JPEG), the note and sender name typed, the card style, the account ID (anonymous included) and whether the receiver has opened it. Deleted automatically 30 days (at most 90) after it was made, or earlier from the app's settings.</li>
-  <li>Both open only through an unguessable link; anyone with the link can view and save the photo without signing in. Both are deleted with the account. Server: Cloudflare Workers and D1. Time capsules and "우리 앨범" stay on your device.</li>
+  <li>Relay 4-cut: the relay's name and frame settings, each participant's single photo (JPEG) and the nickname they type, the uploader's account ID (anonymous included) and the upload date.</li>
+  <li>Gift link: the 4-cut photo (JPEG), the note and sender name typed, the card style, the account ID (anonymous included) and whether the receiver has opened it.</li>
+  <li>Both open only through an unguessable link; anyone with the link can view and save the photo without signing in. Server: Cloudflare Workers and D1. Time capsules and "우리 앨범" stay on your device.</li>
 </ul>
 <h3 id="en-profile">My account (personal page), credits and the Frame market (optional)</h3>
 <ul>
-  <li><b>Personal page</b> (only what you enter yourself): name, profile photo (a small resized copy, not shown to others), contact email, phone number (no text verification), birthday, bio, and whether you agreed to marketing messages with the time of agreeing or withdrawing. Your sign-in email belongs to your Apple, Google or Kakao account and is changed there.</li>
+  <li><b>Personal page</b> (only what you enter yourself): name, profile photo (a small resized copy, not shown to others), contact email, phone number (no text verification), birthday, bio, and whether you agreed to marketing messages with the time of agreeing or withdrawing. Your sign-in email (received from Google or another sign-in service) is changed in that service's account.</li>
   <li><b>Seller info</b> (if you list frames): seller name (public in the market and in reviews) and when you agreed to the seller terms. There are no payouts yet, and we do not collect bank account numbers, ID cards or resident registration numbers.</li>
   <li><b>Credits</b>: balance, history of top-ups, spending, sales earnings and refunds (time, amount, order number), and the payment service's order and payment IDs. Card numbers and other payment details are handled directly by the payment service (web: Stripe; apps: Apple, Google); the developer never receives them.</li>
   <li><b>Frame market</b>: the frame files you list (including frame pictures and logos) and their preview images, titles, descriptions, tags and prices, the frames you got or bought, likes, reviews (rating, text, seller name or "Buyer") and reports.</li>
@@ -282,71 +386,99 @@
 </ul>
 <h3>When you make a purchase</h3>
 <ul>
-  <li>An anonymous user ID created by RevenueCat, purchase history (product, purchase and expiry time, transaction ID, store receipt), app version and platform, and a country estimated from your IP address.</li>
-  <li>Your name, email and card details are handled by Apple or Google; the developer never receives them.</li>
+  <li><b>In-app purchases</b>: your RevenueCat customer ID (your Moment Cut account ID when signed in, otherwise an anonymous ID made by RevenueCat), purchase history (product, purchase and expiry time, transaction ID, store receipt), app version and platform, and a country estimated from your IP address. Our server stores the access the purchase opens (product, expiry, store) with your account ID.</li>
+  <li><b>Web payments</b> (monthly subscriptions, the Event pass, custom frames): order number, product, amount and currency, payment status, subscription status and next billing date, and the Stripe customer ID. Server: Cloudflare D1. Your account ID is passed to Stripe.</li>
+  <li>Your name, email and card details are handled by Apple, Google or Stripe; the developer never receives them.</li>
+</ul>
+<h3>Service records</h3>
+<ul>
+  <li>Rate limits: an unidentifiable value derived from your account ID or IP address (a hash mixed with a secret) and a request count. The IP address itself is not stored.</li>
+  <li>Server error logs: request path, error and time, kept by Cloudflare Workers for a short period under Cloudflare's policy.</li>
 </ul>
 <h3>Website</h3>
 <ul>
   <li>The web version and the QR receive page are hosted on GitHub Pages; GitHub may log IP addresses and browser details.</li>
   <li>Where fonts are loaded from Google Fonts, your IP address and browser details are sent to Google with the font request.</li>
-  <li>No cookies are used.</li>
+  <li>We use no cookies (see 9).</li>
 </ul>
 <h3>Support</h3>
 <ul><li>Your email address and message (and any screenshots you send).</li></ul>
 
 <h2>3. Retention</h2>
 <ul>
-  <li>On-device data stays on your device until you delete it or remove the app; the developer keeps none of it.</li>
+  <li>On-device data (including your sign-in state) stays on your device until you delete it or remove the app; the developer keeps none of it.</li>
   <li>The recovery copy is deleted automatically when a new session starts.</li>
-  <li>Connection data is used only while connecting and is not stored by the developer; the relay providers' own logs follow their policies.</li>
+  <li>Your sign-in account (account ID, sign-in method, email, name, profile photo URL, sign-in times) is kept until you delete your account, and is deleted promptly when you do.</li>
+  <li>An anonymous account ID is used while you use this device, carries over when you sign in, and is deleted on request.</li>
+  <li>The Kakao link is kept until you delete your account.</li>
+  <li>One-time sign-in tickets expire after 3 minutes and are deleted when used; expired ones are deleted within a day.</li>
+  <li>Connection data is used only while connecting; the relay providers' own logs follow their policies.</li>
+  <li>Room records are deleted automatically one day after the room closes or ends (rooms last at most 24 hours), and with the account.</li>
+  <li>Rate-limit records are deleted automatically after about a day.</li>
+  <li>A deleted account's ID is kept for 2 days to block sign-in tokens still left over, then deleted automatically.</li>
   <li>Online shared albums (photos and event details) are deleted automatically at most 90 days after they are made; the creator can delete them at any time, and they are deleted with the account.</li>
   <li>Messages in photos (recordings, videos, photos) are deleted automatically one year after upload; you can delete them earlier at any time in the app's settings, and they are deleted with the account.</li>
   <li>Relay 4-cuts (photos, names, frame) and gift links (photo, note) are deleted automatically 30 days (at most 90) after they are made; the creator can delete them at any time, relay participants can remove their own photo, and they are deleted with the account.</li>
+  <li>Access records (subscription and pass status) and the link to your Stripe customer are kept until you delete your account.</li>
   <li>Personal page information (name, photo, contact details, birthday, bio, seller name) is kept until you delete it or your account, and is deleted promptly when the account is deleted.</li>
   <li>Your credit balance is kept until you delete your account (remaining credits and sales earnings then expire).</li>
-  <li>Records of credit top-ups, spending and refunds and of frame sales and purchases are kept for 5 years under the Korean Act on Consumer Protection in Electronic Commerce (payment and supply records); when you delete your account, the account ID in them is replaced with an unidentifiable value.</li>
+  <li>Records of credit top-ups, spending and refunds, of frame sales and purchases, and of web payment orders and subscriptions are kept for 5 years under the Korean Act on Consumer Protection in Electronic Commerce (payment and supply records); when you delete your account, the account ID in them is replaced with an unidentifiable value.</li>
   <li>Report records are kept for 3 years (consumer complaint and dispute records); when you delete your account, they are kept without their content and with an unidentifiable value.</li>
   <li>Frames you listed in the market, likes and reviews are kept until you take them down or delete them, and are deleted with the account (frames already saved on other people's devices stay there).</li>
   <li>Purchase records (RevenueCat) are kept while we provide your access and deleted promptly on request, unless the law requires longer.</li>
+  <li>Server error logs are kept for a short period under Cloudflare's policy.</li>
   <li>Support emails are deleted one year after the issue is closed.</li>
 </ul>
 
 <h2>4. Sharing with third parties</h2>
-<p>We do not sell or provide your personal information to third parties, except the photos and videos you choose to send to a device you pick, or where the law requires it.</p>
+<p>We do not sell or provide your personal information to third parties, except the photos and videos you choose to send to a device you pick, what people see through a link you made (album, message, relay, gift), your seller name shown in the market, or where the law requires it.</p>
 
 <h2>5. Service providers and international transfers</h2>
 <table>
   <tr><th>Recipient</th><th>Country</th><th>Data</th><th>Purpose</th></tr>
-  <tr><td>RevenueCat, Inc.</td><td>USA</td><td>Anonymous ID, purchase history, IP-derived country, app/device info</td><td>Purchase validation, access management, sales statistics</td></tr>
+  <tr><td>Google LLC (Firebase Authentication)</td><td>USA and others</td><td>Account ID, sign-in method, email, name and profile photo URL (where the sign-in service gives them), sign-up and last sign-in times, IP address</td><td>Sign-in and accounts, anonymous accounts, preventing fake sign-ups</td></tr>
+  <tr><td>Cloudflare, Inc. (Workers, D1, KV, Realtime TURN, STUN)</td><td>USA and others (nearest region)</td><td>Account ID, Kakao link, personal page info, access, credit, payment and transaction records, market frames, reviews and reports, online albums, messages, relays and gift links, room records, unidentifiable values derived from IP addresses and account IDs, IP address and encrypted relay traffic (content not readable), server error logs</td><td>All server features (sign-in broker, rooms, online features, My account, credits, the Frame market and web payments), relaying data when a direct connection fails</td></tr>
+  <tr><td>RevenueCat, Inc.</td><td>USA</td><td>RevenueCat customer ID (your account ID when signed in), purchase history, IP-derived country, app/device info</td><td>Purchase validation, access management, sales statistics</td></tr>
+  <tr><td>Stripe, Inc. (only when you pay on the web: credits, monthly subscriptions, the Event pass, custom frames)</td><td>USA</td><td>Order number, product, amount, account ID, subscription status, and the payment details you enter directly with Stripe</td><td>Processing web payments and subscriptions, subscription management, refunds</td></tr>
   <tr><td>PeerJS cloud signalling server (0.peerjs.com)</td><td>Outside Korea (operator's servers)</td><td>Temporary connection ID, IP address, connection data</td><td>Brokering the connection between two devices</td></tr>
-  <tr><td>Metered (TURN relay, metered.ca)</td><td>Nearest region</td><td>IP address, encrypted traffic (content not readable)</td><td>Relaying data when a direct connection fails</td></tr>
   <tr><td>Google LLC (STUN server, Google Fonts)</td><td>USA and others</td><td>IP address, browser details</td><td>Network address discovery, font delivery</td></tr>
   <tr><td>GitHub, Inc. (GitHub Pages)</td><td>USA</td><td>Website access logs</td><td>Hosting the web version and receive page</td></tr>
-  <tr><td>Cloudflare, Inc. (Workers, KV, D1)</td><td>USA and others (nearest region)</td><td>Account ID, personal page info, credit and transaction records, market frames, reviews and reports, online albums, messages, relays and gift links</td><td>Servers for My account, credits, the Frame market and the optional online features</td></tr>
-  <tr><td>Stripe, Inc. (only when you pay on the web: credits, monthly subscriptions, the Event pass, custom frames)</td><td>USA</td><td>Order number, product, amount, account ID, subscription status, and the payment details you enter directly with Stripe</td><td>Processing web payments and subscriptions, subscription management, refunds</td></tr>
   <tr><td>MET Norway (api.met.no)</td><td>Norway</td><td>Location rounded to about 1 km (latitude/longitude to two decimals), IP address</td><td>Current weather for the date &amp; weather stamp (only when you turn it on and tap "Get from location")</td></tr>
   <tr><td>BigDataCloud Pty Ltd (api.bigdatacloud.net)</td><td>Australia and others</td><td>Location rounded to about 1 km, IP address</td><td>City name for the date &amp; weather stamp (same as above)</td></tr>
 </table>
-<p><b>Payments</b> are processed by Apple Inc. (App Store) or Google LLC (Google Play) under their own privacy policies. You can avoid these transfers by not using purchases or device-to-device features, but those features will not work.</p>
+<p><b>Sign-in services</b>: Google LLC, Kakao Corp. (and Apple Inc. where Apple sign-in is offered) handle your sign-in on their own side under their own privacy policies; we receive only the items listed under "Sign-in and accounts".</p>
+<p><b>Payments</b> are processed by Apple Inc. (App Store) or Google LLC (Google Play) under their own privacy policies. You can avoid these transfers by not using sign-in, purchases, device-to-device or online features, but those features will not work.</p>
 
 <h2>6. Deletion</h2>
-<p>Photos you took are cleared with "처음부터 다시" (Start over) and decoration settings with "꾸미기 초기화" (Reset decoration); all on-device data is removed by clearing the site data in your browser or by deleting the app. On request we delete your customer record in RevenueCat.</p>
+<p>Data is destroyed promptly when its retention period ends or its purpose is met; timed server records are cleared automatically once a day. Photos you took are cleared with "처음부터 다시" (Start over) and decoration settings with "꾸미기 초기화" (Reset decoration); all on-device data is removed by clearing the site data in your browser or by deleting the app. Your account and your data on our servers are removed with Delete account (see 7). On request we delete your customer record in RevenueCat.</p>
 
 <h2>7. Your rights</h2>
-<p>You may ask to access, correct or delete your information, or to stop its processing, by emailing us. Because there are no accounts, please include the order number or purchase time from your store receipt so we can find your purchase record. A parent or guardian may act for a child. We answer within 10 days.</p>
+<p>You may ask to access, correct or delete your information, or to stop its processing. You can view and edit your personal page yourself in Settings › Account › My info; for anything else, email us. If you bought something without signing in, please include the order number or purchase time from your store receipt so we can find your purchase record. A parent or guardian may act for a child. We answer within 10 days.</p>
+<h3>Deleting your account</h3>
+<ul>
+  <li>Go to Settings › Account › Manage · delete account › Delete account (or the account button at the top right of the home screen › Delete account). If you signed in a while ago, you may be asked to sign in once more for security.</li>
+  <li>This deletes your sign-in account (Firebase) and, on our servers, your personal page, access records, credit balance, Kakao link, room records, likes and reviews, online albums, messages in photos, relay 4-cuts (relays you made and the photos you added) and gift links; frames you listed in the market are taken down.</li>
+  <li>Monthly subscriptions paid on the web are cancelled at Stripe when you delete your account. If our server can't be reached to cancel them, nothing is deleted and you are asked to cancel the subscription first.</li>
+  <li>Subscriptions started in the App Store or Google Play are not cancelled automatically; please cancel them in the store's subscription settings.</li>
+  <li>Payment, transaction and report records are kept for the periods in 3 with the account ID replaced by an unidentifiable value. Photos saved on your device stay there.</li>
+  <li>If you signed in with Kakao, you can also disconnect Moment Cut under connected services in your Kakao account.</li>
+  <li>If you were told the server clean-up didn't finish, or anything is left, contact support and we will clear it right away.</li>
+</ul>
 
 <h2>8. Security</h2>
-<p>All transfers are encrypted (HTTPS, WebRTC DTLS/SRTP). Photos and videos are never stored on developer servers. The RevenueCat admin account is protected with two-factor authentication.</p>
+<p>All transfers are encrypted (HTTPS, WebRTC DTLS/SRTP). Our server checks the sign-in token (Firebase) on every request, and server secrets are kept only as server secrets, never in the app. Photos and videos are stored on our servers only when you choose to upload them, and uploads open only through unguessable random links. Rate limits store an unidentifiable value instead of IP addresses. The RevenueCat admin account is protected with two-factor authentication.</p>
 
 <h2>9. Cookies and tracking</h2>
-<p>No cookies, advertising identifiers (IDFA / Advertising ID) or analytics tools are used.</p>
+<p>We use no cookies, advertising identifiers (IDFA / Advertising ID) or analytics tools. On-device storage (localStorage, IndexedDB) is used only to keep the information in 2 and your sign-in state on your device. The sign-in screens of Google and other sign-in services may use those companies' own cookies.</p>
 
 <h2>10. Children</h2>
-<p>The Service creates no accounts and collects no names or contact details. Children under 14 need a parent's consent to make purchases; store family sharing and purchase approval features can help.</p>
+<p>The Service can be used without signing in. Children under 14 need a parent's or guardian's consent to sign in or to fill in a personal page; if we learn that such information was collected without that consent, we delete it promptly. Children under 14 need a parent's consent to make purchases; store family sharing and purchase approval features can help.</p>
+<p>In the United States, children under 13, and in the EEA and UK, children under the age set by their country (13 to 16), need a parent's consent to sign in. The Service is not directed to children under 13; if we learn we received such a child's information without that consent, we delete it promptly.</p>
 
 <h2>11. Contact</h2>
 <div class="card">
-  Privacy officer: {{DEVELOPER_NAME}}<br>
+  Operator and privacy officer: {{DEVELOPER_NAME}}<br>
+  Address: {{OPERATOR_ADDRESS}}<br>
   Email: <a href="mailto:{{CONTACT_EMAIL}}">{{CONTACT_EMAIL}}</a>
 </div>
 
@@ -359,8 +491,27 @@
   <li>Korean National Police Agency (ecrm.police.go.kr / 182 in Korea)</li>
 </ul>
 
+<h2>12a. Users in the EEA, EU and UK</h2>
+<p>If you are in the European Union, the European Economic Area or the United Kingdom, the GDPR and the UK GDPR apply. The controller is the operator named in 11, based in the United States.</p>
+<h3>Legal bases</h3>
+<table>
+  <tr><th>Processing</th><th>Legal basis</th></tr>
+  <tr><td>Sign-in and accounts; providing subscriptions, passes, credits and custom frames; device-to-device connections; the online features you choose (albums, messages, relays, gifts); Frame market transactions</td><td>Performance of a contract (Art. 6(1)(b))</td></tr>
+  <tr><td>Rate limits, preventing fraud and abuse, finding errors, handling reports</td><td>Legitimate interests (Art. 6(1)(f)): keeping the Service secure and protecting other users</td></tr>
+  <tr><td>Keeping payment and transaction records</td><td>Legal obligation (Art. 6(1)(c))</td></tr>
+  <tr><td>Microphone recordings (message in the photo), location for the weather stamp, news about events and features</td><td>Consent (Art. 6(1)(a)). You can withdraw it at any time; this does not affect processing before you withdraw.</td></tr>
+</table>
+<h3>Your rights</h3>
+<p>You have the right to access, correct and delete your data, to restrict processing, to object to processing based on legitimate interests, to data portability (receiving your data in a machine-readable format) and to withdraw consent. Email us at the address in 11 and we will answer within one month. You can also complain to the data protection authority in the country where you live.</p>
+<h3>Transfers outside Europe</h3>
+<p>Most of the providers in 5 process data outside Europe, mainly in the United States. For these transfers we rely on the safeguards those providers offer, such as the EU Standard Contractual Clauses or the EU-U.S. Data Privacy Framework. You can ask for details at the address in 11.</p>
+<p>We do not make automated decisions (including profiling) that have legal or similarly significant effects on you.</p>
+
+<h2>12b. Users in the United States</h2>
+<p>We do not sell your personal information or share it for targeted advertising. We use the information in 2 only for the purposes in 1, and we do not use it to infer sensitive characteristics. If you live in California or another state with a privacy law, you can ask to access, correct or delete your information, and you will not be treated differently for asking. Email us at the address in 11. You may use an authorized agent; we may ask for information to verify the request.</p>
+
 <h2>13. Changes</h2>
-<p>This policy applies from January 1, 2027. We will post changes on this page at least 7 days before they take effect (30 days for changes that reduce your rights). If the Korean and English versions differ, the Korean version prevails.</p>
+<p>This policy applies from January 1, 2027. We will post changes on this page at least 7 days before they take effect (30 days for changes that reduce your rights). If the Korean and English versions differ, the version in the language you use prevails where the law of your country requires it; otherwise the Korean version prevails.</p>
 </div>
 </div>
 </div>
