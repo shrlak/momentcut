@@ -608,7 +608,7 @@
       h('div', { class: 'mcs' },
         h('div', { class: 'mcs-head' }, h('div', null, h('h2', { id: 'mcsLibT', text: '갤러리' }), h('p', { id: 'mcsLibWho' }))),
         h('div', { class: 'mcs-note', role: 'note' }, h('span', { 'aria-hidden': 'true', text: '📱' }),
-          h('span', null, h('b', { text: '사진은 이 기기에만 보관돼요.' }), ' 저장하거나 QR로 받은 네컷이 여기에 자동으로 모여요. 앱을 지우거나 브라우저의 사이트 데이터를 지우면 함께 지워지니, 꼭 남길 사진은 사진첩에도 저장해 주세요.',
+          h('span', null, h('b', { text: '이 기기에만 저장돼요.' }), ' 사이트 데이터를 지우면 사라지니 사진첩에도 저장하세요.',
             h('span', { id: 'mcsLibUse' }))),
         h('div', { id: 'mcsLibMove' }),
         h('div', { class: 'mcs-tools', id: 'mcsLibTools' }),
@@ -677,7 +677,7 @@
           h('button', { class: 'secondary', type: 'button', text: '내 계정으로 옮기기', onclick: async () => { await L().move('local', me); toast(`${n}장을 옮겼어요`); } })));
       }
       const est = await L().estimate();
-      $('#mcsLibUse').textContent = est.quota ? ` (이 앱이 쓰는 공간 ${fmtBytes(est.usage)} / 쓸 수 있는 공간 약 ${fmtBytes(est.quota)})` : '';
+      $('#mcsLibUse').textContent = est.quota ? ` (${fmtBytes(est.usage)} / ${fmtBytes(est.quota)})` : '';
     } catch (e) { console.warn('[shell] library', e); }
     finally { libBusy = false; if (libAgain && onScreen('s-library')) setTimeout(refreshLibrary, 0); }
   }
@@ -962,7 +962,7 @@
     screens.settings = sec;
     addPane({ id: 'shoot', title: '촬영', icon: 'options', group: 'shoot', order: 10, value: shootValue });
     addPane({ id: 'edition', title: '에디션', icon: 'edition', group: 'shoot', order: 20, value: () => edName(MC.state.edition), action: changeEdition });
-    addPane({ id: 'event', title: '행사 모드', icon: 'event', group: 'shoot', order: 30, value: () => (eventOn() ? '켜짐' : '꺼짐'), when: () => !!(MC.event && typeof MC.event.open === 'function'),
+    addPane({ id: 'event', title: '행사 모드', icon: 'event', group: 'shoot', order: 30, value: () => (eventOn() ? '켜짐' : '꺼짐'), when: () => !!(MC.event && typeof MC.event.open === 'function') && (eventOn() || loggedIn()),
       build: (b) => b.appendChild(h('div', { class: 'mcs-card' }, h('div', { id: 'mcsEvBody' }))), draw: drawEvent });
     addPane({ id: 'account', title: '계정', icon: 'account', group: 'account', order: 10, value: accValue,
       build: (b) => b.appendChild(h('div', { class: 'mcs-card' }, h('div', { id: 'mcsAccBody' }))), draw: drawAccount });
@@ -984,7 +984,7 @@
     $('#mcsSnd2').addEventListener('change', (e) => { setCheck('soundChk', e.target.checked); refreshRows(); });
     $$('#mcsFmt button').forEach((b) => b.addEventListener('click', () => { setSaveFormat(b.dataset.v); syncSettings(); toast(b.dataset.v === 'jpg' ? '이제 JPG로 저장해요' : '이제 PNG로 저장해요'); }));
     extraSections.splice(0).forEach((x) => mountSection(x));
-    try { if (MC.backend && MC.backend.onUser) MC.backend.onUser(() => { if (onScreen('s-settings')) { drawAccount(); refreshRows(); } }); } catch (e) { /* ignore */ }
+    try { if (MC.backend && MC.backend.onUser) MC.backend.onUser(() => { if (onScreen('s-settings')) { drawAccount(); refreshRows(); } try { updateHome(); } catch (e) { /* not built yet */ } }); } catch (e) { /* ignore */ }
     try { if (MC.pwa && MC.pwa.onChange) MC.pwa.onChange(() => { if (onScreen('s-settings')) { drawApp(); refreshRows(); } }); } catch (e) { /* ignore */ }
     try { if (MC.billing && MC.billing.onChange) MC.billing.onChange(() => refreshRows()); } catch (e) { /* ignore */ }   // 요금제 row value
   }
@@ -1160,7 +1160,7 @@
     const edTx = h('span', { id: 'mcsEdName' });
     edLine = h('div', { class: 'mcs-edline', id: 'mcsEdLine' }, edTx,
       h('span', { 'aria-hidden': 'true', text: '·' }),
-      h('button', { class: 'linkbtn', type: 'button', id: 'mcsEdChange', text: '에디션 바꾸기', onclick: changeEdition }));
+      h('button', { class: 'linkbtn', type: 'button', id: 'mcsEdChange', text: '바꾸기', 'aria-label': '에디션 바꾸기', onclick: changeEdition }));
     if (row && row.parentNode) row.parentNode.insertBefore(edLine, row.nextSibling); else intro.appendChild(edLine);
     if (slot) {
       slot.setAttribute('role', 'group');
@@ -1171,7 +1171,7 @@
   }
   function refreshHome() {
     if (!edLine) return;
-    const t = $('#mcsEdName'); if (t) t.textContent = edName(MC.state.edition) + ' 에디션';
+    const t = $('#mcsEdName'); if (t) t.textContent = edName(MC.state.edition);
     updateHome();
   }
   function homeVisible() { return !isGuest() && !eventOn(); }
@@ -1185,8 +1185,18 @@
     });
     if (screens.settings) refreshRows();
   }
+  // Owner's rules (2026-12-26): 행사 모드 shows only after login; the 친구와 group shows only with a paid pass.
+  function loggedIn() { try { return !!(MC.auth && typeof MC.auth.signedIn === 'function' && MC.auth.signedIn()); } catch (e) { return false; } }
+  function paidActive() {
+    const C = window.MC_CONFIG || {};
+    if (C.ALL_FREE) return true;
+    try { const st = MC.billing && MC.billing.state && MC.billing.state(); return !!(st && st.active); } catch (e) { return false; }
+  }
+  const EVENT_CARD_IDS = new Set(['event', 'mcev-entry']);
   function cardVisible(c) {
     const o = c.opts;
+    if (EVENT_CARD_IDS.has(o.id) && !eventOn() && !loggedIn()) return false;
+    if (o.group === 'friends' && !paidActive()) return false;
     if (isGuest() && !o.showForGuest) return false;
     if (eventOn() && !o.showInEvent) return false;
     if (typeof o.when === 'function') { try { if (!o.when()) return false; } catch (e) { return false; } }
