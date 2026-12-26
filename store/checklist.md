@@ -5,7 +5,8 @@
 ## 0. 먼저 정할 것
 - [ ] **어디 거주자로 등록할지** (한국 / 미국). 세금 양식, 한국 준수 정보(사업자등록번호), 수익 신고가 이걸로 갈려요.
 - [ ] **개인 계정**으로 갈지 (권장, D-U-N-S 불필요) / 사업자(법인)로 갈지.
-- [x] 가격 (2026-12-26 결정): 베이직 ₩9,900 / $9.99 · 행사 ₩12,900 / $12.99 · 프로 ₩15,000 / $14.99 (7일, 자동 갱신 없음) · 내 프레임 1개 ₩4,900 / $4.99. 바꿀 때는 `js/config.js`의 `PRICES`와 스토어 가격을 같이 고쳐요.
+- [x] 요금제·가격 (2026-12-26 결정): 베이직 **월 구독** ₩9,900 / $9.99 · 행사 **7일 이용권** ₩12,900 / $12.99 (자동 갱신 없음) · 프로 **월 구독** ₩15,000 / $14.99 · 내 프레임 1개 ₩4,900 / $4.99. 바꿀 때는 `js/config.js`의 `PRICES`, `server/src/billing.js`의 `PRODUCTS`, 스토어 가격을 같이 고쳐요.
+- [ ] 유럽 가격 확정: 지금 €9.99 / €12.99 / €14.99 / €4.99는 **임시**예요(같은 세 곳).
 - [ ] Bundle ID / 패키지 이름 확정 (제안 `io.github.shrlak.momentcut`). 올린 뒤에는 못 바꿔요.
 - [ ] 지원용 이메일 하나 만들기 → `{{CONTACT_EMAIL}}`, 이름 → `{{DEVELOPER_NAME}}`.
 - [ ] "Moment Cut" 상표 충돌 확인 (특허청 KIPRIS, 미국 USPTO 검색) `[권장, 법률 자문 아님]`.
@@ -35,9 +36,9 @@ Source: https://developer.apple.com/help/account/membership/program-enrollment/ 
 ## 4. 앱·상품 만들기 (2–3시간)
 - [ ] Certificates, Identifiers & Profiles에서 Bundle ID 등록 (In-App Purchase 기능 켜기).
 - [ ] App Store Connect에 앱 생성 (기본 언어 한국어, SKU `momentcut-ios-001`).
-- [ ] 비갱신 구독 `pass_basic_7d`, `pass_event_7d`, `pass_pro_7d` + 소모성 `custom_frame` 만들기 (구독 그룹 없음) → 이름·설명·가격은 `store/app-store.md` 6절.
+- [ ] 자동 갱신 구독 `basic_monthly`·`pro_monthly` (하나의 구독 그룹 `Moment Cut`, 1개월, 프로가 레벨 1) + 비갱신 구독 `pass_event_7d` + 소모성 `custom_frame` 만들기 → 이름·설명·가격은 `store/app-store.md` 6절. 예전 `pass_basic_7d`·`pass_pro_7d`·`plus_monthly`는 만들지 않아요.
 - [ ] 각 상품의 심사용 스크린샷(페이월 화면) 업로드.
-- [ ] RevenueCat: 프로젝트 만들고 iOS 앱 연결 (App Store Connect의 In-App Purchase Key 업로드), 엔타이틀먼트 `basic`·`event`·`pro`(선택), `default` Offering에 상품 4개. **비갱신 7일권은 RevenueCat이 만료를 안 붙여요 → 앱(js/billing.js)이 구매일+7일로 처리해요** (이미 구현). RevenueCat 요금: 월 매출 일정 금액까지 무료 `[금액 미확인 — revenuecat.com/pricing 확인]`.
+- [ ] RevenueCat: 프로젝트 만들고 iOS 앱 연결 (App Store Connect의 In-App Purchase Key 업로드), 엔타이틀먼트 `basic` ← `basic_monthly`, `pro` ← `pro_monthly` (필수), `event` ← `pass_event_7d`(선택), `default` Offering에 상품 4개. **비갱신 행사 7일권은 RevenueCat이 만료를 안 붙여요 → 앱(js/billing.js)이 구매일+7일로 처리해요** (이미 구현). RevenueCat 요금: 월 매출 일정 금액까지 무료 `[금액 미확인 — revenuecat.com/pricing 확인]`.
 - [ ] Users and Access › Sandbox에서 샌드박스 테스터 계정 만들기.
 
 ## 5. 빌드·테스트 (네이티브 셸 담당과)
@@ -72,7 +73,7 @@ Source: https://support.google.com/googleplay/android-developer/answer/6112435?h
 - [ ] 앱 만들기 (기본 언어 한국어, 앱, 무료).
 - [ ] AAB 빌드 (`targetSdk 36` 이상 — "Starting August 31 2026… must target Android 16 (API level 36)"). Source: https://developer.android.com/google/play/requirements/target-sdk
 - [ ] **내부 테스트**에 첫 빌드 업로드 (결제 권한 포함 빌드가 있어야 상품을 만들 수 있어요 `[일반 지식]`).
-- [ ] 상품: 일회성 `pass_basic_7d`, `pass_event_7d`, `pass_pro_7d`, `custom_frame` — `store/google-play.md` 5절.
+- [ ] 상품: 정기 결제 `basic_monthly`·`pro_monthly`(각 기본 요금제 `monthly`) + 일회성 `pass_event_7d`, `custom_frame` — `store/google-play.md` 5절.
 - [ ] RevenueCat에 Play 앱 연결 (Google Cloud 서비스 계정 키, 권한 반영까지 최대 하루 이상 걸릴 수 있음 `[미확인]`).
 - [ ] 라이선스 테스트 계정 등록 → 실제 청구 없이 구매 테스트.
 - [ ] 앱 콘텐츠 선언: 개인정보처리방침 URL, 앱 액세스, 광고 없음, IARC 설문, 타겟층(13세 이상), 데이터 보안 — `store/google-play.md` 3절.
@@ -103,3 +104,11 @@ Source: https://support.google.com/googleplay/android-developer/answer/14151465?
 | Metered TURN | 현재 무료 계정 `[한도 미확인]` | 월 |
 | 사업자등록(한국) | 무료 | 1회 |
 | 수수료 | Apple 15%(Small Business) / Google 정기 결제 10%+5% 등 | 판매마다 |
+
+## 웹 결제 (Stripe, 테스트 모드)
+- [ ] Stripe 계정(개인, 미국, SSN)에서 **테스트 모드** 비밀 키(`sk_test_…`)를 Worker에 넣기: `npx wrangler secret put STRIPE_SECRET_KEY`.
+- [ ] Stripe › Developers › Webhooks(테스트 모드): 엔드포인트 `<워커주소>/hooks/stripe`, 이벤트 `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.expired`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid`, `invoice.payment_failed`, `charge.refunded`, `charge.dispute.created` → 서명 비밀(`whsec_…`)을 `npx wrangler secret put STRIPE_WEBHOOK_SECRET`.
+- [ ] `npx wrangler d1 migrations apply moment-cut --remote` (마이그레이션 `0005_web_billing.sql`, 그리고 유로 결제용 `0006_web_orders_eur.sql`) 후 `npx wrangler deploy`.
+- [ ] 테스트 카드(4242 4242 4242 4242)로 베이직·프로 월 구독, 행사 이용권 구매 → 설정 › 요금제 › 구독 관리에서 해지까지 확인. 웹은 계정당 구독 하나예요(베이직 → 프로는 해지 후 새로 시작). 상품·가격은 Stripe 대시보드에 만들 필요 없어요(Worker가 price_data로 보냄).
+- [ ] 실제 판매(live)는 Spencer가 결정할 때만: wrangler.toml `PAYMENT_MODE = "live"`, live 키·웹훅, 약관·가격 확정 후.
+

@@ -250,3 +250,28 @@ npx wrangler deploy
 cd server && npm test           # worker 147 + album 65 + market 119 (D1 = node:sqlite, 외부 서비스는 가짜)
 node --no-warnings /tmp/market-test/run.mjs   # 실제 index.html + 모듈(jsdom) ↔ 실제 Worker
 ```
+
+## 13. 월 구독 · 행사 이용권 · 내 프레임의 웹 결제 (server/src/billing.js, 2026-12-26, 21:10 UTC 요금제 변경)
+
+Spencer(미국 거주, 개인·SSN) 결정: 웹 결제는 **Stripe만** 써요. 크레딧과 같은 Stripe 키·웹훅 주소를 함께 써요.
+
+- **무엇을 파나요** (행사만 이용권, 나머지는 월 구독): **베이직 월 구독** `basic_monthly`, **프로 월 구독** `pro_monthly` = Checkout `mode=subscription` (매달 자동 갱신), **행사 7일 이용권** `pass_event_7d`, 내 프레임 `custom_frame` = Checkout `mode=payment`. 가격은 `billing.js` PRODUCTS (= `js/config.js` PRICES, 테스트가 둘이 같은지 검사해요): 베이직 ₩9,900 / $9.99, 행사 ₩12,900 / $12.99, 프로 ₩15,000 / $14.99, 프레임 ₩4,900 / $4.99. **유로 €9.99 / €12.99 / €14.99 / €4.99는 임시**예요.
+- **통화**: 앱이 보여 준 통화(한국 KRW, 유럽 EUR, 그 밖 USD)를 보내고, 서버는 `krw`·`usd`·`eur`만 받아 자기 표의 금액으로 결제창을 만들어요. 유로 주문을 저장하려면 마이그레이션 `0006_web_orders_eur.sql`이 필요해요.
+- **예전 상품**(`pass_basic_7d` · `pass_pro_7d` · `plus_monthly`): 더 팔지 않고(결제창 요청은 400), 이미 산 것은 끝날 때까지 읽어요(`LEGACY`).
+- **Stripe 대시보드에 상품을 만들 필요 없어요**: 서버가 `price_data`(구독은 `recurring[interval]=month`)로 보내요. Customer Portal 설정도 서버가 처음 한 번 API로 만들어 D1(`billing_settings`)에 기억해요(해지는 기간 끝에, 결제 수단 변경, 영수증).
+- **언제 열리나요**: 서버가 결제를 직접 본 뒤에만 — 서명된 웹훅(`checkout.session.completed`) 또는 돌아온 뒤 `billing-confirm`의 서버 측 GET. 주문 id·uid·상품·금액·통화·모드·livemode가 모두 맞아야 해요. 구독은 이벤트 내용 대신 **항상 Stripe에서 다시 읽어** 저장해요(순서가 뒤바뀐 이벤트에도 안전).
+- **구독 상태**: `active`·`trialing`·`past_due`(Stripe가 카드 재시도 중)이고 현재 기간이 끝나지 않았으면 켜져요(`basic_monthly` → 베이직, `pro_monthly` → 프로). 포털에서 해지하면 기간 끝까지 켜져 있다가 `customer.subscription.deleted`로 꺼져요. 한 계정에 웹 구독은 하나: 다른 구독(베이직 → 프로 포함)은 409 `already_subscribed`이고, 포털에서 해지한 뒤 새로 시작해요(`price_data` 구독은 포털에서 요금제 바꾸기를 못 해요). 환불(`charge.refunded` 전액)·분쟁은 이용권·프레임을 끝내요. 구독 환불은 대시보드에서 환불 + 구독 취소로 해요.
+- **계정 삭제**: 돌고 있는 구독을 Stripe에서 먼저 취소해요(실패하면 로그만 남기니, 로그를 보면 대시보드에서 직접 취소). 결제 기록은 가명으로 5년 보관.
+- **앱(iOS·Android)**: 그대로 Apple/Google 인앱 결제(RevenueCat, 키는 아직 REPLACE_ME). 앱 안에 웹 결제 링크는 없어요. 스토어별 링크 규정 메모: `store/app-store.md` 6-2, `store/google-play.md` 5-2.
+- **방 만들기 강제**(`ENFORCE_ENTITLEMENTS = "true"`일 때): 같이 찍기 = 프로(또는 이전 플러스), 손님 갤러리 = 행사 또는 프로. 웹·앱 구매 모두 인정.
+
+Spencer가 손으로 할 일 (테스트 모드, 카드 필요 없음):
+```
+npx wrangler secret put STRIPE_SECRET_KEY        # sk_test_… (Stripe 대시보드 → 개발자 → API 키, 테스트 모드)
+npx wrangler secret put STRIPE_WEBHOOK_SECRET    # whsec_… (웹훅 엔드포인트 <워커주소>/hooks/stripe)
+npx wrangler d1 migrations apply moment-cut --remote   # 0005_web_billing.sql, 0006_web_orders_eur.sql (유로)
+npx wrangler deploy
+```
+웹훅 이벤트: `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.expired`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid`, `invoice.payment_failed`, `charge.refunded`, `charge.dispute.created` (크레딧용 `refund.created`도 그대로).
+
+API: `POST /v1/billing-checkout {productId, currency}` → `{orderId, url}` · `POST /v1/billing-confirm {orderId}` · `POST /v1/entitlements {}` → `{tiers{basic,event,pro,plus}, frames, subscription, portal}` · `POST /v1/billing-portal {}` → `{url}`. 테스트: `node --no-warnings test/billing.test.mjs`.

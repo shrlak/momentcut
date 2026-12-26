@@ -299,7 +299,7 @@
       if (code === 'not_found') return '방을 찾지 못했어요. 코드를 다시 확인해 주세요.';
       if (code === 'room_full') return '이미 다른 친구가 들어와 있는 방이에요.';
       if (code === 'rate_limited') return '시도가 너무 많아요. 잠시 뒤 다시 해 주세요.';
-      if (code === 'entitlement_required') return '이 기능은 프리미엄 이용권이 필요해요.';
+      if (code === 'entitlement_required') return '이 기능은 유료 요금제가 필요해요.';
       if (code === 'timeout' || code === 'network') return '서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.';
       return role === 'host' ? '방을 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.' : '연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.';
     }

@@ -5,7 +5,7 @@
 //                               { action:'renew'|'close', roomId }   → { roomId, expiresAt } | { ok }
 //   POST /v1/room-join          { code, kind }                       → { peerId, kind, expiresAt }
 //   POST /v1/auth-redeem        { ticket, verifier }                 → Google/Apple id token or a Kakao custom token
-//   POST /v1/delete-account     { confirm:'DELETE' }                 → { ok }
+//   POST /v1/delete-account     { confirm:'DELETE', clientDeletesAuth? } → { ok, authDeleted }
 //   POST /v1/revenuecat-webhook (RevenueCat, Authorization: <REVENUECAT_WEBHOOK_SECRET>)
 //   GET  /auth/start, GET|POST /auth/callback/<google|apple|kakao>   (OAuth broker, see oauth.js)
 //   POST /v1/message-create|message-photo|message-delete|message-list, GET /m/<id>[/info|/photo]  (see message.js)
@@ -17,6 +17,8 @@
 //        market-report|market-sales|market-admin, GET /market/<id>/thumb.jpg                (프레임 마켓, see market.js)
 //   POST /v1/relay-create|relay-cut|relay-view|relay-mine|relay-manage, GET /relay/<id>/<cut>.jpg  (릴레이 네컷, see relay.js)
 //   POST /v1/gift-create|gift-view|gift-mine|gift-delete, GET /gift/<id>.jpg                (선물 링크, see gift.js)
+//   POST /v1/billing-checkout|billing-confirm|billing-portal|entitlements    (웹 결제: 이용권·내 프레임·플러스 구독, Stripe,
+//                                                                            TEST MODE, see billing.js; webhook via /hooks/stripe)
 //   GET  /health
 // Every /v1 call except the webhook carries "Authorization: Bearer <Firebase ID token>" (anonymous sessions too).
 // turn-credentials and room-join also accept calls WITHOUT a token (event guests whose anonymous sign-up was refused
@@ -33,6 +35,7 @@ import * as wallet from './wallet.js';
 import * as market from './market.js';
 import * as relay from './relay.js';
 import * as gift from './gift.js';
+import * as billing from './billing.js';
 
 // Feature route modules. Each may export (all optional):
 //   routes   { '<name>': { fn(req, env, body, who), auth: 'required'|'optional', raw?: true } }  → POST /v1/<name>
@@ -44,7 +47,7 @@ import * as gift from './gift.js';
 // To add one: import it above and append it to EXTRA_MODULES (order = deleteUser order; account → wallet → market
 // keep their pseudonyms consistent, so keep them together and in this order).
 const CORE_MODULES = [messages, album, account, wallet, market];
-const EXTRA_MODULES = [relay, gift];
+const EXTRA_MODULES = [relay, gift, billing];
 const MODULES = [...CORE_MODULES, ...EXTRA_MODULES];
 
 // Fixed-window limits [max, window seconds].
@@ -117,7 +120,8 @@ async function roomCreate(req, env, body, who) {
   if (!(kind in MAX_GUESTS)) throw new HttpError(400, 'bad_request', 'kind');
   await limit(req, env, 'roomCreate', who);
   // One flag turns paid enforcement on (wrangler.toml [vars] ENFORCE_ENTITLEMENTS = "true").
-  if (envFlag(env.ENFORCE_ENTITLEMENTS) && !FREE_KINDS.has(kind) && !(await isEntitled(env, who.uid))) {
+  // duo needs 플러스 or 프로, gallery 행사 or 프로 — bought on the web (Stripe) or in the app (RevenueCat), see billing.js.
+  if (envFlag(env.ENFORCE_ENTITLEMENTS) && !FREE_KINDS.has(kind) && !(await billing.roomAllowed(env, who.uid, kind, isEntitled))) {
     throw new HttpError(402, 'entitlement_required', 'an active Moment Cut premium entitlement is required');
   }
   const t = now();
@@ -165,20 +169,26 @@ async function roomJoin(req, env, body, who) {
 /* ---------- account deletion (App Store 5.1.1(v)) ---------- */
 async function deleteAccount(req, env, body, who) {
   if (body.confirm !== 'DELETE') throw new HttpError(400, 'bad_request', 'confirm');
-  requireEnv(env, 'FIREBASE_SA_EMAIL', 'FIREBASE_SA_PRIVATE_KEY');
+  // Without the service-account key (org policy: no key may be created) the app deletes the Firebase user itself, with
+  // the user's own fresh ID token (js/auth.js), right after this call; it says so with clientDeletesAuth: true. Everything
+  // else (subscriptions at Stripe, profile, wallet, market, rooms, messages …) is removed here either way.
+  const saKey = isSet(env.FIREBASE_SA_EMAIL) && isSet(env.FIREBASE_SA_PRIVATE_KEY);
+  if (!saKey && body.clientDeletesAuth !== true) requireEnv(env, 'FIREBASE_SA_EMAIL', 'FIREBASE_SA_PRIVATE_KEY');
   await limit(req, env, 'deleteAccount', who);
   const uid = who.uid;
   // 1) Firebase Auth user (Identity Toolkit accounts:delete with the service account; needs firebaseauth.users.delete).
-  const token = await googleAccessToken(env);
-  const res = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:delete', {
-    method: 'POST',
-    headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ localId: uid, targetProjectId: env.FIREBASE_PROJECT_ID })
-  });
-  if (!res.ok) {
-    const j = await res.json().catch(() => ({}));
-    const msg = String((j.error && j.error.message) || '');
-    if (!/USER_NOT_FOUND/.test(msg)) { log('delete-account', 'firebase delete failed', { status: res.status, msg }); throw new HttpError(502, 'server', 'delete failed'); }
+  if (saKey) {
+    const token = await googleAccessToken(env);
+    const res = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:delete', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ localId: uid, targetProjectId: env.FIREBASE_PROJECT_ID })
+    });
+    if (!res.ok) {
+      const j = await res.json().catch(() => ({}));
+      const msg = String((j.error && j.error.message) || '');
+      if (!/USER_NOT_FOUND/.test(msg)) { log('delete-account', 'firebase delete failed', { status: res.status, msg }); throw new HttpError(502, 'server', 'delete failed'); }
+    }
   }
   // 2) Kakao: withdraw consent (optional, needs the app's Admin key).
   const kakao = await env.DB.prepare('SELECT kakao_id FROM kakao_users WHERE uid = ?').bind(uid).first();
@@ -207,8 +217,8 @@ async function deleteAccount(req, env, body, who) {
     env.DB.prepare('DELETE FROM rate_limits WHERE subject = ?').bind('u:' + uid),
     env.DB.prepare('INSERT INTO deleted_users (uid, deleted_at) VALUES (?, ?) ON CONFLICT (uid) DO UPDATE SET deleted_at = excluded.deleted_at').bind(uid, t)
   ]);
-  log('delete-account', 'deleted', { provider: who.provider });
-  return { ok: true };
+  log('delete-account', 'deleted', { provider: who.provider, authDeleted: saKey });
+  return { ok: true, authDeleted: saKey };
 }
 
 /* ---------- housekeeping (cron, daily) ---------- */

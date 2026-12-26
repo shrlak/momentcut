@@ -1,25 +1,32 @@
-// Moment Cut billing: 7-day passes (베이직 · 행사 · 프로), per-frame custom frames, watermark and locks, paywall.
+// Moment Cut billing: 베이직 월 구독 · 행사 7일 이용권 · 프로 월 구독, per-frame custom frames, watermark and locks, paywall.
+// Old products (7-day 베이직/프로 passes, the 플러스 monthly subscription) are no longer sold but still read.
 // Native app (Capacitor + RevenueCat): real App Store / Google Play purchases.
-// Web: CFG.PAYMENT_MODE 'test' = "테스트 결제" buttons that grant the pass / frame on this browser only and charge
-// nothing (there is no real web payment code); a hidden "테스트 코드" still unlocks everything for testing.
+// Web with the Worker configured (MC.backend.configured) and a signed-in account: Stripe Checkout (hosted page) through
+// the Worker (server/src/billing.js); purchases are kept per account on the server (/v1/entitlements, cached here).
+// The Worker refuses live Stripe keys while its PAYMENT_MODE is "test", so nothing is charged (Stripe test cards).
+// Web without the Worker (or before the Stripe key is set): CFG.PAYMENT_MODE 'test' = "테스트 결제" buttons that grant the
+// plan / frame on this browser only and charge nothing; a hidden "테스트 코드" still unlocks everything for testing.
+// Prices: one currency per visitor from where they are (window.MC_REGION in js/config.js: KRW / EUR / USD), no toggle.
 (() => {
   'use strict';
   const MC = window.MC;
   if (!MC) return;
   const CFG = window.MC_CONFIG || {};
-  const ENT = CFG.ENTITLEMENTS || { PRO: 'pro', EVENT: 'event', BASIC: 'basic' };
+  const ENT = CFG.ENTITLEMENTS || { PRO: 'pro', EVENT: 'event', BASIC: 'basic', PLUS: 'plus' };
   const PROD = CFG.PRODUCTS || {};
   const ID = {
-    basic: PROD.PASS_BASIC || 'pass_basic_7d', event: PROD.PASS_EVENT || 'pass_event_7d', pro: PROD.PASS_PRO || 'pass_pro_7d',
-    frame: PROD.CUSTOM_FRAME || 'custom_frame'
+    basic: PROD.BASIC_MONTHLY || 'basic_monthly', event: PROD.PASS_EVENT || 'pass_event_7d', pro: PROD.PRO_MONTHLY || 'pro_monthly',
+    frame: PROD.CUSTOM_FRAME || 'custom_frame', plus: PROD.PLUS_MONTHLY || (CFG.PLUS && CFG.PLUS.ID) || 'plus_monthly'   // plus: old, read only
   };
+  const SUB_DAYS = 30;                                 // web test mode: one month, nothing renews
   const DAY = 86400000;
   const PASS_DAYS = CFG.PASS_DAYS || CFG.EVENT_PASS_DAYS || 7;
   const LS_TEST = 'mc_test_unlock_until';
   const LS_CACHE = 'mc_billing_cache_v2';
-  const LS_TESTBUY = 'mc_testpay_v1';                  // web test mode: {passes:{productId: purchasedAt}, frames:n}
+  const LS_TESTBUY = 'mc_testpay_v1';                  // web test mode: {passes:{productId: purchasedAt}, subs:{productId: until}, frames:n, plus}
   const LS_PAID = 'momentcut:frames:paid:v1';          // ids of saved frames that used a purchased frame
-  const LS_CUR = 'momentcut:currency';                 // 'KRW' | 'USD' (pricing page toggle)
+  const LS_CUR_TEST = 'mc_test_currency';             // tests only (js/config.js MC_REGION); never shown in the UI
+  const LS_WEB = 'mc_web_ent_v1';                      // web + Worker: last /v1/entitlements answer {uid, tiers, frames, sub, checkedAt}
   const allFree = !!CFG.ALL_FREE;
   const testPay = () => String(CFG.PAYMENT_MODE || 'test') === 'test';
 
@@ -27,6 +34,7 @@
   const TIERS = ['free', 'basic', 'event', 'pro'];
   const rank = (t) => Math.max(0, TIERS.indexOf(t));
   const TIER_NAME = { free: '무료', basic: '베이직', event: '행사', pro: '프로' };
+  const PLAN_NAME = { free: '무료', basic: '베이직 월 구독', event: '행사 7일 이용권', pro: '프로 월 구독' };
   // One table: feature → the smallest pass that has it (MC_CONFIG.FEATURES; the copy below is the fallback).
   // MC.requirePro(feature) / MC.entitled(feature) read this.
   const FEATURES = CFG.FEATURES ? Object.fromEntries(Object.entries(CFG.FEATURES).map(([k, v]) => [k, { ...v }])) : {
@@ -37,19 +45,28 @@
     event: { tier: 'event', name: '행사 모드', desc: '무인 촬영, 자동 초기화, 키오스크 화면' },
     gallery: { tier: 'event', name: '손님 폰 갤러리', desc: '행사 사진을 손님이 QR로 바로 받아 가요' },
     duo: { tier: 'pro', name: '친구와 같이 찍기', desc: '서로 다른 폰 두 대로 한 프레임에 같이 찍어요' },
+    relay: { tier: 'pro', name: '릴레이 네컷', desc: '링크로 친구들이 한 컷씩 채워요' },
+    remote: { tier: 'pro', name: '폰을 리모컨으로', desc: '다른 폰으로 셔터를 눌러요' },
     album: { tier: 'pro', name: '우리 앨범·공유 앨범', desc: '사진을 모아 앨범으로 나눠요' }
   };
   const PRICES = CFG.PRICES || {};
   const DEVICES = CFG.DEVICES || { free: 1, basic: 1, event: 3, pro: 5 };
   const PLANS = [
-    { id: ID.basic, tier: 'basic', title: '베이직 이용권', sub: '워터마크 없이, 모든 프레임·스티커' },
-    { id: ID.event, tier: 'event', title: '행사 이용권', sub: '베이직 + 로고 프레임·행사 모드·손님 폰 갤러리', best: true },
-    { id: ID.pro, tier: 'pro', title: '프로 이용권', sub: '행사 + 친구와 같이 찍기·우리 앨범' }
-  ].map((p) => Object.assign(p, { devices: DEVICES[p.tier], note: `${PASS_DAYS}일 · 자동 갱신 없음` }));
+    { id: ID.basic, tier: 'basic', kind: 'sub', title: PLAN_NAME.basic, sub: '워터마크 없이, 모든 프레임·스티커', note: '매달 자동 갱신 · 언제든 해지' },
+    { id: ID.event, tier: 'event', kind: 'pass', title: PLAN_NAME.event, sub: '베이직 + 로고 프레임·행사 모드·손님 폰 갤러리', best: true, note: `${PASS_DAYS}일 · 자동 갱신 없음` },
+    { id: ID.pro, tier: 'pro', kind: 'sub', title: PLAN_NAME.pro, sub: '모든 기능 + 친구와 같이 찍기·릴레이·리모컨·우리 앨범', note: '매달 자동 갱신 · 언제든 해지' }
+  ].map((p) => Object.assign(p, { devices: DEVICES[p.tier] }));
   const FRAME = { id: ID.frame, title: '내 프레임 1개', sub: '직접 만든 프레임 하나를 저장해요', note: '한 번 결제 · 계속 써요' };
-  // product id → tier (current + legacy ids)
-  const PASS_TIER = Object.assign({ event_pass_7d: 'event' }, CFG.LEGACY_PASSES || {}, { [ID.basic]: 'basic', [ID.event]: 'event', [ID.pro]: 'pro' });
-  const ENT_TIER = { [ENT.PRO || 'pro']: 'pro', [ENT.EVENT || 'event']: 'event', [ENT.BASIC || 'basic']: 'basic' };
+  // The old Moment Cut 플러스 (plus_monthly, no longer sold): what a running one still opens (MC_CONFIG.PLUS.FEATURES).
+  const PLUS_FEATS = new Set((CFG.PLUS && CFG.PLUS.FEATURES) || ['nomark', 'frames', 'stickers', 'duo', 'relay', 'remote']);
+  const PLUS = { id: ID.plus, title: 'Moment Cut 플러스 (이전 구독)', legacy: true };
+  // product id → tier. Passes (one payment, PASS_DAYS long): the 행사 이용권 + old 7-day passes.
+  const PASS_TIER = Object.assign({ event_pass_7d: 'event', pass_basic_7d: 'basic', pass_pro_7d: 'pro' }, CFG.LEGACY_PASSES || {}, { [ID.event]: 'event' });
+  // Monthly subscriptions (+ old ones): basic_monthly → basic, pro_monthly → pro, plus_monthly → plus.
+  const SUB_TIER = Object.assign({ plus_monthly: 'plus', pro_yearly: 'pro' }, CFG.LEGACY_SUBS || {}, CFG.SUBSCRIPTIONS || {}, { [ID.basic]: 'basic', [ID.pro]: 'pro' });
+  const tierOfProduct = (id) => PASS_TIER[id] || SUB_TIER[id] || null;
+  const isSubId = (id) => !!SUB_TIER[id];
+  const ENT_TIER = { [ENT.PRO || 'pro']: 'pro', [ENT.EVENT || 'event']: 'event', [ENT.BASIC || 'basic']: 'basic', [ENT.PLUS || 'plus']: 'plus' };
 
   /* ---------- small helpers ---------- */
   const now = () => Date.now();
@@ -60,24 +77,22 @@
   const toast = (t) => { try { MC.toast(t); } catch (e) { /* not ready */ } };
 
   /* ---------- currency + prices ---------- */
-  // KRW for a Korean browser (or the Korean UI), USD otherwise; the 요금제 page toggle overrides it.
+  // One currency per visitor, from where they are (js/config.js MC_REGION): Korea → KRW, Europe → EUR, others → USD.
   function currency() {
-    const o = lsGet(LS_CUR);
-    if (o === 'KRW' || o === 'USD') return o;
-    const ui = String(lsGet('momentcut:lang') || '');
-    if (/^en/i.test(ui)) return 'USD';
-    if (/^ko/i.test(ui)) return 'KRW';
-    const nav = (typeof navigator !== 'undefined' && (navigator.language || (navigator.languages && navigator.languages[0]))) || '';
-    if (!nav) return 'KRW';                       // the UI is Korean
-    return /^ko/i.test(nav) ? 'KRW' : 'USD';
+    try { if (window.MC_REGION && typeof window.MC_REGION.currency === 'function') return window.MC_REGION.currency(); } catch (e) { /* ignore */ }
+    let tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { /* ignore */ }
+    return tz === 'Asia/Seoul' ? 'KRW' : /^Europe\//.test(tz) ? 'EUR' : 'USD';
   }
-  function setCurrency(c) { lsSet(LS_CUR, c === 'KRW' || c === 'USD' ? c : null); }
+  // tests only: force a currency (null = from where the visitor is). Nothing in the UI calls this.
+  function setCurrency(c) { lsSet(LS_CUR_TEST, c === 'KRW' || c === 'USD' || c === 'EUR' ? c : null); }
+  const won = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
   function fmtPrice(productId, cur) {
     cur = cur || currency();
     const p = PRICES[productId];
     if (!p) return '';
-    if (cur === 'USD') return '$' + (p.USD / 100).toFixed(2);
-    return '₩' + String(Math.round(p.KRW)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    if (cur === 'EUR' && p.EUR != null) return '€' + (p.EUR / 100).toFixed(2);
+    if (cur === 'USD' || cur === 'EUR') return '$' + (p.USD / 100).toFixed(2);
+    return '₩' + won(p.KRW);
   }
 
   /* ---------- platform ---------- */
@@ -101,11 +116,20 @@
   let offeringsCache = null;
   let rcReady = false;   // RevenueCat configured on this device
 
-  const emptyTiers = () => ({ basic: 0, event: 0, pro: 0 });
+  const emptyTiers = () => ({ basic: 0, event: 0, pro: 0, plus: 0 });
   function testUntil() { const v = Number(lsGet(LS_TEST) || 0); return v > now() ? v : 0; }
   function testBuys() {
     const b = lsJSON(LS_TESTBUY, {});
-    return { passes: (b && typeof b.passes === 'object' && b.passes) || {}, frames: Math.max(0, Math.floor(Number(b && b.frames) || 0)) };
+    const obj = (x) => (x && typeof x === 'object' ? x : {});
+    return { passes: obj(b && b.passes), subs: obj(b && b.subs), frames: Math.max(0, Math.floor(Number(b && b.frames) || 0)), plus: Number(b && b.plus) || 0 };
+  }
+  function tiersFromSubs(map) {    // {productId: untilMs}
+    const t = emptyTiers();
+    for (const [id, until] of Object.entries(map || {})) {
+      const tier = SUB_TIER[baseProductId(id)];
+      if (tier && Number(until) > now()) t[tier] = Math.max(t[tier], Number(until));
+    }
+    return t;
   }
 
   function tiersFromPasses(map) {   // {productId: purchasedAtMs}
@@ -120,7 +144,7 @@
 
   function computeFromCustomerInfo(info) {
     const tiers = emptyTiers();
-    // Subscriptions (legacy pro_monthly / pro_yearly) carry an expiry and are trusted as they are. An entitlement without
+    // Subscriptions (basic_monthly / pro_monthly, the old plus_monthly) carry an expiry and are trusted as they are. An entitlement without
     // one comes from a non-renewing pass, which RevenueCat never ends by itself: passes are worked out from the purchase
     // date below, so attaching a pass to an entitlement in the dashboard can never make it last forever.
     const active = (info && info.entitlements && info.entitlements.active) || {};
@@ -151,13 +175,58 @@
     return { tiers: Object.assign(emptyTiers(), s.tiers), frames: Math.max(0, Number(s.frames) || 0), source: 'cache', checkedAt: s.checkedAt || 0 };
   }
 
+  /* ---------- web purchases kept on the server (Stripe, server/src/billing.js) ---------- */
+  const B = () => (MC.backend && MC.backend.configured ? MC.backend : null);
+  const serverMode = () => !isNative() && !!B();
+  const signedIn = () => { try { return !!(MC.auth && typeof MC.auth.signedIn === 'function' && MC.auth.signedIn()); } catch (e) { return false; } };
+  const uidNow = () => { try { const u = B() && B().user(); return u && !u.is_anonymous ? u.id : null; } catch (e) { return null; } };
+  function serverCache() {
+    const c = lsJSON(LS_WEB, null);
+    const uid = uidNow();
+    if (!c || !c.tiers || !uid || c.uid !== uid) return null;
+    return c;
+  }
+  let lastFetch = 0, fetching = null;
+  async function fetchServer(force) {
+    if (!serverMode() || !signedIn() || !uidNow()) return null;
+    if (!force && fetching) return fetching;
+    if (!force && now() - lastFetch < 30000) return serverCache();
+    lastFetch = now();
+    fetching = (async () => {
+      try {
+        const r = await B().invoke('entitlements', {});
+        if (!r || !r.tiers || r.signedIn === false) return null;
+        const c = { uid: uidNow(), tiers: Object.assign(emptyTiers(), r.tiers), frames: Math.max(0, Number(r.frames) || 0), sub: r.subscription || null, portal: !!r.portal, checkedAt: now() };
+        lsSet(LS_WEB, JSON.stringify(c));
+        state = webState();
+        changed();
+        return c;
+      } catch (e) { console.warn('[billing] entitlements', e && e.code); return null; }
+      finally { fetching = null; }
+    })();
+    return fetching;
+  }
+
   function webState() {
     const t = testUntil();
     const b = testBuys();
     const tiers = tiersFromPasses(b.passes);
+    const subT = tiersFromSubs(b.subs);
+    for (const k of Object.keys(tiers)) tiers[k] = Math.max(tiers[k], subT[k]);
+    tiers.plus = Math.max(tiers.plus, b.plus > now() ? b.plus : 0);
     if (t) tiers.pro = Math.max(tiers.pro, t);           // 테스트 코드 = everything
+    const srv = serverCache();
+    if (srv) for (const k of Object.keys(tiers)) tiers[k] = Math.max(tiers[k], Number(srv.tiers[k]) || 0);
     const any = Object.values(tiers).some((v) => v > now());
-    return { tiers, frames: b.frames, source: t ? 'test' : any || b.frames ? 'testpay' : 'none', checkedAt: now(), code: !!t };
+    const frames = b.frames + (srv ? srv.frames : 0);
+    const source = t ? 'test' : srv && (Object.values(srv.tiers).some((v) => v > now()) || srv.frames || srv.sub) ? 'server' : any || b.frames ? 'testpay' : 'none';
+    // the running monthly subscription (server first, else a local test one)
+    let sub = srv && srv.sub ? srv.sub : null;
+    if (!sub) {
+      const mine = Object.entries(b.subs).filter(([id, u]) => SUB_TIER[id] && Number(u) > now()).sort((x, y) => rank(SUB_TIER[y[0]]) - rank(SUB_TIER[x[0]]))[0];
+      if (mine) sub = { productId: mine[0], active: true, until: Number(mine[1]), renews: false, test: true };
+    }
+    return { tiers, frames, source, checkedAt: now(), code: !!t, sub, portal: !!(srv && srv.portal) };
   }
 
   // highest tier that is still running, and its end
@@ -170,15 +239,19 @@
   // synchronous view (web recomputes from localStorage every time; native uses the last store / cache answer)
   function live() { if (!isNative()) state = webState(); else if (!state) state = loadCache(); return state; }
   const tierNow = () => tierOf(live()).tier;
+  const plusUntil = (s) => { if (allFree) return 0; const v = s && s.tiers ? Number(s.tiers.plus) || 0 : 0; return v > now() ? v : 0; };
+  const plusOn = () => plusUntil(live()) > 0;
   const needTier = (feature) => (FEATURES[feature] ? FEATURES[feature].tier : 'basic');
+  const inPlus = (feature) => PLUS_FEATS.has(feature);
   function hasSync(feature) {
     if (allFree) return true;
     if (feature && !FEATURES[feature]) console.warn('[billing] unknown feature', feature);
-    return rank(tierNow()) >= rank(needTier(feature));
+    if (rank(tierNow()) >= rank(needTier(feature))) return true;
+    return !!feature && inPlus(feature) && plusOn();
   }
 
   async function init() {
-    if (!isNative()) { state = webState(); return state; }
+    if (!isNative()) { state = webState(); fetchServer(true); return state; }
     Purchases = plugin('Purchases');
     const key = platform() === 'ios' ? CFG.REVENUECAT_IOS_KEY : CFG.REVENUECAT_ANDROID_KEY;
     if (!Purchases || !key || key === 'REPLACE_ME') {
@@ -208,7 +281,7 @@
   const listeners = new Set();
   let lastKey = null;
   function changed() {
-    const k = tierNow() + ':' + framesBought();
+    const k = tierNow() + ':' + (plusOn() ? 'plus' : '') + ':' + framesBought();
     if (k === lastKey) return;
     const first = lastKey === null;
     lastKey = k;
@@ -231,7 +304,7 @@
     return initPromise;
   }
 
-  const isActive = (s) => tierOf(s).tier !== 'free';
+  const isActive = (s) => tierOf(s).tier !== 'free' || plusUntil(s) > 0;
 
   async function currentState() {
     await ensure();
@@ -379,7 +452,7 @@
   async function storeProduct(productId) {
     if (typeof Purchases.getProducts !== 'function') return null;
     try {
-      const r = await Purchases.getProducts({ productIdentifiers: [productId], type: 'NON_SUBSCRIPTION' });
+      const r = await Purchases.getProducts({ productIdentifiers: [productId], type: isSubId(productId) ? 'SUBSCRIPTION' : 'NON_SUBSCRIPTION' });
       const list = (r && (r.products || r)) || [];
       return (Array.isArray(list) ? list : []).find((p) => baseProductId(p.identifier) === productId) || null;
     } catch (e) { return null; }
@@ -405,7 +478,8 @@
     }
     applyInfo(r && r.customerInfo);
     if (productId === ID.frame) return framesBought() > before;
-    return rank(tierNow()) >= rank(PASS_TIER[productId] || 'basic');
+    if (productId === ID.plus) return plusOn();
+    return rank(tierNow()) >= rank(tierOfProduct(productId) || 'basic');
   }
 
   // web test mode: grant on this browser, charge nothing
@@ -413,14 +487,15 @@
     if (isNative() || !testPay()) return false;
     const b = testBuys();
     if (productId === ID.frame) b.frames += 1;
-    else if (PASS_TIER[productId]) b.passes[productId] = now();
-    else return false;
+    else if (productId === ID.event) b.passes[productId] = now();
+    else if (productId === ID.basic || productId === ID.pro) b.subs[productId] = now() + SUB_DAYS * DAY;   // local test: one month, nothing renews
+    else return false;                                                  // old products are never sold again
     lsSet(LS_TESTBUY, JSON.stringify(b));
     state = webState();
     changed();
     return true;
   }
-  function resetTest() { if (isNative()) return; lsSet(LS_TESTBUY, null); lsSet(LS_TEST, null); state = webState(); changed(); }
+  function resetTest() { if (isNative()) return; lsSet(LS_TESTBUY, null); lsSet(LS_TEST, null); lsSet(LS_WEB, null); state = webState(); changed(); }
 
   async function restore() {
     const r = await Purchases.restorePurchases();
@@ -438,7 +513,17 @@
     a.href = url; a.target = '_blank'; a.rel = 'noopener';
     document.body.appendChild(a); a.click(); a.remove();
   }
+  async function webPortal() {
+    const r = await B().invoke('billing-portal', {});
+    if (!r || typeof r.url !== 'string' || !/^https:\/\/billing\.stripe\.com\//.test(r.url)) throw Object.assign(new Error('bad url'), { code: 'payment_provider' });
+    location.assign(r.url);
+    return true;
+  }
   function manageSubscriptions() {
+    if (!isNative()) {
+      if (serverMode() && signedIn()) return webPortal().catch((e) => { console.warn('[billing] portal', e && e.code); toast('구독 관리를 열지 못했어요. 잠시 뒤 다시 시도해 주세요.'); return false; });
+      return Promise.resolve(false);
+    }
     const url = (state && state.managementURL) ||
       (platform() === 'android'
         ? CFG.MANAGE_SUBSCRIPTIONS_ANDROID + '?package=' + encodeURIComponent(CFG.ANDROID_PACKAGE || '')
@@ -447,10 +532,50 @@
   }
   const pageURL = (name) => { let b = ''; try { b = MC.appBase(); } catch (e) { b = MC.PUBLIC_URL || ''; } b = b.replace(/[^/]*$/, ''); return b + name; };
 
-  // one entry point for every buy button (paywall, 요금제 page). Resolves true when the pass / frame is there.
+  // Web + Worker: open Stripe Checkout. Resolves 'redirect' (the page is leaving), or 'fallback' when the Worker has no
+  // Stripe key yet (then the old local test purchase runs). Throws {code:'login_required'|'already_subscribed'|…}.
+  let redirecting = false;
+  async function webCheckout(productId) {
+    if (!signedIn()) {
+      try { if (MC.auth && MC.auth.open) MC.auth.open(); } catch (e) { /* ignore */ }
+      throw Object.assign(new Error('login'), { code: 'login_required' });
+    }
+    let r;
+    try { r = await B().invoke('billing-checkout', { productId, currency: currency().toLowerCase() }); }
+    catch (e) {
+      // test mode only: a Worker without the Stripe key, or one not yet redeployed with these products / EUR (400), keeps the
+      // local test purchase working
+      if (e && testPay() && (e.code === 'not_configured' || (e.code === 'bad_request' && e.status === 400))) return 'fallback';
+      throw e;
+    }
+    // Only the hosted Stripe Checkout page; the server checked the address too.
+    if (!r || typeof r.url !== 'string' || !/^https:\/\/checkout\.stripe\.com\//.test(r.url)) throw Object.assign(new Error('bad url'), { code: 'payment_provider' });
+    try { sessionStorage.setItem('momentcut:billing:order', r.orderId || ''); } catch (e) { /* ignore */ }
+    redirecting = true;
+    location.assign(r.url);
+    return 'redirect';
+  }
+  async function webBuy(productId) {
+    if (serverMode()) {
+      const r = await webCheckout(productId);
+      if (r === 'redirect') return false;
+    }
+    return testPurchase(productId);
+  }
+  const webErr = (e) => {
+    const c = e && e.code;
+    if (c === 'login_required') return '먼저 로그인해 주세요. 구독과 이용권은 계정에 저장돼요.';
+    if (c === 'already_subscribed') return '이미 구독 중이에요. 다른 구독으로 바꾸려면 구독 관리에서 지금 구독을 해지한 뒤 새로 시작해 주세요. 해지해도 결제한 달 끝까지 쓸 수 있어요.';
+    if (c === 'rate_limited') return '시도가 너무 많아요. 잠시 뒤 다시 해 주세요.';
+    if (c === 'network' || c === 'timeout') return '서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.';
+    return '결제 창을 열지 못했어요. 잠시 뒤 다시 시도해 주세요.';
+  };
+
+  // one entry point for every buy button (paywall, 요금제 page). Resolves true when the pass / frame is there
+  // (false while the page goes to Stripe Checkout).
   async function buy(productId) {
     await ensure();
-    if (!isNative()) return testPurchase(productId);
+    if (!isNative()) return webBuy(productId);
     if (!Purchases || !rcReady) return false;
     return purchase(productId);
   }
@@ -527,8 +652,8 @@
     el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'mcpwTitle');
     el.innerHTML = `<div class="mcpw-card">
       <button class="mcpw-x" data-a="close" aria-label="닫기">×</button>
-      <h2 id="mcpwTitle">Moment Cut 이용권</h2>
-      <p class="mcpw-lead" id="mcpwLead">행사와 특별한 날을 위한 기능을 열어요</p>
+      <h2 id="mcpwTitle">Moment Cut 요금제</h2>
+      <p class="mcpw-lead" id="mcpwLead">워터마크 없이, 더 많은 기능을 열어요</p>
       <div id="mcpwStatus"></div>
       <div id="mcpwTest"></div>
       <ul class="mcpw-feats" id="mcpwFeats"></ul>
@@ -548,18 +673,37 @@
   const setMsg = (t) => { $in('mcpwMsg').textContent = t || ''; };
   const frameMode = () => highlighted === 'frame';
 
+  function plusText() {
+    const s = live();
+    const p = plusUntil(s);
+    if (!p) return '';
+    return `이전 플러스 구독 · ${fmtDate(p)}까지`;
+  }
+  // "베이직 월 구독 이용 중 · 1월 26일에 갱신" / "행사 7일 이용권 이용 중 · 1월 2일까지"
   function statusText() {
     const s = live();
     const { tier, until } = tierOf(s);
-    if (tier === 'free' || allFree) return '';
-    const name = s && s.code ? '테스트 코드' : TIER_NAME[tier] + ' 이용권';
-    return `${name} 이용 중${until ? ` · ${fmtDate(until)}까지` : ''}`;
+    if (allFree) return '';
+    const parts = [];
+    if (tier !== 'free') {
+      const sub = s && s.sub && s.sub.active && SUB_TIER[s.sub.productId] === tier ? s.sub : null;
+      const end = sub && sub.until ? sub.until : until;
+      const when = end ? ` · ${fmtDate(end)}${sub && sub.renews ? '에 갱신' : '까지'}` : '';
+      parts.push(`${s && s.code ? '테스트 코드' : PLAN_NAME[tier]} 이용 중${when}`);
+    }
+    const p = plusText();
+    if (p && tier !== 'pro') parts.push(p);
+    return parts.join(' · ');
   }
+  // 웹: a running subscription can be managed (Stripe Customer Portal); app: the store's subscription page.
+  const hasManage = () => (isNative() ? !!(state && state.managementURL) : serverMode() && !!(live() && (live().sub || live().portal)));
+  // the web keeps one subscription per account (the server refuses a second one)
+  const webSubOn = () => { const s = live(); return !isNative() && !!(s && s.sub && s.sub.active && !s.sub.test); };
 
   function renderStatic() {
     const native = isNative();
     const need = frameMode() || !FEATURES[highlighted] ? null : needTier(highlighted);
-    $in('mcpwTitle').textContent = frameMode() ? '내 프레임 만들기' : 'Moment Cut 이용권';
+    $in('mcpwTitle').textContent = frameMode() ? '내 프레임 만들기' : 'Moment Cut 요금제';
     $in('mcpwFeats').innerHTML = frameMode() ? '' : Object.entries(FEATURES).map(([id, f]) =>
       `<li class="${id === highlighted ? 'on' : ''}">${esc(f.name)}<em>${esc(TIER_NAME[f.tier])}부터</em><small>${esc(f.desc)}</small></li>`).join('');
     const left = framesLeft();
@@ -567,15 +711,18 @@
     $in('mcpwStatus').innerHTML = status ? `<div class="mcpw-status">${esc(status)}</div>` : '';
     $in('mcpwTest').innerHTML = !native && testPay() ? '<p class="mcpw-testnote">테스트 결제 모드예요 · 실제로 청구되지 않아요</p>' : '';
     const store = platform() === 'android' ? 'Google 계정' : 'Apple ID';
-    const charge = native ? `결제는 구매 확인 시 ${store}로 청구돼요. ` : '';
+    const charge = native ? `결제는 구매 확인 시 ${store}로 청구돼요. ` : serverMode() ? '결제는 Stripe 결제 창에서 해요. ' : '';
+    const subLegal = `베이직·프로 월 구독은 해지할 때까지 매달 자동으로 갱신되고 결제돼요. 구독 관리에서 언제든 해지할 수 있고, 해지해도 결제한 달 끝까지 쓸 수 있어요.${native ? ` 해지는 다음 갱신 24시간 전까지 ${store} 구독 설정에서 해요.` : ''}`;
     $in('mcpwLegal').textContent = frameMode()
       ? charge + '한 번 결제하면 프레임 하나를 계속 쓰고 고칠 수 있어요. 지우면 그 자리에 새 프레임을 저장할 수 있어요.'
-      : charge + `이용권은 구매한 때부터 ${PASS_DAYS}일 동안 쓸 수 있고 자동으로 갱신되지 않아요. 사용하지 않았다면 7일 안에 전액 환불돼요.`;
+      : charge + subLegal + ` 행사 이용권은 한 번 결제하고 구매한 때부터 ${PASS_DAYS}일 동안 쓸 수 있어요(자동 갱신 없음). 사용하지 않았다면 결제 후 7일 안에 전액 환불돼요.`;
     $in('mcpwLinks').innerHTML = '<button data-a="pricing" class="mcpw-more">요금제 자세히 보기</button>' +
       (native ? '<button data-a="restore">구매 복원</button>' : '') +
-      (native && state && state.managementURL ? '<button data-a="manage">구독 관리</button>' : '') +
+      (hasManage() ? '<button data-a="manage">구독 관리</button>' : '') +
       '<button data-a="terms">이용약관</button><button data-a="privacy">개인정보처리방침</button>';
-    $in('mcpwWeb').innerHTML = native ? '' : `<div class="mcpw-web">${testPay() ? '실제 결제는 앱스토어·구글 플레이 앱에서 할 수 있어요.' : '결제는 앱스토어·구글 플레이 앱에서 구매할 수 있어요.'}
+    $in('mcpwWeb').innerHTML = native ? '' : serverMode() ? `<div class="mcpw-web">${signedIn() ? '구독과 이용권은 로그인한 계정에 저장돼요.' : '구독하거나 구매하려면 먼저 로그인해 주세요. 구독과 이용권은 계정에 저장돼요.'}
+      <div class="mcpw-test"><input id="mcpwCode" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="테스트 코드" aria-label="테스트 코드"><button data-a="code">확인</button></div></div>`
+      : `<div class="mcpw-web">${testPay() ? '실제 결제는 앱스토어·구글 플레이 앱에서 할 수 있어요.' : '결제는 앱스토어·구글 플레이 앱에서 구매할 수 있어요.'}
       <div class="mcpw-test"><input id="mcpwCode" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="테스트 코드" aria-label="테스트 코드"><button data-a="code">확인</button></div></div>`;
     const ci = $in('mcpwCode');
     if (ci) ci.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); redeemFromInput(); } });
@@ -584,27 +731,38 @@
 
   function planRow(p, price, enabled, need) {
     const short = !!(need && p.tier && rank(p.tier) < rank(need));
-    const own = !!(p.tier && !frameMode() && rank(tierNow()) >= rank(p.tier));
-    const note = short ? `‘${FEATURES[highlighted].name}’ 없음` : own ? '이용 중' : p.note + (p.devices ? ` · 기기 ${p.devices}대` : '');
-    return `<button class="mcpw-plan${need && p.tier === need ? ' need' : ''}" data-a="buy" data-id="${esc(p.id)}" ${enabled && !short && !own ? '' : 'disabled'}>
+    const cur = tierNow();
+    const own = !!(p.tier && !frameMode() && rank(cur) >= rank(p.tier));
+    // the web keeps one subscription per account: a second one waits until the first is cancelled (구독 관리)
+    const otherSub = !own && p.kind === 'sub' && webSubOn();
+    const note = short ? `‘${FEATURES[highlighted].name}’ 없음` : own ? (cur === p.tier ? '이용 중' : '포함돼 있어요')
+      : otherSub ? '지금 구독을 해지한 뒤 바꿀 수 있어요' : p.note + (p.devices ? ` · 기기 ${p.devices}대` : '');
+    return `<button class="mcpw-plan${need && p.tier === need ? ' need' : ''}" data-a="buy" data-id="${esc(p.id)}" ${enabled && !short && !own && !otherSub ? '' : 'disabled'}>
       <span><b>${esc(p.title)}${p.best ? '<span class="mcpw-best">추천</span>' : ''}</b><small>${esc(p.sub)}</small></span>
       <span class="p">${esc(price || '')}<small>${esc(note)}</small></span></button>`;
   }
   const listFor = () => (frameMode() ? [FRAME] : PLANS);
+  // "행사 7일 이용권 또는 프로 월 구독": every plan that has a feature of this tier
+  function plansFor(tier) {
+    const names = PLANS.filter((p) => rank(p.tier) >= rank(tier)).map((p) => p.title);
+    return names.length > 1 ? names.slice(0, -1).join(', ') + ' 또는 ' + names[names.length - 1] : names[0] || PLAN_NAME.pro;
+  }
+  const perMonth = (p, x) => (x && p.kind === 'sub' ? '월 ' + x : x);
 
   async function renderPlans(need) {
     const box = $in('mcpwPlans');
     const list = listFor();
     if (!isNative()) {
-      const t = testPay();
-      box.innerHTML = list.map((p) => planRow(p, fmtPrice(p.id) + (t ? ' · 테스트' : ''), t, need)).join('');
+      const t = testPay() || serverMode();
+      const tag = testPay() ? ' · 테스트' : '';
+      box.innerHTML = list.map((p) => planRow(p, perMonth(p, fmtPrice(p.id)) + tag, t, need)).join('');
       return;
     }
     if (!Purchases || !rcReady) { box.innerHTML = list.map((p) => planRow(p, '준비 중', false, need)).join(''); setMsg('결제는 준비 중이에요.'); return; }
     box.innerHTML = list.map((p) => planRow(p, '…', false, need)).join('');
     try {
       const prices = await Promise.all(list.map((p) => priceString(p.id).catch(() => null)));
-      box.innerHTML = list.map((p, i) => planRow(p, prices[i] || '준비 중', !!prices[i], need)).join('');
+      box.innerHTML = list.map((p, i) => planRow(p, prices[i] ? perMonth(p, prices[i]) : '준비 중', !!prices[i], need)).join('');
       if (!prices.some(Boolean)) setMsg('상품 정보를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.');
     } catch (e) {
       console.warn('[billing] offerings', e);
@@ -638,10 +796,21 @@
     if (a === 'code') return redeemFromInput();
     if (a === 'pricing') { close(); if (MC.pricing && MC.pricing.open) MC.pricing.open(); else openExternal(pageURL('pricing.html')); return; }
     if (a === 'buy' && !isNative()) {
-      if (testPurchase(b.dataset.id)) {
+      const pid = b.dataset.id;
+      let mode = 'local';
+      if (serverMode()) {
+        busy = true;
+        setMsg('결제 창을 여는 중이에요…');
+        try { mode = await webCheckout(pid); }
+        catch (err) { console.warn('[billing] checkout', err && err.code); setMsg(webErr(err)); mode = 'error'; }
+        finally { busy = false; }
+        if (mode === 'redirect') { setMsg('Stripe 결제 창으로 이동하고 있어요…'); return; }
+        if (mode === 'error') return;
+      }
+      if (testPurchase(pid)) {
         setMsg('테스트 결제가 끝났어요. 실제로 청구되지 않았어요.');
         renderPlans(renderStatic());
-        toast(b.dataset.id === ID.frame ? '프레임 1개를 저장할 수 있어요 (테스트)' : '이용권이 열렸어요 (테스트) ✨');
+        toast(pid === ID.frame ? '프레임 1개를 저장할 수 있어요 (테스트)' : isSubId(pid) ? '구독이 시작됐어요 (테스트) ✨' : '이용권이 열렸어요 (테스트) ✨');
         if (doneFor()) finish(true);
       }
       return;
@@ -654,7 +823,7 @@
         setMsg('결제 창을 여는 중이에요…');
         const ok = await purchase(b.dataset.id);
         setMsg(ok ? '구매가 완료됐어요. 고마워요!' : '구매를 확인하는 중이에요. 잠시 뒤 다시 열어 주세요.');
-        if (ok) { toast(b.dataset.id === ID.frame ? '프레임 1개를 저장할 수 있어요' : '이용권이 열렸어요 ✨'); if (doneFor()) finish(true); }
+        if (ok) { toast(b.dataset.id === ID.frame ? '프레임 1개를 저장할 수 있어요' : isSubId(b.dataset.id) ? '구독이 시작됐어요 ✨' : '이용권이 열렸어요 ✨'); if (doneFor()) finish(true); }
       } else if (a === 'restore') {
         setMsg('구매 내역을 확인하는 중이에요…');
         const ok = await restore();
@@ -680,7 +849,7 @@
     highlighted = feature || null;
     const f = feature && FEATURES[feature];
     $in('mcpwLead').textContent = feature === 'frame' ? framesNote() + '이에요'
-      : f ? `‘${f.name}’은(는) ${TIER_NAME[f.tier]} 이용권부터 쓸 수 있어요` : '행사와 특별한 날을 위한 기능을 열어요';
+      : f ? `‘${f.name}’은(는) ${plansFor(f.tier)}으로 쓸 수 있어요` : '워터마크 없이, 더 많은 기능을 열어요';
     setMsg('');
     if (resolver) { const r = resolver; resolver = null; r(false); }
     lastFocus = document.activeElement;
@@ -708,7 +877,8 @@
     if (!slot || allFree) return;
     let chip = slot.querySelector('.mc-pro-chip');
     const { tier } = tierOf(live());
-    if (tier === 'free') { if (chip) chip.remove(); return; }
+    const plus = plusOn();
+    if (tier === 'free' && !plus) { if (chip) chip.remove(); return; }
     if (!chip) {
       chip = document.createElement('button');
       chip.className = 'mc-pro-chip';
@@ -716,8 +886,8 @@
       chip.onclick = () => { if (MC.pricing && MC.pricing.open) MC.pricing.open(); else openPaywall(null); };
       slot.appendChild(chip);
     }
-    chip.textContent = tier === 'pro' ? 'PRO' : tier === 'event' ? '행사' : '베이직';
-    chip.title = statusText() || TIER_NAME[tier] + ' 이용 중';
+    chip.textContent = tier === 'pro' ? 'PRO' : tier === 'event' ? '행사' : tier === 'basic' ? '베이직' : 'PLUS';
+    chip.title = statusText() || (tier === 'free' ? '이전 플러스 구독 중' : PLAN_NAME[tier] + ' 이용 중');
     chip.setAttribute('aria-label', chip.title);
   }
 
@@ -741,7 +911,7 @@
     unmarkBtn.className = 'secondary mc-unmark';
     unmarkBtn.id = 'mcUnmarkBtn';
     unmarkBtn.textContent = '워터마크 없애기';
-    unmarkBtn.title = '이용권이 있으면 사진과 영상에 Moment Cut 표시가 없어요';
+    unmarkBtn.title = '베이직 이상이면 사진과 영상에 Moment Cut 표시가 없어요';
     unmarkBtn.onclick = () => { requirePro('nomark'); };
     slot.appendChild(unmarkBtn);
     syncUnmark();
@@ -752,16 +922,23 @@
   MC.requirePro = allFree ? async () => true : requirePro;
   if (allFree) { const st = document.createElement('style'); st.textContent = '.duo-pro,.st-pro,.mc-pro-chip,.mc-lock{display:none!important}'; document.head.appendChild(st); }
   MC.billing = {
-    FEATURES, PLANS, FRAME, TIERS, TIER_NAME, PRODUCT_IDS: ID, PASS_DAYS, DEVICES,
+    FEATURES, PLANS, FRAME, PLUS, PLUS_FEATURES: [...PLUS_FEATS], TIERS, TIER_NAME, PLAN_NAME, PRODUCT_IDS: ID, PASS_DAYS, DEVICES,
+    SUB_TIER, PASS_TIER, isSubscription: isSubId, plansFor,
     open: openPaywall, close,
     buy,
     restore: () => (isNative() && Purchases ? restore() : Promise.resolve(false)),
     manage: manageSubscriptions,
-    state: () => { const s = live(); if (!s) return null; const t = tierOf(s); return { ...s, tier: t.tier, until: t.until, active: t.tier !== 'free' }; },
+    state: () => {
+      const s = live(); if (!s) return null; const t = tierOf(s); const p = plusUntil(s);
+      return { ...s, tier: t.tier, until: t.until, plus: p > 0, plusUntil: p, active: t.tier !== 'free' || p > 0 };
+    },
+    plus: { id: ID.plus, active: () => plusOn(), until: () => plusUntil(live()), subscription: () => { const s = live(); return (s && s.sub) || null; }, has: inPlus },
+    server: { on: serverMode, refresh: () => fetchServer(true) },
+    manageAvailable: hasManage, errText: webErr, redirecting: () => redirecting,
     tier: () => tierNow(),
     has: (feature) => hasSync(feature),
     needTier,
-    refresh: async () => { initPromise = null; offeringsCache = null; await ensure(); return isActive(state); },
+    refresh: async () => { initPromise = null; offeringsCache = null; await ensure(); if (serverMode()) await fetchServer(true); return isActive(state); },
     onChange: (fn) => { listeners.add(fn); return () => listeners.delete(fn); },
     redeemTestCode,
     // prices
@@ -797,6 +974,48 @@
     if (document.visibilityState !== 'visible') return;
     if (isNative() && Purchases && state) {
       Purchases.getCustomerInfo().then((r) => applyInfo(r && r.customerInfo)).catch(() => {});
-    } else if (!isNative()) { state = webState(); changed(); }
+    } else if (!isNative()) { state = webState(); changed(); fetchServer(false); }
   });
+
+  // Web: purchases follow the signed-in account (reload them on every account change).
+  if (!isNative() && MC.backend && MC.backend.configured && typeof MC.backend.onUser === 'function') {
+    MC.backend.onUser(() => { state = webState(); changed(); fetchServer(true); });
+  }
+
+  /* ---------- back from Stripe: ?mc_bill=done|cancel|portal&order=w_… ---------- */
+  let pendingReturn = null;
+  if (MC.hooks && Array.isArray(MC.hooks.route)) {
+    MC.hooks.route.push((q) => {
+      const p = q.get('mc_bill');
+      if (!p) return false;
+      const order = String(q.get('order') || '');
+      pendingReturn = { kind: p === 'done' ? 'done' : p === 'portal' ? 'portal' : 'cancel', order: /^w_[A-Za-z0-9_-]{16}$/.test(order) ? order : null };
+      try {
+        q.delete('mc_bill'); q.delete('order');
+        const qs = q.toString();
+        history.replaceState(history.state, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
+      } catch (e) { /* ignore */ }
+      try { MC.show('s-intro'); } catch (e) { /* ignore */ }
+      setTimeout(handleReturn, 0);
+      return true;
+    });
+  }
+  async function handleReturn() {
+    const r = pendingReturn; pendingReturn = null;
+    if (!r) return;
+    const openPricing = () => { try { if (MC.pricing && MC.pricing.open) MC.pricing.open(); } catch (e) { /* ignore */ } };
+    if (r.kind === 'cancel') { toast('결제를 취소했어요'); return; }
+    if (!B()) return;
+    // Firebase restores the session asynchronously
+    for (let i = 0; i < 20 && !signedIn(); i++) await new Promise((res) => setTimeout(res, 250));
+    if (r.kind === 'portal' || !r.order) { await fetchServer(true); openPricing(); return; }
+    let status = 'pending';
+    for (let i = 0; i < 5 && status === 'pending'; i++) {
+      try { status = (await B().invoke('billing-confirm', { orderId: r.order })).status; } catch (e) { status = 'error'; }
+      if (status === 'pending') await new Promise((res) => setTimeout(res, 1500));
+    }
+    await fetchServer(true);
+    toast(status === 'paid' ? '결제가 끝났어요. 고마워요! ✨' : status === 'pending' ? '결제를 확인하고 있어요. 잠시 뒤 다시 열어 주세요.' : '결제를 확인하지 못했어요. 잠시 뒤 다시 열어 주세요.');
+  }
+  MC.billing._handleReturn = handleReturn;
 })();

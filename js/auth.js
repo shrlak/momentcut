@@ -14,6 +14,10 @@
 // iframe don't work reliably there), and Google refuses OAuth inside embedded WebViews. The system browser sheet is allowed.
 // If the Google/Apple account already belongs to another Moment Cut user, we simply sign in to that account.
 //
+// Header button (#slotHeader, next to ⚙️ / 🏠): signed out "로그인" → this sheet; signed in, the profile photo or the
+// name's first letter → 내 정보 (js/account.js). Hidden on guest routes (body.mcs-guest), in 행사 모드 and while shooting.
+// Account deletion: the Worker removes our data (and cancels web subscriptions); the Firebase user is deleted by the
+// Worker when it has the service-account key, otherwise here with the user's own fresh ID token (accounts:delete).
 // API: MC.auth = { open(), user(), signedIn(), signIn(provider), signOut(), deleteAccount() }
 (() => {
   'use strict';
@@ -227,19 +231,95 @@
     render(null);
   }
 
-  // App Store guideline 5.1.1(v): in-app account deletion. The Worker deletes the Firebase user and every row of theirs.
-  async function deleteAccount() {
+  // App Store guideline 5.1.1(v): in-app account deletion.
+  //  1. Firebase wants a sign-in from the last 5 minutes before a user can be deleted: on the web an older one first asks
+  //     for one more Google sign-in (a popup, so it runs straight from a tap; view 'reauth').
+  //  2. The Worker removes our rows, media and market listings and cancels running web subscriptions at Stripe; with its
+  //     service-account key it deletes the Firebase user too (authDeleted). Without the key (org policy) it answers
+  //     not_configured (older Worker) or {authDeleted:false}.
+  //  3. Otherwise the Firebase user is deleted here: F.deleteUser when lib/firebase.js has it, else Identity Toolkit
+  //     accounts:delete with the user's own ID token (what deleteUser does inside the SDK).
+  const RECENT_MS = 4.5 * 60000;
+  let delUid = null;
+  let cleanedUid = null;   // the Worker already removed this uid's data (a retry after a fresh sign-in must not call it again)
+  function recentSignIn(u) {
+    const t = Date.parse((u && u.metadata && u.metadata.lastSignInTime) || '');
+    return !!t && Date.now() - t < RECENT_MS;
+  }
+  const canPopup = () => !native && typeof F.signInWithPopup === 'function';
+  const webSubRunning = () => {
+    try { const st = MC.billing && MC.billing.state && MC.billing.state(); const sb = st && st.sub; return !!(sb && sb.active && sb.renews && !sb.test && !native); } catch (e) { return false; }
+  };
+  async function deleteAuthUser(u) {
+    if (typeof F.deleteUser === 'function') return F.deleteUser(u);
+    const key = CFG.FIREBASE && CFG.FIREBASE.apiKey;
+    const idToken = await F.getIdToken(u, true);
+    const r = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:delete?key=' + encodeURIComponent(key), {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken })
+    });
+    if (r.ok) return true;
+    let msg = ''; try { msg = String(((await r.json()).error || {}).message || ''); } catch (e) { /* ignore */ }
+    if (/USER_NOT_FOUND/.test(msg)) return true;
+    throw Object.assign(new Error(msg || 'HTTP ' + r.status), { code: /CREDENTIAL_TOO_OLD|TOKEN_EXPIRED|INVALID_ID_TOKEN/.test(msg) ? 'auth/requires-recent-login' : 'auth/delete-failed' });
+  }
+  // the 계정 삭제 button: a recent sign-in first, then the deletion
+  function confirmDelete() {
+    const u = auth.currentUser;
+    if (!u || u.isAnonymous) { view = 'login'; return draw(); }
+    if (!recentSignIn(u)) { view = 'reauth'; draw(); return; }
+    return deleteAccount();
+  }
+  // "Google로 다시 확인": must run synchronously inside the tap (Safari blocks popups after an await)
+  function reauth() {
+    const u = auth.currentUser;
+    if (!u || !canPopup()) return;
+    const p = providerOf(B.user()) === 'apple' ? 'apple' : 'google';
+    const prov = popupProvider(p);
+    if (p === 'google' && u.email) { try { prov.setCustomParameters({ prompt: 'select_account', login_hint: u.email }); } catch (e) { /* ignore */ } }
+    delUid = u.uid;
     setSheetBusy(true);
+    F.signInWithPopup(auth, prov, F.browserPopupRedirectResolver).then(async () => {
+      if (!auth.currentUser || auth.currentUser.uid !== delUid) {
+        await B.refreshUser().catch(() => null);
+        view = 'me'; draw();
+        setSheetMsg('다른 계정으로 로그인했어요. 아무것도 지우지 않았어요. 지우려던 계정으로 다시 해 주세요.');
+        return;
+      }
+      await deleteAccount();
+    }).catch((e) => { setSheetBusy(false); setSheetMsg(errKind(e) === 'cancelled' ? '확인을 취소했어요. 아무것도 지우지 않았어요.' : koError(errKind(e))); });
+  }
+  async function deleteAccount() {
+    const u = auth.currentUser;
+    if (!u) return;
+    build();                 // the result is shown in the sheet (also when called without it open)
+    if (sheet.hidden) { view = 'delete'; draw(); lastFocus = document.activeElement; sheet.hidden = false; }
+    setSheetBusy(true);
+    let authDeleted = false, serverDone = cleanedUid === u.uid;
     try {
-      await B.invoke('delete-account', { confirm: 'DELETE' });
-      try { await F.signOut(auth); } catch (e) { /* user is gone server-side */ }
+      if (!serverDone) try {
+        const r = await B.invoke('delete-account', { confirm: 'DELETE', clientDeletesAuth: true });
+        serverDone = true; cleanedUid = u.uid;
+        authDeleted = !!(r && r.authDeleted === true) || (r && r.authDeleted === undefined);   // an older Worker with the key deletes it
+      } catch (e) {
+        if (!(e && (e.code === 'not_configured' || e.status === 503))) throw e;
+        // The Worker can't clean up yet. Never leave a web subscription charging a deleted account.
+        if (webSubRunning()) {
+          view = 'subfirst'; draw();
+          return;
+        }
+      }
+      if (!authDeleted) await deleteAuthUser(u);
+      try { await F.signOut(auth); } catch (e) { /* user is gone */ }
       lsSet(LS_PENDING, null);
-      try { document.dispatchEvent(new CustomEvent('mc:account-deleted')); } catch (e) { /* ignore */ }
-      closeSheet();
+      try { document.dispatchEvent(new CustomEvent('mc:account-deleted', { detail: { server: serverDone } })); } catch (e) { /* ignore */ }
+      view = serverDone ? 'deleted' : 'deleted-local';
+      draw();
       toast('계정을 삭제했어요');
       render(null);
     } catch (e) {
-      console.warn('[auth] delete', e);
+      console.warn('[auth] delete', e && (e.code || e.message));
+      if (e && e.code === 'auth/requires-recent-login' && canPopup()) { view = 'reauth'; draw(); setSheetMsg('보안을 위해 한 번 더 로그인해 주세요.'); return; }
+      if (e && e.code === 'auth/requires-recent-login') { setSheetMsg('보안을 위해 로그아웃한 뒤 다시 로그인하고, 5분 안에 계정 삭제를 눌러 주세요.'); return; }
       setSheetMsg(e && e.code === 'rate_limited' ? '잠시 뒤 다시 시도해 주세요.' : '계정을 삭제하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.');
     } finally { setSheetBusy(false); }
   }
@@ -253,6 +333,12 @@
   .mca-chip .mca-av svg{width:15px;height:15px}
   .mca-chip .mca-av.p-apple{background:#000;color:#fff}.mca-chip .mca-av.p-google{background:#fff}.mca-chip .mca-av.p-kakao{background:#FEE500}
   .mca-chip .mca-nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mca-chip{order:10;min-height:44px}
+  .mca-chip .mca-av img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+  .mca-chip .mca-ini{font-family:var(--mc-font-display,Georgia,serif);font-style:italic;font-weight:700;font-size:14px;line-height:1;color:var(--mc-gold,#f2c14e)}
+  .mca-chip.in .mca-av{background:var(--mc-sel-bg,rgba(242,193,78,.16));box-shadow:inset 0 0 0 1px var(--mc-gold,#f2c14e)}
+  body.mcs-guest .mca-chip,body.mc-shooting .mca-chip,body.mc-event .mca-chip{display:none!important}
+  @media (prefers-reduced-motion:reduce){.mca-chip{transition:none}}
   .modal.mca{z-index:210}
   .mca .modal-card{max-width:400px;text-align:center}
   .mca h2{margin:2px 0 6px}
@@ -290,6 +376,13 @@
   let chip = null, sheet = null, card = null, view = 'login', lastFocus = null;
   function injectCSS() { const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st); }
 
+  // header button: the profile photo, else the first letter of the name
+  function avatarHTML(u) {
+    if (u && /^https:\/\//.test(String(u.photo || ''))) return `<img alt="" src="${esc(u.photo)}" referrerpolicy="no-referrer" decoding="async">`;
+    const n = nameOf(u);
+    const ch = n && n !== '내 계정' ? Array.from(n.trim())[0] : '';
+    return ch ? `<span class="mca-ini">${esc(ch.toUpperCase())}</span>` : ICON.user;
+  }
   function render(user) {
     const slot = document.getElementById('slotHeader');
     if (!slot) return;
@@ -297,20 +390,21 @@
       chip = document.createElement('button');
       chip.type = 'button';
       chip.className = 'mca-chip';
-      // signed in → 내 계정 page (설정 > 계정: profile, credits, purchases, sales) when js/account.js is loaded
+      // signed in → 내 정보 (설정 > 계정: profile, credits, purchases, sales) when js/account.js is loaded; else this sheet
       chip.addEventListener('click', () => { if (isReal(B.user()) && MC.account && typeof MC.account.open === 'function') MC.account.open('profile'); else openSheet(); });
-      slot.insertBefore(chip, slot.firstChild);
+      slot.appendChild(chip);
     }
     const u = user === undefined ? B.user() : user;
     if (isReal(u)) {
-      const p = providerOf(u) || 'user';
-      chip.innerHTML = `<span class="mca-av p-${esc(p)}">${ICON[p] || ICON.user}</span><span class="mca-nm">${esc(nameOf(u))}</span>`;
-      chip.title = '내 계정'; chip.setAttribute('aria-label', '내 계정: ' + nameOf(u));
+      chip.classList.add('in');
+      chip.innerHTML = `<span class="mca-av">${avatarHTML(u)}</span><span class="mca-nm">내 정보</span>`;
+      chip.title = '내 정보: ' + nameOf(u); chip.setAttribute('aria-label', '내 정보: ' + nameOf(u));
     } else {
+      chip.classList.remove('in');
       chip.innerHTML = `<span class="mca-av">${ICON.user}</span><span class="mca-nm">로그인</span>`;
       chip.title = '로그인'; chip.setAttribute('aria-label', '로그인');
     }
-    if (sheet && !sheet.hidden && view !== 'delete' && !busy) draw();
+    if (sheet && !sheet.hidden && !/^(delete|reauth|subfirst|deleted)/.test(view) && !busy) draw();
   }
 
   function build() {
@@ -332,13 +426,40 @@
     const u = B.user();
     const legal = `<p class="mca-legal">로그인하면 <button data-a="terms">이용약관</button>과 <button data-a="privacy">개인정보처리방침</button>이 적용돼요.</p>`;
     const close = '<button class="mca-x" data-a="close" aria-label="닫기">×</button>';
+    if (view === 'reauth') {
+      const p = providerOf(u) === 'apple' ? 'apple' : 'google';
+      card.innerHTML = `${close}<h2 id="mcaTitle">본인 확인</h2>
+        <p class="mca-lead">계정을 지우기 전에, 보안을 위해 ${esc(PROVIDERS[p].label)} 계정으로 한 번 더 로그인해 주세요.<br>확인이 끝나면 바로 삭제해요.</p>
+        ${canPopup() ? `<div class="mca-btns"><button class="mca-btn p-${p}" data-a="reauth" data-p="${p}">${ICON[p]}${esc(PROVIDERS[p].label)}로 확인하고 삭제</button></div>`
+          : '<p class="mca-lead">앱에서는 로그아웃한 뒤 다시 로그인하고, 5분 안에 계정 삭제를 눌러 주세요.</p>'}
+        <div class="mca-row" style="margin-top:12px"><button class="secondary" data-a="back">취소</button></div>
+        <p class="mca-msg" aria-live="polite"></p>`;
+      return;
+    }
+    if (view === 'subfirst') {
+      card.innerHTML = `${close}<h2 id="mcaTitle">구독을 먼저 해지해 주세요</h2>
+        <div class="mca-warn">웹에서 결제한 월 구독이 아직 켜져 있어요. 계정을 지워도 구독이 해지되지 않을 수 있어서, 아무것도 지우지 않았어요.
+          <ul><li>구독 관리에서 해지한 뒤 다시 계정 삭제를 눌러 주세요.</li><li>해지해도 결제한 달 끝까지 쓸 수 있어요.</li></ul></div>
+        <div class="mca-row"><button class="secondary" data-a="back">돌아가기</button>${MC.billing && MC.billing.manage ? '<button class="primary" data-a="manage">구독 관리 열기</button>' : ''}</div>
+        <p class="mca-msg" aria-live="polite"></p>`;
+      return;
+    }
+    if (view === 'deleted' || view === 'deleted-local') {
+      card.innerHTML = `${close}<h2 id="mcaTitle">계정을 삭제했어요</h2>
+        ${view === 'deleted' ? '<p class="mca-lead">로그인 정보와 서버에 있던 프로필·구독·이용권·크레딧 기록을 지웠어요. 기기에 저장한 사진은 그대로 남아요.</p>'
+          : `<p class="mca-lead">로그인 계정과 이 기기의 로그인 정보를 지웠어요. 기기에 저장한 사진은 그대로 남아요.</p>
+            <div class="mca-warn">서버에 있던 프로필·크레딧·마켓 기록은 아직 자동으로 지우지 못했어요. 더는 이 계정으로 열 수 없고, 지우기를 원하면 고객지원으로 알려 주세요. 바로 정리해 드려요.</div>`}
+        <div class="mca-row"><button class="primary" data-a="close">닫기</button></div>
+        <p class="mca-msg" aria-live="polite"></p>`;
+      return;
+    }
     if (view === 'delete') {
       const store = platform === 'android' ? 'Google Play' : platform === 'ios' ? 'App Store' : '앱스토어·Google Play';
       card.innerHTML = `${close}<h2 id="mcaTitle">계정을 삭제할까요?</h2>
         <div class="mca-warn">삭제하면 되돌릴 수 없어요.
-          <ul><li>로그인 정보, 프로필과 서버에 있는 이용권 기록이 모두 지워지고, 프레임 마켓에 올린 프레임은 내려가요.</li>
+          <ul><li>로그인 정보, 프로필과 서버에 있는 구독·이용권 기록이 모두 지워지고, 프레임 마켓에 올린 프레임은 내려가요.</li>
           ${MC.wallet && MC.wallet.deleteNote && MC.wallet.deleteNote() ? '<li>' + esc(MC.wallet.deleteNote()) + '</li>' : ''}
-          <li>${esc(store)} 구독은 계정을 지워도 <b>자동으로 해지되지 않아요</b>. 구독 관리에서 따로 해지해 주세요.</li>
+          <li>${esc(store)}에서 시작한 구독은 계정을 지워도 <b>자동으로 해지되지 않아요</b>. 구독 관리에서 따로 해지해 주세요.</li>
           <li>찍은 사진은 서버에 저장되지 않아서, 기기에 저장한 사진은 그대로 남아요.</li></ul></div>
         <div class="mca-row"><button class="secondary" data-a="back">취소</button><button class="primary mca-del" data-a="delete-yes">계정 삭제</button></div>
         ${native && MC.billing && MC.billing.manage ? '<div class="mca-row" style="margin-top:10px"><button class="mca-link" data-a="manage">구독 관리 열기</button></div>' : ''}
@@ -354,7 +475,7 @@
     } else {
       view = 'login';
       card.innerHTML = `${close}<h2 id="mcaTitle">Moment Cut 로그인</h2>
-        <p class="mca-lead">로그인하면 구매한 이용권을 다른 기기에서도 쓸 수 있어요.<br>로그인하지 않아도 촬영은 그대로 할 수 있어요.</p>
+        <p class="mca-lead">로그인하면 구독과 이용권을 다른 기기에서도 쓸 수 있어요.<br>로그인하지 않아도 촬영은 그대로 할 수 있어요.</p>
         <div class="mca-btns">${orderedProviders().map((p) => `<button class="mca-btn p-${p}" data-a="signin" data-p="${p}">${ICON[p]}${esc(PROVIDERS[p].button)}</button>`).join('')}</div>
         <p class="mca-msg" aria-live="polite"></p>${legal}`;
     }
@@ -391,11 +512,12 @@
     const a = b.dataset.a;
     if (a === 'close') return closeSheet();
     if (a === 'signin') return signIn(b.dataset.p);
-    if (a === 'back') { view = isReal(B.user()) ? 'me' : 'login'; return draw(); }
+    if (a === 'back') { view = isReal(B.user()) ? (view === 'subfirst' || view === 'reauth' ? 'delete' : 'me') : 'login'; return draw(); }
     if (a === 'signout') return signOut();
     if (a === 'account') { closeSheet(); try { MC.account.open('profile'); } catch (err) { /* ignore */ } return; }
     if (a === 'delete') { view = 'delete'; return draw(); }
-    if (a === 'delete-yes') return deleteAccount();
+    if (a === 'delete-yes') return confirmDelete();
+    if (a === 'reauth') return reauth();
     if (a === 'manage') { try { MC.billing.manage(); } catch (err) { /* ignore */ } return; }
     if (a === 'terms') return openExternal(pageURL('terms.html'));
     if (a === 'privacy') return openExternal(pageURL('privacy.html'));
@@ -425,7 +547,7 @@
     open: () => openSheet(),
     user: () => B.user(),
     signedIn: () => isReal(B.user()),
-    signIn, signOut, deleteAccount,
+    signIn, signOut, deleteAccount, confirmDelete,
     // for js/shell.js (설정 > 계정): providers in sheet order and their marks (static SVG strings)
     providers: () => orderedProviders().map((p) => ({ id: p, label: PROVIDERS[p].label, button: PROVIDERS[p].button })),
     icon: (p) => ICON[p] || ICON.user, nameOf: (u) => nameOf(u), providerOf: (u) => providerOf(u),

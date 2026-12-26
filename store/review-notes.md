@@ -23,9 +23,9 @@ NO CAMERA? DEMO MODE
 If the camera is unavailable or permission is denied (e.g. Simulator), the start screen shows "카메라 없이 체험해 보기" (Try without a camera). Tap it: a built-in animated demo camera (labelled "데모 카메라") replaces the live camera, so the whole flow (shoot 8, pick 4, decorate, save) can be tested.
 
 PURCHASES (sandbox)
-Products: pass_basic_7d, pass_event_7d, pass_pro_7d (non-renewing, 7 days; they never renew) and custom_frame (consumable, one per self-made frame). No auto-renewable subscriptions.
-To test: tap any locked feature, a frame or sticker with a lock, or "워터마크 없애기"† in the editor, choose a pass, confirm with your sandbox Apple Account. The features unlock at once. The full plan table is at 설정 › 요금제† and "요금제 자세히 보기"† on the paywall. "Restore Purchases"† is on the same screen. Terms of Use and Privacy Policy links are on the paywall.
-Free: shooting, decorating, saving and sharing, with a small "Moment Cut" watermark and half of each edition's frames and stickers. Basic: no watermark, all frames and stickers. Event: + logo frame, Event mode, Guest phone gallery. Pro: + Duo, albums. Custom frame: 프레임 tab › 만들기 › 저장† asks for one custom_frame purchase per new frame. No ads.
+Products: basic_monthly "Basic" and pro_monthly "Pro" (auto-renewable, 1 month, one subscription group "Moment Cut"; Pro is the higher level), pass_event_7d "Event Pass" (non-renewing, 7 days; it never renews) and custom_frame (consumable, one per self-made frame). The paywall and 설정 › 요금제† show the price, period and auto-renewal before purchase, with Terms of Use and Privacy Policy links; subscriptions are managed and cancelled in Settings › Apple Account › Subscriptions.
+To test: tap any locked feature, a frame or sticker with a lock, or "워터마크 없애기"† in the editor, choose a plan, confirm with your sandbox Apple Account. The features unlock at once. The full plan table is at 설정 › 요금제† and "요금제 자세히 보기"† on the paywall. "Restore Purchases"† is on the same screen. Terms of Use and Privacy Policy links are on the paywall.
+Free: shooting, decorating, saving and sharing, with a small "Moment Cut" watermark and half of each edition's frames and stickers. Basic (monthly): no watermark, all frames and stickers. Event pass (7 days): + logo frame, Event mode, Guest phone gallery. Pro (monthly): everything, + Duo, Relay 4-cut, phone remote shutter, albums. Event mode appears after signing in; the Duo group in the 함께† tab appears with Pro. Custom frame: 프레임 tab › 만들기 › 저장† asks for one custom_frame purchase per new frame. No ads.
 
 HOW TO TEST EACH PAID FEATURE
 1. Event mode (one device, Event pass): 함께 › "행사 모드"† › set any 4-digit PIN › the app locks into the start screen and resets after each guest. To exit, tap the corner lock and enter the PIN.
@@ -43,7 +43,8 @@ Contact: {{CONTACT_EMAIL}}
 ```
 
 ## Notes for the owner (not for Apple)
-- `{{CONFIRM}}`: the code (js/duo.js) only asks the host for a pass (MC.requirePro('duo') → Pro); the guest joins free. Keep the sentence, remove `{{CONFIRM}}`.
+- Products to create before review: `basic_monthly`, `pro_monthly` (same subscription group), `pass_event_7d`, `custom_frame` — store/app-store.md §6. Old ids (`pass_basic_7d`, `pass_pro_7d`, `plus_monthly`) are not created.
+- `{{CONFIRM}}`: the code (js/duo.js) only asks the host for a pass (MC.requirePro('duo') → 프로 월 구독); the guest joins free. Keep the sentence, remove `{{CONFIRM}}`.
 - `{{DUO_DEMO_VIDEO_URL}}`: record both screens (e.g. iPhone + iPad side by side) and upload as an unlisted video, or attach it under App Review Information › Attachment. Apple Guideline 2.3.1(a): "All new features, functionality, and product changes must be described with specificity in the Notes for Review section" — https://developer.apple.com/app-store/review/guidelines/
 - Guideline 4.2 ("features, content, and UI that elevate it beyond a repackaged website") is the main risk for a web-view based app; the "NATIVE FEATURES" list answers it. Make sure each listed item really is native in the final build (Photos save, share sheet, StoreKit, haptics if any), and delete any line that is not.
 - Guideline 1.2 (UGC/chat: report, block, contact info): Duo is private and code-based. Having a visible "연결 끊기" button and the support link in the app helps if the reviewer asks.

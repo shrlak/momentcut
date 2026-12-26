@@ -8,11 +8,13 @@
 //   함께   s-together: 친구와 (멀리 있는 친구와 같이 찍기) · 행사 (손님 폰으로 찍기, 행사 모드, 행사 맞춤, 행사 앨범) · 더 즐기기.
 //          Modules add their entries with MC.shell.addHomeCard({..., tab:'together', group:'friends'|'event'|'more'}).
 //   설정   s-settings: a grouped list (iOS-settings style). Each row opens a page (phones: pushed page with ‹ 설정;
-//          ≥ 901px: list on the left, page on the right). Pages: 촬영 (timer, filter, mirror, guide, countdown sound,
-//          default layout/theme + MC.shell.addShootOption cards: 움직이는 네컷, 포즈 가이드), 에디션 (row action), 계정,
-//          저장, 사진 속 메시지, 소리, 데이터, 앱, 정보, and one page per MC.shell.addSettingsSection title.
-//          Every 촬영 control drives the camera screen's own control (#timerSeg, #camFilterSeg, #mirrorChk, …), so both
-//          stay in sync and the core keeps saving them. The camera panel gets a small "⚙︎ 촬영 옵션" link to that page.
+//          ≥ 901px: list on the left, page on the right). Pages: 행사 모드, 계정, 저장, 사진 속 메시지, 소리, 데이터, 앱,
+//          정보, and one page per MC.shell.addSettingsSection title.
+//          촬영 옵션 (timer, filter, mirror, guide, countdown sound, default layout/theme + MC.shell.addShootOption cards:
+//          움직이는 네컷, 포즈 가이드 …) is a page with no row in the list (owner's call, 2026-12-26: 촬영 and 에디션 left
+//          설정): it opens from the camera screen's "⚙︎ 촬영 옵션" link and goes back to the camera. The edition is changed
+//          on the home's edition line (바꾸기) or with 🏠. Every 촬영 control drives the camera screen's own control
+//          (#timerSeg, #camFilterSeg, #mirrorChk, …), so both stay in sync and the core keeps saving them.
 // The bar is hidden on s-edition / s-receive, on guest routes (?get, ?join, 같이 찍기 손님), while shooting or counting
 // down, on the camera screen during a 같이 찍기 session or on wide screens, and whenever 행사 모드 is on (guests must not
 // reach settings or the gallery).
@@ -375,6 +377,7 @@
     if (bar.hidden === visible) bar.hidden = !visible;
     document.body.classList.toggle('mc-tabs', visible);
     document.body.classList.toggle('mc-shooting', shooting);
+    document.body.classList.toggle('mcs-guest', isGuest());       // hides the header's 로그인 / 내 정보 button (js/auth.js)
     const at = activeTab();
     $$('button', bar).forEach((b) => { if (b.dataset.tab === at) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     updateHome();
@@ -797,7 +800,8 @@
   /* ================= 설정: grouped list + pages ================= */
   // Phones: the list, and a tapped row pushes its page (‹ 설정 goes back). ≥ 901px: list left, page right.
   const extraSections = [];           // before the screen exists: [{title, node, opts, card}]
-  const GROUPS = [['shoot', '촬영'], ['account', '계정'], ['photo', '사진'], ['device', '이 기기'], ['more', '더 보기']];
+  // group id 'shoot' keeps its id for modules that name it (행사 맞춤 …); it holds 행사 pages now, so it reads 행사
+  const GROUPS = [['account', '계정'], ['shoot', '행사'], ['photo', '사진'], ['device', '이 기기'], ['more', '더 보기']];
   // where a module's addSettingsSection(title) goes when it doesn't say
   const KNOWN = { '사진 속 메시지': { group: 'photo', order: 10, icon: 'message' }, '행사 맞춤': { group: 'shoot', order: 40, icon: 'event' }, '요금제': { group: 'account', order: 20, icon: 'pricing' } };
   const sic = (d) => svg(d);
@@ -877,9 +881,9 @@
     for (const [g] of GROUPS) {
       const list = $(`.mcs-sgroup[data-group="${g}"] .mcs-list`, screens.settings);
       if (!list) continue;
-      for (const li of list.children) { const p = panes.get(li.firstChild && li.firstChild.dataset.pane); if (paneOK(p)) return p.id; }
+      for (const li of list.children) { const p = panes.get(li.firstChild && li.firstChild.dataset.pane); if (paneOK(p) && p.listed !== false) return p.id; }
     }
-    return 'shoot';
+    return 'account';
   }
   function openPane(id, opts) {
     opts = opts || {};
@@ -911,7 +915,9 @@
     refreshRows();
     if (opts.noFocus) return;
     const r = was && panes.get(was) && panes.get(was).row;
-    try { if (r) r.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+    // an unlisted page (촬영 옵션) has no visible row: focus the list's heading instead
+    const target = r && !(r.closest('li') || {}).hidden ? r : $('#mcsSetT');
+    try { if (target) { if (target.id === 'mcsSetT') target.tabIndex = -1; target.focus({ preventScroll: true }); } } catch (e) { /* ignore */ }
   }
   function paneBackClick() {
     if (paneBack === 'cam') { startFromOptions(); return; }
@@ -926,8 +932,8 @@
     if (!screens.settings) return;
     panes.forEach((p) => {
       if (!p.li) return;
-      let on = true;
-      if (typeof p.when === 'function') { try { on = !!p.when(); } catch (e) { on = false; } }
+      let on = p.listed !== false;           // unlisted pages (촬영 옵션) open only from their own link
+      if (on && typeof p.when === 'function') { try { on = !!p.when(); } catch (e) { on = false; } }
       if (p.li.hidden === on) p.li.hidden = !on;
       if (p.val) { let v = ''; try { v = typeof p.value === 'function' ? String(p.value() || '') : String(p.value || ''); } catch (e) { v = ''; } if (p.val.textContent !== v) p.val.textContent = v; }
       const label = p.title + (p.val && p.val.textContent ? ', ' + p.val.textContent : '');
@@ -956,12 +962,12 @@
       h('h3', { id: 'mcsG-' + g, text: label }), h('ul', { class: 'mcs-list', role: 'list' }))));
     const sec = h('section', { class: 'screen', id: 's-settings', 'aria-labelledby': 'mcsSetT' },
       h('div', { class: 'mcs' },
-        h('div', { class: 'mcs-head mcs-sethead' }, h('div', null, h('h2', { id: 'mcsSetT', text: '설정' }), h('p', { text: '촬영 방식, 계정, 저장 방식을 바꿔요.' }))),
+        h('div', { class: 'mcs-head mcs-sethead' }, h('div', null, h('h2', { id: 'mcsSetT', text: '설정' }), h('p', { text: '계정, 요금제, 저장 방식을 바꿔요.' }))),
         h('div', { class: 'mcs-setwrap' }, nav, h('div', { class: 'mcs-setdetail' }))));
     $('main').appendChild(sec);
     screens.settings = sec;
-    addPane({ id: 'shoot', title: '촬영', icon: 'options', group: 'shoot', order: 10, value: shootValue });
-    addPane({ id: 'edition', title: '에디션', icon: 'edition', group: 'shoot', order: 20, value: () => edName(MC.state.edition), action: changeEdition });
+    // 촬영 옵션: no row in the list; the camera screen's "⚙︎ 촬영 옵션" opens it (and 📸 / ‹ go back to the camera)
+    addPane({ id: 'shoot', title: '촬영 옵션', icon: 'options', group: 'shoot', order: 10, value: shootValue, listed: false });
     addPane({ id: 'event', title: '행사 모드', icon: 'event', group: 'shoot', order: 30, value: () => (eventOn() ? '켜짐' : '꺼짐'), when: () => !!(MC.event && typeof MC.event.open === 'function') && (eventOn() || loggedIn()),
       build: (b) => b.appendChild(h('div', { class: 'mcs-card' }, h('div', { id: 'mcsEvBody' }))), draw: drawEvent });
     addPane({ id: 'account', title: '계정', icon: 'account', group: 'account', order: 10, value: accValue,
@@ -986,7 +992,7 @@
     extraSections.splice(0).forEach((x) => mountSection(x));
     try { if (MC.backend && MC.backend.onUser) MC.backend.onUser(() => { if (onScreen('s-settings')) { drawAccount(); refreshRows(); } try { updateHome(); } catch (e) { /* not built yet */ } }); } catch (e) { /* ignore */ }
     try { if (MC.pwa && MC.pwa.onChange) MC.pwa.onChange(() => { if (onScreen('s-settings')) { drawApp(); refreshRows(); } }); } catch (e) { /* ignore */ }
-    try { if (MC.billing && MC.billing.onChange) MC.billing.onChange(() => refreshRows()); } catch (e) { /* ignore */ }   // 요금제 row value
+    try { if (MC.billing && MC.billing.onChange) MC.billing.onChange(() => { refreshRows(); try { updateHome(); } catch (e) { /* not built yet */ } }); } catch (e) { /* ignore */ }   // 요금제 row value + 친구와 cards follow 플러스/프로
   }
 
   // MC.shell.addSettingsSection(title, node, {group, icon, order}): a page of its own, or a card inside the page of the same title
@@ -1025,7 +1031,7 @@
           h('button', { class: 'secondary', type: 'button', text: '계정 관리 · 삭제', onclick: () => A.open() })));
       return;
     }
-    add(box, h('p', { text: '로그인하면 이 기기 갤러리가 계정별로 나뉘고, 이용권을 다른 기기에서도 쓸 수 있어요. 로그인하지 않아도 촬영은 그대로 할 수 있어요.' }));
+    add(box, h('p', { text: '로그인하면 이 기기 갤러리가 계정별로 나뉘고, 구독과 이용권을 다른 기기에서도 쓸 수 있어요. 로그인하지 않아도 촬영은 그대로 할 수 있어요.' }));
     const list = h('div', { class: 'mcs-login' });
     (A.providers ? A.providers() : [{ id: 'apple', button: 'Apple로 로그인' }, { id: 'google', button: 'Google 계정으로 로그인' }, { id: 'kakao', button: '카카오 로그인' }]).forEach((p) => {
       const b = h('button', { class: 'mca-btn p-' + p.id, type: 'button', html: A.icon ? A.icon(p.id) : '' });
@@ -1185,12 +1191,13 @@
     });
     if (screens.settings) refreshRows();
   }
-  // Owner's rules (2026-12-26): 행사 모드 shows only after login; the 친구와 group shows only with a paid pass.
+  // Owner's rules (2026-12-26): 행사 모드 shows only after login; the 친구와 group (duo, relay, remote) shows only with
+  // the 프로 월 구독 running (or ALL_FREE; also an old 플러스 subscription or 7-day 프로 pass that is still running).
   function loggedIn() { try { return !!(MC.auth && typeof MC.auth.signedIn === 'function' && MC.auth.signedIn()); } catch (e) { return false; } }
   function paidActive() {
     const C = window.MC_CONFIG || {};
     if (C.ALL_FREE) return true;
-    try { const st = MC.billing && MC.billing.state && MC.billing.state(); return !!(st && st.active); } catch (e) { return false; }
+    try { const st = MC.billing && MC.billing.state && MC.billing.state(); return !!(st && (st.plus || st.tier === 'pro')); } catch (e) { return false; }
   }
   const EVENT_CARD_IDS = new Set(['event', 'mcev-entry']);
   function cardVisible(c) {
@@ -1417,7 +1424,7 @@
     if (onScreen('s-intro')) refreshHome();
   });
 
-  function openSettings(pane, opts) { go('settings', Object.assign({ fromBar: true }, opts || {}, { pane: pane || 'shoot' })); }
+  function openSettings(pane, opts) { go('settings', Object.assign({ fromBar: true }, opts || {}, pane ? { pane } : {})); }
 
   MC.shell = {
     go, update, tab: activeTab, openSettings,

@@ -2,7 +2,8 @@
  *
  * Lives inside 설정 > 계정 (MC.shell.addSettingsSection('계정', …) adds this card under the login box), so it needs no
  * screen of its own and the tab bar keeps 설정 highlighted. Four views, one at a time (little scrolling):
- *   프로필   이름 · 프로필 사진 · 연락용 이메일 · 전화번호 (선택, 인증 없음) · 생일 (선택) · 소개 · 마케팅 수신 동의
+ *   프로필   내 요금제 (지금 플랜 · 요금제 보기 · 구독 관리) · 크레딧 잔액 (충전) · 이름 · 프로필 사진 · 연락용 이메일 ·
+ *            전화번호 (선택, 인증 없음) · 생일 (선택) · 소개 · 마케팅 수신 동의
  *   크레딧   MC.wallet.renderPanel (잔액 · 충전 · 내역 · 환불)
  *   구매     MC.market.renderOwned (받은/산 프레임 → 내 프레임에 넣기)
  *   판매     판매자 정보 (판매자 이름, 판매자 약관 동의, 정산 정보 — 준비 중) + MC.market.renderSales
@@ -91,7 +92,13 @@ const CSS = `
 .mcac .check{display:flex;gap:8px;align-items:flex-start;min-height:44px;font-size:var(--mc-fs-sm,13px);color:var(--mc-text,#fff)}
 .mcac .check input{width:20px;height:20px;margin-top:2px;flex:none}
 .mcac a{color:var(--mc-gold,#f2c14e)}
-@media (max-width:520px){.mcac-grid{grid-template-columns:1fr}.mcac-seg button{font-size:12px}}
+.mcac-sum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mcac-sum .mcac-box{display:flex;flex-direction:column;gap:6px}
+.mcac-sum .mcac-box b{font-size:var(--mc-fs-md,15px);font-weight:600}
+.mcac-sum .mcac-box .mcac-row{margin-top:auto}
+.mcac-link{background:none;border:0;padding:0 2px;min-height:44px;color:var(--mc-gold,#f2c14e);font:inherit;font-size:var(--mc-fs-sm,13px);text-decoration:underline;cursor:pointer}
+.mcac-link:focus-visible{outline:2px solid var(--mc-focus,#f2c14e);outline-offset:2px}
+@media (max-width:520px){.mcac-grid,.mcac-sum{grid-template-columns:1fr}.mcac-seg button{font-size:12px}}
 `;
 
 let card = null, root = null, body = null, view = 'profile', data = null, loadP = null;
@@ -184,6 +191,7 @@ function drawProfile() {
   const bio = h('textarea', { maxlength: '160', rows: '2' }); bio.value = p.bio || '';
   const mkt = h('input', { type: 'checkbox', checked: !!p.marketing });
   body.append(
+    planSummary(),
     h('div', { class: 'mcac-photo' }, av, h('div', { class: 'mcac-row' },
       h('button', { type: 'button', class: 'secondary', text: '사진 바꾸기', onclick: () => fileIn.click() }),
       h('button', { type: 'button', class: 'secondary', text: '사진 지우기', onclick: async () => {
@@ -208,6 +216,34 @@ function drawProfile() {
       if (await save(patch, msg)) drawProfileSoon(msg.textContent);
     } }), h('a', { href: pageURL('privacy.html#profile'), target: '_blank', rel: 'noopener', text: '어떤 정보를 왜 저장하나요?' })),
     msg);
+}
+// 내 요금제 + 크레딧: what runs now, with 요금제 보기 · 구독 관리 and 충전 (one tap to each)
+function planSummary() {
+  const b = MC.billing;
+  const plan = h('div', { class: 'mcac-box' }, h('h4', { text: '내 요금제' }));
+  let name = '무료', note = '워터마크가 작게 들어가요.';
+  try {
+    const st = b && b.state ? b.state() : null;
+    if (window.MC_CONFIG && window.MC_CONFIG.ALL_FREE) { name = '모든 기능 무료'; note = '지금은 모든 기능을 무료로 써요.'; }
+    else if (st && st.active) {
+      name = st.tier === 'free' && st.plus ? '이전 플러스 구독' : (b.PLAN_NAME && b.PLAN_NAME[st.tier]) || st.tier;
+      const sub = st.sub && st.sub.active ? st.sub : null;
+      const end = sub && sub.until ? sub.until : st.until || st.plusUntil;
+      const d = end ? new Date(end) : null;
+      note = d ? `${d.getMonth() + 1}월 ${d.getDate()}일${sub && sub.renews ? '에 자동 갱신돼요.' : '까지 쓸 수 있어요.'}` : '';
+    }
+  } catch (e) { /* billing not loaded */ }
+  const manageOK = !!(b && b.manageAvailable && b.manageAvailable());
+  plan.append(h('b', { text: name }), note ? h('span', { class: 'hint', text: note }) : null,
+    h('div', { class: 'mcac-row' },
+      MC.pricing && MC.pricing.open ? h('button', { type: 'button', class: 'mcac-link', text: '요금제 보기', onclick: () => MC.pricing.open() }) : null,
+      manageOK ? h('button', { type: 'button', class: 'mcac-link', text: '구독 관리', onclick: () => { try { b.manage(); } catch (e) { /* ignore */ } } }) : null));
+  const W = MC.wallet;
+  const ws = W && W.state ? W.state() : null;
+  const credit = W && W.available && W.available() ? h('div', { class: 'mcac-box' }, h('h4', { text: '크레딧' }),
+    h('b', { text: ws && ws.balance != null ? (W.fmt ? W.fmt(ws.balance) : ws.balance + ' 크레딧') : '불러오는 중이에요…' }),
+    h('div', { class: 'mcac-row' }, h('button', { type: 'button', class: 'mcac-link', text: '충전 · 내역', onclick: () => setView('wallet') }))) : null;
+  return h('div', { class: 'mcac-sum' }, plan, credit);
 }
 function drawProfileSoon(note) { drawProfile(); const m = body.querySelector('.mcac-msg'); if (m) m.textContent = note || ''; }
 
@@ -249,5 +285,9 @@ MC.onReady(() => {
   build();
   setView(view);
   if (B() && MC.backend.onUser) MC.backend.onUser(() => { data = null; sync(); if (card && !card.hidden) setView(view); });
+  // plan / credit changes redraw the summary when the profile view is showing
+  const again = () => { if (card && !card.hidden && view === 'profile' && data && body && body.querySelector('.mcac-sum')) { const old = body.querySelector('.mcac-sum'); old.replaceWith(planSummary()); } };
+  try { if (MC.billing && MC.billing.onChange) MC.billing.onChange(again); } catch (e) { /* ignore */ }
+  try { if (MC.wallet && MC.wallet.onChange) MC.wallet.onChange(again); } catch (e) { /* ignore */ }
 });
 })();

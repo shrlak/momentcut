@@ -12,16 +12,16 @@
   window.MC_BACKEND = Object.freeze({
     // Firebase console → Project settings (⚙) → General → Your apps → Web app → SDK setup and configuration → Config
     FIREBASE: Object.freeze({
-      apiKey: 'REPLACE_ME',                    // e.g. 'AIzaSy…'
-      authDomain: 'REPLACE_ME',                // e.g. 'moment-cut-1a2b3.firebaseapp.com'
-      projectId: 'REPLACE_ME',                 // e.g. 'moment-cut-1a2b3'
-      appId: 'REPLACE_ME'                      // e.g. '1:1234567890:web:abcdef…'
+      apiKey: 'AIzaSyBKC5DSprbo_emTEYU-cz2IEewFc9bwSC0',
+      authDomain: 'moment-cut.firebaseapp.com',
+      projectId: 'moment-cut',
+      appId: '1:957020074855:web:bd145465fe68f7d628b5c2'
     }),
     // The Cloudflare Worker (server/), e.g. 'https://moment-cut-api.<your-subdomain>.workers.dev' (no trailing slash)
-    API_BASE: 'REPLACE_ME',
+    API_BASE: 'https://moment-cut-api.spencerkim1235.workers.dev',
 
     // Login providers shown in the 로그인 sheet, in this order. Apple must stay on iOS (App Store guideline 4.8).
-    PROVIDERS: Object.freeze(['apple', 'google', 'kakao']),
+    PROVIDERS: Object.freeze(['google']),   // Apple skipped (Spencer, 2026-12-26). Kakao off until the server has a Firebase service-account key; then add 'kakao'
 
     // Native (Capacitor) login callback. Must match the Worker's NATIVE_REDIRECT, iOS Info.plist CFBundleURLSchemes and
     // the Android intent filter (mobile/android/app/src/main/AndroidManifest.xml).

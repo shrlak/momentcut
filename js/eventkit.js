@@ -989,7 +989,7 @@ function onlineCard(ev) {
     const msg = h('p', { class: 'mcek-err', 'aria-live': 'polite' });
     const mk = h('button', { class: 'primary', type: 'button', text: '온라인 앨범 만들기' });
     mk.addEventListener('click', async () => {
-      if (typeof MC.requirePro === 'function' && !(await MC.requirePro('album'))) return;   // 프로 이용권 (js/billing.js)
+      if (typeof MC.requirePro === 'function' && !(await MC.requirePro('album'))) return;   // 프로 월 구독 (js/billing.js)
       mk.disabled = true; msg.textContent = '';
       try {
         const r = await B().invoke('album-create', { title: ev.name, eventType: ev.type, date: ev.date, phrase: ev.phrase });

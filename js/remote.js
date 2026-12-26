@@ -483,6 +483,11 @@
       rui.joinMsg.textContent = (e && e.code === 'bad_request') ? '코드 연결은 아직 쓸 수 없어요. QR을 찍어 연결해 주세요.' : (MC.rooms.message ? MC.rooms.message(e, 'guest') : '연결하지 못했어요.');
     } finally { rui.join.disabled = false; }
   }
+  // Paid (프로 월 구독 or an old 플러스, js/billing.js 'remote'): the camera side (📱 폰으로 셔터) and the 함께 card. A phone that opens the
+  // camera's QR link (?remote=) stays free.
+  const paid = async () => typeof MC.requirePro !== 'function' || !!(await MC.requirePro('remote'));
+  async function openModalPaid() { if (await paid()) openModal(); }
+  async function openEntryPaid() { if (await paid()) openEntry(); }
   function openEntry() {
     enterRemote();
     endRemote(true);
@@ -571,7 +576,7 @@
     injectCSS();
     const slot = $('#slotCam');
     if (slot) {
-      ui.camBtn = h('button', { class: 'secondary mcr-cambtn', type: 'button', id: 'mcrCamBtn', text: '📱 폰으로 셔터', onclick: openModal });
+      ui.camBtn = h('button', { class: 'secondary mcr-cambtn', type: 'button', id: 'mcrCamBtn', text: '📱 폰으로 셔터', onclick: openModalPaid });
       slot.appendChild(h('div', { class: 'mcr-cam' }, [ui.camBtn]));
     }
     const stage = $('#stage');
@@ -582,14 +587,14 @@
     } catch (e) { /* ignore */ }
     try {
       if (MC.shell && typeof MC.shell.addHomeCard === 'function') {
-        MC.shell.addHomeCard({ id: 'remote', icon: '📱', title: '폰을 리모컨으로', desc: '아이패드로 찍을 때 이 폰으로 셔터를 눌러요', tab: 'together', group: 'friends', order: 40, onClick: openEntry });
+        MC.shell.addHomeCard({ id: 'remote', icon: '📱', title: '폰을 리모컨으로', desc: '아이패드로 찍을 때 이 폰으로 셔터를 눌러요', tab: 'together', group: 'friends', order: 40, onClick: openEntryPaid });
       }
     } catch (e) { console.warn(e); }
     updateCamBtn();
   });
 
   MC.remote = {
-    open: openModal, close: () => stopHost(), connected: () => isOpen(H.conn), hosting: () => !!H.peer, press, status,
+    open: openModalPaid, close: () => stopHost(), connected: () => isOpen(H.conn), hosting: () => !!H.peer, press, status,
     _t: { H, R, hostCmd, remoteMsg, renderRemote, connectRemote, endRemote, randomId, ID_RE, retakeLast, setTimer, stop, openEntry, ui, rui }
   };
 })();

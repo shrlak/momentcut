@@ -184,6 +184,10 @@ export async function verifyStripeSignature(secret, header, payload, tolerance =
   const want = hex(await hmac(secret, t + '.' + payload));
   return sigs.some((s) => safeEqual(s, want));
 }
+// Other modules (billing.js: passes, frames, the 플러스 subscription) receive every verified, mode-matching event too:
+// Stripe sends all events of the account to this one endpoint (one STRIPE_WEBHOOK_SECRET).
+const stripeListeners = [];
+export function onStripeEvent(fn) { if (typeof fn === 'function' && !stripeListeners.includes(fn)) stripeListeners.push(fn); }
 async function stripeHook(req, env) {
   await limitBy(req, env, 'stripeHook', null, LIMITS.stripeHook).catch((e) => { if (e.code !== 'auth') throw e; });
   const payload = await req.text();
@@ -205,6 +209,7 @@ async function stripeHook(req, env) {
     const o = pi && await env.DB.prepare("SELECT id FROM topups WHERE provider = 'stripe' AND payment_ref = ?").bind(pi).first();
     if (o && full) await clawback(env, o.id, ev.type === 'charge.dispute.created' ? 'dispute' : 'stripe refund');
   }
+  for (const fn of stripeListeners) await fn(env, ev, obj);     // a throw → 500, so Stripe retries the event
   return json(req, env, 200, { ok: true });
 }
 
@@ -398,4 +403,6 @@ export async function summary(env) {
     (SELECT COUNT(*) FROM wallets) AS wallets`).bind(y0).first();
   return Object.assign({ mode: mode(env), testRows: !!(await env.DB.prepare('SELECT 1 AS x FROM ledger WHERE test = 1 LIMIT 1').first()) }, out);
 }
+// Shared with billing.js (same key guard, livemode refusal and error handling).
+export { stripe as stripeApi, stripeKeyOk, returnUrl };
 export const _test = { form, sessionMatches, packages, stripeKeyOk, creditOrder, clawback, b64urlEncode, enc };

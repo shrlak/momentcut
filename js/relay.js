@@ -267,6 +267,11 @@
   }
 
   /* ---------------- hub ---------------- */
+  // Starting relays is paid (프로 월 구독 or an old 플러스, js/billing.js 'relay'); friends who open a relay link (?relay=) stay free.
+  async function openHubPaid() {
+    if (typeof MC.requirePro === 'function' && !(await MC.requirePro('relay'))) return;
+    return openHub();
+  }
   async function openHub() {
     setGuest(false);
     const b = page('릴레이 네컷', '링크를 보내면 친구들이 각자 시간 날 때 한 컷씩 채워서 네컷이 완성돼요.');
@@ -732,7 +737,7 @@
     injectCSS();
     const sh = MC.shell;
     if (sh && typeof sh.addHomeCard === 'function') {
-      try { sh.addHomeCard({ id: 'relay', icon: '🔗', title: '릴레이 네컷', desc: '링크를 보내면 친구들이 각자 시간 날 때 한 컷씩 채워요', group: 'friends', order: 6, onClick: openHub }); }
+      try { sh.addHomeCard({ id: 'relay', icon: '🔗', title: '릴레이 네컷', desc: '링크를 보내면 친구들이 각자 시간 날 때 한 컷씩 채워요', group: 'friends', order: 6, onClick: openHubPaid }); }
       catch (e) { console.warn('[relay] home card', e); }
     } else {
       const slot = $('#slotIntro');
@@ -741,7 +746,7 @@
   });
 
   MC.relay = {
-    open: openHub, openRelay, offline: openOffline, isConfigured: () => !!B(), known: () => store.known.slice(),
+    open: openHubPaid, openRelay, offline: openOffline, isConfigured: () => !!B(), known: () => store.known.slice(),
     _t: { TICK, portable, jpegUnder, cropFrom, composeTo, errText, get cur() { return cur; }, get off() { return off; }, cam, stopCam, linkOf, publicBase }
   };
 })();

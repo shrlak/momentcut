@@ -221,7 +221,7 @@
   /* ---------------- album list ---------------- */
   async function openList() {
     if (!L()) { toast('이 브라우저에서는 갤러리를 쓸 수 없어요'); return; }
-    if (typeof MC.requirePro === 'function' && !(await MC.requirePro('album'))) return;   // 프로 이용권 (js/billing.js)
+    if (typeof MC.requirePro === 'function' && !(await MC.requirePro('album'))) return;   // 프로 월 구독 (js/billing.js)
     const el = overlay('우리 앨범');
     const body = h('div', { class: 'mcoa-body' });
     el.appendChild(body);

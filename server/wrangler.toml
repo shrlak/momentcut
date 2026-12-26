@@ -66,7 +66,7 @@ WEB_RETURN_URLS = "https://shrlak.github.io/momentcut/"     # comma-separated; w
 ALLOWED_ORIGINS = "https://shrlak.github.io,capacitor://localhost,https://localhost,http://localhost"
 GOOGLE_CLIENT_ID = "957020074855-pfjqdjbn5ck0so7bt6l4j9goq4ni5onu.apps.googleusercontent.com"        # Firebase → Authentication → Google → Web SDK configuration → Web client ID
 APPLE_SERVICES_ID = "REPLACE_ME"       # e.g. com.shrlak.momentcut.web (Apple Services ID)
-KAKAO_REST_API_KEY = "REPLACE_ME"      # Kakao Developers → 앱 키 → REST API 키 (a public client id)
+KAKAO_REST_API_KEY = "0a7d49db1177a6f9b8fd7f8ee5882886"      # Kakao Developers → 앱 키 → REST API 키 (a public client id)
 TURN_TTL_SECONDS = "3600"
 # 공유 앨범 caps (free-plan headroom, see album.js). ALBUM_VIEW_URL = the page guests open; "?album=<id>" is appended.
 ALBUM_VIEW_URL = "https://shrlak.github.io/momentcut/"
@@ -112,6 +112,13 @@ WALLET_RETURN_URL = "https://shrlak.github.io/momentcut/"   # Stripe Checkout re
 WALLET_MAX_BALANCE = "500000"         # credits one account may hold (see MARKET.md: 선불전자지급수단 한도)
 WALLET_REFUND_DAYS = "7"              # unused web top-ups can be refunded (청약철회) within this many days
 # CREDIT_PACKAGES = "credits_1000:1000:1000,credits_5000:5000:5000,credits_10000:10000:10000"   # id:credits:price(KRW)
+# 웹 결제 (billing.js): 이용권 · 내 프레임 · Moment Cut 플러스 월 구독 through Stripe Checkout, same STRIPE_SECRET_KEY and
+# webhook endpoint <워커주소>/hooks/stripe as the credits. Prices live in billing.js PRODUCTS (= js/config.js PRICES).
+# Webhook events to send: checkout.session.completed, checkout.session.async_payment_succeeded, checkout.session.expired,
+#   customer.subscription.created, customer.subscription.updated, customer.subscription.deleted, invoice.paid,
+#   invoice.payment_failed, charge.refunded, charge.dispute.created.
+# BILLING_RETURN_URL = "https://shrlak.github.io/momentcut/"   # optional; default WALLET_RETURN_URL (?mc_bill=done&order=…)
+# STRIPE_PORTAL_CONFIG = "bpc_…"      # optional; otherwise the Worker creates a Customer Portal configuration once by API
 MARKET_COMMISSION_BPS = "3000"        # platform commission in basis points (3000 = 30 %); recorded on every sale
 MARKET_MAX_PRICE = "50000"            # credits
 MARKET_FILE_MAX_KB = "1200"           # one frame file (D1 row limit 2 MB)

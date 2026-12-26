@@ -2549,7 +2549,7 @@ function runLoading(){const bar=$('#edBar'),t0=performance.now();orderEdCards();
 function presetLocked(id){try{return !!(MC.billing&&MC.billing.presetLocked&&MC.billing.presetLocked(id))}catch(e){return false}}
 function itemLocked(kind,i,n){try{return !!(MC.billing&&MC.billing.locked&&MC.billing.locked(kind,i,n))}catch(e){return false}}
 function lockBtn(b,name){b.classList.add('mc-locked');const l=document.createElement('span');l.className='mc-lock';l.setAttribute('aria-hidden','true');l.textContent='🔒';b.appendChild(l);
-  b.setAttribute('aria-label',(name||'')+' (이용권 필요)')}
+  b.setAttribute('aria-label',(name||'')+' (구독 필요)')}
 function unlockThen(feature,fn){Promise.resolve(MC.requirePro(feature)).then(ok=>{if(ok){buildTiles();buildStickers();fn()}}).catch(()=>{})}
 function applyPreset(id){if(presetLocked(id)){unlockThen('frames',()=>applyPreset(id));return}
   const o=state.cfg;const keep={layout:o.layout,titleText:o.titleText,message:o.message,dateOn:o.dateOn,dateFmt:o.dateFmt,brandOn:o.brandOn,brandText:o.brandText,filter:o.filter,bgColor:o.bgColor,logo:o.logo};

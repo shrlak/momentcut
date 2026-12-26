@@ -6,8 +6,9 @@ import { HttpError, isSet, safeEqual, now, log } from './util.js';
 const DAY = 86400000;
 export const UID_RE = /^[A-Za-z0-9_-]{1,128}$/;
 const baseId = (p) => String(p || '').split(':')[0];
-// 7-day non-renewing passes (pass_basic_7d / pass_event_7d / pass_pro_7d; event_pass_7d is the old id, still read).
-// RevenueCat gives them no expiry, so it is worked out here: last purchase of that product + PASS_DAYS.
+// The 행사 7일 이용권 (pass_event_7d) is non-renewing; the old 7-day passes pass_basic_7d / pass_pro_7d and event_pass_7d are
+// no longer sold but still read. RevenueCat gives them no expiry, so it is worked out here: last purchase + PASS_DAYS.
+// basic_monthly / pro_monthly are auto-renewing subscriptions: RevenueCat sends their expiry (entitlements 'basic' / 'pro').
 const DEFAULT_PASSES = ['pass_basic_7d', 'pass_event_7d', 'pass_pro_7d', 'event_pass_7d'];
 export const passIds = (env) => {
   const list = isSet(env.PASS_PRODUCT_IDS) ? String(env.PASS_PRODUCT_IDS).split(',').map((x) => x.trim()).filter(Boolean) : DEFAULT_PASSES.slice();

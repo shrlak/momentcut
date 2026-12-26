@@ -65,7 +65,7 @@
 <h2>제1조 개인정보의 처리 목적</h2>
 <p>개발자는 다음 목적으로만 개인정보를 처리하며, 목적이 바뀌면 미리 알리고 필요한 동의를 받습니다.</p>
 <ol>
-  <li><b>유료 기능 제공</b>: 구매 확인, 이용 권한(베이직·행사·프로 7일 이용권, 내 프레임) 부여·복원, 부정 이용 방지, 판매 통계</li>
+  <li><b>유료 기능 제공</b>: 구매 확인, 이용 권한(베이직·프로 월 구독, 행사 7일 이용권, 내 프레임) 부여·복원, 부정 이용 방지, 판매 통계</li>
   <li><b>기기 간 전송 연결</b>: QR로 사진·영상 받기, 손님 폰 갤러리, 멀리 있는 친구와 같이 찍기에서 두 기기를 연결</li>
   <li><b>문의 응대</b>: 고객 문의 확인과 답변, 삭제 요청 처리</li>
   <li><b>내 계정·크레딧·프레임 마켓</b>(로그인한 이용자가 쓰는 경우): 개인 페이지 제공, Moment Cut 크레딧 충전·사용·환불 처리와 거래 기록 보관, 프레임 판매·구매·후기·신고 처리, 판매 수익 기록, 부정 거래 방지, (동의한 경우에만) 이벤트·새 기능 안내</li>
@@ -166,7 +166,7 @@
   <tr><td>Google LLC (STUN 서버, Google Fonts)</td><td>미국 등</td><td>IP 주소, 브라우저 정보</td><td>네트워크 주소 확인, 글꼴 제공</td><td>각 회사 정책</td></tr>
   <tr><td>GitHub, Inc. (GitHub Pages)</td><td>미국</td><td>웹사이트 접속 기록</td><td>웹 버전·받기 페이지 제공</td><td>각 회사 정책</td></tr>
   <tr><td>Cloudflare, Inc. (Workers·D1)</td><td>미국 등(가까운 리전)</td><td>계정 ID, 개인 페이지 정보, 크레딧·거래 기록, 마켓 프레임·후기·신고</td><td>내 계정·크레딧·프레임 마켓 서버</td><td>제3조와 같음</td></tr>
-  <tr><td>Stripe, Inc. (웹에서 크레딧을 충전하는 경우에만)</td><td>미국</td><td>주문 번호, 결제 금액, 계정 ID, 결제 시 이용자가 Stripe에 직접 입력한 결제 정보</td><td>웹 결제 처리, 환불</td><td>Stripe의 정책과 관련 법령</td></tr>
+  <tr><td>Stripe, Inc. (웹에서 결제하는 경우에만: 크레딧 충전, 월 구독, 행사 이용권, 내 프레임)</td><td>미국</td><td>주문 번호, 상품, 결제 금액, 계정 ID, 구독 상태, 결제 시 이용자가 Stripe에 직접 입력한 결제 정보</td><td>웹 결제·정기 결제 처리, 구독 관리, 환불</td><td>Stripe의 정책과 관련 법령</td></tr>
   <tr><td>노르웨이 기상청 MET Norway (api.met.no)</td><td>노르웨이</td><td>약 1km 단위로 줄인 위치(위도·경도 소수 둘째 자리), IP 주소</td><td>날짜·날씨 도장에 넣을 지금 날씨 (이용자가 켜고 "위치로 가져오기"를 누를 때만)</td><td>각 회사 정책, 개발자는 저장하지 않음</td></tr>
   <tr><td>BigDataCloud Pty Ltd (api.bigdatacloud.net)</td><td>호주 등</td><td>약 1km 단위로 줄인 위치, IP 주소</td><td>날짜·날씨 도장에 넣을 도시 이름 (위와 같은 때만)</td><td>각 회사 정책, 개발자는 저장하지 않음</td></tr>
 </table>
@@ -236,7 +236,7 @@
 
 <h2>1. Purposes</h2>
 <ul>
-  <li><b>Paid features</b>: confirming purchases, granting and restoring access (Basic, Event and Pro 7-day passes, custom frames), fraud prevention, sales statistics.</li>
+  <li><b>Paid features</b>: confirming purchases, granting and restoring access (Basic and Pro monthly subscriptions, the Event 7-day pass, custom frames), fraud prevention, sales statistics.</li>
   <li><b>Device-to-device connections</b>: receiving photos and videos by QR, the Guest phone gallery, and Duo ("shoot together from far away").</li>
   <li><b>Support</b>: answering your messages and handling deletion requests.</li>
 </ul>
@@ -323,7 +323,7 @@
   <tr><td>Google LLC (STUN server, Google Fonts)</td><td>USA and others</td><td>IP address, browser details</td><td>Network address discovery, font delivery</td></tr>
   <tr><td>GitHub, Inc. (GitHub Pages)</td><td>USA</td><td>Website access logs</td><td>Hosting the web version and receive page</td></tr>
   <tr><td>Cloudflare, Inc. (Workers, KV, D1)</td><td>USA and others (nearest region)</td><td>Account ID, personal page info, credit and transaction records, market frames, reviews and reports, online albums, messages, relays and gift links</td><td>Servers for My account, credits, the Frame market and the optional online features</td></tr>
-  <tr><td>Stripe, Inc. (only when you top up credits on the web)</td><td>USA</td><td>Order number, amount, account ID, and the payment details you enter directly with Stripe</td><td>Processing web payments and refunds</td></tr>
+  <tr><td>Stripe, Inc. (only when you pay on the web: credits, monthly subscriptions, the Event pass, custom frames)</td><td>USA</td><td>Order number, product, amount, account ID, subscription status, and the payment details you enter directly with Stripe</td><td>Processing web payments and subscriptions, subscription management, refunds</td></tr>
   <tr><td>MET Norway (api.met.no)</td><td>Norway</td><td>Location rounded to about 1 km (latitude/longitude to two decimals), IP address</td><td>Current weather for the date &amp; weather stamp (only when you turn it on and tap "Get from location")</td></tr>
   <tr><td>BigDataCloud Pty Ltd (api.bigdatacloud.net)</td><td>Australia and others</td><td>Location rounded to about 1 km, IP address</td><td>City name for the date &amp; weather stamp (same as above)</td></tr>
 </table>

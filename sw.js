@@ -17,7 +17,7 @@
  */
 'use strict';
 
-const VERSION = '2026-12-26.10';
+const VERSION = '2026-12-26.12';
 const PREFIX = 'momentcut-';
 const CACHE = PREFIX + VERSION;
 
