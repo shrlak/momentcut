@@ -401,15 +401,8 @@
     const box = document.createElement('div'); box.appendChild(seg); box.appendChild(note);
     const sync = () => { seg.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === LANG))); };
     try { MC.shell.addSettingsSection('언어', box, { group: 'device', icon: 'lang', order: 5, value: () => (LANG === 'en' ? 'English' : '한국어') }); } catch (e) { console.warn('[i18n] settings', e); }
-    // small 한/EN switch in the header, on the home screens only
-    const slot = document.getElementById('slotHeader');
-    let hb = null;
-    if (slot) {
-      hb = document.createElement('button');
-      hb.type = 'button'; hb.className = 'iconbtn mci-hdr'; hb.setAttribute('data-no-i18n', '');
-      hb.addEventListener('click', () => setLang(LANG === 'en' ? 'ko' : 'en'));
-      slot.appendChild(hb);
-    }
+    // The language is changed only in 설정 › 이 기기 › 언어 (no header switch, no ⋯ menu row).
+    const hb = null;
     const syncHdr = () => {
       if (!hb) return;
       hb.textContent = LANG === 'en' ? '한' : 'EN';

@@ -216,22 +216,22 @@
   .mcr-turn .big{font-size:56px;line-height:1;margin:0 0 10px}
   .mcr-turn h3{font-family:var(--mc-font-display);font-style:italic;font-weight:normal;font-size:var(--mc-fs-2xl,28px);margin:0 0 8px}
   /* camera sheet */
-  .mcr-cam{position:fixed;inset:0;z-index:60;background:rgba(6,8,20,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));gap:10px;color:var(--mc-text)}
-  .mcr-cam .stage{position:relative;width:min(92vw,calc(62vh * 4 / 3));aspect-ratio:4/3;background:#000;border-radius:14px;overflow:hidden}
-  .mcr-cam video,.mcr-cam .shot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-  .mcr-cam video.mirror{transform:scaleX(-1)}
-  .mcr-cam .cnt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:88px;font-weight:700;color:#fff;text-shadow:0 4px 20px rgba(0,0,0,.6);pointer-events:none}
-  .mcr-cam .fl{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
-  @media (prefers-reduced-motion: no-preference){.mcr-cam .fl.on{animation:mcrFl .35s ease-out}}
+  div.mcr-cam[role="dialog"]{position:fixed;inset:0;z-index:60;background:rgba(6,8,20,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));gap:10px;color:var(--mc-text)}
+  div.mcr-cam[role="dialog"] .stage{position:relative;width:min(92vw,calc(62vh * 4 / 3));aspect-ratio:4/3;background:#000;border-radius:14px;overflow:hidden}
+  div.mcr-cam[role="dialog"] video,div.mcr-cam[role="dialog"] .shot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  div.mcr-cam[role="dialog"] video.mirror{transform:scaleX(-1)}
+  div.mcr-cam[role="dialog"] .cnt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:88px;font-weight:700;color:#fff;text-shadow:0 4px 20px rgba(0,0,0,.6);pointer-events:none}
+  div.mcr-cam[role="dialog"] .fl{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+  @media (prefers-reduced-motion: no-preference){div.mcr-cam[role="dialog"] .fl.on{animation:mcrFl .35s ease-out}}
   @keyframes mcrFl{from{opacity:.9}to{opacity:0}}
-  .mcr-cam .tries{display:flex;gap:8px;justify-content:center;min-height:64px}
-  .mcr-cam .tries button{width:84px;height:63px;padding:0;border-radius:8px;border:2px solid transparent;overflow:hidden;background:#000;cursor:pointer}
-  .mcr-cam .tries button[aria-pressed="true"]{border-color:var(--mc-gold)}
-  .mcr-cam .tries img{width:100%;height:100%;object-fit:cover;display:block}
-  .mcr-cam .ctl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:min(92vw,640px)}
-  .mcr-cam .ctl button{min-height:48px;flex:1 1 130px}
-  .mcr-cam .msg{min-height:1.4em;color:var(--mc-muted);text-align:center;font-size:var(--mc-fs-sm,14px);max-width:560px}
-  .mcr-cam .tt{font-weight:600;text-align:center}
+  div.mcr-cam[role="dialog"] .tries{display:flex;gap:8px;justify-content:center;min-height:64px}
+  div.mcr-cam[role="dialog"] .tries button{width:84px;height:63px;padding:0;border-radius:8px;border:2px solid transparent;overflow:hidden;background:#000;cursor:pointer}
+  div.mcr-cam[role="dialog"] .tries button[aria-pressed="true"]{border-color:var(--mc-gold)}
+  div.mcr-cam[role="dialog"] .tries img{width:100%;height:100%;object-fit:cover;display:block}
+  div.mcr-cam[role="dialog"] .ctl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:min(92vw,640px)}
+  div.mcr-cam[role="dialog"] .ctl button{min-height:48px;flex:1 1 130px}
+  div.mcr-cam[role="dialog"] .msg{min-height:1.4em;color:var(--mc-muted);text-align:center;font-size:var(--mc-fs-sm,14px);max-width:560px}
+  div.mcr-cam[role="dialog"] .tt{font-weight:600;text-align:center}
   `;
   function injectCSS() { if ($('#mcrCSS')) return; document.head.appendChild(h('style', { id: 'mcrCSS' }, CSS)); }
 

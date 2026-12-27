@@ -1,5 +1,9 @@
 // Moment Cut — English UI strings, keyed by the exact Korean UI text (see js/i18n.js). Generated; edit with care.
 window.MC_I18N_EN = {
+"전체":"All",
+"옵션":"Options",
+"촬영 옵션 닫기":"Close shooting options",
+"저장 · 공유 더 보기":"More save and share options",
 "\"{0}\" 사진을 모아 보고 내려받아요":"View and download the gathered \"{0}\" photos",
 "\"{0}\" 사진을 모으고 있어요":"Gathering \"{0}\" photos",
 "\"{0}\" 앨범에 모아요":"Gathering into the \"{0}\" album",

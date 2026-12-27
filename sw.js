@@ -17,7 +17,7 @@
  */
 'use strict';
 
-const VERSION = '2026-12-27.2';
+const VERSION = '2026-12-27.3';
 const PREFIX = 'momentcut-';
 const CACHE = PREFIX + VERSION;
 
@@ -30,7 +30,7 @@ const PRECACHE_OPTIONAL = [
   'js/i18n-en.js', 'js/i18n.js', 'js/pagelang.js', 'js/config.js', 'js/backend-config.js', 'js/backend.js', 'js/auth.js', 'js/billing.js', 'js/studio.js', 'js/frametab.js',
   'js/event.js', 'js/gallery.js', 'js/duo.js', 'js/native.js', 'js/library.js', 'js/shell.js', 'js/pwa.js',
   'js/motion.js', 'js/pose.js', 'js/message.js', 'js/eventkit.js',
-  'js/photofx.js', 'js/doodle.js', 'js/gesture.js', 'js/remote.js', 'js/flipbook.js', 'js/outfit.js', 'js/tilt.js', 'js/stamp.js', 'js/pet.js', 'js/cards.js', 'js/relay.js', 'js/gift.js', 'js/capsule.js', 'js/ouralbum.js', 'js/wallet.js', 'js/account.js', 'js/market.js', 'js/pricing.js',
+  'js/photofx.js', 'js/doodle.js', 'js/gesture.js', 'js/remote.js', 'js/flipbook.js', 'js/outfit.js', 'js/tilt.js', 'js/stamp.js', 'js/pet.js', 'js/cards.js', 'js/relay.js', 'js/gift.js', 'js/capsule.js', 'js/ouralbum.js', 'js/wallet.js', 'js/account.js', 'js/market.js', 'js/pricing.js', 'js/compact.js',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-192.png', 'icons/maskable-512.png',
   'icons/apple-touch-icon.png', 'icons/favicon-32.png', 'icons/favicon.svg',
   'privacy.html', 'terms.html', 'support.html', 'pricing.html',

@@ -393,10 +393,10 @@
   }
 
   /* ================= header ⋯ menu (narrow phones) =================
-     At ≤560 px the header keeps 홈 and the profile picture; the occasional buttons (한/EN, 앱 설치, PRO, 설정, 전체 화면)
+     At ≤560 px the header keeps 홈 and the profile picture; the occasional buttons (앱 설치, PRO, 설정, 전체 화면)
      are hidden by CSS and offered here instead. Each menu row clicks the real button, so their own logic stays theirs. */
   const OVF = [
-    ['.mci-hdr', null], ['#mcInstallBtn', 'download'], ['.mc-pro-chip', 'star'], ['#mcsSetBtn', 'settings'], ['#fsBtn', 'expand']
+    ['#mcInstallBtn', 'download'], ['.mc-pro-chip', 'star'], ['#mcsSetBtn', 'settings'], ['#fsBtn', 'expand']
   ];
   let moreBtn = null, moreMenu = null, moreSched = false;
   function hdrBox() { return $('header .hdr-btns'); }
