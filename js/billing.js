@@ -28,7 +28,12 @@
   const LS_CUR_TEST = 'mc_test_currency';             // tests only (js/config.js MC_REGION); never shown in the UI
   const LS_WEB = 'mc_web_ent_v1';                      // web + Worker: last /v1/entitlements answer {uid, tiers, frames, sub, checkedAt}
   const allFree = !!CFG.ALL_FREE;
-  const testPay = () => String(CFG.PAYMENT_MODE || 'test') === 'test';
+  // CFG.PAYMENT_MODE decides what this browser may do by itself: 'test' = local test grants, the 테스트 코드 and the
+  // fallback when the Worker has no Stripe key; 'live' (or anything else) = none of that (nothing opens without the server).
+  const testPay = () => String(CFG.PAYMENT_MODE || 'test') === 'test';   // anything else ('live', a typo) = no local grants
+  // What the screen says (test notes or not) follows the Worker's own answer when there is one (/v1/entitlements mode).
+  let srvMode = null;
+  const showTest = () => !isNative() && (srvMode ? srvMode !== 'live' : testPay());
 
   /* ---------- tiers, features, products ---------- */
   const TIERS = ['free', 'basic', 'event', 'pro'];
@@ -195,8 +200,15 @@
     fetching = (async () => {
       try {
         const r = await B().invoke('entitlements', {});
+        if (r && (r.mode === 'live' || r.mode === 'test')) srvMode = r.mode;
         if (!r || !r.tiers || r.signedIn === false) return null;
-        const c = { uid: uidNow(), tiers: Object.assign(emptyTiers(), r.tiers), frames: Math.max(0, Number(r.frames) || 0), sub: r.subscription || null, portal: !!r.portal, checkedAt: now() };
+        const c = { uid: uidNow(), tiers: Object.assign(emptyTiers(), r.tiers), frames: Math.max(0, Number(r.frames) || 0), sub: r.subscription || null, portal: !!r.portal, mode: srvMode, checkedAt: now() };
+        // 프로모 코드 (server/src/promo.js): lifetime 프로. Read here too, so it shows even where /v1/entitlements doesn't
+        // count it yet (the Worker's billing.js change for it may land later).
+        try {
+          const p = await B().invoke('promo-status', {});
+          if (p && p.lifetimePro) { c.lifetime = true; c.tiers.pro = Math.max(Number(c.tiers.pro) || 0, now() + DAY); }
+        } catch (e) { /* older Worker without promo.js */ }
         lsSet(LS_WEB, JSON.stringify(c));
         state = webState();
         changed();
@@ -208,8 +220,9 @@
   }
 
   function webState() {
-    const t = testUntil();
-    const b = testBuys();
+    // live: grants kept on this browser by the old test mode (테스트 코드, 테스트 결제) open nothing
+    const t = testPay() ? testUntil() : 0;
+    const b = testPay() ? testBuys() : { passes: {}, subs: {}, frames: 0, plus: 0 };
     const tiers = tiersFromPasses(b.passes);
     const subT = tiersFromSubs(b.subs);
     for (const k of Object.keys(tiers)) tiers[k] = Math.max(tiers[k], subT[k]);
@@ -226,7 +239,7 @@
       const mine = Object.entries(b.subs).filter(([id, u]) => SUB_TIER[id] && Number(u) > now()).sort((x, y) => rank(SUB_TIER[y[0]]) - rank(SUB_TIER[x[0]]))[0];
       if (mine) sub = { productId: mine[0], active: true, until: Number(mine[1]), renews: false, test: true };
     }
-    return { tiers, frames, source, checkedAt: now(), code: !!t, sub, portal: !!(srv && srv.portal) };
+    return { tiers, frames, source, checkedAt: now(), code: !!t, sub, portal: !!(srv && srv.portal), lifetime: !!(srv && srv.lifetime && srv.tiers.pro > now()) };
   }
 
   // highest tier that is still running, and its end
@@ -532,6 +545,44 @@
   }
   const pageURL = (name) => { let b = ''; try { b = MC.appBase(); } catch (e) { b = MC.PUBLIC_URL || ''; } b = b.replace(/[^/]*$/, ''); return b + name; };
 
+  /* ---------- EU/EEA/UK: consent before the service starts (14-day right of withdrawal) ---------- */
+  function needsWaiver() {
+    if (isNative()) return false;
+    try { if (window.MC_REGION && window.MC_REGION.region() === 'EU') return true; } catch (e) { /* ignore */ }
+    return currency() === 'EUR';
+  }
+  // A small sheet: one unticked box, 결제하기 disabled until it is ticked. Resolves the time it was ticked, or null.
+  function askWaiver(productId) {
+    css();
+    return new Promise((resolve) => {
+      const last = document.activeElement;
+      const wrap = document.createElement('div');
+      wrap.className = 'mcpw mcpw-wv';
+      wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-modal', 'true'); wrap.setAttribute('aria-labelledby', 'mcpwWvT');
+      const name = productId === ID.frame ? FRAME.title : (PLANS.find((p) => p.id === productId) || {}).title || '';
+      wrap.innerHTML = `<div class="mcpw-card mcpw-wvcard">
+        <h2 id="mcpwWvT">결제 전에 확인해 주세요</h2>
+        <p class="mcpw-lead">${esc(name ? name + '은(는) ' : '')}결제하면 바로 열리는 디지털 서비스예요.</p>
+        <label class="mcpw-wvbox"><input type="checkbox" id="mcpwWvC"><span>지금 바로 이용을 시작하는 데 동의하며, 이로써 14일 청약철회권을 잃는다는 것을 알아요</span></label>
+        <div class="mcpw-wvbtns"><button type="button" class="secondary" data-a="no">취소</button><button type="button" class="primary" data-a="yes" disabled>결제하기</button></div>
+      </div>`;
+      document.body.appendChild(wrap);
+      const box = wrap.querySelector('#mcpwWvC'), yes = wrap.querySelector('[data-a="yes"]');
+      let at = null;
+      box.addEventListener('change', () => { at = box.checked ? now() : null; yes.disabled = !box.checked; });
+      const done = (v) => { wrap.remove(); try { if (last && last.focus) last.focus(); } catch (e) { /* ignore */ } resolve(v); };
+      wrap.addEventListener('click', (e) => {
+        if (e.target === wrap) return done(null);
+        const b = e.target.closest('[data-a]');
+        if (!b) return;
+        if (b.dataset.a === 'yes') { if (box.checked && at) done(at); return; }
+        done(null);
+      });
+      wrap.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); done(null); } });
+      try { box.focus(); } catch (e) { /* ignore */ }
+    });
+  }
+
   // Web + Worker: open Stripe Checkout. Resolves 'redirect' (the page is leaving), or 'fallback' when the Worker has no
   // Stripe key yet (then the old local test purchase runs). Throws {code:'login_required'|'already_subscribed'|…}.
   let redirecting = false;
@@ -540,8 +591,15 @@
       try { if (MC.auth && MC.auth.open) MC.auth.open(); } catch (e) { /* ignore */ }
       throw Object.assign(new Error('login'), { code: 'login_required' });
     }
+    // EU/EEA/UK: digital content that starts at once needs the buyer's express consent and acknowledgement that the
+    // 14-day right of withdrawal is lost (Directive 2011/83/EU art. 16(m); UK CCR 2013 reg. 37). Unticked by default.
+    let waiverAt = null;
+    if (needsWaiver()) {
+      waiverAt = await askWaiver(productId);
+      if (!waiverAt) return 'cancelled';
+    }
     let r;
-    try { r = await B().invoke('billing-checkout', { productId, currency: currency().toLowerCase() }); }
+    try { r = await B().invoke('billing-checkout', Object.assign({ productId, currency: currency().toLowerCase() }, waiverAt ? { withdrawalWaiverAt: waiverAt } : {})); }
     catch (e) {
       // test mode only: a Worker without the Stripe key, or one not yet redeployed with these products / EUR (400), keeps the
       // local test purchase working
@@ -558,7 +616,7 @@
   async function webBuy(productId) {
     if (serverMode()) {
       const r = await webCheckout(productId);
-      if (r === 'redirect') return false;
+      if (r === 'redirect' || r === 'cancelled') return false;
     }
     return testPurchase(productId);
   }
@@ -567,6 +625,7 @@
     if (c === 'login_required') return '먼저 로그인해 주세요. 구독과 이용권은 계정에 저장돼요.';
     if (c === 'already_subscribed') return '이미 구독 중이에요. 다른 구독으로 바꾸려면 구독 관리에서 지금 구독을 해지한 뒤 새로 시작해 주세요. 해지해도 결제한 달 끝까지 쓸 수 있어요.';
     if (c === 'rate_limited') return '시도가 너무 많아요. 잠시 뒤 다시 해 주세요.';
+    if (c === 'not_configured') return '결제를 준비 중이에요. 조금 뒤에 다시 와 주세요.';
     if (c === 'network' || c === 'timeout') return '서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.';
     return '결제 창을 열지 못했어요. 잠시 뒤 다시 시도해 주세요.';
   };
@@ -588,6 +647,7 @@
   }
   async function redeemTestCode(code) {
     if (isNative()) return false; // store builds never accept codes (App Store 3.1.1 / Play payments policy)
+    if (!testPay()) return false; // live: no 테스트 코드 (프로모 코드 are checked by the server: 설정 > 계정 > 혜택)
     const norm = String(code || '').trim().toUpperCase();
     if (!norm || !CFG.TEST_UNLOCK_SHA256) return false;
     const h = await sha256Hex(norm);
@@ -633,6 +693,14 @@
   .mcpw-test input{flex:1;max-width:200px;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:8px 10px;font:inherit;font-size:14px;min-height:44px}
   .mcpw-test button{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:8px 12px;font:inherit;font-size:14px;cursor:pointer;min-height:44px}
   .mcpw-status{background:rgba(242,193,78,.12);border:1px solid var(--gold);border-radius:12px;padding:8px 10px;text-align:center;font-size:14px;margin:0 0 12px}
+  .mcpw.mcpw-wv{z-index:230}
+  .mcpw-wvcard{width:min(420px,100%);text-align:left}
+  .mcpw-wvcard h2{font-size:21px}
+  .mcpw-wvbox{display:flex;gap:10px;align-items:flex-start;min-height:44px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);font-size:14px;line-height:1.55;cursor:pointer}
+  .mcpw-wvbox input{flex:none;width:22px;height:22px;margin:1px 0 0}
+  .mcpw-wvbtns{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+  .mcpw-wvbtns button{min-height:44px;min-width:96px}
+  .mcpw-wvbtns button:disabled{opacity:.5;cursor:default}
   .mc-pro-chip{display:inline-flex;align-items:center;height:26px;align-self:center;padding:0 9px;border-radius:999px;background:linear-gradient(180deg,#ffd978,#e0a92e);color:#2a1d00;font-size:12px;letter-spacing:.06em;cursor:pointer;border:none;font-family:inherit}
   @media (max-width:420px){.mcpw-feats{grid-template-columns:1fr}}
   @media (prefers-reduced-motion:reduce){.mcpw{backdrop-filter:none}}
@@ -689,7 +757,8 @@
       const sub = s && s.sub && s.sub.active && SUB_TIER[s.sub.productId] === tier ? s.sub : null;
       const end = sub && sub.until ? sub.until : until;
       const when = end ? ` · ${fmtDate(end)}${sub && sub.renews ? '에 갱신' : '까지'}` : '';
-      parts.push(`${s && s.code ? '테스트 코드' : PLAN_NAME[tier]} 이용 중${when}`);
+      if (tier === 'pro' && s && s.lifetime) parts.push('프로 평생 이용 중 · 프로모 코드');
+      else parts.push(`${s && s.code ? '테스트 코드' : PLAN_NAME[tier]} 이용 중${when}`);
     }
     const p = plusText();
     if (p && tier !== 'pro') parts.push(p);
@@ -709,7 +778,7 @@
     const left = framesLeft();
     const status = frameMode() ? `구매한 프레임 ${framesBought()}개 · 남은 자리 ${left === Infinity ? '무제한' : left + '개'}` : statusText();
     $in('mcpwStatus').innerHTML = status ? `<div class="mcpw-status">${esc(status)}</div>` : '';
-    $in('mcpwTest').innerHTML = !native && testPay() ? '<p class="mcpw-testnote">테스트 결제 모드예요 · 실제로 청구되지 않아요</p>' : '';
+    $in('mcpwTest').innerHTML = showTest() ? '<p class="mcpw-testnote">테스트 결제 모드예요 · 실제로 청구되지 않아요</p>' : '';
     const store = platform() === 'android' ? 'Google 계정' : 'Apple ID';
     const charge = native ? `결제는 구매 확인 시 ${store}로 청구돼요. ` : serverMode() ? '결제는 Stripe 결제 창에서 해요. ' : '';
     const subLegal = `베이직·프로 월 구독은 해지할 때까지 매달 자동으로 갱신되고 결제돼요. 구독 관리에서 언제든 해지할 수 있고, 해지해도 결제한 달 끝까지 쓸 수 있어요.${native ? ` 해지는 다음 갱신 24시간 전까지 ${store} 구독 설정에서 해요.` : ''}`;
@@ -720,10 +789,11 @@
       (native ? '<button data-a="restore">구매 복원</button>' : '') +
       (hasManage() ? '<button data-a="manage">구독 관리</button>' : '') +
       '<button data-a="terms">이용약관</button><button data-a="privacy">개인정보처리방침</button>';
-    $in('mcpwWeb').innerHTML = native ? '' : serverMode() ? `<div class="mcpw-web">${signedIn() ? '구독과 이용권은 로그인한 계정에 저장돼요.' : '구독하거나 구매하려면 먼저 로그인해 주세요. 구독과 이용권은 계정에 저장돼요.'}
-      <div class="mcpw-test"><input id="mcpwCode" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="테스트 코드" aria-label="테스트 코드"><button data-a="code">확인</button></div></div>`
-      : `<div class="mcpw-web">${testPay() ? '실제 결제는 앱스토어·구글 플레이 앱에서 할 수 있어요.' : '결제는 앱스토어·구글 플레이 앱에서 구매할 수 있어요.'}
-      <div class="mcpw-test"><input id="mcpwCode" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="테스트 코드" aria-label="테스트 코드"><button data-a="code">확인</button></div></div>`;
+    // the 테스트 코드 field: test mode only (never in live, never in the app)
+    const codeBox = testPay() ? `
+      <div class="mcpw-test"><input id="mcpwCode" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="테스트 코드" aria-label="테스트 코드"><button data-a="code">확인</button></div>` : '';
+    $in('mcpwWeb').innerHTML = native ? '' : serverMode() ? `<div class="mcpw-web">${signedIn() ? '구독과 이용권은 로그인한 계정에 저장돼요.' : '구독하거나 구매하려면 먼저 로그인해 주세요. 구독과 이용권은 계정에 저장돼요.'}${codeBox}</div>`
+      : `<div class="mcpw-web">${testPay() ? '실제 결제는 앱스토어·구글 플레이 앱에서 할 수 있어요.' : '웹 결제는 준비 중이에요. 앱스토어·구글 플레이 앱에서 구매할 수 있어요.'}${codeBox}</div>`;
     const ci = $in('mcpwCode');
     if (ci) ci.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); redeemFromInput(); } });
     return need;
@@ -754,7 +824,7 @@
     const list = listFor();
     if (!isNative()) {
       const t = testPay() || serverMode();
-      const tag = testPay() ? ' · 테스트' : '';
+      const tag = showTest() ? ' · 테스트' : '';
       box.innerHTML = list.map((p) => planRow(p, perMonth(p, fmtPrice(p.id)) + tag, t, need)).join('');
       return;
     }
@@ -805,6 +875,7 @@
         catch (err) { console.warn('[billing] checkout', err && err.code); setMsg(webErr(err)); mode = 'error'; }
         finally { busy = false; }
         if (mode === 'redirect') { setMsg('Stripe 결제 창으로 이동하고 있어요…'); return; }
+        if (mode === 'cancelled') { setMsg(''); return; }
         if (mode === 'error') return;
       }
       if (testPurchase(pid)) {
@@ -944,7 +1015,8 @@
     // prices
     currency, setCurrency, price: fmtPrice,
     storePrice: async (id) => { await ensure(); return isNative() && Purchases && rcReady ? priceString(id).catch(() => null) : null; },
-    native: isNative, testMode: () => !isNative() && testPay(), resetTest,
+    native: isNative, testMode: showTest, localTest: () => !isNative() && testPay(), mode: () => (isNative() ? 'store' : srvMode || (testPay() ? 'test' : 'live')), resetTest,
+    lifetime: () => { const s = live(); return !!(s && s.lifetime); }, needsWaiver: () => needsWaiver(), askWaiver: (id) => askWaiver(id),
     // watermark + locks (synchronous; the core's tiles and stickers read them)
     noMark, locked, presetLocked, freeCount, drawMark,
     // custom frames

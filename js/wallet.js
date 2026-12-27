@@ -1,4 +1,4 @@
-/* Moment Cut 크레딧 (wallet) — load after js/auth.js and js/billing.js, before js/account.js and js/market.js.
+/* Moment Cut Moments (credits, wallet) — load after js/auth.js and js/billing.js, before js/account.js and js/market.js.
  *
  * The server (server/src/wallet.js) is the only source of truth: this file shows the balance, history and top-up
  * packages it returns, and never sends an amount — only a package id.
@@ -17,6 +17,10 @@
 const MC = window.MC;
 if (!MC) return;
 const CFG = (window.MC_CONFIG && window.MC_CONFIG.CREDITS) || { NATIVE_PURCHASES: false, PACKS: [] };
+// The credits' name (js/config.js CREDIT_NAME, Spencer 2026-12-27: "Moments"), the same word in Korean and English.
+const NAME = (window.MC_CONFIG && window.MC_CONFIG.CREDIT_NAME) || 'Moments';
+// Buying Moments (충전) is hidden while CREDITS.TOPUP is false (Spencer, 2026-12-26: "충전은 일단 숨기기").
+const TOPUP = CFG.TOPUP !== false;
 
 /* ---------- helpers ---------- */
 function h(tag, attrs, ...kids) {
@@ -37,25 +41,28 @@ const toast = (t) => { try { MC.toast(t); } catch (e) { /* not ready */ } };
 const Cap = () => window.Capacitor;
 const isNative = () => { try { return !!(Cap() && Cap().isNativePlatform && Cap().isNativePlatform()); } catch (e) { return false; } };
 const signedIn = () => { try { return !!(MC.auth && MC.auth.signedIn && MC.auth.signedIn()); } catch (e) { return false; } };
-const fmt = (n) => (Number(n) || 0).toLocaleString('ko-KR') + ' 크레딧';
+const fmt = (n) => (Number(n) || 0).toLocaleString('ko-KR') + ' ' + NAME;
 const won = (n) => '₩' + (Number(n) || 0).toLocaleString('ko-KR');
 const day = (t) => { try { const d = new Date(t); return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`; } catch (e) { return ''; } };
 function errText(e) {
   const c = e && e.code;
   if (c === 'not_configured') return '아직 준비 중이에요.';
   if (c === 'auth' || c === 'login_required') return '로그인이 필요해요.';
-  if (c === 'insufficient_credits') return '크레딧이 모자라요.';
-  if (c === 'balance_limit') return '한 계정이 가질 수 있는 크레딧 한도를 넘어요.';
+  if (c === 'insufficient_credits') return `${NAME}가 모자라요.`;
+  if (c === 'balance_limit') return `한 계정이 가질 수 있는 ${NAME} 한도를 넘어요.`;
   if (c === 'rate_limited') return '요청이 많아요. 잠시 뒤 다시 해 주세요.';
-  if (c === 'credits_used') return '이미 쓴 크레딧이 있어서 환불할 수 없어요.';
+  if (c === 'credits_used') return `이미 쓴 ${NAME}가 있어서 환불할 수 없어요.`;
   if (c === 'refund_window') return '환불할 수 있는 기간이 지났어요.';
-  if (c === 'store_refund') return '앱에서 산 크레딧은 App Store · Google Play에서 환불을 요청해 주세요.';
+  if (c === 'store_refund') return `앱에서 산 ${NAME}는 App Store · Google Play에서 환불을 요청해 주세요.`;
   if (c === 'not_refundable') return '환불할 수 없는 충전이에요.';
   if (c === 'payment_provider') return '결제 서비스에 연결하지 못했어요. 잠시 뒤 다시 해 주세요.';
   if (c === 'network' || c === 'timeout') return '인터넷 연결을 확인해 주세요.';
   return '잠시 뒤 다시 해 주세요.';
 }
 const KIND = { topup: '충전', purchase: '프레임 구매', sale: '판매 수익', commission: '수수료', refund: '환불', clawback: '환불 회수', adjust: '조정' };
+// ledger memos written by the server that have a name of their own (server/src/promo.js)
+const MEMO = { invite: '친구 초대', invite_welcome: '초대 선물' };
+const kindOf = (x) => (x.kind === 'adjust' && MEMO[x.memo]) || KIND[x.kind] || x.kind;
 
 /* ---------- state ---------- */
 let st = null, pk = null, loading = null;
@@ -145,6 +152,8 @@ const CSS = `
 .mcw-pack[disabled]{opacity:.5;cursor:default}
 .mcw-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .mcw-calm{color:var(--mc-muted,#bbb);font-size:var(--mc-fs-sm,13px);margin:0}
+.mcw-link{background:none;border:0;padding:0 2px;min-height:44px;color:var(--mc-gold,#f2c14e);font:inherit;font-size:var(--mc-fs-sm,13px);text-decoration:underline;cursor:pointer}
+.mcw-link:focus-visible{outline:2px solid var(--mc-focus,#f2c14e);outline-offset:2px}
 .mcw-msg{min-height:1.2em;margin:0;font-size:var(--mc-fs-sm,13px);color:var(--mc-gold,#f2c14e)}
 .mcw-hist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;max-height:300px;overflow:auto;border-top:1px solid var(--mc-border,rgba(255,255,255,.12))}
 .mcw-hist li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:9px 2px;border-bottom:1px solid var(--mc-border,rgba(255,255,255,.08));font-size:var(--mc-fs-sm,13px)}
@@ -164,10 +173,10 @@ function css() { if (cssDone) return; cssDone = true; const s = document.createE
 function testBanner(mode) {
   if (mode === 'live') return null;
   return h('div', { class: 'mcw-test', role: 'note' }, h('span', { 'aria-hidden': 'true', text: '🧪' }),
-    h('span', null, h('b', { text: '테스트 모드' }), ' · 실제 결제는 되지 않아요. 크레딧과 거래 기록은 테스트용이에요.'));
+    h('span', null, h('b', { text: '테스트 모드' }), ` · 실제 결제는 되지 않아요. ${NAME}와 거래 기록은 테스트용이에요.`));
 }
 function packButtons(p, onPick) {
-  const wrap = h('div', { class: 'mcw-packs', role: 'group', 'aria-label': '충전할 크레딧' });
+  const wrap = h('div', { class: 'mcw-packs', role: 'group', 'aria-label': `충전할 ${NAME}` });
   const list = isNative() ? (CFG.PACKS || []) : (p && p.packages) || [];
   list.forEach((x) => {
     const priceLine = isNative() ? '스토어 가격으로 결제' : won(x.price);
@@ -175,16 +184,16 @@ function packButtons(p, onPick) {
   });
   return wrap;
 }
-// The buying part (used by the panel and the "크레딧이 모자라요" sheet). Resolves once a top-up went through or redirected.
+// The buying part (used by the panel and the "Moments가 모자라요" sheet). Resolves once a top-up went through or redirected.
 function buyBox(p, msgEl, done) {
   const box = h('div', { class: 'mcw' });
   if (isNative()) {
-    if (!nativeReady()) { box.appendChild(h('p', { class: 'mcw-calm', text: '앱에서 크레딧 충전은 준비 중이에요.' })); return box; }
+    if (!nativeReady()) { box.appendChild(h('p', { class: 'mcw-calm', text: `앱에서 ${NAME} 충전은 준비 중이에요.` })); return box; }
     box.appendChild(packButtons(p, async (x) => {
       msgEl.textContent = '스토어 결제 창을 여는 중이에요…';
       try {
         const r = await topup(x.id);
-        msgEl.textContent = r && r.cancelled ? '' : r && r.pending ? '결제가 확인되면 곧 크레딧이 들어와요.' : '충전했어요.';
+        msgEl.textContent = r && r.cancelled ? '' : r && r.pending ? `결제가 확인되면 곧 ${NAME}가 들어와요.` : '충전했어요.';
         if (r && r.ok) done && done();
       } catch (e) { msgEl.textContent = errText(e); }
     }));
@@ -192,36 +201,36 @@ function buyBox(p, msgEl, done) {
     return box;
   }
   const methods = (p && p.methods) || {};
-  if (!methods.stripe && !methods.test) { box.appendChild(h('p', { class: 'mcw-calm', text: '크레딧 충전은 준비 중이에요.' })); return box; }
+  if (!methods.stripe && !methods.test) { box.appendChild(h('p', { class: 'mcw-calm', text: `${NAME} 충전은 준비 중이에요.` })); return box; }
   box.appendChild(packButtons(p, async (x) => {
     msgEl.textContent = methods.stripe ? '결제 페이지로 이동하는 중이에요…' : '충전하는 중이에요…';
     try {
       const r = await topup(x.id, methods.stripe ? 'stripe' : 'test');
       if (r && r.redirect) return;
-      msgEl.textContent = (r && r.test ? '테스트 크레딧을 ' : '크레딧을 ') + fmt(r.credited) + ' 넣었어요.';
+      msgEl.textContent = (r && r.test ? '테스트로 ' : '') + fmt(r.credited) + '를 넣었어요.';
       done && done();
     } catch (e) { msgEl.textContent = errText(e); }
   }));
   if (methods.stripe && methods.test) {
-    box.appendChild(h('button', { type: 'button', class: 'secondary', text: '🧪 결제 없이 테스트 크레딧 1,000 받기', onclick: async () => {
+    box.appendChild(h('button', { type: 'button', class: 'secondary', text: `🧪 결제 없이 테스트 1,000 ${NAME} 받기`, onclick: async () => {
       msgEl.textContent = '충전하는 중이에요…';
-      try { const r = await topup(p.packages[0].id, 'test'); msgEl.textContent = '테스트 크레딧을 ' + fmt(r.credited) + ' 넣었어요.'; done && done(); } catch (e) { msgEl.textContent = errText(e); }
+      try { const r = await topup(p.packages[0].id, 'test'); msgEl.textContent = '테스트로 ' + fmt(r.credited) + '를 넣었어요.'; done && done(); } catch (e) { msgEl.textContent = errText(e); }
     } }));
   }
   box.appendChild(h('p', { class: 'mcw-calm', text: methods.stripe
     ? `Stripe 결제 페이지에서 결제해요${p.mode === 'live' ? '' : ' (테스트: 실제로 돈이 나가지 않아요)'}. 쓰지 않은 충전은 ${p.refundDays || 7}일 안에 환불할 수 있어요.`
-    : '테스트 모드에서는 결제 없이 테스트 크레딧이 들어와요.' }));
+    : `테스트 모드에서는 결제 없이 테스트 ${NAME}가 들어와요.` }));
   return box;
 }
 
 function historyList(s) {
-  const ul = h('ul', { class: 'mcw-hist', 'aria-label': '크레딧 내역' });
+  const ul = h('ul', { class: 'mcw-hist', 'aria-label': `${NAME} 내역` });
   (s.history || []).forEach((x) => {
     const plus = x.amount > 0;
     ul.appendChild(h('li', null,
-      h('span', null, KIND[x.kind] || x.kind, x.bucket === 'earned' ? h('span', { class: 'mcw-tag', text: '수익' }) : null, x.test ? h('span', { class: 'mcw-tag', text: '테스트' }) : null),
+      h('span', null, kindOf(x), x.bucket === 'earned' ? h('span', { class: 'mcw-tag', text: '수익' }) : null, x.test ? h('span', { class: 'mcw-tag', text: '테스트' }) : null),
       h('span', { class: 'amt' + (plus ? ' plus' : ''), text: (plus ? '+' : '') + (x.amount || 0).toLocaleString('ko-KR') }),
-      h('small', { text: [day(x.at), x.memo && x.kind !== 'topup' ? x.memo : ''].filter(Boolean).join(' · ') }),
+      h('small', { text: [day(x.at), x.memo && x.kind !== 'topup' && !MEMO[x.memo] ? x.memo : ''].filter(Boolean).join(' · ') }),
       h('small', { class: 'amt', text: x.balanceAfter != null ? '잔액 ' + x.balanceAfter.toLocaleString('ko-KR') : '' })));
   });
   if (!ul.children.length) ul.appendChild(h('li', null, h('span', { class: 'mcw-calm', text: '아직 내역이 없어요.' })));
@@ -235,19 +244,19 @@ function ordersList(s, onDone, msgEl) {
   rows.forEach((o) => box.appendChild(h('div', { class: 'mcw-row' },
     h('span', { text: `${day(o.createdAt)} · ${fmt(o.credits)}${o.test ? ' (테스트)' : ''}` }),
     h('button', { type: 'button', class: 'secondary', text: '환불 요청', onclick: async (e) => {
-      if (!window.confirm(`${fmt(o.credits)} 충전을 환불할까요? 크레딧이 그만큼 빠져요.`)) return;
+      if (!window.confirm(`${fmt(o.credits)} 충전을 환불할까요? ${NAME}가 그만큼 빠져요.`)) return;
       e.target.disabled = true;
       try { await refund(o.orderId); msgEl.textContent = '환불을 요청했어요.'; onDone(); } catch (err) { msgEl.textContent = errText(err); e.target.disabled = false; }
     } }))));
   return box;
 }
 
-// 크레딧 page body (js/account.js puts this in 설정 > 계정 > 크레딧).
+// Moments page body (js/account.js puts this in 설정 > 계정 > Moments).
 function renderPanel(container) {
   css();
   container.innerHTML = '';
-  if (!B()) { container.appendChild(h('p', { class: 'mcw-calm', text: 'Moment Cut 크레딧은 준비 중이에요.' })); return; }
-  if (!signedIn()) { container.appendChild(h('p', { class: 'mcw-calm', text: '로그인하면 크레딧을 충전하고 프레임 마켓에서 쓸 수 있어요.' })); return; }
+  if (!B()) { container.appendChild(h('p', { class: 'mcw-calm', text: `Moment Cut ${NAME}는 준비 중이에요.` })); return; }
+  if (!signedIn()) { container.appendChild(h('p', { class: 'mcw-calm', text: TOPUP ? `로그인하면 ${NAME}를 충전하고 프레임 마켓에서 쓸 수 있어요.` : `로그인하면 ${NAME}를 받아 프레임 마켓에서 쓸 수 있어요.` })); return; }
   const root = h('div', { class: 'mcw' });
   const msg = h('p', { class: 'mcw-msg', role: 'status', 'aria-live': 'polite' });
   container.appendChild(root);
@@ -257,16 +266,22 @@ function renderPanel(container) {
     const tb = testBanner((s && s.mode) || (p && p.mode));
     if (tb) root.appendChild(tb);
     root.appendChild(h('div', { class: 'mcw-bal' },
-      h('div', null, h('small', { text: '내 크레딧' }), h('b', { text: (s.balance || 0).toLocaleString('ko-KR') })),
+      h('div', null, h('small', { text: `내 ${NAME}` }), h('b', { text: (s.balance || 0).toLocaleString('ko-KR') })),
       h('div', { class: 'mcw-earn' }, h('small', { text: '판매 수익 (정산 준비 중)' }), h('b', { text: (s.earned || 0).toLocaleString('ko-KR') }))));
-    root.appendChild(h('h3', { text: '충전하기' }));
-    root.appendChild(buyBox(p, msg, () => load()));
+    if (TOPUP) {
+      root.appendChild(h('h3', { text: '충전하기' }));
+      root.appendChild(buyBox(p, msg, () => load()));
+    } else {
+      // no top-up for now: Moments come from 친구 초대 (설정 > 계정 > 혜택) and buy market frames
+      const perks = MC.account && MC.account.open ? h('button', { type: 'button', class: 'mcac-link mcw-link', text: '친구 초대하기', onclick: () => MC.account.open('perks') }) : null;
+      root.appendChild(h('div', { class: 'mcw-row' }, h('p', { class: 'mcw-calm', text: `친구를 초대하면 ${NAME}를 받아요. 프레임 마켓에서 프레임을 살 때 써요.` }), perks));
+    }
     root.appendChild(msg);
     const ol = ordersList(s, () => load(), msg);
     if (ol) root.appendChild(ol);
     root.appendChild(h('h3', { text: '내역' }));
     root.appendChild(historyList(s));
-    root.appendChild(h('p', { class: 'mcw-calm', text: '판매 수익은 크레딧과 따로 쌓여요. 출금(정산)은 아직 준비 중이에요.' }));
+    root.appendChild(h('p', { class: 'mcw-calm', text: `판매 수익은 ${NAME}와 따로 쌓여요. 출금(정산)은 아직 준비 중이에요.` }));
   };
   const load = () => Promise.all([refresh(), packages().catch(() => null)])
     .then(([s, p]) => { if (s) draw(s, p); })
@@ -274,9 +289,11 @@ function renderPanel(container) {
   load();
 }
 
-// "크레딧이 모자라요" sheet for js/market.js. Resolves true when the balance went up (or the page left for Stripe).
+// "Moments가 모자라요" top-up sheet. Resolves true when the balance went up (or the page left for Stripe).
+// While top-ups are hidden (CREDITS.TOPUP false) it shows nothing and resolves false.
 function topupSheet(need) {
   css();
+  if (!TOPUP) return Promise.resolve(false);
   return new Promise((resolve) => {
     const last = document.activeElement;
     const msg = h('p', { class: 'mcw-msg', role: 'status', 'aria-live': 'polite' });
@@ -286,8 +303,8 @@ function topupSheet(need) {
     sheet.addEventListener('click', (e) => { if (e.target === sheet) close(false); });
     sheet.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(false); } });
     card.append(h('button', { type: 'button', class: 'mcw-x', 'aria-label': '닫기', text: '×', onclick: () => close(false) }),
-      h('h2', { id: 'mcwSheetT', text: '크레딧 충전' }),
-      h('p', { class: 'mcw-calm', text: need ? `${fmt(need)}이 더 필요해요.` : '충전할 크레딧을 골라 주세요.' }));
+      h('h2', { id: 'mcwSheetT', text: `${NAME} 충전` }),
+      h('p', { class: 'mcw-calm', text: need ? `${fmt(need)}가 더 필요해요.` : `충전할 ${NAME}를 골라 주세요.` }));
     document.body.appendChild(sheet);
     packages().then((p) => {
       const tb = testBanner(p && p.mode);
@@ -301,7 +318,7 @@ function topupSheet(need) {
 
 function deleteNote() {
   if (!st || !(st.balance > 0 || st.earned > 0)) return '';
-  return `남은 크레딧 ${(st.balance || 0).toLocaleString('ko-KR')}과 판매 수익 ${(st.earned || 0).toLocaleString('ko-KR')}은 계정과 함께 사라지고 되돌릴 수 없어요. 결제·구매 기록은 법에 따라 이름 없이 5년 보관돼요.`;
+  return `남은 ${fmt(st.balance)}와 판매 수익 ${fmt(st.earned)}는 계정과 함께 사라지고 되돌릴 수 없어요. 결제·구매 기록은 법에 따라 이름 없이 5년 보관돼요.`;
 }
 
 /* ---------- back from Stripe Checkout: ?mc_pay=done|cancel&order=… ---------- */
@@ -333,12 +350,12 @@ async function handleReturn() {
     if (status === 'pending') await new Promise((res) => setTimeout(res, 1500));
   }
   await refresh().catch(() => {});
-  toast(status === 'paid' ? '크레딧을 충전했어요' : status === 'pending' ? '결제를 확인하고 있어요. 잠시 뒤 내역을 확인해 주세요.' : '결제를 확인하지 못했어요. 내역을 확인해 주세요.');
+  toast(status === 'paid' ? `${NAME}를 충전했어요` : status === 'pending' ? '결제를 확인하고 있어요. 잠시 뒤 내역을 확인해 주세요.' : '결제를 확인하지 못했어요. 내역을 확인해 주세요.');
   open();
 }
 
 MC.wallet = {
-  available: () => !!B(), signedIn, native: isNative, state: () => st, refresh, packages, topup, refund, fmt, won, errText,
+  available: () => !!B(), signedIn, native: isNative, state: () => st, refresh, packages, topup, refund, fmt, won, errText, NAME, topupOn: () => TOPUP,
   onChange(fn) { if (typeof fn !== 'function') return () => {}; fns.add(fn); return () => fns.delete(fn); },
   renderPanel, topupSheet, deleteNote,
   _t: { buyBox, historyList, nativeReady, handleReturn: () => handleReturn(), setState: (s) => { st = s; emit(); } }

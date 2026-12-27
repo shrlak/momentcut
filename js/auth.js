@@ -390,7 +390,7 @@
       chip = document.createElement('button');
       chip.type = 'button';
       chip.className = 'mca-chip';
-      // signed in → 내 정보 (설정 > 계정: profile, credits, purchases, sales) when js/account.js is loaded; else this sheet
+      // signed in → 내 정보 (설정 > 계정: profile, Moments, purchases, sales, perks) when js/account.js is loaded; else this sheet
       chip.addEventListener('click', () => { if (isReal(B.user()) && MC.account && typeof MC.account.open === 'function') MC.account.open('profile'); else openSheet(); });
       slot.appendChild(chip);
     }
@@ -446,9 +446,9 @@
     }
     if (view === 'deleted' || view === 'deleted-local') {
       card.innerHTML = `${close}<h2 id="mcaTitle">계정을 삭제했어요</h2>
-        ${view === 'deleted' ? '<p class="mca-lead">로그인 정보와 서버에 있던 프로필·구독·이용권·크레딧 기록을 지웠어요. 기기에 저장한 사진은 그대로 남아요.</p>'
+        ${view === 'deleted' ? '<p class="mca-lead">로그인 정보와 서버에 있던 프로필·구독·이용권·Moments 기록을 지웠어요. 기기에 저장한 사진은 그대로 남아요.</p>'
           : `<p class="mca-lead">로그인 계정과 이 기기의 로그인 정보를 지웠어요. 기기에 저장한 사진은 그대로 남아요.</p>
-            <div class="mca-warn">서버에 있던 프로필·크레딧·마켓 기록은 아직 자동으로 지우지 못했어요. 더는 이 계정으로 열 수 없고, 지우기를 원하면 고객지원으로 알려 주세요. 바로 정리해 드려요.</div>`}
+            <div class="mca-warn">서버에 있던 프로필·Moments·마켓 기록은 아직 자동으로 지우지 못했어요. 더는 이 계정으로 열 수 없고, 지우기를 원하면 고객지원으로 알려 주세요. 바로 정리해 드려요.</div>`}
         <div class="mca-row"><button class="primary" data-a="close">닫기</button></div>
         <p class="mca-msg" aria-live="polite"></p>`;
       return;
@@ -469,7 +469,7 @@
       const p = providerOf(u) || 'user';
       card.innerHTML = `${close}<h2 id="mcaTitle">내 계정</h2>
         <div class="mca-me"><span class="mca-av p-${esc(p)}">${ICON[p] || ICON.user}</span><span style="min-width:0"><b>${esc(nameOf(u))}</b><small>${PROVIDERS[p] ? esc(PROVIDERS[p].label) + '로 로그인했어요' : '로그인했어요'}</small></span></div>
-        <div class="mca-row">${MC.account && MC.account.open ? '<button class="secondary" data-a="account">내 정보 · 크레딧</button>' : ''}<button class="secondary" data-a="signout">로그아웃</button></div>
+        <div class="mca-row">${MC.account && MC.account.open ? '<button class="secondary" data-a="account">내 정보 · Moments</button>' : ''}<button class="secondary" data-a="signout">로그아웃</button></div>
         <button class="mca-danger" data-a="delete">계정 삭제</button>
         <p class="mca-msg" aria-live="polite"></p>`;
     } else {

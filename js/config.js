@@ -79,12 +79,14 @@
     // Of each edition's frames and stickers, this share stays free (the first ones in the list; rounded up).
     FREE_SHARE: 0.5,
 
-    // 'test' = on the web the buy buttons are "테스트 결제". With the Worker configured (js/backend-config.js) and a
-    // signed-in account they open Stripe Checkout (server/src/billing.js; the Worker accepts only Stripe TEST keys while
-    // its own PAYMENT_MODE is "test", so nothing is charged — Stripe test cards). Without the Worker (or before the
-    // Stripe key is set) the plan / frame is granted on this browser only (localStorage), as before.
+    // 'live' (Spencer, 2026-12-26: "실제 결제용 키를 사용해서 할거야"): web buy buttons open Stripe Checkout through the
+    // Worker for a signed-in account; nothing is granted on this browser alone, the 테스트 코드 field is gone, and when the
+    // Worker has no Stripe key yet the paywall says "결제를 준비 중이에요". The words shown (test notes or not) follow the
+    // Worker's own answer (/v1/entitlements → mode), so the site and the server never disagree on screen.
+    // 'test' = the old behaviour: "테스트 결제", and without the Worker (or its Stripe key) a local grant on this browser.
+    // server/stripe-setup-mac.sh looks for the line below in exactly this shape. Keep it on one line.
     // In the iOS/Android app purchases always go through Apple / Google (RevenueCat), whatever this says.
-    PAYMENT_MODE: 'test',
+    PAYMENT_MODE: 'live',
 
     // true = every paid feature is free (owner's call, 2026-12-26). false = week 1: watermark, locked frames, passes.
     ALL_FREE: false,
@@ -97,9 +99,22 @@
     TEST_UNLOCK_SHA256: '9ab98b0b066fc9e45c62e4ee8b84f7409ab8f8b69ca80e322cda73500da90b1c',
     TEST_UNLOCK_DAYS: 7,
 
-    // Moment Cut 크레딧 (js/wallet.js) and 프레임 마켓 (js/market.js). Everything runs in TEST MODE on the server
-    // (server/wrangler.toml PAYMENT_MODE = "test"); see server/MARKET.md before changing anything here.
+    // The name of the app's credits, shown everywhere (Spencer, 2026-12-27: "Moments로 할게"). The same brand word in
+    // Korean and English: "500 Moments", "Moments 내역". To rename, change it here AND the CREDIT_NAME line at the top of
+    // the last block in js/i18n-en.js (the English strings are keyed by the Korean text).
+    CREDIT_NAME: 'Moments',
+
+    // 친구 초대 · 프로모 코드 (server/src/promo.js). These are only what the app SHOWS; the server decides
+    // (INVITE_CREDITS / INVITE_MAX in server/wrangler.toml [vars]). PLACEHOLDER: 500 Moments stands for "$5 per friend"
+    // (Spencer: "$5 credit per friend"); with 1 Moment = ₩1 on the old top-up price, $5 would be about 7,000 — pick the real
+    // number and set it in both places.
+    INVITES: Object.freeze({ ENABLED: true, CREDITS_PER_FRIEND: 500, MAX_FRIENDS: 5, PARAM: 'invite' }),
+
+    // Moments (js/wallet.js) and 프레임 마켓 (js/market.js); see server/MARKET.md before changing anything here.
     CREDITS: Object.freeze({
+      // false = buying Moments (충전) is hidden everywhere (Spencer, 2026-12-26: "충전은 일단 숨기기"). Moments already held,
+      // from invites, still buy market frames.
+      TOPUP: false,
       // In the iOS/Android app credits can ONLY be bought with Apple In-App Purchase / Google Play Billing (RevenueCat
       // consumables). false = the app shows "앱에서 충전은 준비 중이에요" instead of the store buttons. Turn on after the
       // consumable products below exist in App Store Connect / Play Console and in the RevenueCat offering.
@@ -113,7 +128,7 @@
     }),
     MARKET: Object.freeze({
       ENABLED: true,                  // false hides 프레임 마켓 entirely
-      PRICE_STEPS: Object.freeze([0, 300, 500, 1000, 1500, 2000, 3000, 5000])   // prices offered when listing (크레딧)
+      PRICE_STEPS: Object.freeze([0, 300, 500, 1000, 1500, 2000, 3000, 5000])   // prices offered when listing (Moments)
     }),
 
     // Store pages for "구독 관리"

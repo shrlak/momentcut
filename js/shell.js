@@ -87,18 +87,70 @@
     });
   }
 
-  /* ---------------- icons (stroke, currentColor) ---------------- */
-  const svg = (d) => `<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  /* ---------------- icons (stroke, currentColor) ----------------
+     One small line set drawn for Moment Cut: 24 px grid, 1.6 stroke, round ends, corners a touch uneven on purpose
+     (it should read as drawn, not generated). MC.icons(name) returns the markup; MC.icons.forEmoji maps the emoji that
+     modules pass as card/row icons to a line icon, so 🔒 → lock etc. Unknown emoji still show as they are. */
+  const svg = (d) => `<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
   const ICONS = {
-    shoot: svg('<path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.6l1.3-2h5.2l1.3 2h1.6A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.6"/>'),
-    frame: svg('<rect x="7" y="2.8" width="10" height="18.4" rx="1.6"/><path d="M9 5.2h6v3.4H9zM9 10.4h6v3.4H9zM9 15.6h6"/><path d="M19.5 4.5l1 1M21 2.8v2.4M19.8 3.9h2.4" stroke-width="1.5"/>'),
-    gallery: svg('<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>'),
-    options: svg('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/><path d="M4 12h5M13 12h7"/><circle cx="11" cy="12" r="2" />'),
-    settings: svg('<circle cx="12" cy="12" r="3.2"/><path d="M19.4 13.5a7.7 7.7 0 0 0 0-3l2-1.5-2-3.4-2.3.9a7.6 7.6 0 0 0-2.6-1.5L14 2.6h-4l-.5 2.4a7.6 7.6 0 0 0-2.6 1.5l-2.3-.9-2 3.4 2 1.5a7.7 7.7 0 0 0 0 3l-2 1.5 2 3.4 2.3-.9a7.6 7.6 0 0 0 2.6 1.5l.5 2.4h4l.5-2.4a7.6 7.6 0 0 0 2.6-1.5l2.3.9 2-3.4z"/>')
+    shoot: svg('<path d="M3.8 8.7c0-1.3.9-2.2 2.2-2.2h1.9l1.4-2.2h5.4l1.4 2.2h1.9c1.3 0 2.2.9 2.2 2.3v8c0 1.3-.9 2.3-2.2 2.3H6c-1.3 0-2.2-1-2.2-2.3z"/><circle cx="12.1" cy="12.6" r="3.5"/><path d="M17.2 9.3h.1" stroke-width="2.2"/>'),
+    frame: svg('<path d="M8.1 2.9h7.9c.7 0 1.2.5 1.2 1.2v15.9c0 .7-.5 1.1-1.2 1.1H8c-.7 0-1.1-.4-1.1-1.1V4.1c0-.7.5-1.2 1.2-1.2z"/><path d="M9.2 5.3h5.7v3.3H9.2zM9.2 10.5h5.7v3.3H9.2z"/><path d="M10.6 17.4h2.9"/>'),
+    gallery: svg('<path d="M6.6 4.6l9.6-1.1c.7-.1 1.2.4 1.3 1l.2 1.9"/><rect x="3.6" y="7.1" width="14.2" height="13.2" rx="1.5"/><path d="M3.9 17.3l4-4.1 3 2.9 2.3-2.2 4.4 4.2"/><circle cx="13.6" cy="10.9" r="1.2"/>'),
+    options: svg('<path d="M4 7h9.2M17.2 7H20M4 17h3M11 17h9"/><circle cx="15.1" cy="7" r="2.1"/><circle cx="9" cy="17" r="2.1"/><path d="M4 12h4.9M13.1 12H20"/><circle cx="11" cy="12" r="2"/>'),
+    settings: svg('<circle cx="12" cy="12" r="3.1"/><path d="M19.3 13.4a7.6 7.6 0 0 0 0-2.9l1.9-1.5-1.9-3.3-2.3.9a7.4 7.4 0 0 0-2.5-1.5L14.1 2.7h-4.1l-.4 2.4a7.4 7.4 0 0 0-2.6 1.5l-2.2-.9-2 3.3 1.9 1.5a7.6 7.6 0 0 0 0 2.9l-1.9 1.5 2 3.4 2.2-.9a7.4 7.4 0 0 0 2.6 1.5l.4 2.4h4.1l.4-2.4a7.4 7.4 0 0 0 2.5-1.5l2.3.9 1.9-3.4z"/>')
   };
-  ICONS.together = svg('<circle cx="8.5" cy="8" r="3"/><circle cx="16.5" cy="9" r="2.5"/><path d="M3 19.5c.4-3.3 2.6-5.3 5.5-5.3s5.1 2 5.5 5.3"/><path d="M14.2 14.6c.7-.3 1.5-.5 2.3-.5 2.4 0 4.2 1.7 4.5 4.6"/>');
-  ICONS.chev = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';
-  ICONS.back = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
+  ICONS.together = svg('<circle cx="8.6" cy="8.2" r="3"/><circle cx="16.4" cy="9.1" r="2.5"/><path d="M3.1 19.6c.4-3.3 2.6-5.3 5.5-5.3s5.1 2 5.5 5.3"/><path d="M14.3 14.7c.7-.3 1.4-.5 2.2-.5 2.4 0 4.2 1.7 4.5 4.7"/>');
+  ICONS.chev = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9.2 5.2l6.7 6.8-6.7 6.8"/></svg>';
+  ICONS.back = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.8 5.2l-6.8 6.8 6.8 6.8"/></svg>';
+  // card / row icons (more of the same set)
+  const XI = {
+    home: svg('<path d="M4.2 10.6 12 4.3l7.8 6.4"/><path d="M6.1 9.3v9.4c0 .6.4 1 1 1h3.4v-5.1h3v5.1h3.4c.6 0 1-.4 1-1V9.2"/>'),
+    lock: svg('<rect x="5" y="10.4" width="14" height="10.1" rx="2.1"/><path d="M8.4 10.4V7.6a3.6 3.6 0 0 1 7.2 0v2.8"/><path d="M12 14.4v2.4"/>'),
+    duo: svg('<rect x="3.2" y="6.1" width="8.3" height="11.6" rx="1.5"/><rect x="12.5" y="6.3" width="8.3" height="11.6" rx="1.5"/><path d="M5.9 14.2c.8.9 2.1.9 2.9 0M15.2 14.4c.8.9 2.1.9 2.9 0"/><path d="M6.2 10.5h.1M8.6 10.5h.1M15.5 10.7h.1M17.9 10.7h.1" stroke-width="2"/>'),
+    bouquet: svg('<circle cx="12" cy="6.6" r="2.4"/><circle cx="7.6" cy="9" r="2.1"/><circle cx="16.4" cy="9.1" r="2.1"/><path d="M7.8 12.4l4.2 8.2 4.2-8.2"/><path d="M12 9.1v11.4"/>'),
+    album: svg('<rect x="3.6" y="4.4" width="16.8" height="15.2" rx="1.6"/><rect x="6.6" y="7.4" width="10.8" height="9.2" rx=".6"/><path d="M6.9 15l2.9-3 2.1 2 1.7-1.5 3.6 3"/>'),
+    qr: svg('<rect x="6.4" y="2.9" width="11.2" height="18.2" rx="2.1"/><path d="M9.2 7h2.2v2.2H9.2zM12.8 7H15M12.8 9.2H15M9.2 11.6H15M9.2 13.8h2.2"/><path d="M10.6 18.2h2.8"/>'),
+    book: svg('<path d="M4 5.6c2.6-1 5.4-.8 8 .9v13.1c-2.6-1.6-5.4-1.9-8-.9z"/><path d="M20 5.6c-2.6-1-5.4-.8-8 .9v13.1c2.6-1.6 5.4-1.9 8-.9z"/>'),
+    paw: svg('<path d="M8.4 16.9c0-2.4 1.6-4.5 3.6-4.5s3.6 2.1 3.6 4.5c0 1.5-1.2 2.3-2.4 2-.8-.2-1.6-.2-2.4 0-1.2.3-2.4-.5-2.4-2z"/><circle cx="6.7" cy="11.1" r="1.6"/><circle cx="9.6" cy="7.2" r="1.6"/><circle cx="14.4" cy="7.2" r="1.6"/><circle cx="17.3" cy="11.1" r="1.6"/>'),
+    target: svg('<circle cx="12" cy="12" r="8.4"/><circle cx="12" cy="12" r="4.6"/><circle cx="12" cy="12" r="1"/>'),
+    link: svg('<path d="M10.3 13.7a3.7 3.7 0 0 0 5.2 0l2.6-2.6a3.7 3.7 0 0 0-5.2-5.2l-1.2 1.2"/><path d="M13.7 10.3a3.7 3.7 0 0 0-5.2 0l-2.6 2.6a3.7 3.7 0 0 0 5.2 5.2l1.2-1.2"/>'),
+    remote: svg('<rect x="6.4" y="2.9" width="11.2" height="18.2" rx="2.1"/><circle cx="12" cy="13.4" r="3"/><path d="M10.6 6.3h2.8"/>'),
+    hourglass: svg('<path d="M6.6 3.6h10.8M6.6 20.4h10.8"/><path d="M7.8 3.8c0 4.4 4.2 5.6 4.2 8.2s-4.2 3.8-4.2 8.2M16.2 3.8c0 4.4-4.2 5.6-4.2 8.2s4.2 3.8 4.2 8.2"/>'),
+    gift: svg('<rect x="3.9" y="8.4" width="16.2" height="4" rx="1"/><path d="M5.3 12.4v7.2c0 .5.4.9.9.9h11.6c.5 0 .9-.4.9-.9v-7.2M12 8.4v12.1"/><path d="M12 8.3C10.6 5 7.4 4.6 7.2 6.6c-.2 1.6 2.4 1.9 4.8 1.7M12 8.3c1.4-3.3 4.6-3.7 4.8-1.7.2 1.6-2.4 1.9-4.8 1.7"/>'),
+    heart: svg('<path d="M12 19.6C6.4 15.9 3.9 12.9 3.9 9.6c0-2.6 2-4.5 4.3-4.5 1.6 0 2.9.8 3.8 2.2.9-1.4 2.2-2.2 3.8-2.2 2.4 0 4.3 1.9 4.3 4.5 0 3.3-2.5 6.3-8.1 10z"/>'),
+    star: svg('<path d="M12 3.6l2.5 5.3 5.6.7-4.1 3.9 1 5.7-5-2.8-5 2.8 1-5.7-4.1-3.9 5.6-.7z"/>'),
+    stamp: svg('<path d="M9.4 4.6c0-1.1.8-1.8 2.6-1.8s2.6.7 2.6 1.8c0 1.8-1.2 2.6-1.2 5.2h-2.8c0-2.6-1.2-3.4-1.2-5.2z"/><path d="M4.6 12.2c0-1.3.9-2.3 2.2-2.3h10.4c1.3 0 2.2 1 2.2 2.3v2.3H4.6z"/><path d="M5.6 18.6h12.8"/>'),
+    music: svg('<path d="M9.2 17.4V5.6l10-1.9v11.6"/><ellipse cx="6.9" cy="17.6" rx="2.4" ry="1.9"/><ellipse cx="16.9" cy="15.5" rx="2.4" ry="1.9"/>'),
+    video: svg('<rect x="3.4" y="6.4" width="12.6" height="11.2" rx="2"/><path d="M16.1 10.4l4.5-2.6v8.4l-4.5-2.6"/>'),
+    pose: svg('<circle cx="12" cy="4.9" r="1.9"/><path d="M5.4 8.8c2.2.9 4.4 1.3 6.6 1.3s4.4-.4 6.6-1.3M12 10.1v4.6M12 14.7l-3.4 5.6M12 14.7l3.4 5.6"/>'),
+    sparkle: svg('<path d="M12 3.6l1.7 4.9 4.9 1.7-4.9 1.7L12 16.8l-1.7-4.9-4.9-1.7 4.9-1.7z"/><path d="M18.3 15.6l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>'),
+    pen: svg('<path d="M4.4 19.6l1-4.3L15.8 4.9c.8-.8 2-.8 2.8 0l.5.5c.8.8.8 2 0 2.8L8.7 18.6z"/><path d="M13.9 6.8l3.3 3.3"/>'),
+    sun: svg('<circle cx="12" cy="12" r="3.9"/><path d="M12 3.2v1.9M12 18.9v1.9M3.2 12h1.9M18.9 12h1.9M5.8 5.8l1.3 1.3M16.9 16.9l1.3 1.3M5.8 18.2l1.3-1.3M16.9 7.1l1.3-1.3"/>'),
+    wallet: svg('<path d="M4 7.4c0-1.2.9-2 2-2h11.2v3"/><rect x="4" y="8.3" width="16" height="11.4" rx="2"/><path d="M16.1 14h.1" stroke-width="2.2"/>'),
+    calendar: svg('<rect x="3.9" y="5.4" width="16.2" height="14.6" rx="2"/><path d="M3.9 9.9h16.2M8.3 3.6v3.4M15.7 3.6v3.4"/>'),
+    shirt: svg('<path d="M8.6 3.9L4 6.4l1.7 3.7 2.1-.9v10.7h8.4V9.2l2.1.9L20 6.4l-4.6-2.5c-.5 1.5-1.8 2.4-3.4 2.4S9.1 5.4 8.6 3.9z"/>'),
+    mirror: svg('<circle cx="12" cy="12" r="8.4"/><path d="M12 3.6v16.8"/><path d="M7.6 9.6l-1.8 2.4 1.8 2.4M16.4 9.6l1.8 2.4-1.8 2.4"/>'),
+    pin: svg('<path d="M12 20.6c-3.6-4.1-5.8-7.4-5.8-10.2a5.8 5.8 0 0 1 11.6-.1c0 2.9-2.2 6.2-5.8 10.3z"/><circle cx="12" cy="10.3" r="2.1"/>'),
+    palette: svg('<path d="M12.2 3.9c-4.8 0-8.4 3.4-8.4 7.9 0 4.3 3.3 7.9 7.6 7.9 1.3 0 1.9-.7 1.9-1.6 0-1.3-1.2-1.6-1.2-2.8 0-1 .8-1.6 1.9-1.6h2.3c2.4 0 4-1.6 4-3.9 0-3.4-3.6-5.9-8.1-5.9z"/><path d="M8.3 10.6h.1M11.2 7.7h.1M15.2 8.4h.1" stroke-width="2.3"/>')
+  };
+  const EMOJI = {
+    '🔒': 'lock', '🔐': 'lock', '👯': 'duo', '👭': 'duo', '👫': 'duo', '💐': 'bouquet', '🌸': 'bouquet', '🖼️': 'album', '🖼': 'album', '📲': 'qr',
+    '📚': 'book', '📖': 'book', '🐾': 'paw', '🐶': 'paw', '🎯': 'target', '🔗': 'link', '📱': 'remote', '⏳': 'hourglass', '⌛': 'hourglass',
+    '🎁': 'gift', '💌': 'message', '✉️': 'message', '💖': 'heart', '❤️': 'heart', '💘': 'heart', '⭐': 'star', '🌟': 'star', '✨': 'sparkle',
+    '📸': 'shoot', '📷': 'shoot', '🎥': 'video', '🎞️': 'video', '🎬': 'video', '🎵': 'music', '🎶': 'music', '🏠': 'home', '⚙️': 'settings',
+    '🗓️': 'calendar', '📅': 'calendar', '☀️': 'sun', '🌤️': 'sun', '🖊️': 'pen', '✏️': 'pen', '🖍️': 'pen', '👛': 'wallet', '💳': 'wallet',
+    '👗': 'shirt', '👕': 'shirt', '🕺': 'pose', '💃': 'pose', '🤸': 'pose', '🪞': 'mirror', '🏷️': 'stamp', '📮': 'stamp', '🔊': 'sound', '🌐': 'lang', '👤': 'account',
+    '📍': 'pin', '🎨': 'palette', '🖌️': 'pen', '🖌': 'pen', '🎂': 'gift', '🎉': 'sparkle'
+  };
+  const iconByName = (n) => ICONS[n] || XI[n] || null;
+  const iconForEmoji = (e) => { const k = String(e == null ? '' : e).trim(); return iconByName(EMOJI[k] || EMOJI[k.replace(/\uFE0F/g, '')] || ''); };
+  // put a line icon (by name or emoji) into el; anything else stays as its text
+  function setIcon(el, ic, fallback) {
+    if (ic && typeof ic === 'object' && ic.nodeType) { el.appendChild(ic.cloneNode(true)); return; }
+    let html = null;
+    if (typeof ic === 'string') { try { html = RICONS[ic] || null; } catch (e) { /* not built yet */ } html = html || iconByName(ic) || iconForEmoji(ic); }
+    if (html) el.innerHTML = html; else el.textContent = String(ic == null || ic === '' ? fallback : ic);
+  }
   const TABS = [
     { id: 'shoot', label: '촬영' }, { id: 'frame', label: '프레임' }, { id: 'gallery', label: '갤러리' },
     { id: 'together', label: '함께' }, { id: 'settings', label: '설정' }
@@ -109,23 +161,25 @@
   :root{--mc-tabbar-h:64px}
   .mc-tabbar{position:fixed;left:0;right:0;bottom:0;z-index:15;display:flex;justify-content:space-around;align-items:stretch;gap:2px;
     padding:6px max(6px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px));
-    background:rgba(9,13,36,.9);-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);border-top:1px solid var(--mc-border)}
+    background:rgba(255,251,244,.97);border-top:1px solid var(--mc-border);box-shadow:0 -1px 0 rgba(255,255,255,.6) inset}
   .mc-tabbar[hidden]{display:none}
   .mc-tabbar button{flex:1 1 0;min-width:0;max-width:128px;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
     background:none;border:0;border-radius:var(--mc-r-md);color:var(--mc-muted);font:inherit;font-size:11.5px;font-weight:500;line-height:1.2;cursor:pointer;padding:4px 2px;
     transition:color .15s,background .15s;-webkit-tap-highlight-color:transparent}
   .mc-tabbar button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-  .mc-tabbar button svg{width:24px;height:24px;padding:2px 12px;box-sizing:content-box;border-radius:var(--mc-r-pill);transition:background .15s}
+  .mc-tabbar button{position:relative}
+  .mc-tabbar button svg{width:23px;height:23px;padding:2px 12px;box-sizing:content-box;border-radius:var(--mc-r-pill);transition:color .15s}
   .mc-tabbar button:hover{color:var(--mc-text)}
-  .mc-tabbar button[aria-current="page"]{color:var(--mc-gold)}
-  .mc-tabbar button[aria-current="page"] svg{background:var(--mc-sel-bg)}
+  .mc-tabbar button[aria-current="page"]{color:var(--mc-text);font-weight:600}
+  .mc-tabbar button[aria-current="page"]::after{content:"";position:absolute;top:2px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--mc-claret)}
   .mc-tabbar button:focus-visible{outline:2px solid var(--mc-focus);outline-offset:-2px}
   @media (min-width:901px){
     .mc-tabbar{left:50%;right:auto;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));width:min(600px,calc(100vw - 32px));
-      padding:5px 8px;border:1px solid var(--mc-border-strong);border-radius:var(--mc-r-pill);box-shadow:var(--mc-shadow-2)}
+      padding:5px 8px;border:1px solid var(--mc-border);border-radius:var(--mc-r-pill);box-shadow:var(--mc-shadow-2)}
     .mc-tabbar button{flex-direction:row;gap:7px;min-height:46px;border-radius:var(--mc-r-pill);font-size:var(--mc-fs-sm)}
-    .mc-tabbar button svg{width:20px;height:20px;padding:0;background:none!important}
-    .mc-tabbar button[aria-current="page"]{background:var(--mc-sel-bg)}
+    .mc-tabbar button svg{width:19px;height:19px;padding:0;background:none!important}
+    .mc-tabbar button[aria-current="page"]{background:var(--mc-noir);color:var(--mc-on-noir)}
+    .mc-tabbar button[aria-current="page"]::after{display:none}
   }
   @media (min-width:701px){
     body.mc-tabs .panel{max-height:calc(100vh - 110px - var(--mc-tabbar-h) - 24px - env(safe-area-inset-bottom,0px))}
@@ -138,24 +192,17 @@
     body.mc-tabs #shootBtn,body.mc-tabs #goShootBtn{bottom:calc(var(--mc-tabbar-h) + 10px + env(safe-area-inset-bottom,0px))}
     body.mc-tabs #mcsSetBtn{display:none}
   }
-  @media (max-width:420px){
-    body.mc-tabs .hdr-btns #edBtn,body.mc-tabs .hdr-btns #fsBtn{width:44px;min-width:44px;padding:0;font-size:0;overflow:hidden}
-    body.mc-tabs .hdr-btns #edBtn::before{content:'🏠';font-size:18px}
-    body.mc-tabs .hdr-btns #fsBtn::before{content:'⛶';font-size:18px}
-    body.mc-tabs .mca-chip .mca-nm{display:none}
-    body.mc-tabs .mca-chip{padding:6px 8px}
-  }
-  #mcsSetBtn{width:44px!important;min-width:44px;padding:0;font-size:18px}
+  /* header buttons: shape and order live in index.html (header block); the ⋯ menu is built below */
   body:not(.mc-tabs) #mcsSetBtn,body.mc-event #mcsSetBtn{display:none}
 
   /* shared shell screens */
   .mcs{max-width:980px;margin:0 auto;padding:4px 2px 8px}
   .mcs-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:6px 0 16px}
-  .mcs-head h2{font-family:var(--mc-font-display);font-size:var(--mc-fs-2xl);margin:0;line-height:1.25}
+  .mcs-head h2{font-family:var(--mc-font-display);font-size:var(--mc-fs-2xl);margin:0;line-height:1.25;letter-spacing:-.005em}
   .mcs-head h2:focus{outline:none}
   .mcs-head p{margin:4px 0 0;color:var(--mc-muted);font-size:var(--mc-fs-sm)}
   .mcs-card{background:var(--mc-surface);border:1px solid var(--mc-border);border-radius:var(--mc-r-lg);padding:18px;margin-bottom:14px;box-shadow:var(--mc-shadow-1)}
-  .mcs-card > h3{margin:0 0 10px;font-size:var(--mc-fs-xs);font-weight:600;letter-spacing:.08em;color:var(--mc-gold)}
+  .mcs-card > h3{margin:0 0 10px;font-size:11.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--mc-gold)}
   .mcs-card p{margin:0 0 10px;color:var(--mc-muted);font-size:var(--mc-fs-sm);line-height:1.6}
   .mcs-card p.mcs-calm{color:var(--mc-text);font-size:var(--mc-fs-md)}
   .mcs-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -167,14 +214,14 @@
   .mcs-kv b{font-weight:600}
   .mcs-links{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px}
   .mcs-links a{display:inline-flex;align-items:center;min-height:44px;font-size:var(--mc-fs-sm)}
-  .mcs-danger-btn{background:#c8202f!important;border-color:#c8202f!important;color:#fff!important}
+  .mcs-danger-btn{background:var(--mc-danger)!important;border-color:var(--mc-danger)!important;color:#fff!important}
   .mcs-linkdanger{color:var(--mc-danger)!important}
   .mcs-status{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:var(--mc-r-pill);border:1px solid var(--mc-border);font-size:var(--mc-fs-xs);color:var(--mc-muted)}
-  .mcs-status.on{border-color:var(--mc-gold);color:var(--mc-gold)}
+  .mcs-status.on{border-color:var(--mc-accent-2);color:var(--mc-accent-2)}
   .mcs-me{display:flex;align-items:center;gap:12px;margin-bottom:12px}
   .mcs-me .mca-av{flex:none;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--mc-surface-2)}
   .mcs-me .mca-av svg{width:22px;height:22px}
-  .mcs-me .mca-av.p-apple{background:#000;color:#fff}.mcs-me .mca-av.p-google{background:#fff}.mcs-me .mca-av.p-kakao{background:#FEE500}
+  .mcs-me .mca-av.p-apple{background:#000;color:#fff}.mcs-me .mca-av.p-google{background:#fff;border:1px solid #dadce0}.mcs-me .mca-av.p-kakao{background:#FEE500}
   .mcs-me b{display:block;font-size:var(--mc-fs-lg);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .mcs-me small{color:var(--mc-muted);font-size:var(--mc-fs-xs)}
   .mcs-login{display:flex;flex-direction:column;gap:10px;max-width:420px}
@@ -199,10 +246,10 @@
   .mcs-tools .secondary{min-height:44px}
   .mcs-tools .mcs-selcount{margin-right:auto;font-weight:600}
   .mcs-lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-  .mcs-lib button{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:3/4;padding:8px;background:var(--mc-surface);border:2px solid transparent;border-radius:var(--mc-r-md);cursor:pointer;overflow:hidden;transition:border-color .15s,background .15s}
+  .mcs-lib button{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:3/4;padding:8px;background:var(--mc-surface);border:1.5px solid var(--mc-border);border-radius:var(--mc-r-md);cursor:pointer;overflow:hidden;transition:border-color .15s,background .15s}
   .mcs-lib button:hover{background:var(--mc-surface-hover)}
-  .mcs-lib img{max-width:100%;max-height:100%;object-fit:contain;border-radius:4px;box-shadow:0 4px 14px rgba(0,0,0,.4)}
-  .mcs-lib .ck{position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.35);display:none;align-items:center;justify-content:center;color:#2a1d00;font-size:15px;font-weight:700}
+  .mcs-lib img{max-width:100%;max-height:100%;object-fit:contain;border-radius:2px;box-shadow:0 1px 2px rgba(31,28,43,.12),0 8px 16px -8px rgba(31,28,43,.35)}
+  .mcs-lib .ck{position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--mc-border-strong);background:rgba(255,251,244,.9);display:none;align-items:center;justify-content:center;color:var(--mc-on-gold);font-size:15px;font-weight:700}
   .mcs-lib.selecting .ck{display:flex}
   .mcs-lib button[aria-pressed="true"]{border-color:var(--mc-gold);background:var(--mc-sel-bg)}
   .mcs-lib button[aria-pressed="true"] .ck{background:var(--mc-gold);border-color:var(--mc-gold)}
@@ -210,20 +257,20 @@
   .mcs-empty .primary{margin-top:14px}
   @media (max-width:700px){.mcs-lib{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.mcs-lib button{padding:5px}}
   @media (max-width:380px){.mcs-lib{grid-template-columns:repeat(2,minmax(0,1fr))}}
-  .mcs-view{z-index:215;flex-direction:column;padding:max(14px,env(safe-area-inset-top,0px)) 14px max(14px,env(safe-area-inset-bottom,0px))}
+  .mcs-view{z-index:215;flex-direction:column;padding:max(14px,env(safe-area-inset-top,0px)) 14px max(14px,env(safe-area-inset-bottom,0px));background:rgba(244,236,223,.97);background-image:var(--mc-grain)}
   .mcs-view .mcs-vimg{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;width:100%}
   .mcs-view img{max-width:min(100%,900px);max-height:100%;object-fit:contain;border-radius:6px;box-shadow:var(--mc-shadow-photo)}
   .mcs-view .mcs-vbar{flex:none;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;margin-top:12px;max-width:720px}
   .mcs-view .mcs-vbar .secondary,.mcs-view .mcs-vbar .primary{min-height:48px;min-width:96px}
   .mcs-view .mcs-vdate{width:100%;text-align:center;color:var(--mc-muted);font-size:var(--mc-fs-sm)}
-  .mcs-view .mcs-nav{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;border:1px solid var(--mc-border-strong);background:rgba(6,10,28,.6);color:#fff;font-size:22px;cursor:pointer}
+  .mcs-view .mcs-nav{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;border:1px solid var(--mc-border-strong);background:var(--mc-paper);color:var(--mc-text);font-size:22px;cursor:pointer;box-shadow:var(--mc-shadow-1)}
   .mcs-view .mcs-nav.prev{left:12px}.mcs-view .mcs-nav.next{right:12px}
-  .mcs-view .mcs-x{position:absolute;top:max(10px,env(safe-area-inset-top,0px));right:12px;width:48px;height:48px;border-radius:50%;border:0;background:rgba(6,10,28,.6);color:#fff;font-size:24px;cursor:pointer}
+  .mcs-view .mcs-x{position:absolute;top:max(10px,env(safe-area-inset-top,0px));right:12px;width:48px;height:48px;border-radius:50%;border:1px solid var(--mc-border);background:var(--mc-paper);color:var(--mc-text);font-size:24px;cursor:pointer;box-shadow:var(--mc-shadow-1)}
 
   /* 프레임 (frame generator = editor with sample photos) */
   .mcs-fghead{display:none}
   body.mc-framegen .mcs-fghead{display:block;padding:14px 18px 0}
-  .mcs-fghead h2{font-family:var(--mc-font-display);font-size:var(--mc-fs-xl);margin:0}
+  .mcs-fghead h2{font-family:var(--mc-font-display);font-size:var(--mc-fs-xl);margin:0;letter-spacing:-.005em}
   .mcs-fghead p{margin:4px 0 10px;color:var(--mc-muted);font-size:var(--mc-fs-sm)}
   .mcs-fgbar{display:none}
   body.mc-framegen .mcs-fgbar{display:flex;grid-column:1/-1;gap:8px;flex-wrap:wrap}
@@ -242,25 +289,26 @@
   #slotIntro > button.mcs-hcard{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:start;column-gap:12px;row-gap:0}
   #slotIntro > button.mcs-hcard[hidden],#slotIntro > [hidden]{display:none}
   .mcs-hico{flex:none;width:44px;height:44px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border-radius:12px;
-    background:var(--mc-sel-bg);border:1px solid rgba(242,193,78,.28);color:var(--mc-gold);font-size:22px;line-height:1}
-  .mcs-hico svg{width:22px;height:22px}
+    background:transparent;border:1px solid var(--mc-rule);color:var(--mc-text);font-size:20px;line-height:1;border-radius:50%}
+  .mcs-hico svg{width:21px;height:21px}
   .mcs-hcard .mcs-htx{min-width:0}
   .mcs-hcard .mcs-htt{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-  .mcs-hcard .mcs-hbadge{display:inline-block;padding:1px 7px;border-radius:var(--mc-r-pill);border:1px solid rgba(242,193,78,.5);color:var(--mc-gold);font-size:11px;font-weight:600;letter-spacing:.04em;line-height:1.5}
+  .mcs-hcard .mcs-hbadge{display:inline-block;padding:1px 7px;border-radius:3px;border:0;background:var(--mc-claret);color:#fff;font-size:10.5px;font-weight:600;letter-spacing:.05em;line-height:1.6}
   .mcs-hcard .mcs-hdesc{display:block;margin-top:3px;font-size:var(--mc-fs-sm);font-weight:400;line-height:1.45;color:var(--mc-muted);letter-spacing:0}
   .mcs-hcard .mcs-hchev{display:none;color:var(--mc-faint,var(--mc-muted))}
 
   /* 함께 (s-together): grouped cards */
   .mcs-tgroup{margin:0 0 22px}
   .mcs-tgroup[hidden]{display:none}
-  .mcs-tgroup > h3{margin:0 0 4px;font-size:var(--mc-fs-xs);font-weight:600;letter-spacing:.08em;color:var(--mc-gold)}
+  .mcs-tgroup > h3{display:flex;align-items:center;gap:10px;margin:0 0 4px;font-size:11.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--mc-gold)}
+  .mcs-tgroup > h3::after{content:"";flex:1 1 auto;height:1px;background:var(--mc-rule);opacity:.6}
   .mcs-tgroup > p{margin:0 0 10px;color:var(--mc-muted);font-size:var(--mc-fs-sm);line-height:1.5}
   .mcs-tgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
   .mcs-tgrid > button.mcs-hcard{display:grid;grid-template-columns:44px minmax(0,1fr) 18px;align-items:center;column-gap:14px;width:100%;min-height:80px;margin:0;padding:14px 16px;
     text-align:left;white-space:normal;background:var(--mc-surface);border:1px solid var(--mc-border);border-radius:var(--mc-r-lg);box-shadow:var(--mc-shadow-1);
     color:var(--mc-text);font:inherit;font-size:var(--mc-fs-md);font-weight:600;line-height:1.35;letter-spacing:-.005em;cursor:pointer;-webkit-tap-highlight-color:transparent;
     transition:transform .18s var(--mc-ease),border-color .18s,background .18s}
-  .mcs-tgrid > button.mcs-hcard:hover{transform:translateY(-2px);border-color:rgba(242,193,78,.55);background:var(--mc-surface-2)}
+  .mcs-tgrid > button.mcs-hcard:hover{transform:translateY(-2px);border-color:var(--mc-rule);background:var(--mc-surface);box-shadow:var(--mc-shadow-2)}
   .mcs-tgrid > button.mcs-hcard:focus-visible{outline:2px solid var(--mc-focus);outline-offset:2px}
   .mcs-tgrid > button.mcs-hcard[hidden]{display:none}
   .mcs-tgrid > button.mcs-hcard .mcs-hchev{display:flex}
@@ -271,7 +319,7 @@
   .mcs-setwrap{display:block}
   .mcs-sgroup{margin:0 0 18px}
   .mcs-sgroup[hidden]{display:none}
-  .mcs-sgroup > h3{margin:0 0 8px 4px;font-size:var(--mc-fs-xs);font-weight:600;letter-spacing:.08em;color:var(--mc-gold)}
+  .mcs-sgroup > h3{margin:0 0 8px 4px;font-size:11.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--mc-gold)}
   .mcs-list{list-style:none;margin:0;padding:0;background:var(--mc-surface);border:1px solid var(--mc-border);border-radius:var(--mc-r-lg);overflow:hidden;box-shadow:var(--mc-shadow-1)}
   .mcs-list > li[hidden]{display:none}
   .mcs-list > li + li{border-top:1px solid var(--mc-border)}
@@ -279,26 +327,26 @@
     background:none;border:0;border-radius:0;color:var(--mc-text);font:inherit;font-size:var(--mc-fs-md);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s}
   .mcs-rowbtn:hover{background:var(--mc-surface-hover,var(--mc-surface-2))}
   .mcs-rowbtn:focus-visible{outline:2px solid var(--mc-focus);outline-offset:-2px}
-  .mcs-rico{width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:var(--mc-sel-bg);border:1px solid rgba(242,193,78,.24);color:var(--mc-gold);font-size:17px;line-height:1}
-  .mcs-rico svg{width:19px;height:19px}
+  .mcs-rico{width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:transparent;border:1px solid var(--mc-rule);color:var(--mc-text);font-size:16px;line-height:1}
+  .mcs-rico svg{width:18px;height:18px}
   .mcs-rtt{min-width:0;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .mcs-rval{max-width:13em;color:var(--mc-muted);font-size:var(--mc-fs-sm);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .mcs-rchev{display:flex;color:var(--mc-faint,var(--mc-muted))}
   .mcs-pane[hidden]{display:none}
   .mcs-pane-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0 16px}
-  .mcs-pane-head h2{flex:1 1 auto;font-family:var(--mc-font-display);font-size:var(--mc-fs-2xl);margin:0;line-height:1.25}
+  .mcs-pane-head h2{flex:1 1 auto;font-family:var(--mc-font-display);font-size:var(--mc-fs-2xl);margin:0;line-height:1.25;letter-spacing:-.005em}
   .mcs-pane-head h2:focus{outline:none}
   .mcs-back{display:inline-flex;align-items:center;gap:2px;min-height:44px;margin-left:-8px;padding:0 12px 0 4px;background:none;border:0;border-radius:var(--mc-r-pill);
-    color:var(--mc-gold);font:inherit;font-size:var(--mc-fs-md);font-weight:500;cursor:pointer}
-  .mcs-back:hover{background:var(--mc-sel-bg)}
+    color:var(--mc-claret);font:inherit;font-size:var(--mc-fs-md);font-weight:500;cursor:pointer}
+  .mcs-back:hover{background:rgba(138,36,51,.06)}
   .mcs-back:focus-visible{outline:2px solid var(--mc-focus);outline-offset:0}
   .mcs-back-row{width:100%}
   .mcs-pane-lead{margin:-8px 0 16px;color:var(--mc-muted);font-size:var(--mc-fs-sm);line-height:1.6}
   @media (min-width:901px){
     .mcs-setwrap{display:grid;grid-template-columns:300px minmax(0,1fr);gap:28px;align-items:start}
     .mcs-setnav{position:sticky;top:12px}
-    .mcs-rowbtn[aria-current="true"]{background:var(--mc-sel-bg)}
-    .mcs-rowbtn[aria-current="true"] .mcs-rtt{color:var(--mc-gold);font-weight:600}
+    .mcs-rowbtn[aria-current="true"]{background:var(--mc-sel-bg);box-shadow:inset 2px 0 0 var(--mc-claret)}
+    .mcs-rowbtn[aria-current="true"] .mcs-rtt{color:var(--mc-text);font-weight:600}
     #s-settings:not(.mcs-fromcam) .mcs-back-row{display:none}
     .mcs-pane-head{margin-top:2px}
   }
@@ -339,9 +387,106 @@
     document.body.appendChild(bar);
     // ⚙️ in the header, next to 🏠 홈으로 (desktop/tablet; on phones the 설정 tab is always in reach)
     const ed = $('#edBtn');
-    setBtn = h('button', { class: 'iconbtn', id: 'mcsSetBtn', type: 'button', title: '설정', 'aria-label': '설정', text: '⚙️' });
+    setBtn = h('button', { class: 'iconbtn', id: 'mcsSetBtn', type: 'button', title: '설정', 'aria-label': '설정', html: ICONS.settings });
     setBtn.addEventListener('click', () => go('settings', { fromBar: true }));
     if (ed && ed.parentNode) ed.parentNode.insertBefore(setBtn, ed);
+  }
+
+  /* ================= header ⋯ menu (narrow phones) =================
+     At ≤560 px the header keeps 홈 and the profile picture; the occasional buttons (한/EN, 앱 설치, PRO, 설정, 전체 화면)
+     are hidden by CSS and offered here instead. Each menu row clicks the real button, so their own logic stays theirs. */
+  const OVF = [
+    ['.mci-hdr', null], ['#mcInstallBtn', 'download'], ['.mc-pro-chip', 'star'], ['#mcsSetBtn', 'settings'], ['#fsBtn', 'expand']
+  ];
+  let moreBtn = null, moreMenu = null, moreSched = false;
+  function hdrBox() { return $('header .hdr-btns'); }
+  function ovfItems() {
+    const box = hdrBox(), hd = box && box.closest && box.closest('header');
+    if (!box || !hd) return [];
+    const out = [];
+    hd.classList.add('mcs-probe');          // lifts the narrow-screen hide rule for a moment, to see what would show
+    try {
+      OVF.forEach(([sel, ic]) => {
+        $$(sel, box).forEach((el) => {
+          if (el === moreBtn || el.hidden || !el.isConnected) return;
+          let shown = true;
+          try { shown = getComputedStyle(el).display !== 'none'; } catch (e) { /* ignore */ }
+          if (shown) out.push([el, ic]);
+        });
+      });
+    } finally { hd.classList.remove('mcs-probe'); }
+    return out;
+  }
+  function itemLabel(el) {
+    const vis = el.querySelector && el.querySelector('.hb-lbl');
+    const t = (vis && vis.textContent) || el.getAttribute('aria-label') || el.textContent || el.title || '';
+    return String(t).replace(/\s+/g, ' ').trim();
+  }
+  function syncMore() {
+    moreSched = false;
+    if (!moreBtn) return;
+    const none = ovfItems().length === 0;
+    if (moreBtn.hidden !== none) moreBtn.hidden = none;
+    if (none && moreMenu && !moreMenu.hidden) closeMore();
+  }
+  function schedMore() { if (moreSched) return; moreSched = true; Promise.resolve().then(() => { try { syncMore(); } catch (e) { moreSched = false; } }); }
+  function placeMore() {
+    if (!moreMenu || !moreBtn) return;
+    const r = moreBtn.getBoundingClientRect();
+    const W = innerWidth || 360;
+    moreMenu.style.top = Math.round(r.bottom + 6) + 'px';
+    moreMenu.style.right = Math.max(10, Math.round(W - r.right - 4)) + 'px';
+    moreMenu.style.left = 'auto';
+  }
+  function closeMore(refocus) {
+    if (!moreMenu || moreMenu.hidden) return;
+    moreMenu.hidden = true;
+    moreBtn.setAttribute('aria-expanded', 'false');
+    if (refocus) { try { moreBtn.focus(); } catch (e) { /* ignore */ } }
+  }
+  function openMore() {
+    const items = ovfItems();
+    if (!items.length) return;
+    moreMenu.textContent = '';
+    items.forEach(([el, ic]) => {
+      const b = h('button', { type: 'button', role: 'menuitem' });
+      const icon = h('span', { class: 'mcs-mico', 'aria-hidden': 'true' });
+      if (el.classList.contains('mci-hdr')) { icon.textContent = String(el.textContent || '').trim(); icon.setAttribute('data-no-i18n', ''); }
+      else { const own = el.querySelector && el.querySelector('svg'); if (own) icon.appendChild(own.cloneNode(true)); else setIcon(icon, ic, ''); }
+      b.appendChild(icon);
+      b.appendChild(h('span', { text: itemLabel(el) }));
+      b.addEventListener('click', () => { closeMore(); try { el.click(); } catch (e) { /* ignore */ } setTimeout(schedMore, 0); });
+      moreMenu.appendChild(b);
+    });
+    placeMore();
+    moreMenu.hidden = false;
+    moreBtn.setAttribute('aria-expanded', 'true');
+    const first = moreMenu.querySelector('button'); if (first) first.focus();
+  }
+  function buildMore() {
+    const box = hdrBox();
+    if (!box) return;
+    moreBtn = h('button', { class: 'iconbtn mcs-more', id: 'mcsMore', type: 'button', title: '더 보기', 'aria-label': '더 보기', 'aria-haspopup': 'menu', 'aria-expanded': 'false',
+      html: '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false" fill="currentColor"><circle cx="5.6" cy="12.2" r="1.55"/><circle cx="12" cy="11.9" r="1.55"/><circle cx="18.4" cy="12.1" r="1.55"/></svg>' });
+    moreMenu = h('div', { class: 'mcs-menu', id: 'mcsMoreMenu', role: 'menu', 'aria-label': '더 보기', hidden: true });
+    moreBtn.addEventListener('click', (e) => { e.stopPropagation(); if (moreMenu.hidden) openMore(); else closeMore(); });
+    moreMenu.addEventListener('keydown', (e) => {
+      const list = $$('button', moreMenu); const i = list.indexOf(document.activeElement);
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeMore(true); }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); (list[(i + 1) % list.length] || list[0]).focus(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); (list[(i - 1 + list.length) % list.length] || list[0]).focus(); }
+      else if (e.key === 'Tab') closeMore();
+    });
+    document.addEventListener('click', (e) => { if (moreMenu && !moreMenu.hidden && !moreMenu.contains(e.target) && e.target !== moreBtn && !moreBtn.contains(e.target)) closeMore(); }, true);
+    try { addEventListener('resize', () => { if (moreMenu && !moreMenu.hidden) { if (innerWidth > 560) closeMore(); else placeMore(); } schedMore(); }); } catch (e) { /* ignore */ }
+    box.appendChild(moreBtn);
+    document.body.appendChild(moreMenu);
+    try {
+      const mo = new MutationObserver(schedMore);
+      mo.observe(box, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden', 'style'] });
+      mo.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    } catch (e) { /* ignore */ }
+    schedMore();
   }
 
   function activeTab() {
@@ -509,7 +654,7 @@
     if (bottom) {
       const mineBtn = $('#tabs button[data-t="mine"]');
       bottom.insertBefore(h('div', { class: 'mcs-fgbar' },
-        h('button', { class: 'primary', type: 'button', text: '📸 이 프레임으로 촬영하기', onclick: () => { exitFramegen(); MC.goFrame(); update(); } }),
+        h('button', { class: 'primary', type: 'button', html: ICONS.shoot, onclick: () => { exitFramegen(); MC.goFrame(); update(); } }, '이 프레임으로 촬영하기'),
         mineBtn ? h('button', { class: 'secondary', type: 'button', text: '내 프레임에 저장', onclick: () => { const b = $('#tabs button[data-t="mine"]'); if (b) b.click(); const n = $('#stName'); if (n) try { n.focus(); } catch (e) { /* ignore */ } } }) : null,
         h('button', { class: 'secondary', type: 'button', text: '🖼️ 갤러리', onclick: () => go('gallery') })), bottom.firstChild);
     }
@@ -825,6 +970,7 @@
 
   function iconHTML(ic) {
     if (ic && RICONS[ic]) return RICONS[ic];
+    if (typeof ic === 'string') return iconByName(ic) || iconForEmoji(ic);
     return null;
   }
   function makeRow(p) {
@@ -1257,8 +1403,7 @@
     el.style.order = String(o.order);
     el.innerHTML = '';
     const ico = h('span', { class: 'mcs-hico', 'aria-hidden': 'true' });
-    if (o.icon && typeof o.icon === 'object' && o.icon.nodeType) ico.appendChild(o.icon.cloneNode(true));
-    else ico.textContent = String(o.icon == null ? '✨' : o.icon);
+    setIcon(ico, o.icon == null ? 'sparkle' : o.icon, '•');
     const tt = h('span', { class: 'mcs-htt' }, h('span', { text: String(o.title || '') }),
       o.badge ? h('span', { class: 'mcs-hbadge', text: String(o.badge) }) : null);
     const tx = h('span', { class: 'mcs-htx' }, tt, o.desc ? h('span', { class: 'mcs-hdesc', text: String(o.desc) }) : null);
@@ -1394,6 +1539,7 @@
     (document.head || document.body).appendChild(st);
     if (!$('main')) return;
     buildBar();
+    buildMore();
     buildLibrary();
     buildTogether();
     buildSettings();
@@ -1426,6 +1572,8 @@
 
   function openSettings(pane, opts) { go('settings', Object.assign({ fromBar: true }, opts || {}, pane ? { pane } : {})); }
 
+  // MC.icons(nameOrEmoji) → the line icon's SVG markup (or null); MC.icons.forEmoji(emoji)
+  if (!MC.icons) { const f = (n) => { try { return (typeof n === 'string' && (RICONS[n] || iconByName(n) || iconForEmoji(n))) || null; } catch (e) { return null; } }; f.forEmoji = iconForEmoji; MC.icons = f; }
   MC.shell = {
     go, update, tab: activeTab, openSettings,
     frameEditor: () => { if (eventOn() || shootingNow()) return; stopCamIfIdle(); enterFramegen(); update(); },

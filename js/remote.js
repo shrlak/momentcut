@@ -524,7 +524,7 @@
     if (cssDone) return; cssDone = true;
     const s = document.createElement('style'); s.id = 'mcr-css';
     s.textContent = `
-  .mcr-cam{display:flex;flex-direction:column;gap:6px;margin:6px 0 10px}
+  .mcrm-cam{display:flex;flex-direction:column;gap:6px;margin:6px 0 10px}
   .mcr-cambtn{width:100%;min-height:44px}
   .mcr-cambtn.on{border-color:var(--mc-gold);color:var(--mc-gold);background:var(--mc-sel-bg)}
   .mcr-badge{position:absolute;right:14px;bottom:14px;z-index:2;padding:6px 12px;border-radius:var(--mc-r-pill);background:rgba(6,10,28,.6);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(242,193,78,.5);color:#fff;font-size:var(--mc-fs-xs);pointer-events:none}
@@ -577,7 +577,7 @@
     const slot = $('#slotCam');
     if (slot) {
       ui.camBtn = h('button', { class: 'secondary mcr-cambtn', type: 'button', id: 'mcrCamBtn', text: '📱 폰으로 셔터', onclick: openModalPaid });
-      slot.appendChild(h('div', { class: 'mcr-cam' }, [ui.camBtn]));
+      slot.appendChild(h('div', { class: 'mcrm-cam' }, [ui.camBtn]));   // not .mcr-cam: relay.js uses that name for its full-screen camera sheet
     }
     const stage = $('#stage');
     if (stage) { ui.badge = h('div', { class: 'mcr-badge', hidden: true, 'aria-hidden': 'true', text: '📱 리모컨 연결됨' }); stage.appendChild(ui.badge); }

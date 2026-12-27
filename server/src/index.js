@@ -19,6 +19,8 @@
 //   POST /v1/gift-create|gift-view|gift-mine|gift-delete, GET /gift/<id>.jpg                (선물 링크, see gift.js)
 //   POST /v1/billing-checkout|billing-confirm|billing-portal|entitlements    (웹 결제: 이용권·내 프레임·플러스 구독, Stripe,
 //                                                                            TEST MODE, see billing.js; webhook via /hooks/stripe)
+//   POST /v1/promo-redeem|promo-status|invite-get|invite-claim|consent-get|consent-set   (프로모 코드 · 친구 초대 ·
+//                                                                            광고성 정보 수신 동의, see promo.js)
 //   GET  /health
 // Every /v1 call except the webhook carries "Authorization: Bearer <Firebase ID token>" (anonymous sessions too).
 // turn-credentials and room-join also accept calls WITHOUT a token (event guests whose anonymous sign-up was refused
@@ -36,6 +38,7 @@ import * as market from './market.js';
 import * as relay from './relay.js';
 import * as gift from './gift.js';
 import * as billing from './billing.js';
+import * as promo from './promo.js';
 
 // Feature route modules. Each may export (all optional):
 //   routes   { '<name>': { fn(req, env, body, who), auth: 'required'|'optional', raw?: true } }  → POST /v1/<name>
@@ -47,7 +50,7 @@ import * as billing from './billing.js';
 // To add one: import it above and append it to EXTRA_MODULES (order = deleteUser order; account → wallet → market
 // keep their pseudonyms consistent, so keep them together and in this order).
 const CORE_MODULES = [messages, album, account, wallet, market];
-const EXTRA_MODULES = [relay, gift, billing];
+const EXTRA_MODULES = [relay, gift, billing, promo];
 const MODULES = [...CORE_MODULES, ...EXTRA_MODULES];
 
 // Fixed-window limits [max, window seconds].

@@ -2,30 +2,57 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4ebdc">
+<link rel="icon" type="image/svg+xml" href="icons/favicon.svg">
 <title>요금제 · Moment Cut</title>
 <meta name="description" content="Moment Cut 요금제 · 무료, 베이직 월 구독, 행사 7일 이용권, 프로 월 구독, 내 프레임 가격 / Pricing">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Jua&family=Mountains+of+Christmas:wght@700&family=Playfair+Display:ital,wght@1,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;1,700&display=swap" rel="stylesheet">
 <style>
-  :root{--bg1:#0d1b33;--bg2:#1b2f55;--gold:#f2c14e;--text:#f6f3ee;--muted:#b9c3d6;--panel:rgba(255,255,255,.07);--line:rgba(255,255,255,.14)}
+  /* Moment Cut static pages ("paper & ink") — shared by pricing.html, privacy.html, terms.html, support.html */
+  :root{color-scheme:light;
+    --mc-ink:#f4ecdf;--mc-ink-2:#faf5ec;--mc-paper:#fffbf4;--mc-noir:#1f1c2b;--mc-on-noir:#fbf6ec;
+    --mc-claret:#8a2433;--mc-claret-deep:#6b1a27;--mc-champagne:#b99560;--mc-rule:rgba(185,149,96,.55);
+    --mc-gold:#7a5c22;--mc-text:#1f1c2b;--mc-muted:#57505d;--mc-border:rgba(31,28,43,.13);--mc-border-strong:rgba(31,28,43,.28);
+    --mc-surface:#fffbf4;--mc-surface-2:#fdf7ee;--mc-sel-bg:rgba(185,149,96,.15);--mc-focus:#8a2433;
+    --mc-font-ui:'IBM Plex Sans KR',system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+    --mc-font-brand:'Playfair Display',Georgia,serif;
+    --bg1:var(--mc-ink);--bg2:var(--mc-ink-2);--gold:var(--mc-gold);--text:var(--mc-text);--muted:var(--mc-muted);--panel:var(--mc-surface);--line:var(--mc-border)}
   *{box-sizing:border-box}
   html,body{margin:0}
-  body{font-family:system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:var(--text);line-height:1.7;
-    background:radial-gradient(ellipse at top,var(--bg2),var(--bg1) 70%) fixed;min-height:100vh}
-  .wrap{max-width:860px;margin:0 auto;padding:28px 20px 60px}
-  header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px}
-  .logo{font-family:'Mountains of Christmas','Dancing Script',cursive;font-weight:700;font-size:34px;color:var(--gold);text-decoration:none}
-  nav a{color:var(--muted);text-decoration:none;margin-left:14px;font-size:15px;display:inline-block;min-height:44px;line-height:44px}
-  nav a:hover,nav a[aria-current]{color:var(--gold)}
-  h1{font-family:'Jua',sans-serif;font-weight:normal;font-size:32px;margin:18px 0 4px}
-  h2{font-family:'Jua',sans-serif;font-weight:normal;font-size:22px;color:var(--gold);margin:34px 0 8px}
-  .muted{color:var(--muted);font-size:14px}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 20px;margin:14px 0}
-  a{color:var(--gold)}
-  ul{padding-left:22px}
-  .mcpr th[scope="row"]{background:#13264a}
+  html{background:#f4ecdf}
+  body{font-family:var(--mc-font-ui);color:var(--mc-text);line-height:1.75;font-size:16px;min-height:100vh;
+    background:linear-gradient(180deg,var(--mc-ink-2),var(--mc-ink) 70%) fixed;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:820px;margin:0 auto;padding:18px max(20px,env(safe-area-inset-right)) 64px max(20px,env(safe-area-inset-left))}
+  header{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;padding-bottom:12px;margin-bottom:8px;border-bottom:1px solid var(--mc-rule)}
+  .logo{display:inline-flex;align-items:center;gap:9px;min-height:44px;font-family:var(--mc-font-brand);font-style:italic;font-weight:700;font-size:26px;letter-spacing:-.015em;color:var(--mc-text);text-decoration:none}
+  .logo::before{content:"";width:26px;height:26px;flex:none;background:url(icons/favicon.svg) center/contain no-repeat}
+  nav{display:flex;flex-wrap:wrap;gap:0 4px}
+  nav a{color:var(--mc-muted);text-decoration:none;font-size:14.5px;display:inline-flex;align-items:center;min-height:44px;padding:0 8px;border-radius:8px}
+  nav a:hover{color:var(--mc-text);background:rgba(31,28,43,.05)}
+  nav a[aria-current]{color:var(--mc-text);font-weight:600;box-shadow:inset 0 -2px 0 var(--mc-claret)}
+  h1{font-family:var(--mc-font-brand);font-weight:600;font-size:34px;line-height:1.2;letter-spacing:-.01em;margin:26px 0 6px}
+  h2{font-family:var(--mc-font-ui);font-weight:600;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--mc-gold);margin:36px 0 10px}
+  h3{font-size:17px;font-weight:600;margin:22px 0 6px}
+  .muted{color:var(--mc-muted);font-size:14.5px}
+  .card{background:var(--mc-surface);border:1px solid var(--mc-border);border-radius:14px;padding:18px 22px;margin:14px 0;box-shadow:0 1px 0 rgba(31,28,43,.03),0 1px 3px rgba(31,28,43,.06)}
+  a{color:var(--mc-claret);text-underline-offset:3px;text-decoration-thickness:1px}
+  a:hover{color:var(--mc-claret-deep)}
+  a:focus-visible,button:focus-visible{outline:2px solid var(--mc-focus);outline-offset:2px}
+  ul,ol{padding-left:22px}
+  table{border-collapse:collapse}
+  ::selection{background:rgba(138,36,51,.16)}
+  @media (max-width:560px){h1{font-size:28px}.card{padding:16px 16px}.logo{font-size:23px}}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+  /* the plan table (js/pricing.js) on paper */
+  .mcpr.mcpr{--pr-gold:var(--mc-claret)}
+  .mcpr.mcpr th[scope="row"]{background:var(--mc-surface)}
+  .mcpr.mcpr .mcpr-buy{background:var(--mc-noir);border-color:var(--mc-noir);color:var(--mc-on-noir)}
+  .mcpr.mcpr .mcpr-best{background:var(--mc-claret);color:#fff}
+  .mcpr.mcpr col.best,.mcpr.mcpr td.best,.mcpr.mcpr th.best{background:rgba(185,149,96,.1)}
+  .mcpr.mcpr .mcpr-yes,.mcpr.mcpr tr.price td{color:var(--mc-claret)}
   noscript .card{display:block}
 </style>
 </head>

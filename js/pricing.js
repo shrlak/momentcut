@@ -290,6 +290,7 @@
     const s = b.state();
     if (!s || !s.active) return '무료';
     if (s.tier === 'free' && s.plus) return '이전 플러스';
+    if (s.tier === 'pro' && s.lifetime) return '프로 평생 이용';
     const name = (b.PLAN_NAME && b.PLAN_NAME[s.tier]) || s.tier;
     const subOn = s.sub && s.sub.active && b.SUB_TIER && b.SUB_TIER[s.sub.productId] === s.tier;
     const d = !subOn && s.until ? new Date(s.until) : null;

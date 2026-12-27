@@ -7,7 +7,7 @@
  *
  *   둘러보기   새로 올라온 · 인기 · 무료 나눔 · 받은 프레임, edition filter, search; cards with the creator's thumbnail
  *   자세히     thumbnail + a live preview drawn here from the listing's cfg (MC._studio.renderPreview, sample photos; frame
- *              pictures and logos come only with the frame), 받기 / N 크레딧으로 사기 / 내 프레임에 넣기, 좋아요, 후기,
+ *              pictures and logos come only with the frame), 받기 / N Moments로 사기 / 내 프레임에 넣기, 좋아요, 후기,
  *              신고, 이 판매자 숨기기 (this device), seller: 고치기 · 내리기, admins: 숨기기 · 차단 · 다시 보이기
  *   올리기     pick a 내 프레임, title, description, tags, price (0 = 무료 나눔), "직접 만들었어요" check; the file is the same
  *              momentcut-frame JSON as 파일로 내보내기, checked again by the server (server/src/market.js)
@@ -43,7 +43,9 @@ const B = () => (MC.backend && MC.backend.configured ? MC.backend : null);
 const S = () => MC._studio || null;
 const signedIn = () => { try { return !!(MC.auth && MC.auth.signedIn && MC.auth.signedIn()); } catch (e) { return false; } };
 const toast = (t) => { try { MC.toast(t); } catch (e) { /* ignore */ } };
-const cr = (n) => (Number(n) || 0).toLocaleString('ko-KR') + ' 크레딧';
+// the credits' name (js/config.js CREDIT_NAME: "Moments", the same word in Korean and English)
+const CNAME = (window.MC_CONFIG && window.MC_CONFIG.CREDIT_NAME) || 'Moments';
+const cr = (n) => (Number(n) || 0).toLocaleString('ko-KR') + ' ' + CNAME;
 const lsJ = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'null') || d; } catch (e) { return d; } };
 const lsS = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } };
 const pageURL = (name) => { let b = ''; try { b = MC.appBase(); } catch (e) { b = ''; } return b.replace(/[^/]*$/, '') + name; };
@@ -254,7 +256,9 @@ function open(v) {
 
 /* ---------- browse ---------- */
 const q = { sort: 'new', edition: '', text: '', offset: 0 };
-let items = [], next = null, testMode = true, browseEl = null, listSeq = 0;
+let items = [], next = null, browseEl = null, listSeq = 0;
+// until the server answers (market-list → test), go by js/config.js: no "테스트" badge flashing up in live mode
+let testMode = !(window.MC_CONFIG && window.MC_CONFIG.PAYMENT_MODE === 'live');
 function renderBrowse() {
   if (!host) return;
   host.innerHTML = '';
@@ -263,8 +267,8 @@ function renderBrowse() {
       h('p', { class: 'mkt-calm', text: '프레임 마켓은 준비 중이에요. 열리면 다른 사람이 만든 프레임을 받아 쓰고, 내 프레임도 나눌 수 있어요.' }));
     return;
   }
-  const bal = h('button', { type: 'button', class: 'mkt-bal', text: '💳 크레딧', onclick: () => { if (needLogin()) return; if (MC.account) MC.account.open('wallet'); } });
-  const syncBal = () => { const s = MC.wallet && MC.wallet.state && MC.wallet.state(); bal.textContent = signedIn() ? '💳 ' + (s ? cr(s.balance) : '크레딧') : '💳 크레딧'; bal.setAttribute('aria-label', '내 크레딧' + (s ? ' ' + cr(s.balance) : '')); };
+  const bal = h('button', { type: 'button', class: 'mkt-bal', text: '✦ ' + CNAME, onclick: () => { if (needLogin()) return; if (MC.account) MC.account.open('wallet'); } });
+  const syncBal = () => { const s = MC.wallet && MC.wallet.state && MC.wallet.state(); bal.textContent = signedIn() && s ? '✦ ' + cr(s.balance) : '✦ ' + CNAME; bal.setAttribute('aria-label', '내 ' + CNAME + (s ? ' ' + cr(s.balance) : '')); };
   syncBal();
   if (MC.wallet && MC.wallet.onChange && !renderBrowse._sub) renderBrowse._sub = MC.wallet.onChange(() => { const b = host.querySelector('.mkt-bal'); if (b) b.dispatchEvent(new Event('mkt-sync')); });
   bal.addEventListener('mkt-sync', syncBal);
@@ -366,7 +370,7 @@ async function openItem(id) {
     const acts = h('div', { class: 'mkt-actions' });
     info.append(acts, msg);
     const owned = it.owned || it.mine;
-    const main = h('button', { type: 'button', class: 'primary', 'data-focus': '', text: owned ? '내 프레임에 넣기' : it.price ? `${cr(it.price)}으로 사기` : '무료로 받기',
+    const main = h('button', { type: 'button', class: 'primary', 'data-focus': '', text: owned ? '내 프레임에 넣기' : it.price ? `${cr(it.price)}로 사기` : '무료로 받기',
       onclick: async () => { main.disabled = true; try { await (owned ? download(it, msg) : buy(it, msg, () => { it.owned = true; main.textContent = '내 프레임에 넣기'; })); } finally { main.disabled = false; } } });
     if (it.status === 'live' || owned) acts.appendChild(main);
     const like = h('button', { type: 'button', class: 'secondary', 'aria-pressed': it.liked ? 'true' : 'false', text: (it.liked ? '♥ ' : '♡ ') + (it.likes || 0),
@@ -422,20 +426,26 @@ async function buy(it, msg, onOwned) {
   if (it.price) {
     const s = MC.wallet && MC.wallet.state && MC.wallet.state();
     const bal = s ? s.balance : null;
-    const lines = [bal != null ? `내 크레딧 ${cr(bal)} → ${cr(Math.max(0, bal - it.price))}` : `${cr(it.price)}이 빠져요.`,
+    const lines = [bal != null ? `내 ${CNAME} ${cr(bal)} → ${cr(Math.max(0, bal - it.price))}` : `${cr(it.price)}가 빠져요.`,
       '받은 프레임은 내 프레임에 바로 저장돼요. 디지털 콘텐츠라 받은 뒤에는 환불이 어려울 수 있어요.'];
-    if (testMode) lines.push('테스트 모드: 테스트 크레딧만 쓰여요.');
-    if (!(await ask(`${cr(it.price)}으로 살까요?`, lines, '사기'))) return;
+    if (testMode) lines.push(`테스트 모드: 테스트 ${CNAME}만 쓰여요.`);
+    if (!(await ask(`${cr(it.price)}로 살까요?`, lines, '사기'))) return;
   }
   msg.textContent = '받는 중이에요…';
   const idem = 'b' + Math.random().toString(36).slice(2, 12) + Date.now().toString(36);
   try {
     await call('market-buy', { id: it.id, price: it.price, idem });
   } catch (e) {
-    if (e.code === 'insufficient_credits' && MC.wallet && MC.wallet.topupSheet) {
-      msg.textContent = '크레딧이 모자라요.';
-      const okUp = await MC.wallet.topupSheet(e.need || it.price);
-      if (okUp) msg.textContent = '충전했어요. 다시 눌러 받아 주세요.';
+    if (e.code === 'insufficient_credits') {
+      // 충전 is hidden for now (Spencer: "충전은 일단 숨기기"): say how much is missing, offer nothing to buy
+      const need = Number(e.need) > 0 ? Number(e.need) : null;
+      const short = need ? `${CNAME}가 모자라요. ${cr(need)}가 더 필요해요.` : `${CNAME}가 모자라요.`;
+      msg.textContent = short;
+      if (!msg.isConnected) toast(short);         // the detail dialog may have closed for the confirm step
+      if (MC.wallet && MC.wallet.topupOn && MC.wallet.topupOn() && MC.wallet.topupSheet) {
+        const okUp = await MC.wallet.topupSheet(need || it.price);
+        if (okUp) msg.textContent = '충전했어요. 다시 눌러 받아 주세요.';
+      }
       return;
     }
     msg.textContent = errText(e); return;
@@ -545,7 +555,7 @@ function openUpload(edit) {
     const tags = h('input', { type: 'text', maxlength: '80', placeholder: '#겨울 #가족 (최대 6개)', value: edit ? edit.tags.map((t) => '#' + t).join(' ') : '' });
     const steps = (MCFG.PRICE_STEPS || [0]).slice();
     if (edit && !steps.includes(edit.price)) steps.push(edit.price);
-    const price = h('select', null, steps.map((p) => h('option', { value: String(p), text: p ? cr(p) : '무료 나눔 (0 크레딧)' })));
+    const price = h('select', null, steps.map((p) => h('option', { value: String(p), text: p ? cr(p) : `무료 나눔 (0 ${CNAME})` })));
     price.value = String(edit ? edit.price : 0);
     const own = h('input', { type: 'checkbox' });
     body.append(h('label', { class: 'f' }, edit ? '파일 바꾸기 (선택)' : '올릴 프레임', pick),
