@@ -16,7 +16,7 @@
 //
 // 친구 초대: every real account has one invite code (link ?invite=<code>). A NEW real account (Firebase account created
 // within INVITE_NEW_DAYS, default 7; not anonymous; not the inviter) that signs in after opening the link claims it once:
-// the inviter and the friend each get INVITE_CREDITS Moments (default 500 — placeholder for "$5"). An inviter is credited for
+// the inviter and the friend each get INVITE_CREDITS Moments (default 5: 1 Moment = $1, Spencer 2026-12-27). An inviter is credited for
 // at most INVITE_MAX friends (default 5); after that the link gives nothing. Each account can be counted once, ever.
 // Credits go through the wallet ledger (wallet.js ensureWallet / ledgerRow; kind 'adjust', memo 'invite' / 'invite_welcome').
 //
@@ -40,7 +40,7 @@ export const LIMITS = {
 
 /* ---------- settings ---------- */
 const num = (v, d, lo, hi) => { const n = Number(v); return v != null && String(v).trim() !== '' && Number.isFinite(n) ? Math.min(hi, Math.max(lo, Math.floor(n))) : d; };
-export const inviteCredits = (env) => num(env.INVITE_CREDITS, 500, 0, 100000);     // placeholder: 500 Moments ≈ "$5"
+export const inviteCredits = (env) => num(env.INVITE_CREDITS, 5, 0, 100000);     // 5 Moments = $5 (1 Moment = $1)
 export const inviteMax = (env) => num(env.INVITE_MAX, 5, 0, 100);
 const inviteNewDays = (env) => num(env.INVITE_NEW_DAYS, 7, 1, 365);
 const invitesOn = (env) => String(env.INVITES_ENABLED || 'true').trim().toLowerCase() !== 'false';

@@ -71,6 +71,7 @@ export function caps(env) {
     maxBytes: num(env.MARKET_MAX_BYTES, 400 * 1024 * 1024, 1024 * 1024, 480 * 1024 * 1024),
     commissionBps: num(env.MARKET_COMMISSION_BPS, 3000, 0, 9000),
     maxPrice: num(env.MARKET_MAX_PRICE, 50000, 100, 1000000),
+    framePrice: num(env.MARKET_FRAME_PRICE, 1, 1, 1000000),   // every paid frame costs this many Moments (Spencer 2026-12-27: 1)
     autoHide: num(env.MARKET_AUTO_HIDE_REPORTS, 5, 1, 1000)
   };
 }
@@ -255,7 +256,7 @@ async function marketUpload(req, env, _b, who) {
   const description = cleanMultiline(body.description, 400);
   const tags = cleanTags(body.tags);
   const price = Number(body.price);
-  if (!Number.isInteger(price) || price < 0 || price > c.maxPrice || (price > 0 && (price < 100 || price % 100))) throw new HttpError(400, 'bad_price', 'price: 0 or 100…' + c.maxPrice + ' in steps of 100');
+  if (!Number.isInteger(price) || (price !== 0 && price !== c.framePrice)) throw new HttpError(400, 'bad_price', 'price: 0 or ' + c.framePrice);
   const metaOnly = !!body.id && (body.file == null || body.file === '');      // edit title/price/… and keep the file
   const f = metaOnly ? null : validateFrameFile(body.file, c.fileBytes);
   let thumb = null;

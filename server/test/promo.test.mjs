@@ -163,7 +163,7 @@ async function user(uid, { provider = 'google.com', age = 0 } = {}) {
 {
   const inv = await user('inviter');
   let r = await call('invite-get', {}, { token: inv });
-  ok(r.status === 200 && /^[A-Z2-9]{8}$/.test(r.j.code) && r.j.invited === 0 && r.j.max === 5 && r.j.perInvite === 500, 'invite-get: code, 0/5, 500 per friend');
+  ok(r.status === 200 && /^[A-Z2-9]{8}$/.test(r.j.code) && r.j.invited === 0 && r.j.max === 5 && r.j.perInvite === 5, "invite-get: code, 0/5, 5 per friend");
   const code = r.j.code;
   r = await call('invite-get', {}, { token: inv });
   ok(r.j.code === code, 'same code every time');
@@ -180,19 +180,19 @@ async function user(uid, { provider = 'google.com', age = 0 } = {}) {
   for (let i = 1; i <= 5; i++) {
     const f = await user('friend' + i, { age: 60000 });
     r = await call('invite-claim', { code: code.toLowerCase() }, { token: f });
-    ok(r.status === 200 && r.j.credited === 500, `friend ${i} counted`);
-    ok(bal('friend' + i) === 500, `friend ${i} got 500`);
+    ok(r.status === 200 && r.j.credited === 5, `friend ${i} counted`);
+    ok(bal('friend' + i) === 5, `friend ${i} got 5`);
   }
-  ok(bal('inviter') === 2500, 'inviter got 5 × 500');
+  ok(bal('inviter') === 25, 'inviter got 5 × 5');
   r = await call('invite-claim', { code }, { token: users.friend1 });
   ok(r.status === 409 && r.j.error === 'already_claimed', 'double count refused');
-  ok(bal('inviter') === 2500 && bal('friend1') === 500, 'no extra credit on the double claim');
+  ok(bal('inviter') === 25 && bal('friend1') === 5, 'no extra credit on the double claim');
   const f6 = await user('friend6');
   r = await call('invite-claim', { code }, { token: f6 });
   ok(r.status === 409 && r.j.error === 'invite_full', '6th friend not credited (invite_full)');
-  ok(bal('inviter') === 2500 && bal('friend6') === 0, 'no credit for the 6th friend or the inviter');
+  ok(bal('inviter') === 25 && bal('friend6') === 0, 'no credit for the 6th friend or the inviter');
   r = await call('invite-get', {}, { token: inv });
-  ok(r.j.invited === 5 && r.j.earned === 2500, 'invite-get: 5/5, 2500 earned');
+  ok(r.j.invited === 5 && r.j.earned === 25, 'invite-get: 5/5, 25 earned');
   // a friend counted for one inviter can't be counted again for another
   const inv2 = await user('inviter2');
   const code2 = (await call('invite-get', {}, { token: inv2 })).j.code;
@@ -210,9 +210,9 @@ async function user(uid, { provider = 'google.com', age = 0 } = {}) {
   ok(r.status === 200, 'without the service account: no history → counted');
   // ledger rows
   const rows = DB.raw.prepare("SELECT kind, memo, amount FROM ledger WHERE uid = 'inviter'").all();
-  ok(rows.length === 5 && rows.every((x) => x.kind === 'adjust' && x.memo === 'invite' && x.amount === 500), 'inviter ledger: 5 × adjust/invite');
+  ok(rows.length === 5 && rows.every((x) => x.kind === 'adjust' && x.memo === 'invite' && x.amount === 5), 'inviter ledger: 5 × adjust/invite');
   const w = await call('wallet-get', {}, { token: users.friend3 });
-  ok(w.status === 200 && w.j.balance === 500 && w.j.history[0].memo === 'invite_welcome', 'friend sees the welcome credit in wallet-get');
+  ok(w.status === 200 && w.j.balance === 5 && w.j.history[0].memo === 'invite_welcome', 'friend sees the welcome credit in wallet-get');
   r = await call('invite-claim', { code: code2 }, { token: await user('friend9'), e: Object.assign({}, env, { INVITES_ENABLED: 'false' }) });
   ok(r.status === 403 && r.j.error === 'invites_off', 'INVITES_ENABLED=false turns claims off');
 }

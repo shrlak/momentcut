@@ -87,7 +87,7 @@ globalThis.fetch = async (url, init = {}) => {
 const env = {
   DB, MARKET_DB: MDB, FIREBASE_PROJECT_ID: PROJECT, FIREBASE_SA_EMAIL: 'firebase-adminsdk-x@' + PROJECT + '.iam.gserviceaccount.com',
   FIREBASE_SA_PRIVATE_KEY: pem('sa.key'), RATE_LIMIT_SALT: 'salt', ALLOWED_ORIGINS: 'https://shrlak.github.io', WEB_RETURN_URLS: 'https://shrlak.github.io/momentcut/',
-  PAYMENT_MODE: 'test', WALLET_TEST_TOPUP: 'true', MARKET_COMMISSION_BPS: '3000', MARKET_ADMIN_UIDS: 'adminUser1', MARKET_AUTO_HIDE_REPORTS: '3',
+  PAYMENT_MODE: 'test', WALLET_TEST_TOPUP: 'true', MARKET_COMMISSION_BPS: '3000', MARKET_ADMIN_UIDS: 'adminUser1', MARKET_AUTO_HIDE_REPORTS: '3', MARKET_FRAME_PRICE: '1000',   // the real default is 1 Moment; 1000 keeps the commission maths visible
   REVENUECAT_WEBHOOK_SECRET: 'rc-secret-0123456789abcdef', STRIPE_WEBHOOK_SECRET: 'whsec_test_secret_123'
 };
 let ipN = 1;
@@ -337,7 +337,7 @@ let paidId = null, freeId = null;
   r = await call('profile-update', { sellerName: '스펜서 스튜디오', sellerAgree: true }, { token: tokSeller });
   ok(r.status === 200 && r.j.profile.sellerAgreedAt > 0, 'seller registration (name + terms)');
   r = await upload(tokSeller, { title: '겨울 프레임', price: 150, file: frameFile(), thumb });
-  ok(r.status === 400 && r.j.error === 'bad_price', 'upload: price must be 0 or steps of 100');
+  ok(r.status === 400 && r.j.error === 'bad_price', 'upload: price must be 0 or the frame price');
   r = await upload(tokSeller, { title: '겨울 프레임', price: 1000, file: frameFile({ cfg: { titleText: 'javascript:alert(1)' } }), thumb });
   ok(r.status === 400 && r.j.error === 'bad_frame', 'upload: active content refused');
   r = await upload(tokSeller, { title: '겨울 프레임', price: 1000, file: frameFile(), thumb: b64(new Uint8Array(400)) });
@@ -419,10 +419,12 @@ let paidId = null, freeId = null;
 
   // price change, then buy at the old price
   r = await upload(tokSeller, { id: paidId, title: '겨울 프레임 2', price: 2000, file: frameFile() });
-  ok(r.status === 200 && r.j.item.version === 2 && r.j.item.price === 2000, 'seller updates the listing (version 2, thumbnail kept)');
+  ok(r.status === 400 && r.j.error === 'bad_price', 'update: only 0 or the frame price');
+  r = await upload(tokSeller, { id: paidId, title: '겨울 프레임 2', price: 1000, file: frameFile() });
+  ok(r.status === 200 && r.j.item.version === 2 && r.j.item.price === 1000, 'seller updates the listing (version 2, thumbnail kept)');
   const res2 = await worker.fetch(new Request('https://api.example.workers.dev/market/' + paidId + '/thumb.jpg'), env);
   ok(res2.status === 200, 'thumbnail kept after an update without one');
-  r = await upload(tokSeller, { id: paidId, title: '겨울 프레임 2', description: '설명만 바꿔요', price: 2000 });
+  r = await upload(tokSeller, { id: paidId, title: '겨울 프레임 2', description: '설명만 바꿔요', price: 1000 });
   ok(r.status === 200 && r.j.item.version === 3 && r.j.item.description === '설명만 바꿔요' && MDB.raw.prepare('SELECT 1 AS x FROM market_files WHERE item_id = ?').get(paidId), 'seller edits only the details (file kept, version 3)');
   r = await upload(tokSeller, { title: '파일 없음', price: 0 });
   ok(r.status === 400 && r.j.error === 'bad_frame', 'a new listing needs a file');

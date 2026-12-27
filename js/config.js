@@ -100,15 +100,15 @@
     TEST_UNLOCK_DAYS: 7,
 
     // The name of the app's credits, shown everywhere (Spencer, 2026-12-27: "Moments로 할게"). The same brand word in
-    // Korean and English: "500 Moments", "Moments 내역". To rename, change it here AND the CREDIT_NAME line at the top of
+    // Korean and English: "5 Moments", "Moments 내역". To rename, change it here AND the CREDIT_NAME line at the top of
     // the last block in js/i18n-en.js (the English strings are keyed by the Korean text).
     CREDIT_NAME: 'Moments',
 
     // 친구 초대 · 프로모 코드 (server/src/promo.js). These are only what the app SHOWS; the server decides
-    // (INVITE_CREDITS / INVITE_MAX in server/wrangler.toml [vars]). PLACEHOLDER: 500 Moments stands for "$5 per friend"
+    // (INVITE_CREDITS / INVITE_MAX in server/wrangler.toml [vars]). 1 Moment = $1 (Spencer, 2026-12-27), so 5 Moments = "$5 per friend"
     // (Spencer: "$5 credit per friend"); with 1 Moment = ₩1 on the old top-up price, $5 would be about 7,000 — pick the real
     // number and set it in both places.
-    INVITES: Object.freeze({ ENABLED: true, CREDITS_PER_FRIEND: 500, MAX_FRIENDS: 5, PARAM: 'invite' }),
+    INVITES: Object.freeze({ ENABLED: true, CREDITS_PER_FRIEND: 5, MAX_FRIENDS: 5, PARAM: 'invite' }),
 
     // Moments (js/wallet.js) and 프레임 마켓 (js/market.js); see server/MARKET.md before changing anything here.
     CREDITS: Object.freeze({
@@ -128,7 +128,7 @@
     }),
     MARKET: Object.freeze({
       ENABLED: true,                  // false hides 프레임 마켓 entirely
-      PRICE_STEPS: Object.freeze([0, 300, 500, 1000, 1500, 2000, 3000, 5000])   // prices offered when listing (Moments)
+      PRICE_STEPS: Object.freeze([0, 1])   // 무료 or 1 Moment per frame (Spencer, 2026-12-27; 1 Moment = $1)
     }),
 
     // Store pages for "구독 관리"
