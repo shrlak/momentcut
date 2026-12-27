@@ -127,6 +127,56 @@ const tokOther = await idToken('otherUser1', 'google.com');
 const tokAnon = await idToken('anonUser9', 'anonymous');
 const tokAdmin = await idToken('adminUser1', 'google.com');
 
+/* ================= 공식 프레임 seed (migrations/0008_official_frames.sql + migrations-market/0002_official_files.sql) ================= */
+{
+  const OFF = qa("SELECT * FROM market_items WHERE seller_id = 'official:momentcut' ORDER BY created_at");
+  ok(OFF.length >= 16 && OFF.length === qa("SELECT id FROM market_items WHERE seller_name = 'Moment Cut'").length, 'official: ' + OFF.length + ' seeded listings by "Moment Cut"');
+  ok(OFF.filter((r) => r.id.startsWith('mc-kr-')).length >= 8 && OFF.filter((r) => r.id.startsWith('mc-us-')).length >= 8, 'official: at least 8 Korean and 8 US holidays');
+  ok(OFF.every((r) => r.price === 0 && r.status === 'live' && r.layout === 'strip' && r.id.length === 16 && r.pictures === 0), 'official: all free, live, valid ids');
+  ok(!MDB.raw.prepare("SELECT name FROM sqlite_master WHERE name = 'official_seed'").get(), 'official: staging table dropped');
+  let filesOk = 0, thumbsOk = 0, prevOk = 0;
+  for (const r of OFF) {
+    const f = MDB.raw.prepare('SELECT * FROM market_files WHERE item_id = ?').get(r.id);
+    if (!f) continue;
+    try { const v = market._test.validateFrameFile(f.file, 1200 * 1024); if (v.edition === r.edition && f.file_size === f.file.length) filesOk++;
+      if (JSON.stringify(JSON.parse(v.previewText)) === JSON.stringify(JSON.parse(r.preview_cfg))) prevOk++; } catch (e) { console.log('official file', r.id, e.message); }
+    const t = Buffer.from(f.thumb || '', 'base64');
+    if (t[0] === 0xff && t[1] === 0xd8 && t[2] === 0xff && t.length <= 120 * 1024 && f.thumb_size === f.thumb.length) thumbsOk++;
+  }
+  ok(filesOk === OFF.length, 'official: every file is stored and passes validateFrameFile');
+  ok(prevOk === OFF.length, 'official: preview_cfg = the server preview of the file');
+  ok(thumbsOk === OFF.length, 'official: every thumbnail is a JPEG ≤ 120 KB');
+  const bytes = MDB.raw.prepare("SELECT n FROM market_counters WHERE k = 'bytes'").get();
+  ok(bytes && bytes.n === MDB.raw.prepare('SELECT SUM(file_size + thumb_size) AS s FROM market_files').get().s, 'official: storage counter counts the seeded files');
+  // idempotent: running both seed files again changes nothing
+  const before = [q1('SELECT COUNT(*) AS n FROM market_items').n, MDB.raw.prepare('SELECT COUNT(*) AS n FROM market_files').get().n];
+  let again = true;
+  try { DB.raw.exec(readFileSync(join(here, '..', 'migrations', '0008_official_frames.sql'), 'utf8')); MDB.raw.exec(readFileSync(join(here, '..', 'migrations-market', '0002_official_files.sql'), 'utf8')); } catch (e) { again = false; console.log(e.message); }
+  ok(again && before[0] === q1('SELECT COUNT(*) AS n FROM market_items').n && before[1] === MDB.raw.prepare('SELECT COUNT(*) AS n FROM market_files').get().n, 'official: seed files can run twice (INSERT OR IGNORE)');
+  // D1: one SQL statement ≤ 100 KB
+  const longest = Math.max(...['migrations/0008_official_frames.sql', 'migrations-market/0002_official_files.sql'].flatMap((f) => readFileSync(join(here, '..', f), 'utf8').split(/;\n/).map((x) => Buffer.byteLength(x))));
+  ok(longest < 100 * 1000, 'official: every seed statement < 100 KB (D1 limit), longest ' + Math.round(longest / 1024) + ' KB');
+  // the static copy the app shows without the server (frames/official.json) is the same set
+  const manPath = join(here, '..', '..', 'frames', 'official.json');
+  let man = null; try { man = JSON.parse(readFileSync(manPath, 'utf8')); } catch (e) { man = null; }
+  ok(man && man.items.length === OFF.length && man.items.every((m) => OFF.some((r) => r.id === m.id && r.title === m.name)), 'official: frames/official.json lists the same frames');
+  ok(man && man.items.every((m) => readFileSync(join(here, '..', '..', m.file), 'utf8') === MDB.raw.prepare('SELECT file FROM market_files WHERE item_id = ?').get(m.id).file), 'official: static files = seeded files');
+  // through the Worker: anyone browses them, a signed-in user gets one for free
+  const id0 = OFF[0].id;
+  let r = await call('market-list', { sort: 'free' }, { token: tokAnon });
+  ok(r.status === 200 && OFF.every((o) => r.j.items.some((x) => x.id === o.id && x.sellerName === 'Moment Cut' && x.free)), 'official: listed under 무료 나눔 for anonymous visitors');
+  r = await call('market-item', { id: id0 });
+  ok(r.status === 200 && r.j.previewCfg && r.j.previewCfg.bg === JSON.parse(OFF[0].preview_cfg).bg, 'official: detail with preview cfg');
+  const tokOff = await idToken('officialTester1', 'google.com');
+  r = await call('market-buy', { id: id0, price: 0, idem: 'offbuy00001' }, { token: tokOff });
+  ok(r.status === 200 && r.j.owned && r.j.price === 0, 'official: free 받기 makes a license');
+  r = await call('market-download', { id: id0 }, { token: tokOff });
+  ok(r.status === 200 && r.j.file === MDB.raw.prepare('SELECT file FROM market_files WHERE item_id = ?').get(id0).file, 'official: download returns the file');
+  // the rest of this file expects an empty market: take the seed out again
+  DB.raw.exec("DELETE FROM market_licenses WHERE item_id IN (SELECT id FROM market_items WHERE seller_id = 'official:momentcut'); DELETE FROM market_items WHERE seller_id = 'official:momentcut';");
+  MDB.raw.exec("DELETE FROM market_files WHERE item_id LIKE 'mc-__-%'; UPDATE market_counters SET n = (SELECT COALESCE(SUM(file_size + thumb_size), 0) FROM market_files) WHERE k = 'bytes';");
+}
+
 /* ================= unit: validation ================= */
 {
   const v = market._test.validateFrameFile(frameFile(), 1200 * 1024);
@@ -199,6 +249,13 @@ const tokAdmin = await idToken('adminUser1', 'google.com');
 
 /* ================= wallet: Stripe (test mode) ================= */
 const stripeEnv = Object.assign({}, env, { STRIPE_SECRET_KEY: 'sk_test_123' });
+{
+  const offEnv = Object.assign({}, env, { STRIPE_SECRET_KEY: 'sk_test_123', WALLET_STRIPE_TOPUP: 'false' });
+  const pk = await call('wallet-packages', {}, { token: tokBuyer, e: offEnv });
+  ok(pk.status === 200 && pk.j.methods.stripe === false, 'WALLET_STRIPE_TOPUP=false: no card top-up offered');
+  const r = await call('wallet-topup', { packageId: 'credits_1000', method: 'stripe' }, { token: tokBuyer, e: offEnv });
+  ok(r.status === 403, 'WALLET_STRIPE_TOPUP=false: card top-up refused');
+}
 let stripeOrder = null;
 {
   let r = await call('wallet-topup', { packageId: 'credits_5000', method: 'stripe' }, { token: tokBuyer, e: Object.assign({}, env, { STRIPE_SECRET_KEY: 'sk_live_123' }) });

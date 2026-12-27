@@ -15,7 +15,12 @@
  *   slotBorder    {w: 0..12, c: '#rrggbb'}         |
  *   slotShadow    0..1                            /
  *   texts         [{id, t, font, size 6..160, c, o, ow 0..12, x 0..1, y 0..1, r -180..180 (deg)}]  max 5
- *   frameStickers [{x, y, s, r, k, e | a | t:'text'+e+c}]  max 30, drawn on every photo of the frame
+ *   frameStickers [{id, x, y, s, r, k, e | a | t:'text'+e+c}]  max 30, drawn on every photo of the frame (id: added 2026-12, old pins get p0, p1…)
+ *   layers        {order:[free keys, bottom→top], hide:[keys], lock:[keys], names:[{k, n}], stash:{deco:{top,corner,bottom}, title, msg}}
+ *                 optional (absent = the old look: logo → texts → stickers, all visible). Keys: bg photos overlay deco title msg date brand logo t_<id> p_<id>.
+ *                 Only logo / texts / stickers reorder freely; the frame picture goes over or under the photos; the core parts keep their place.
+ * Frame files: a PNG of the real-size frame (photo windows transparent) with the frame data in an iTXt chunk 'momentcut-frame'
+ *   (zlib-compressed JSON {kind:'momentcut-frame', v:3, id, name, cfg, images?}). Old .momentcut-frame.json files still import.
  * Storage: localStorage 'momentcut:myframes' (array, newest first, max 20); overlay images in IndexedDB.
  * Applying a saved frame keeps the current layout (세로/가로/사각형), like the built-in presets do.
  *
@@ -48,7 +53,7 @@ const FX_IDS = FX_MODES.map(m => m.id);
 const DEF_FX = {mode:'grad', c1:'#ffd6e0', c2:'#a9c8ff', angle:180, size:28};
 const MAX_TEXTS = 5, MAX_PINS = 30;
 const SLOT_KEYS = ['slotRadius', 'slotGap', 'slotMargin', 'slotBorder', 'slotShadow'];
-const STUDIO_KEYS = ['logo', 'overlay', 'bgFx', 'texts', 'frameStickers', ...SLOT_KEYS];
+const STUDIO_KEYS = ['logo', 'overlay', 'bgFx', 'texts', 'frameStickers', 'layers', ...SLOT_KEYS];
 const EMOJI_FONT = "'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif";
 const HAS_LAYER = !!(MC.hooks && Array.isArray(MC.hooks.layer));   // core patch: overlay can go under the photos
 let HAS_SLOTS = false;                                             // core patch: slot gap/margin/radius/border/shadow (checked on ready)
@@ -345,7 +350,7 @@ function autoTextColors(c, force) {
 
 /* ---------------- overlay, extra texts, pinned stickers (drawing) ---------------- */
 function drawOverlay(ctx, L, cfg) {
-  if (pro === false) return;
+  if (pro === false || isHidden(cfg, 'overlay')) return;
   const ov = cfg.overlay;
   if (!ov || typeof ov !== 'object') return;
   const id = ov[L.type || cfg.layout];
@@ -361,58 +366,129 @@ function textMetrics(t, L, ctx) {
   if (c) { c.font = font; w = c.measureText(String(t.t)).width; }
   return {font, px, w};
 }
+function drawText(ctx, L, t, sel) {
+  if (!t || typeof t.t !== 'string' || !t.t.trim()) return;
+  const m = textMetrics(t, L, ctx);
+  ctx.save();
+  ctx.translate(clamp(+t.x, 0, 1, 0.5) * L.W, clamp(+t.y, 0, 1, 0.5) * L.H);
+  ctx.rotate(clamp(+t.r, -180, 180, 0) * Math.PI / 180);
+  ctx.font = m.font; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const ow = clamp(+t.ow, 0, 12, 0);
+  if (ow > 0) { ctx.lineJoin = 'round'; ctx.lineWidth = ow * L.k * 2; ctx.strokeStyle = hexOr(t.o, '#000000'); ctx.strokeText(t.t, 0, 0); }
+  ctx.fillStyle = hexOr(t.c, '#ffffff'); ctx.fillText(t.t, 0, 0);
+  if (sel && t.id === sel) {
+    ctx.setLineDash([6 * L.k, 4 * L.k]); ctx.lineWidth = 2 * L.k; ctx.strokeStyle = '#f2c14e';
+    ctx.strokeRect(-m.w / 2 - 6 * L.k, -m.px * 0.62, m.w + 12 * L.k, m.px * 1.24);
+  }
+  ctx.restore();
+}
+function drawPin(ctx, L, st) {
+  if (!st) return;
+  const s = clamp(+st.s, 8, 400, 70) * L.k / clamp(+st.k, 0.5, 3, 1);
+  ctx.save();
+  ctx.translate(clamp(+st.x, 0, 1, 0.5) * L.W, clamp(+st.y, 0, 1, 0.5) * L.H);
+  ctx.rotate(clamp(+st.r, -20, 20, 0));
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  if (st.t === 'text') {
+    const c = hexOr(st.c, '#ffffff');
+    ctx.font = `${s}px 'Jua', 'Apple SD Gothic Neo', sans-serif`; ctx.lineWidth = s * 0.14; ctx.lineJoin = 'round';
+    ctx.strokeStyle = lum(c) > 0.55 ? 'rgba(0,0,0,.45)' : 'rgba(255,255,255,.9)';
+    ctx.strokeText(st.e, 0, 0); ctx.fillStyle = c; ctx.fillText(st.e, 0, 0);
+  } else if (st.a) { const A = MC.ART; if (A && typeof A[st.a] === 'function') A[st.a](ctx, s); }
+  else if (typeof st.e === 'string') { ctx.font = `${s}px ${EMOJI_FONT}`; ctx.fillText(st.e, 0, 0); }
+  ctx.restore();
+}
 function drawTexts(ctx, L, cfg) {
   const arr = cfg.texts;
   if (!Array.isArray(arr)) return;
   const sel = isOut(ctx) && makeOpen() ? selTxt : '';
-  for (const t of arr) {
-    if (!t || typeof t.t !== 'string' || !t.t.trim()) continue;
-    const m = textMetrics(t, L, ctx);
-    ctx.save();
-    ctx.translate(clamp(+t.x, 0, 1, 0.5) * L.W, clamp(+t.y, 0, 1, 0.5) * L.H);
-    ctx.rotate(clamp(+t.r, -180, 180, 0) * Math.PI / 180);
-    ctx.font = m.font; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    const ow = clamp(+t.ow, 0, 12, 0);
-    if (ow > 0) { ctx.lineJoin = 'round'; ctx.lineWidth = ow * L.k * 2; ctx.strokeStyle = hexOr(t.o, '#000000'); ctx.strokeText(t.t, 0, 0); }
-    ctx.fillStyle = hexOr(t.c, '#ffffff'); ctx.fillText(t.t, 0, 0);
-    if (sel && t.id === sel) {
-      ctx.setLineDash([6 * L.k, 4 * L.k]); ctx.lineWidth = 2 * L.k; ctx.strokeStyle = '#f2c14e';
-      ctx.strokeRect(-m.w / 2 - 6 * L.k, -m.px * 0.62, m.w + 12 * L.k, m.px * 1.24);
-    }
-    ctx.restore();
-  }
+  for (const t of arr) drawText(ctx, L, t, sel);
 }
 function drawPins(ctx, L, cfg) {
   const arr = cfg.frameStickers;
-  if (!Array.isArray(arr)) return;
-  for (const st of arr) {
-    if (!st) continue;
-    const s = clamp(+st.s, 8, 400, 70) * L.k / clamp(+st.k, 0.5, 3, 1);
-    ctx.save();
-    ctx.translate(clamp(+st.x, 0, 1, 0.5) * L.W, clamp(+st.y, 0, 1, 0.5) * L.H);
-    ctx.rotate(clamp(+st.r, -20, 20, 0));
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    if (st.t === 'text') {
-      const c = hexOr(st.c, '#ffffff');
-      ctx.font = `${s}px 'Jua', 'Apple SD Gothic Neo', sans-serif`; ctx.lineWidth = s * 0.14; ctx.lineJoin = 'round';
-      ctx.strokeStyle = lum(c) > 0.55 ? 'rgba(0,0,0,.45)' : 'rgba(255,255,255,.9)';
-      ctx.strokeText(st.e, 0, 0); ctx.fillStyle = c; ctx.fillText(st.e, 0, 0);
-    } else if (st.a) { const A = MC.ART; if (A && typeof A[st.a] === 'function') A[st.a](ctx, s); }
-    else if (typeof st.e === 'string') { ctx.font = `${s}px ${EMOJI_FONT}`; ctx.fillText(st.e, 0, 0); }
-    ctx.restore();
-  }
+  if (Array.isArray(arr)) for (const st of arr) drawPin(ctx, L, st);
 }
-// Order inside one compose hook: (overlay if the core has no layer hook) → logo → extra texts → pinned stickers.
+
+/* ---------------- layers ---------------- */
+const LAYER_RE = /^(bg|photos|overlay|deco|title|msg|date|brand|logo|[tp]_[a-z0-9]{1,16})$/;
+const FREE_RE = /^(logo|[tp]_[a-z0-9]{1,16})$/;
+const canHideKey = k => k === 'overlay' || FREE_RE.test(k);
+function pinArr(cfg) { return cfg && Array.isArray(cfg.frameStickers) ? cfg.frameStickers : []; }
+function txtArr(cfg) { return cfg && Array.isArray(cfg.texts) ? cfg.texts : []; }
+// free layers in their default order (the order before layers existed): logo → texts → stickers
+function freeKeys(cfg) {
+  const out = [];
+  if (cfg.logo) out.push('logo');
+  for (const t of txtArr(cfg)) if (t && typeof t.id === 'string') out.push('t_' + t.id);
+  for (const p of pinArr(cfg)) if (p && typeof p.id === 'string') out.push('p_' + p.id);
+  return out;
+}
+// bottom → top; keys missing from layers.order (new elements) go on top
+function layerOrder(cfg) {
+  const def = freeKeys(cfg), ly = cfg.layers, out = [];
+  if (ly && Array.isArray(ly.order)) for (const k of ly.order) if (def.includes(k) && !out.includes(k)) out.push(k);
+  for (const k of def) if (!out.includes(k)) out.push(k);
+  return out;
+}
+function inList(cfg, list, k) { const ly = cfg && cfg.layers; return !!(ly && Array.isArray(ly[list]) && ly[list].includes(k)); }
+const isHidden = (cfg, k) => inList(cfg, 'hide', k);
+const isLocked = (cfg, k) => inList(cfg, 'lock', k);
+function layerName(cfg, k) {
+  const ly = cfg.layers, n = ly && Array.isArray(ly.names) ? ly.names.find(x => x.k === k) : null;
+  return n ? n.n : '';
+}
+function findByKey(cfg, k) {
+  if (k.startsWith('t_')) return txtArr(cfg).find(t => 't_' + t.id === k) || null;
+  if (k.startsWith('p_')) return pinArr(cfg).find(p => 'p_' + p.id === k) || null;
+  return null;
+}
+function drawFree(ctx, L, cfg) {
+  if (!cfg.layers) {   // the old look, unchanged
+    ctx.save(); try { drawLogo(ctx, L, cfg); } finally { ctx.restore(); }
+    ctx.save(); try { drawTexts(ctx, L, cfg); } finally { ctx.restore(); }
+    drawPins(ctx, L, cfg);
+    return;
+  }
+  const sel = isOut(ctx) && makeOpen() ? selTxt : '';
+  for (const k of layerOrder(cfg)) {
+    if (isHidden(cfg, k)) continue;
+    if (k === 'logo') { ctx.save(); try { drawLogo(ctx, L, cfg); } finally { ctx.restore(); } }
+    else if (k[0] === 't') { const t = findByKey(cfg, k); if (t) drawText(ctx, L, t, sel); }
+    else { const p = findByKey(cfg, k); if (p) drawPin(ctx, L, p); }
+  }
+  // anything without an id (never after sanitizing) still shows
+  for (const t of txtArr(cfg)) if (t && typeof t.id !== 'string') drawText(ctx, L, t, sel);
+  for (const p of pinArr(cfg)) if (p && typeof p.id !== 'string') drawPin(ctx, L, p);
+}
+// The windows the photos fill (frame PNG export: these become see-through).
+function slotPath(ctx, s, r) {
+  ctx.beginPath();
+  if (!(r > 0)) { ctx.rect(s.x, s.y, s.w, s.h); return; }
+  r = Math.min(r, s.w / 2, s.h / 2);
+  ctx.moveTo(s.x + r, s.y); ctx.lineTo(s.x + s.w - r, s.y); ctx.quadraticCurveTo(s.x + s.w, s.y, s.x + s.w, s.y + r);
+  ctx.lineTo(s.x + s.w, s.y + s.h - r); ctx.quadraticCurveTo(s.x + s.w, s.y + s.h, s.x + s.w - r, s.y + s.h);
+  ctx.lineTo(s.x + r, s.y + s.h); ctx.quadraticCurveTo(s.x, s.y + s.h, s.x, s.y + s.h - r);
+  ctx.lineTo(s.x, s.y + r); ctx.quadraticCurveTo(s.x, s.y, s.x + r, s.y); ctx.closePath();
+}
+let cutSlots = false;   // true only while a frame PNG is drawn
+function clearSlots(ctx, L, cfg) {
+  const r = Number.isFinite(cfg.slotRadius) ? Math.max(0, cfg.slotRadius) * L.k : cfg.border === 'round' ? 11 : 0;
+  ctx.save();
+  ctx.globalCompositeOperation = 'destination-out';
+  ctx.fillStyle = '#000';
+  for (const s of L.slots) { slotPath(ctx, s, r); ctx.fill(); }
+  ctx.restore();
+}
+// Order inside one compose hook: (overlay if the core has no layer hook) → logo, extra texts and pinned stickers in layer order.
 MC.hooks.compose.push((ctx, L, cfg) => {
   if (ready && cfg === MC.state.cfg && cfg.bgFx && typeof cfg.bgFx === 'object') cfg.bgFx.on = cfg.bg === 'studio';
-  if (!HAS_LAYER) { ctx.save(); try { drawOverlay(ctx, L, cfg); } finally { ctx.restore(); } }
-  ctx.save(); try { drawLogo(ctx, L, cfg); } finally { ctx.restore(); }
-  ctx.save(); try { drawTexts(ctx, L, cfg); } finally { ctx.restore(); }
-  drawPins(ctx, L, cfg);
+  if (!HAS_LAYER) { ctx.save(); try { if (cutSlots) clearSlots(ctx, L, cfg); drawOverlay(ctx, L, cfg); } finally { ctx.restore(); } }
+  drawFree(ctx, L, cfg);
 });
 if (HAS_LAYER) MC.hooks.layer.push((ctx, L, cfg, o) => {
-  const under = cfg.overlay && cfg.overlay.pos === 'under';
-  if ((o && o.stage) === (under ? 'bg' : 'photos')) drawOverlay(ctx, L, cfg);
+  const under = cfg.overlay && cfg.overlay.pos === 'under', stage = o && o.stage;
+  if (cutSlots && stage === 'photos') clearSlots(ctx, L, cfg);   // before the picture that goes over the photos
+  if (stage === (under ? 'bg' : 'photos')) drawOverlay(ctx, L, cfg);
 });
 
 /* ---------------- validation ---------------- */
@@ -428,9 +504,11 @@ function sanitizeText(t) {
     font:fontOf(t.font).id, size:clamp(+t.size, 6, 160, 24), c:hexOr(t.c, '#ffffff'), o:hexOr(t.o, '#000000'), ow:clamp(+t.ow, 0, 12, 0),
     x:clamp(+t.x, 0, 1, 0.5), y:clamp(+t.y, 0, 1, 0.5), r:clamp(+t.r, -180, 180, 0)};
 }
-function sanitizePin(p) {
+// i: position in a stored list → a stable id for pins saved before ids existed (p0, p1…); otherwise a new id
+function sanitizePin(p, i) {
   if (!p || typeof p !== 'object') return null;
-  const o = {x:clamp(+p.x, 0, 1, 0.5), y:clamp(+p.y, 0, 1, 0.5), s:clamp(+p.s, 8, 400, 70), r:clamp(+p.r, -20, 20, 0), k:clamp(+p.k, 0.5, 3, 1)};
+  const id = typeof p.id === 'string' && /^[a-z0-9]{1,16}$/.test(p.id) ? p.id : Number.isInteger(i) ? 'p' + i : sid();
+  const o = {id, x:clamp(+p.x, 0, 1, 0.5), y:clamp(+p.y, 0, 1, 0.5), s:clamp(+p.s, 8, 400, 70), r:clamp(+p.r, -20, 20, 0), k:clamp(+p.k, 0.5, 3, 1)};
   if (p.t === 'text') { const e = cleanStr(p.e, 16); if (!e.trim()) return null; return {...o, t:'text', e, c:hexOr(p.c, '#ffffff')}; }
   if (typeof p.a === 'string' && /^[a-z_0-9]{1,24}$/.test(p.a)) return {...o, a:p.a};
   if (typeof p.e === 'string' && p.e.length && p.e.length <= 12 && !/[<>\x00-\x1f]/.test(p.e)) return {...o, e:p.e};
@@ -446,7 +524,12 @@ function sanitizeStudio(raw, out) {
   const sb = raw.slotBorder;
   if (sb && typeof sb === 'object' && Number.isFinite(sb.w) && sb.w > 0) out.slotBorder = {w:clamp(sb.w, 0, 12, 0), c:hexOr(sb.c, '#ffffff')};
   if (Array.isArray(raw.texts)) { const t = raw.texts.map(sanitizeText).filter(Boolean).slice(0, MAX_TEXTS); if (t.length) out.texts = t; }
-  if (Array.isArray(raw.frameStickers)) { const p = raw.frameStickers.map(sanitizePin).filter(Boolean).slice(0, MAX_PINS); if (p.length) out.frameStickers = p; }
+  if (Array.isArray(raw.frameStickers)) {
+    const seen = new Set(), p = [];
+    raw.frameStickers.forEach((x, i) => { const q = sanitizePin(x, i); if (!q || p.length >= MAX_PINS) return; while (seen.has(q.id)) q.id = sid(); seen.add(q.id); p.push(q); });
+    if (p.length) out.frameStickers = p;
+  }
+  if (out.texts) { const seen = new Set(); for (const t of out.texts) { while (seen.has(t.id)) t.id = sid(); seen.add(t.id); } }
   const ov = raw.overlay;
   if (ov && typeof ov === 'object') {
     const o = {pos:ov.pos === 'under' ? 'under' : 'over'};
@@ -456,7 +539,43 @@ function sanitizeStudio(raw, out) {
   }
   const lg = sanitizeLogo(raw.logo);
   if (lg) out.logo = lg;
+  const ly = sanitizeLayers(raw.layers, out);
+  if (ly) out.layers = ly;
   return out;
+}
+// cfg.layers: only known keys that still exist; names trimmed; stash checked against the core lists in sanitizeCfg.
+function sanitizeLayers(L, out) {
+  if (!L || typeof L !== 'object' || Array.isArray(L)) return null;
+  const free = new Set(freeKeys(out));
+  const okKey = k => typeof k === 'string' && LAYER_RE.test(k) && (!FREE_RE.test(k) || free.has(k));
+  const list = (a, f) => Array.isArray(a) ? [...new Set(a.slice(0, 80).filter(k => okKey(k) && f(k)))] : [];
+  const o = {};
+  const order = list(L.order, k => FREE_RE.test(k));
+  if (order.length) o.order = order;
+  const hide = list(L.hide, canHideKey); if (hide.length) o.hide = hide;
+  const lock = list(L.lock, canHideKey); if (lock.length) o.lock = lock;
+  if (Array.isArray(L.names)) {
+    const seen = new Set(), names = [];
+    for (const x of L.names.slice(0, 80)) {
+      if (!x || typeof x !== 'object' || !okKey(x.k) || seen.has(x.k)) continue;
+      const n = cleanStr(x.n, 30).trim();
+      if (n) { seen.add(x.k); names.push({k:x.k, n}); }
+    }
+    if (names.length) o.names = names;
+  }
+  const st = L.stash;
+  if (st && typeof st === 'object' && !Array.isArray(st)) {
+    const s = {};
+    const d = st.deco;
+    if (d && typeof d === 'object' && !Array.isArray(d)) {
+      s.deco = {top:Array.isArray(d.top) ? d.top.filter(x => typeof x === 'string' && x.length < 40).slice(0, 30) : [],
+        corner:typeof d.corner === 'string' ? d.corner.slice(0, 40) : 'none', bottom:typeof d.bottom === 'string' ? d.bottom.slice(0, 40) : 'none'};
+    }
+    if (typeof st.title === 'string' && st.title.trim()) s.title = cleanStr(st.title, TXT_LIM.titleText);
+    if (typeof st.msg === 'string' && st.msg.trim()) s.msg = cleanStr(st.msg, TXT_LIM.message);
+    if (Object.keys(s).length) o.stash = s;
+  }
+  return Object.keys(o).length ? o : null;
 }
 // Rebuild a cfg from a trusted base: only known keys with the right type, known ids, hex colours.
 function sanitizeCfg(raw) {
@@ -490,7 +609,15 @@ function sanitizeCfg(raw) {
     if (!has(X.DATE_FMTS, out.dateFmt)) out.dateFmt = 'dot';
   }
   out.edition = ed;
-  return sanitizeStudio(raw, out);
+  sanitizeStudio(raw, out);
+  const sd = out.layers && out.layers.stash && out.layers.stash.deco;
+  if (sd && X) {
+    const has = (arr, id) => !arr || arr.some(x => x.id === id && okEd(x));
+    sd.top = sd.top.filter(t => has(X.TOPS, t));
+    if (!has(X.CORNERS, sd.corner)) sd.corner = 'none';
+    if (!has(X.BOTTOMS, sd.bottom)) sd.bottom = 'none';
+  }
+  return out;
 }
 function sanitizeFrame(f) {
   if (!f || typeof f !== 'object') return null;
@@ -540,6 +667,7 @@ function sig(cfg) {
   if (c.logo) c.logo = {...c.logo, src:c.logo.src.length + ':' + c.logo.src.slice(-48)};
   if (c.bg === 'image') c.bg = 'custom';
   if (c.bgFx) { c.bgFx = {...c.bgFx}; delete c.bgFx.on; if (c.bg !== 'studio') delete c.bgFx; }
+  if (Array.isArray(c.frameStickers) && !c.layers) c.frameStickers = c.frameStickers.map(p => { const q = {...p}; delete q.id; return q; });   // ids came with layers
   try { return JSON.stringify(Object.keys(c).sort().map(k => [k, c[k]])); } catch (e) { return ''; }
 }
 
@@ -920,7 +1048,7 @@ function buildMakeTab(body) {
 function buildMineTab(body) {
   const nameIn = h('input', {type:'text', id:'stName', maxlength:'30', placeholder:'프레임 이름 (예: 우리 교회 송년회)'});
   nameIn.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); saveCurrent(); } };
-  const impFile = h('input', {type:'file', accept:'.json,application/json', id:'stImport', 'aria-label':'프레임 파일 고르기'});
+  const impFile = h('input', {type:'file', accept:'image/png,.png,.json,application/json', id:'stImport', 'aria-label':'프레임 파일 고르기'});
   impFile.onchange = onImportFile;
   const code = h('textarea', {class:'st-code', id:'stCode', rows:'3', placeholder:'받은 공유 코드를 여기에 붙여 넣어 주세요', spellcheck:'false', autocomplete:'off'});
   body.appendChild(h('div', {class:'tab', 'data-t':'mine'},
@@ -935,9 +1063,9 @@ function buildMineTab(body) {
     h('section', null,
       h('h3', {text:'다른 기기로 옮기기'}),
       h('div', {class:'st-btns'},
-        h('button', {class:'secondary st-sm', id:'stExport', text:'파일로 내보내기', onclick:() => exportFrame(null)}),
-        h('label', {class:'secondary st-sm st-file'}, '파일에서 불러오기', impFile)),
-      h('div', {class:'small', text:'.momentcut-frame.json 파일에는 프레임 그림과 로고도 함께 들어가요.'})),
+        h('button', {class:'secondary st-sm', id:'stExport', text:'PNG로 저장', onclick:() => exportLive()}),
+        h('label', {class:'secondary st-sm st-file'}, 'PNG 불러오기', impFile)),
+      h('div', {class:'small', text:'저장한 PNG에는 프레임 그림·로고와 고칠 수 있는 정보가 함께 들어가요. 다시 불러오면 그대로 고칠 수 있어요.'})),
     h('section', null,
       h('h3', {text:'공유 코드'}),
       code,
@@ -1019,7 +1147,7 @@ function refreshLists() {
       row.appendChild(h('div', {class:'bt'},
         h('button', {class:'secondary st-sm', text:'적용', onclick:() => applyFrame(fr)}),
         h('button', {class:'secondary st-sm', text:'이름 바꾸기', onclick:() => renameFrame(fr.id)}),
-        h('button', {class:'secondary st-sm', text:'내보내기', onclick:() => exportFrame(fr)}),
+        h('button', {class:'secondary st-sm', text:'PNG 저장', onclick:() => exportFrame(fr)}),
         h('button', {class:'secondary st-sm', text:'삭제', onclick:() => deleteFrame(fr.id)})));
       ul.appendChild(row);
     });
@@ -1265,6 +1393,182 @@ async function logoFromFile(f, T) {
   return src;
 }
 
+/* ---------------- layer ops (js/frametab.js 레이어 panel; any target T) ---------------- */
+const SYS_NAME = {bg:'배경', photos:'사진 칸', overlay:'프레임 그림', deco:'장식', title:'제목', msg:'문구', date:'날짜', brand:'작은 글씨', logo:'로고'};
+function ensureLayers(c) { if (!c.layers || typeof c.layers !== 'object') c.layers = {}; return c.layers; }
+// drop references to elements that are gone and empty parts, so an untouched frame keeps no layers field
+function tidyLayers(c) {
+  const ly = c.layers;
+  if (!ly) return;
+  const free = new Set(freeKeys(c));
+  const keep = k => !FREE_RE.test(k) || free.has(k);
+  for (const k of ['order', 'hide', 'lock']) { if (Array.isArray(ly[k])) ly[k] = ly[k].filter(keep); if (!ly[k] || !ly[k].length) delete ly[k]; }
+  if (Array.isArray(ly.names)) ly.names = ly.names.filter(x => keep(x.k));
+  if (!ly.names || !ly.names.length) delete ly.names;
+  if (ly.stash) {   // a part shown again (or typed anew) needs no hidden copy
+    const s = ly.stash;
+    if (String(c.titleText || '').trim()) delete s.title;
+    if (String(c.message || '').trim()) delete s.msg;
+    if (decoOn(c)) delete s.deco;
+    for (const k of Object.keys(s)) if (s[k] == null) delete s[k];
+    if (!Object.keys(s).length) delete ly.stash;
+  }
+  if (!Object.keys(ly).length) delete c.layers;
+}
+function pinLabel(p) { return p.t === 'text' ? p.e : p.a ? ((MC.ART_NAMES && MC.ART_NAMES[p.a]) || '그림 스티커') : (p.e || '스티커'); }
+function defaultName(c, k) {
+  if (SYS_NAME[k]) return SYS_NAME[k];
+  const o = findByKey(c, k);
+  if (k[0] === 't') return o && o.t.trim() ? o.t.trim().slice(0, 20) : '글자';
+  return o ? '스티커 ' + pinLabel(o) : '스티커';
+}
+function decoOn(c) { return (Array.isArray(c.top) && c.top.length > 0) || (c.corner && c.corner !== 'none') || (c.bottom && c.bottom !== 'none'); }
+// Display list, top → bottom. Each row: {key, kind, name, hidden, locked, canHide, canLock, canMove, canDup, canDel, fixed}
+function layerList(c) {
+  const st = (c.layers && c.layers.stash) || {}, rows = [];
+  const row = (key, kind, o) => rows.push(Object.assign({key, kind, name:layerName(c, key) || defaultName(c, key), hidden:false, locked:false,
+    canHide:false, canLock:false, canMove:false, canDup:false, canDel:false, fixed:false}, o));
+  const free = layerOrder(c), n = free.length;
+  free.slice().reverse().forEach((k, i) => {
+    const kind = k === 'logo' ? 'logo' : k[0] === 't' ? 'text' : 'pin', locked = isLocked(c, k);
+    row(k, kind, {hidden:isHidden(c, k), locked, canHide:true, canLock:true, canMove:n > 1, up:i > 0, down:i < n - 1,
+      canDup:!locked && (kind === 'text' ? txtArr(c).length < MAX_TEXTS : kind === 'pin' ? pinArr(c).length < MAX_PINS : false), canDel:!locked});
+  });
+  row('brand', 'core', {hidden:!c.brandOn, canHide:true, canDel:!!c.brandOn});
+  row('date', 'core', {hidden:!c.dateOn, canHide:true, canDel:!!c.dateOn});
+  if (String(c.message || '').trim() || st.msg) row('msg', 'core', {hidden:!String(c.message || '').trim(), canHide:true, canDel:true});
+  if (String(c.titleText || '').trim() || st.title) row('title', 'core', {hidden:!String(c.titleText || '').trim(), canHide:true, canDel:true});
+  if (decoOn(c) || st.deco) row('deco', 'core', {hidden:!decoOn(c), canHide:true, canDel:true});
+  const ov = c.overlay && overlayIds(c).length ? c.overlay : null, under = ov && ov.pos === 'under' && HAS_LAYER;
+  const ovRow = () => row('overlay', 'overlay', {hidden:isHidden(c, 'overlay'), locked:isLocked(c, 'overlay'), canHide:true, canLock:true,
+    canMove:HAS_LAYER, up:!!under, down:!under, canDel:!isLocked(c, 'overlay') && !!(ov && ov[c.layout])});
+  if (ov && !under) ovRow();
+  row('photos', 'photos', {locked:true, fixed:true});
+  if (ov && under) ovRow();
+  row('bg', 'bg', {locked:true, fixed:true});
+  return rows;
+}
+function layerDone(T) { tidyLayers(T.cfg); T.render(); T.sync('layer'); T.lists(); }
+// on: true = hide, false = show, undefined = toggle
+function layerHide(key, on, T) {
+  T = tgt(T);
+  const c = T.cfg;
+  if (key === 'date') { c.dateOn = on === undefined ? !c.dateOn : !on; c.preset = ''; }
+  else if (key === 'brand') { c.brandOn = on === undefined ? !c.brandOn : !on; c.preset = ''; }
+  else if (key === 'deco' || key === 'title' || key === 'msg') {
+    const ly = ensureLayers(c), st = ly.stash || (ly.stash = {}), hid = key in st, want = on === undefined ? !hid : !!on;
+    if (want && !hid) {
+      if (key === 'deco') { st.deco = {top:Array.isArray(c.top) ? c.top.slice() : [], corner:c.corner || 'none', bottom:c.bottom || 'none'}; c.top = []; c.corner = 'none'; c.bottom = 'none'; }
+      else if (key === 'title') { if (!String(c.titleText || '').trim()) return; st.title = c.titleText; c.titleText = ''; }
+      else { if (!String(c.message || '').trim()) return; st.msg = c.message; c.message = ''; }
+    } else if (!want && hid) {
+      if (key === 'deco') { const d = st.deco; c.top = d.top.slice(); c.corner = d.corner; c.bottom = d.bottom; }
+      else if (key === 'title') c.titleText = String(c.titleText || '').trim() ? c.titleText : st.title;
+      else c.message = String(c.message || '').trim() ? c.message : st.msg;
+      delete st[key];
+    }
+    c.preset = ''; T.mark();
+  } else if (canHideKey(key)) {
+    const ly = ensureLayers(c), a = ly.hide || (ly.hide = []), i = a.indexOf(key), want = on === undefined ? i < 0 : !!on;
+    if (want && i < 0) a.push(key); else if (!want && i >= 0) a.splice(i, 1);
+    if (key[0] === 't' && want && T.sel === key.slice(2)) T.sel = '';
+  } else return;
+  layerDone(T);
+}
+function layerLock(key, on, T) {
+  T = tgt(T);
+  if (!canHideKey(key)) return;
+  const c = T.cfg, ly = ensureLayers(c), a = ly.lock || (ly.lock = []), i = a.indexOf(key), want = on === undefined ? i < 0 : !!on;
+  if (want && i < 0) a.push(key); else if (!want && i >= 0) a.splice(i, 1);
+  layerDone(T);
+}
+function layerRename(key, name, T) {
+  T = tgt(T);
+  if (!LAYER_RE.test(key)) return;
+  const c = T.cfg, n = cleanStr(String(name || ''), 30).trim(), ly = ensureLayers(c);
+  const names = (ly.names || []).filter(x => x.k !== key);
+  if (n && n !== defaultName(c, key)) names.push({k:key, n});
+  ly.names = names;
+  layerDone(T);
+}
+// dir +1 = up (drawn later, over more things), -1 = down
+function layerMove(key, dir, T) {
+  T = tgt(T);
+  const c = T.cfg;
+  if (key === 'overlay') { if (HAS_LAYER && c.overlay) { c.overlay.pos = dir > 0 ? 'over' : 'under'; layerDone(T); } return; }
+  const o = layerOrder(c), i = o.indexOf(key);
+  if (i < 0) return;
+  return layerMoveTo(key, i + (dir > 0 ? 1 : -1), T);
+}
+// idx: position in the free order, bottom → top
+function layerMoveTo(key, idx, T) {
+  T = tgt(T);
+  const c = T.cfg, o = layerOrder(c), i = o.indexOf(key);
+  if (i < 0) return false;
+  const j = Math.max(0, Math.min(o.length - 1, Math.round(idx)));
+  if (j === i) return false;
+  o.splice(i, 1); o.splice(j, 0, key);
+  ensureLayers(c).order = o;
+  layerDone(T);
+  return true;
+}
+function layerDup(key, T) {
+  T = tgt(T);
+  const c = T.cfg;
+  if (isLocked(c, key)) return null;
+  let nk = null;
+  if (key[0] === 't' && key[1] === '_') { const n = dupText(T, key.slice(2)); if (n) nk = 't_' + n.id; }
+  else if (key[0] === 'p' && key[1] === '_') {
+    const arr = pinArr(c), p = findByKey(c, key);
+    if (!p) return null;
+    if (arr.length >= MAX_PINS) { MC.toast(`프레임 스티커는 ${MAX_PINS}개까지 붙일 수 있어요`); return null; }
+    const q = {...p, id:sid(), x:Math.min(1, p.x + 0.04), y:Math.min(1, p.y + 0.03)};
+    arr.push(q); nk = 'p_' + q.id;
+  }
+  if (!nk) return null;
+  const o = layerOrder(c).filter(k => k !== nk);       // the copy goes right above its original
+  o.splice(o.indexOf(key) + 1, 0, nk);
+  ensureLayers(c).order = o;
+  const nm = layerName(c, key);
+  if (nm) ensureLayers(c).names = [...(c.layers.names || []), {k:nk, n:(nm.slice(0, 26) + ' 사본').trim()}];
+  layerDone(T);
+  return nk;
+}
+function layerDelete(key, T) {
+  T = tgt(T);
+  const c = T.cfg;
+  if (isLocked(c, key)) { MC.toast('잠긴 레이어예요. 잠금을 풀고 지워 주세요'); return false; }
+  if (key[0] === 't' && key[1] === '_') { delText(T, key.slice(2)); }
+  else if (key[0] === 'p' && key[1] === '_') { c.frameStickers = pinArr(c).filter(p => 'p_' + p.id !== key); if (!c.frameStickers.length) delete c.frameStickers; }
+  else if (key === 'logo') { if (!c.logo) return false; delete c.logo; }
+  else if (key === 'overlay') { if (!(c.overlay && c.overlay[c.layout])) return false; removeOverlay(T); }
+  else if (key === 'deco') { c.top = []; c.corner = 'none'; c.bottom = 'none'; if (c.layers && c.layers.stash) delete c.layers.stash.deco; c.preset = ''; T.mark(); }
+  else if (key === 'title') { c.titleText = ''; if (c.layers && c.layers.stash) delete c.layers.stash.title; c.preset = ''; }
+  else if (key === 'msg') { c.message = ''; if (c.layers && c.layers.stash) delete c.layers.stash.msg; c.preset = ''; }
+  else if (key === 'date') c.dateOn = false;
+  else if (key === 'brand') c.brandOn = false;
+  else return false;
+  if (c.layers && Array.isArray(c.layers.names)) c.layers.names = c.layers.names.filter(x => x.k !== key || !FREE_RE.test(key));
+  layerDone(T);
+  return true;
+}
+// Top-most free layer under a point (layout fractions), skipping hidden and locked ones. → key or ''
+function hitLayer(p, cfg) {
+  const c = cfg || MC.state.cfg, L = layoutOf(c), o = layerOrder(c);
+  for (let i = o.length - 1; i >= 0; i--) {
+    const k = o[i];
+    if (k === 'logo' || isHidden(c, k) || isLocked(c, k)) continue;
+    const ob = findByKey(c, k);
+    if (!ob) continue;
+    let w, hh, r;
+    if (k[0] === 't') { if (!ob.t || !ob.t.trim()) continue; const m = textMetrics(ob, L, null); w = m.w / 2 + 8 * L.k; hh = m.px * 0.62; r = -(+ob.r || 0) * Math.PI / 180; }
+    else { const s = clamp(+ob.s, 8, 400, 70) * L.k / clamp(+ob.k, 0.5, 3, 1); w = hh = s * 0.62; r = -(+ob.r || 0); }
+    const dx = (p.x - ob.x) * L.W, dy = (p.y - ob.y) * L.H, lx = dx * Math.cos(r) - dy * Math.sin(r), ly = dx * Math.sin(r) + dy * Math.cos(r);
+    if (Math.abs(lx) < w && Math.abs(ly) < hh) return k;
+  }
+  return '';
+}
+
 /* ---------------- save / rename / delete / file ---------------- */
 // js/billing.js: a frame you save yourself uses one purchased frame (₩4,900 / $4.99); without billing it is free.
 const frameBill = () => (MC.billing && MC.billing.frames) || null;
@@ -1356,45 +1660,64 @@ async function importShareCode(code) {
   if (!r) { MC.toast('올바른 공유 코드가 아니에요'); return false; }
   return importRaw({name:r.name, cfg:r.cfg}, 'code');
 }
-function fileName(name) {
-  const n = String(name || 'frame').replace(/[\\/:*?"<>|\x00-\x1f]+/g, '').replace(/\s+/g, '_').slice(0, 40) || 'frame';
-  return n + '.momentcut-frame.json';
-}
-async function exportFrame(fr) {
-  let name, cfg;
-  if (fr) { name = fr.name; cfg = fr.cfg; }
+// The frame file's data (pictures included): {kind:'momentcut-frame', v, id?, name, edition, created, cfg, images?}
+async function frameData(fr) {
+  let name, cfg, id = null;
+  if (fr) { name = fr.name; cfg = fr.cfg; id = typeof fr.id === 'string' ? fr.id : null; }
   else {
     const s = snapshotCfg(); cfg = s.cfg;
     const inp = MC.$('#stName');
     name = ((inp && inp.value || '').trim() || String(MC.state.cfg.titleText || '').trim() || '내 프레임').slice(0, 30);
     if (s.note) MC.toast('배경 사진은 파일에 들어가지 않아요');
   }
-  if (!cfg) { MC.toast('내보내지 못했어요'); return; }
+  if (!cfg) return null;
   cfg = clone(cfg);
   const images = {};
   let lost = 0;
-  for (const id of overlayIds(cfg)) {
-    const d = await readImageData(id);
-    if (d && LOGO_RE.test(d)) images[id] = d;
-    else { lost++; for (const L of LAYOUTS) if (cfg.overlay[L] === id) delete cfg.overlay[L]; }
+  for (const oid of overlayIds(cfg)) {
+    const d = await readImageData(oid);
+    if (d && LOGO_RE.test(d)) images[oid] = d;
+    else { lost++; for (const L of LAYOUTS) if (cfg.overlay[L] === oid) delete cfg.overlay[L]; }
   }
   if (cfg.overlay && !LAYOUTS.some(l => cfg.overlay[l])) delete cfg.overlay;
-  const data = {kind:'momentcut-frame', v:2, name, edition:cfg.edition, created:new Date().toISOString(), cfg};
+  const data = {kind:'momentcut-frame', v:PNG_V, name, edition:cfg.edition, created:new Date().toISOString(), cfg};
+  if (id) data.id = id;
   if (Object.keys(images).length) data.images = images;
-  const blob = new Blob([JSON.stringify(data)], {type:'application/json'});
-  if (blob.size > MAX_FILE) { MC.toast('파일이 24MB를 넘어요. 그림이나 로고를 더 작은 이미지로 바꿔 주세요.'); return; }
-  MC.download(blob, fileName(name));
-  if (lost) MC.toast('찾을 수 없는 프레임 그림은 빼고 내보냈어요');
+  if (lost) data._lost = lost;
   return data;
+}
+// "PNG로 저장": the real-size frame as a PNG (photo windows see-through) that opens again, fully editable, in 프레임 만들기.
+// opts.preview: with sample photos (opts.images) instead. Returns the frame data (also when the PNG could not be made).
+async function exportFrame(fr, opts) {
+  opts = opts || {};
+  const data = await frameData(fr);
+  if (!data) { MC.toast('저장하지 못했어요'); return; }
+  const lost = data._lost; delete data._lost;
+  if (JSON.stringify(data).length > MAX_FILE) { MC.toast('그림이 너무 커요. 프레임 그림이나 로고를 더 작은 이미지로 바꿔 주세요.'); return data; }
+  let out = null;
+  try { out = await framePng(null, {...opts, data}); } catch (e) { console.warn(e); }
+  if (!out) { MC.toast('PNG를 만들지 못했어요'); return data; }
+  MC.download(out.blob, out.name);
+  MC.toast(lost ? '찾을 수 없는 프레임 그림은 빼고 저장했어요' : opts.preview ? '미리보기 PNG를 저장했어요' : `PNG로 저장했어요 (${out.width}×${out.height}) · 이 파일을 다시 불러오면 고칠 수 있어요`);
+  return data;
+}
+// the post-shoot editor's current design: a new frame, so when frames cost it is saved (and paid for) first
+function exportLive() {
+  if (frameFree()) return exportFrame(null);
+  MC.toast('새 프레임은 내 프레임에 저장한 뒤 PNG로 받을 수 있어요.');
 }
 async function onImportFile(e) {
   const f = e.target.files && e.target.files[0];
   e.target.value = '';
   if (!f) return;
-  if (f.size > MAX_FILE) { MC.toast('24MB보다 큰 파일은 불러올 수 없어요'); return; }
-  let text;
-  try { text = await f.text(); } catch (err) { MC.toast('파일을 읽지 못했어요'); return; }
-  return importText(text);
+  const r = await importFile(f);
+  if (r && r.image) {   // a plain picture: the frame tab makes a new frame with it as the frame picture
+    const F = MC.frameTab;
+    if (F && typeof F.openImage === 'function') F.openImage(r.image, r.note);
+    else MC.toast('프레임 정보가 없는 그림이에요. 만들기 > 프레임 그림 올리기에서 넣어 주세요');
+    return null;
+  }
+  return r && r.frame;
 }
 async function importText(text) {
   let raw;
@@ -1433,6 +1756,184 @@ async function importRaw(raw, via) {
   return fr;
 }
 
+/* ---------------- frame PNG: real-size frame picture + the frame data in an iTXt chunk ---------------- */
+const PNG_KEY = 'momentcut-frame', PNG_V = 3;
+const MAX_PNG = 40 * 1024 * 1024, MAX_DATA = 30 * 1024 * 1024, MAX_CHUNKS = 50000;
+const PNG_SIG = [137, 80, 78, 71, 13, 10, 26, 10];
+const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(b, s, e) { let c = 0xffffffff; for (let i = s || 0, n = e == null ? b.length : e; i < n; i++) c = CRC_T[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
+const u32 = (b, i) => ((b[i] << 24) | (b[i + 1] << 16) | (b[i + 2] << 8) | b[i + 3]) >>> 0;
+const ascii = (b, s, e) => { let o = ''; for (let i = s; i < e; i++) o += String.fromCharCode(b[i]); return o; };
+const isPng = b => b && b.length >= 8 && PNG_SIG.every((v, i) => b[i] === v);
+// Walks the chunk list; throws on anything out of bounds. → [{type, off (data start), len}]
+function pngChunks(b) {
+  if (!isPng(b)) throw new Error('sig');
+  const out = [];
+  let i = 8;
+  while (i < b.length) {
+    if (i + 12 > b.length || out.length >= MAX_CHUNKS) throw new Error('trunc');
+    const len = u32(b, i), type = ascii(b, i + 4, i + 8);
+    if (len > b.length - i - 12 || !/^[A-Za-z]{4}$/.test(type)) throw new Error('chunk');
+    out.push({type, off:i + 8, len});
+    i += 12 + len;
+    if (type === 'IEND') break;
+  }
+  if (!out.length || out[0].type !== 'IHDR' || out[out.length - 1].type !== 'IEND') throw new Error('struct');
+  return out;
+}
+function chunkOk(b, ch) { return crc32(b, ch.off - 4, ch.off + ch.len) === u32(b, ch.off + ch.len); }
+function makeChunk(type, data) {
+  const out = new Uint8Array(12 + data.length);
+  const n = data.length;
+  out[0] = n >>> 24; out[1] = n >>> 16 & 255; out[2] = n >>> 8 & 255; out[3] = n & 255;
+  for (let i = 0; i < 4; i++) out[4 + i] = type.charCodeAt(i);
+  out.set(data, 8);
+  const c = crc32(out, 4, 8 + n);
+  out[8 + n] = c >>> 24; out[9 + n] = c >>> 16 & 255; out[10 + n] = c >>> 8 & 255; out[11 + n] = c & 255;
+  return out;
+}
+// iTXt: keyword \0 compression-flag method lang \0 translated \0 text
+function itxtData(keyword, text, zipped) {
+  const k = new TextEncoder().encode(keyword), out = new Uint8Array(k.length + 5 + text.length);
+  out.set(k, 0); out[k.length] = 0; out[k.length + 1] = zipped ? 1 : 0; out[k.length + 2] = 0; out[k.length + 3] = 0; out[k.length + 4] = 0;
+  out.set(text, k.length + 5);
+  return out;
+}
+// New PNG bytes with the chunk inserted before IEND (an older momentcut-frame chunk is dropped).
+function withChunk(b, chunk) {
+  const list = pngChunks(b), parts = [b.subarray(0, 8)];
+  for (const ch of list) {
+    if (ch.type === 'IEND') parts.push(chunk);
+    if ((ch.type === 'iTXt' || ch.type === 'zTXt' || ch.type === 'tEXt') && ascii(b, ch.off, Math.min(ch.off + PNG_KEY.length + 1, ch.off + ch.len)) === PNG_KEY + '\0') continue;
+    parts.push(b.subarray(ch.off - 8, ch.off + ch.len + 4));
+  }
+  const n = parts.reduce((a, p) => a + p.length, 0), out = new Uint8Array(n);
+  let o = 0; for (const p of parts) { out.set(p, o); o += p.length; }
+  return out;
+}
+async function zip(bytes, kind) { return pipe(bytes, CompressionStream, kind); }
+// inflate with a hard cap on the output size
+async function unzipCapped(bytes, max) {
+  const rd = streamOf(bytes).pipeThrough(new DecompressionStream('deflate')).getReader();
+  const parts = []; let n = 0;
+  for (;;) {
+    const {done, value} = await rd.read();
+    if (done) break;
+    n += value.length;
+    if (n > max) { try { await rd.cancel(); } catch (e) {} throw new Error('big'); }
+    parts.push(value);
+  }
+  const out = new Uint8Array(n); let o = 0; for (const p of parts) { out.set(p, o); o += p.length; }
+  return out;
+}
+// bytes: PNG; obj: JSON-able frame data → PNG bytes with the data embedded
+async function embedData(bytes, obj) {
+  const raw = new TextEncoder().encode(JSON.stringify(obj));
+  if (raw.length > MAX_DATA) throw new Error('big');
+  let text = raw, zipped = false;
+  if (canZip()) { try { text = await zip(raw, 'deflate'); zipped = true; } catch (e) { text = raw; } }
+  return withChunk(bytes, makeChunk('iTXt', itxtData(PNG_KEY, text, zipped)));
+}
+// → {status:'none'} | {status:'bad', why} | {status:'ok', text}
+async function readData(bytes) {
+  let list;
+  try { list = pngChunks(bytes); } catch (e) { return {status:'notpng', why:e.message}; }
+  for (const ch of list) {
+    if (ch.type !== 'iTXt' && ch.type !== 'zTXt' && ch.type !== 'tEXt') continue;
+    const b = bytes.subarray(ch.off, ch.off + ch.len), z = b.indexOf(0);
+    if (z < 1 || z > 79 || ascii(b, 0, z) !== PNG_KEY) continue;
+    if (!chunkOk(bytes, ch)) return {status:'bad', why:'crc'};
+    try {
+      let data, zipped = false;
+      if (ch.type === 'tEXt') data = b.subarray(z + 1);
+      else if (ch.type === 'zTXt') { if (b[z + 1] !== 0) throw new Error('method'); data = b.subarray(z + 2); zipped = true; }
+      else {
+        const flag = b[z + 1], method = b[z + 2];
+        let i = z + 3; const l = b.indexOf(0, i); if (l < 0) throw new Error('lang'); i = l + 1;
+        const t = b.indexOf(0, i); if (t < 0) throw new Error('tk'); i = t + 1;
+        if (flag !== 0 && flag !== 1) throw new Error('flag');
+        if (flag === 1 && method !== 0) throw new Error('method');
+        data = b.subarray(i); zipped = flag === 1;
+      }
+      if (zipped) { if (!canZip()) return {status:'bad', why:'nozip'}; data = await unzipCapped(data, MAX_DATA); }
+      else if (data.length > MAX_DATA) throw new Error('big');
+      return {status:'ok', text:new TextDecoder('utf-8', {fatal:true}).decode(data)};
+    } catch (e) { return {status:'bad', why:e.message}; }
+  }
+  return {status:'none'};
+}
+function blobBytes(blob) {
+  if (blob && typeof blob.arrayBuffer === 'function') return blob.arrayBuffer().then(a => new Uint8Array(a));
+  return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(new Uint8Array(r.result)); r.onerror = () => rej(r.error); r.readAsArrayBuffer(blob); });
+}
+function blobText(blob) {
+  if (blob && typeof blob.text === 'function') return blob.text();
+  return blobBytes(blob).then(b => new TextDecoder().decode(b));
+}
+function canvasBlob(c) { return new Promise((res, rej) => { try { c.toBlob(b => (b ? res(b) : rej(new Error('blob'))), 'image/png'); } catch (e) { rej(e); } }); }
+// Real-size frame picture: the export size (×2), photo windows see-through (preview: sample photos in them).
+function frameCanvas(cfg, opts) {
+  opts = opts || {};
+  const c = document.createElement('canvas'), cc = {...cfg, preset:''};
+  if (!LAYOUTS.includes(cc.layout)) cc.layout = 'strip';
+  const n = layoutOf(cc).slots.length;
+  if (opts.preview) { MC.compose(c, cc, opts.images || [], {scale:opts.scale || EXPORT_SCALE}); return c; }
+  const clear = [];
+  for (let i = 0; i < n; i++) { const b = document.createElement('canvas'); b.width = 4; b.height = 3; clear.push(b); }
+  cutSlots = true;
+  try { MC.compose(c, cc, clear, {scale:opts.scale || EXPORT_SCALE}); } finally { cutSlots = false; }
+  return c;
+}
+function pngName(name, preview) {
+  const n = String(name || 'frame').replace(/[\\/:*?"<>|\x00-\x1f]+/g, '').replace(/\s+/g, '_').slice(0, 40) || 'frame';
+  return n + (preview ? '.momentcut-preview.png' : '.momentcut.png');
+}
+// fr: a saved frame ({id, name, cfg}) or null (the live cfg). opts {preview, images, data} → {data, blob, name} or null
+async function framePng(fr, opts) {
+  opts = opts || {};
+  const data = opts.data || await frameData(fr);
+  if (!data) return null;
+  const c = frameCanvas(data.cfg, opts);
+  const png = await blobBytes(await canvasBlob(c));
+  const bytes = await embedData(png, data);
+  return {data, blob:new Blob([bytes], {type:'image/png'}), name:pngName(data.name, opts.preview), width:c.width, height:c.height};
+}
+
+/* PNG / JSON frame file → {frame} (saved to 내 프레임) | {image:file, note?} (a plain picture: becomes a frame-art layer) | null */
+async function importFile(file) {
+  if (!file) return null;
+  if (file.size > MAX_PNG) { MC.toast('40MB보다 큰 파일은 불러올 수 없어요'); return null; }
+  let head;
+  try { head = await blobBytes(file.slice(0, 8)); } catch (e) { MC.toast('파일을 읽지 못했어요'); return null; }
+  if (!isPng(head)) {
+    if (/\.json$/i.test(file.name || '') || /json/.test(file.type || '')) {
+      if (file.size > MAX_FILE) { MC.toast('24MB보다 큰 파일은 불러올 수 없어요'); return null; }
+      let text; try { text = await blobText(file); } catch (e) { MC.toast('파일을 읽지 못했어요'); return null; }
+      const fr = await importText(text);
+      return fr ? {frame:fr} : null;
+    }
+    if (/^image\/(jpeg|webp)$/.test(file.type || '')) return {image:file};
+    MC.toast('Moment Cut 프레임 PNG가 아니에요');
+    return null;
+  }
+  let bytes;
+  try { bytes = await blobBytes(file); } catch (e) { MC.toast('파일을 읽지 못했어요'); return null; }
+  const r = await readData(bytes);
+  if (r.status === 'notpng') { MC.toast('PNG 파일이 손상돼서 열 수 없어요'); return null; }
+  if (r.status === 'none') return {image:file};
+  if (r.status === 'bad') return {image:file, note:'프레임 정보가 손상돼서 그림으로만 불러와요'};
+  let raw;
+  try { raw = JSON.parse(r.text); } catch (e) { return {image:file, note:'프레임 정보가 손상돼서 그림으로만 불러와요'}; }
+  if (!raw || typeof raw !== 'object' || raw.kind !== 'momentcut-frame' || !raw.cfg || typeof raw.cfg !== 'object' || Array.isArray(raw.cfg)) return {image:file, note:'프레임 정보를 읽지 못해서 그림으로만 불러와요'};
+  // the same frame is already here → open it instead of adding a copy
+  if (typeof raw.id === 'string') {
+    const have = getFrame(raw.id), want = sanitizeCfg(raw.cfg);
+    if (have && want && sig(have.cfg) === sig(want) && have.name === String(raw.name || '').trim().slice(0, 30)) { MC.toast(`"${have.name}" 프레임은 이미 내 프레임에 있어요`); return {frame:have, existing:true}; }
+  }
+  const fr = await importRaw(raw, 'file');
+  return fr ? {frame:fr} : null;
+}
+
 /* ---------------- share code (no pictures) ---------------- */
 function b64url(bytes) {
   let s = '';
@@ -1445,8 +1946,12 @@ function unb64url(s) {
   for (let i = 0; i < b.length; i++) out[i] = b.charCodeAt(i);
   return out;
 }
+function streamOf(bytes) {
+  const b = new Blob([bytes]);
+  return typeof b.stream === 'function' ? b.stream() : new Response(bytes).body;
+}
 async function pipe(bytes, Stream, kind) {
-  const r = new Response(new Blob([bytes]).stream().pipeThrough(new Stream(kind)));
+  const r = new Response(streamOf(bytes).pipeThrough(new Stream(kind)));
   return new Uint8Array(await r.arrayBuffer());
 }
 const canZip = () => typeof CompressionStream === 'function' && typeof DecompressionStream === 'function' && typeof Response === 'function' && typeof Blob === 'function';
@@ -1505,7 +2010,7 @@ function hitText(p, cfg) {
   const c = cfg || MC.state.cfg, arr = Array.isArray(c.texts) ? c.texts : [], L = layoutOf(c);
   for (let i = arr.length - 1; i >= 0; i--) {
     const t = arr[i];
-    if (!t.t || !t.t.trim()) continue;
+    if (!t.t || !t.t.trim() || isHidden(c, 't_' + t.id) || isLocked(c, 't_' + t.id)) continue;
     const m = textMetrics(t, L, null), a = -t.r * Math.PI / 180;
     const dx = (p.x - t.x) * L.W, dy = (p.y - t.y) * L.H, lx = dx * Math.cos(a) - dy * Math.sin(a), ly = dx * Math.sin(a) + dy * Math.cos(a);
     if (Math.abs(lx) < m.w / 2 + 8 * L.k && Math.abs(ly) < m.px * 0.62) return t;
@@ -1612,7 +2117,12 @@ MC._studio = {sanitizeCfg, sanitizeFrame, logoBox, loadFrames, addFrame, applyFr
   setPro:v => { pro = v; },
   // for js/frametab.js (frame studio): edit ops take a target {cfg, render, soon, mark, sync, lists, sel}
   ops:{overlayFromFile, removeOverlay, setOverlayPos, plainFrame, downloadTemplate, setFx, setCore, setSlot, setSlotBorder, resetSlots,
-    addText, setTxt, dupText, delText, setLogo, setPos, removeLogo, logoFromFile},
+    addText, setTxt, dupText, delText, setLogo, setPos, removeLogo, logoFromFile,
+    layerHide, layerLock, layerRename, layerMove, layerMoveTo, layerDup, layerDelete},
+  // layers (cfg.layers) and frame PNG files
+  layers:{list:layerList, order:layerOrder, hidden:isHidden, locked:isLocked, name:layerName, find:findByKey, hit:hitLayer, tidy:tidyLayers, defaultName},
+  png:{crc32, chunks:pngChunks, makeChunk, itxt:itxtData, withChunk, embed:embedData, read:readData, isPng, KEY:PNG_KEY, MAX:MAX_PNG, MAX_DATA},
+  frameData, framePng, frameCanvas, importFile,
   LIVE, sanitizeText, sanitizePin, fxOf, sig, overlayIds, dropImages, textMetrics, renderPreview, importRaw, importShareCode,
   getFrame, updateFrame, renameFrame, duplicateFrame, storeFrames, uid,
   onRedraw:fn => { redrawFns.add(fn); return () => redrawFns.delete(fn); },

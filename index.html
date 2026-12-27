@@ -1035,6 +1035,7 @@
 <script src="lib/firebase.js"></script><!-- Firebase JS SDK 13.5.1 (app + auth) IIFE build (Apache-2.0) → window.MCFirebase -->
 <script src="js/i18n-en.js"></script>
 <script src="js/i18n.js"></script>
+<script src="frames/official-art.js"></script><!-- 공식 프레임 backgrounds + art (window.MCOFFICIAL); optional -->
 <script>
 (() => {
 'use strict';
@@ -1090,7 +1091,7 @@ const CORNERS=[{id:'none',name:'없음'},{id:'holly',ed:'xmas',name:'🌿 호랑
   {id:'g_cap',ed:'grad',name:'🎓 학사모'},{id:'g_laurel',ed:'grad',name:'🌿 월계관'},{id:'g_medal',ed:'grad',name:'🥇 메달'},{id:'g_diploma',ed:'grad',name:'📜 졸업장'},{id:'g_rosette',ed:'grad',name:'🎖️ 리본 배지'},
   {id:'b_balloon',ed:'bday',name:'🎈 풍선'},{id:'b_hat',ed:'bday',name:'🥳 고깔모자'},{id:'b_gift',ed:'bday',name:'🎁 선물'},{id:'b_cupcake',ed:'bday',name:'🧁 컵케이크'},{id:'b_popper',ed:'bday',name:'🎉 폭죽'},
   {id:'star',name:'⭐ 별'}];
-const BOTTOMS=[{id:'none',name:'없음'},{id:'snowflakes',ed:'xmas',name:'❄️ 눈꽃'},{id:'trees',ed:'xmas',name:'🎄 트리'},{id:'candy',ed:'xmas',name:'🍭 캔디케인'},{id:'ginger',ed:'xmas',name:'🍪 진저맨'},
+const BOTTOMS=[{id:'none',name:'없음'},{id:'mcbrand',name:'Moment Cut 로고·날짜만'},{id:'snowflakes',ed:'xmas',name:'❄️ 눈꽃'},{id:'trees',ed:'xmas',name:'🎄 트리'},{id:'candy',ed:'xmas',name:'🍭 캔디케인'},{id:'ginger',ed:'xmas',name:'🍪 진저맨'},
   {id:'holly',ed:'xmas',name:'🌿 호랑가시'},{id:'gifts',ed:'xmas',name:'🎁 선물'},{id:'snowman',ed:'xmas',name:'⛄ 눈사람'},
   {id:'pouch',ed:'ny',name:'👛 복주머니'},{id:'saekdong',ed:'ny',name:'🌈 색동 띠'},{id:'yut',ed:'ny',name:'🎲 윷'},{id:'tteokguk',ed:'ny',name:'🍲 떡국'},{id:'plum',ed:'ny',name:'🌸 매화'},{id:'kites',ed:'ny',name:'🪁 연'},{id:'sheep',ed:'ny',name:'🐑 양띠'},{id:'jegi',ed:'ny',name:'🪶 제기'},{id:'paengi',ed:'ny',name:'🌀 팽이'},{id:'coins',ed:'ny',name:'🪙 엽전'},{id:'yakgwa',ed:'ny',name:'🍪 약과'},
   {id:'hanbok',ed:'ny',name:'👘 한복'},{id:'magpie',ed:'ny',name:'🐦 까치'},{id:'envelope',ed:'ny',name:'✉️ 세뱃돈'},{id:'folkgames',ed:'ny',name:'🎲 민속놀이'},
@@ -1106,7 +1107,7 @@ const STICKERS_NY=['🪁','🙇','💰','🐑','🐐','🌸','🌕','☀️','�
 const STICKERS_VAL=['💘','💝','💖','💗','💓','💕','💞','❤️','💟','🤍','🌹','🍫','💌','💋','🧸','💍','🍓','🍰','🥂','🎀','💐','✨','🌟','🥰','😍','😘','😚','🐰','💑','🐻','🦢','🍒'];
 const STICKERS_GRAD=['🎓','📜','🏆','🥇','🎖️','🏅','💐','🌷','🌸','🎉','🎊','🥳','📚','✏️','🎒','🏫','🔔','⭐','🌟','✨','👏','💪','🙌','🍀','🎈','📸','😎','🥰','😊','🤍','🦉','🚀'];
 const STICKERS_BDAY=['🎂','🍰','🧁','🎈','🎉','🎊','🥳','🎁','🎀','🕯️','👑','🍭','🍬','🍦','🍓','🍕','🥤','🎵','🎶','⭐','🌟','✨','💖','💝','🥰','😘','😎','🐻','🐶','🐱','🦄','🌈'];
-const LIGHT_BGS=['candy','cream','whitesnow','pastel','hanji','plum','kitesky','saekdong','munsal','minhwa',
+const LIGHT_BGS=[...((window.MCOFFICIAL&&typeof window.MCOFFICIAL.lights==='function')?window.MCOFFICIAL.lights():[]),'mcb_ivory','mcb_sage','mcb_sky','candy','cream','whitesnow','pastel','hanji','plum','kitesky','saekdong','munsal','minhwa',
   'v_blush','v_letter','v_gingham','v_petals','v_lace','v_candy','g_paper','g_confetti','g_notebook','g_sky','g_kraft','g_bloom','b_pink','b_confetti','b_stripe','b_dots','b_frosting','b_mint','b_rainbow'];
 const IS_TOUCH=(typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches)||(navigator.maxTouchPoints||0)>1;
 {const de=document.documentElement;if(de&&!(de.requestFullscreen||de.webkitRequestFullscreen))document.body.classList.add('no-fs')}
@@ -2311,11 +2312,25 @@ const BGS=[
     for(let i=0;i<L.W*L.H/45000;i++)sparkle(ctx,R()*L.W,R()*L.H,3+R()*5)}},
   {id:'b_rainbow',ed:'bday',name:'무지개',title:'#7a4fd0',text:'#5a4a6a',draw(ctx,L){ctx.fillStyle='#fffaf3';ctx.fillRect(0,0,L.W,L.H);const cols=['#ffc2d1','#ffd6a8','#fff1a8','#c8f0dc','#c8e4ff','#e0c8ff'];
     const w=Math.max(L.W,L.H)/16;ctx.save();ctx.globalAlpha=0.7;for(let x=-L.H,i=0;x<L.W+L.H;x+=w,i++){ctx.fillStyle=cols[i%cols.length];ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x+w,0);ctx.lineTo(x+w-L.H*0.4,L.H);ctx.lineTo(x-L.H*0.4,L.H);ctx.closePath();ctx.fill()}ctx.restore()}},
+  // Moment Cut 기본 프레임 (2026-12-27): plain solid paper colours, shared by every edition (no ed). See MCB_INK / drawMcBrand.
+  {id:'mcb_ivory',name:'기본 아이보리',title:'#1f1c2b',text:'#57505d',draw(ctx,L){ctx.fillStyle='#f6efe3';ctx.fillRect(0,0,L.W,L.H)}},
+  {id:'mcb_ink',name:'기본 잉크',title:'#fbf6ec',text:'#d8cfc2',draw(ctx,L){ctx.fillStyle='#1f1c2b';ctx.fillRect(0,0,L.W,L.H)}},
+  {id:'mcb_claret',name:'기본 클라렛',title:'#fbf6ec',text:'#f1d9d4',draw(ctx,L){ctx.fillStyle='#7e2230';ctx.fillRect(0,0,L.W,L.H)}},
+  {id:'mcb_sage',name:'기본 세이지',title:'#22301f',text:'#3d4a39',draw(ctx,L){ctx.fillStyle='#c9d3bf';ctx.fillRect(0,0,L.W,L.H)}},
+  {id:'mcb_sky',name:'기본 스카이',title:'#1c2a40',text:'#38475e',draw(ctx,L){ctx.fillStyle='#cfdeec';ctx.fillRect(0,0,L.W,L.H)}},
+  // 공식 프레임 backgrounds (frames/official-art.js): listed:false = valid in every edition, but not in the background pickers
+  ...((window.MCOFFICIAL&&typeof window.MCOFFICIAL.bgs==='function')?window.MCOFFICIAL.bgs():[]),
   {id:'custom',name:'단색',title:null,text:null,draw(ctx,L,R,cfg){ctx.fillStyle=cfg.bgColor;ctx.fillRect(0,0,L.W,L.H)}},
   {id:'image',name:'내 사진',title:'#ffffff',text:'#f3f3f3',hidden:true,draw(ctx,L,R,cfg,bgImg){if(!bgImg){ctx.fillStyle='#333';ctx.fillRect(0,0,L.W,L.H);return}
     drawCover(ctx,bgImg,{x:0,y:0,w:L.W,h:L.H});ctx.fillStyle='rgba(0,0,0,.18)';ctx.fillRect(0,0,L.W,L.H)}},
 ];
 const PRESETS=[
+  // 기본 프레임: solid colour, only the Moment Cut mark + wordmark and the date (bottom 'mcbrand'); every edition, every layout.
+  {id:'mc_ivory',basic:true,name:'기본 · 아이보리',bg:'mcb_ivory',top:[],corner:'none',bottom:'mcbrand',border:'none',borderColor:'#ffffff',titleFont:'serif'},
+  {id:'mc_ink',basic:true,name:'기본 · 잉크',bg:'mcb_ink',top:[],corner:'none',bottom:'mcbrand',border:'none',borderColor:'#ffffff',titleFont:'serif'},
+  {id:'mc_claret',basic:true,name:'기본 · 클라렛',bg:'mcb_claret',top:[],corner:'none',bottom:'mcbrand',border:'none',borderColor:'#ffffff',titleFont:'serif'},
+  {id:'mc_sage',basic:true,name:'기본 · 세이지',bg:'mcb_sage',top:[],corner:'none',bottom:'mcbrand',border:'none',borderColor:'#ffffff',titleFont:'serif'},
+  {id:'mc_sky',basic:true,name:'기본 · 스카이',bg:'mcb_sky',top:[],corner:'none',bottom:'mcbrand',border:'none',borderColor:'#ffffff',titleFont:'serif'},
   {ed:'xmas',id:'snownight',name:'눈 오는 밤',bg:'snownight',top:['moon'],corner:'none',bottom:'snowflakes',border:'line',borderColor:'#ffffff',titleFont:'xmas'},
   {ed:'xmas',id:'tree',name:'트리 그린',bg:'treegreen',top:['lights'],corner:'none',bottom:'trees',border:'line',borderColor:'#e9c46a',titleFont:'script'},
   {ed:'xmas',id:'candy',name:'캔디케인',bg:'candy',top:[],corner:'none',bottom:'candy',border:'white',borderColor:'#ffffff',titleFont:'xmas'},
@@ -2474,7 +2489,28 @@ function drawCorners(ctx,L,cfg){const c=cfg.corner;if(c==='none')return;const k=
     if(c==='b_cupcake')cupcake(ctx,x+(rot?-18:18)*k,y+(rot?-22:24)*k,42*k);
     if(c==='b_popper')popper(ctx,x+(rot?-16:16)*k,y+(rot?-16:16)*k,50*k,rot?-Math.PI/4:Math.PI*0.75);
   }}
+// 기본 프레임 footer: the Moment Cut mark (a small tilted 4-cut strip with a heart, as in the app icon), the italic wordmark
+// and the date (cfg.dateOn / cfg.dateFmt). Colours follow the background (light → ink mark, dark → paper mark).
+function drawMcMark(ctx,x,y,h,ink,paper,heart){const w=h*0.56,r=h*0.07;ctx.save();ctx.translate(x,y);ctx.rotate(-0.157);
+  ctx.fillStyle=ink;rr(ctx,-w/2,-h/2,w,h,r);ctx.fill();const m=w*0.1,cw=w-2*m,top=-h/2+h*0.055,ch=h*0.168,g=h*0.042;ctx.fillStyle=paper;
+  for(let i=0;i<4;i++){rr(ctx,-cw/2,top+i*(ch+g),cw,ch,h*0.02);ctx.fill()}
+  const hy=top+ch+g+ch*0.5,hs=ch*0.36;ctx.fillStyle=heart;ctx.beginPath();ctx.moveTo(0,hy+hs*0.95);
+  ctx.bezierCurveTo(-hs*1.9,hy-hs*0.25,-hs*0.85,hy-hs*1.45,0,hy-hs*0.45);ctx.bezierCurveTo(hs*0.85,hy-hs*1.45,hs*1.9,hy-hs*0.25,0,hy+hs*0.95);ctx.fill();
+  ctx.beginPath();ctx.arc(0,h/2-h*0.075,h*0.033,0,7);ctx.fill();ctx.restore()}
+function drawMcBrand(ctx,L,cfg){const f=L.footer,k=L.k,cx=L.W/2,lt=isLight(cfg)||(cfg.bg==='custom'&&lum(cfg.bgColor||'#000')>0.5);
+  const ink=lt?(cfg.titleColor&&/^#[0-9a-f]{6}$/i.test(cfg.titleColor)?cfg.titleColor:'#1f1c2b'):'#fbf6ec',paper=lt?'#fbf6ec':(cfg.bg==='mcb_claret'?'#7e2230':'#1f1c2b');
+  const heart=lt?'#8a2433':(cfg.bg==='mcb_claret'?'#f3c7c9':'#d9727f');
+  const date=cfg.dateOn?dateStr(cfg.dateFmt):'',wide=f.h<L.H*0.11;
+  let fs=Math.min(34*k,f.h*(wide?0.34:0.24));const font=s=>`italic 700 ${s}px 'Playfair Display', 'Song Myung', serif`;   // not the watermark's font stack (js/billing.js drawMark)ctx.font=font(fs);
+  let tw=ctx.measureText('Moment Cut').width;const maxW=L.W*0.7;if(tw+fs*1.3>maxW){fs*=maxW/(tw+fs*1.3);ctx.font=font(fs);tw=ctx.measureText('Moment Cut').width}
+  const mh=fs*1.35,gap=fs*0.42,gw=mh*0.56+gap+tw,x0=cx-gw/2,y=f.y+f.h*(date?(wide?0.42:0.44):0.52);
+  ctx.save();drawMcMark(ctx,x0+mh*0.28,y-fs*0.32,mh,ink,paper,heart);
+  ctx.fillStyle=ink;ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.fillText('Moment Cut',x0+mh*0.56+gap,y);
+  if(date){const ds=Math.max(9*k,fs*0.5);ctx.font=`500 ${ds}px 'IBM Plex Sans KR', 'Apple SD Gothic Neo', sans-serif`;ctx.textAlign='center';
+    ctx.fillStyle=lt?(cfg.textColor||'#57505d'):'rgba(251,246,236,.78)';fitFont(ctx,`500 {s}px 'IBM Plex Sans KR', 'Apple SD Gothic Neo', sans-serif`,ds,date,L.W*0.8);ctx.fillText(date,cx,y+fs*(wide?1.05:1.2))}
+  ctx.restore()}
 function drawBottom(ctx,L,cfg){const f=L.footer,k=L.k,b=cfg.bottom,R=mulberry32(5),xs=[L.W*0.12,L.W*0.88];
+  if(b==='mcbrand'){drawMcBrand(ctx,L,cfg);return}
   if(b==='snowflakes'){const lt=isLight(cfg),col=lt?'rgba(90,135,200,.85)':'rgba(255,255,255,.9)',col2=lt?'rgba(90,135,200,.55)':'rgba(255,255,255,.65)';
     xs.forEach(x=>{snowflake(ctx,x,f.y+f.h*0.42,18*k,col);snowflake(ctx,x+(x<L.W/2?1:-1)*30*k,f.y+f.h*0.75,9*k,col2)})}
   if(b==='trees'){const th=Math.min(f.h*0.62,110*k);xs.forEach(x=>tree(ctx,x,f.y+f.h*0.82,th,'#2f8a55','#6b3f22',true,R))}
@@ -2543,17 +2579,19 @@ function compose(canvas,cfg,images,{scale=1,stickers=[],active=-1,bgImg=null}={}
   runLayer(ctx,L,cfg,scale,'bg');
   L.slots.forEach((s,i)=>drawPhoto(ctx,images[i]||placeholder(i),s,cfg,L));
   runLayer(ctx,L,cfg,scale,'photos');
+  if(window.MCOFFICIAL&&window.MCOFFICIAL.over)window.MCOFFICIAL.over(ctx,L,cfg);   // 공식 프레임 decorations (over the photos)
   drawTop(ctx,L,cfg);drawCorners(ctx,L,cfg);
   const f=L.footer,k=L.k,cx=L.W/2,ty=L.ty;
   if(cfg.bg==='candy'){ctx.save();ctx.shadowColor='rgba(0,0,0,.18)';ctx.shadowBlur=10;ctx.fillStyle='#fff';const px=L.slots[0].x-8;rr(ctx,px,f.y+10*k,L.W-2*px,f.h-24*k,16*k);ctx.fill();ctx.restore()}
   drawBottom(ctx,L,cfg);
   ctx.textAlign='center';ctx.textBaseline='alphabetic';const maxW=L.W*0.62;
   const TF=TITLE_FONTS.find(t=>t.id===cfg.titleFont)||TITLE_FONTS[0];
-  const title=String(cfg.titleText||'').trim();
+  const plainFoot=cfg.bottom==='mcbrand';
+  const title=plainFoot?'':String(cfg.titleText||'').trim();
   if(title){ctx.fillStyle=cfg.titleColor;fitFont(ctx,TF.f,44*k*TF.m,title,maxW);ctx.fillText(title,cx,f.y+f.h*ty[0])}
-  const line=[String(cfg.message||'').trim(),cfg.dateOn?dateStr(cfg.dateFmt):''].filter(Boolean).join('  ·  ');
+  const line=plainFoot?'':[String(cfg.message||'').trim(),cfg.dateOn?dateStr(cfg.dateFmt):''].filter(Boolean).join('  ·  ');
   if(line){ctx.fillStyle=cfg.textColor;fitFont(ctx,"{s}px 'Jua', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif",18*k,line,maxW);ctx.fillText(line,cx,f.y+f.h*(title?ty[1]:ty[0]))}
-  if(cfg.brandOn){ctx.fillStyle=cfg.textColor;ctx.globalAlpha=0.6;const bt=spacedBrand(String(cfg.brandText??'').trim()||(ED[cfg.edition]||ED.xmas).brand);fitFont(ctx,"{s}px 'Jua', sans-serif",10*k,bt,L.W*0.92);ctx.fillText(bt,cx,f.y+f.h*ty[2]);ctx.globalAlpha=1}
+  if(cfg.brandOn&&!plainFoot){ctx.fillStyle=cfg.textColor;ctx.globalAlpha=0.6;const bt=spacedBrand(String(cfg.brandText??'').trim()||(ED[cfg.edition]||ED.xmas).brand);fitFont(ctx,"{s}px 'Jua', sans-serif",10*k,bt,L.W*0.92);ctx.fillText(bt,cx,f.y+f.h*ty[2]);ctx.globalAlpha=1}
   for(const f of MC.hooks.compose){try{ctx.save();f(ctx,L,cfg,{scale});ctx.restore()}catch(e){console.warn('compose hook',e);ctx.restore()}}
   stickers.forEach((st,i)=>{ctx.save();ctx.translate(st.x*L.W,st.y*L.H);ctx.rotate(st.r||0);ctx.textAlign='center';ctx.textBaseline='middle';
     if(st.t==='text'){ctx.font=`${st.s}px 'Jua', 'Apple SD Gothic Neo', sans-serif`;ctx.lineWidth=st.s*0.14;ctx.strokeStyle=lum(st.c)>0.55?'rgba(0,0,0,.45)':'rgba(255,255,255,.9)';ctx.lineJoin='round';ctx.strokeText(st.e,0,0);ctx.fillStyle=st.c;ctx.fillText(st.e,0,0)}
@@ -2563,8 +2601,9 @@ function compose(canvas,cfg,images,{scale=1,stickers=[],active=-1,bgImg=null}={}
     ctx.restore()});
   runLayer(ctx,L,cfg,scale,'top');   // stage 'top': over the stickers (js/doodle.js 손글씨 낙서)
   return canvas}
-function cfgFromPreset(id,base){const P=PRESETS.find(p=>p.id===id)||PRESETS[0],BG=BGS.find(b=>b.id===P.bg);base=base||EDDEF[P.ed]||DEFAULT_CFG;
-  return {...base,edition:P.ed||'xmas',preset:P.id,bg:P.bg,top:[...P.top],corner:P.corner,bottom:P.bottom,border:P.border,borderColor:P.borderColor,titleFont:P.titleFont,
+function cfgFromPreset(id,base){const P=PRESETS.find(p=>p.id===id)||PRESETS.find(p=>p.id===ED[edOk(state.edition)].first)||PRESETS.find(p=>p.ed),BG=BGS.find(b=>b.id===P.bg);
+  const pe=P.ed||edOk((base&&base.edition)||state.edition);base=base||EDDEF[pe]||DEFAULT_CFG;
+  return {...base,edition:pe,preset:P.id,bg:P.bg,top:[...P.top],corner:P.corner,bottom:P.bottom,border:P.border,borderColor:P.borderColor,titleFont:P.titleFont,
     titleColor:BG.title,textColor:BG.text}}
 
 /* ================= intro ================= */
@@ -2668,7 +2707,7 @@ function buildTiles(){clearTimeout(tileTimer);tileTimer=setTimeout(()=>{
     compose(c,{...cfgFromPreset(P.id),layout:lay,message:'',dateOn:false,brandOn:false},[],{scale:sc});b.appendChild(c);b.appendChild(document.createTextNode(P.name));
     if(presetLocked(P.id))lockBtn(b,P.name);
     b.onclick=()=>applyPreset(P.id);box.appendChild(b)})});
-  $('#bgs').innerHTML='';forEd(BGS).filter(B=>!B.hidden).forEach(B=>{const b=document.createElement('button');b.dataset.v=B.id;const c=document.createElement('canvas');c.width=90;c.height=90;
+  $('#bgs').innerHTML='';forEd(BGS).filter(B=>!B.hidden&&B.listed!==false).forEach(B=>{const b=document.createElement('button');b.dataset.v=B.id;const c=document.createElement('canvas');c.width=90;c.height=90;
     const x=c.getContext('2d');x.save();x.scale(0.45,0.45);B.draw(x,{W:200,H:200,k:1},mulberry32(3),state.cfg,null);x.restore();
     b.appendChild(c);b.appendChild(document.createTextNode(B.name));b.onclick=()=>setBg(B.id);$('#bgs').appendChild(b)});
   markAll()},30)}

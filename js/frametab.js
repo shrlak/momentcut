@@ -84,6 +84,7 @@ function h(tag, attrs, ...kids) {
 }
 const icon = id => h('span', {class:'ft-ico', 'aria-hidden':'true', html:`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${SVG[id] || ''}</svg>`});
 const toast = t => { try { MC.toast(t); } catch (e) {} };
+const tt = s => { try { return typeof MC.t === 'function' ? MC.t(s) : s; } catch (e) { return s; } };
 const clone = o => JSON.parse(JSON.stringify(o));
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const X = () => window.__merrycut || {};
@@ -150,22 +151,34 @@ const T = {
   sync() { syncPanel(); },
   lists() {}
 };
-// Undo: one step per action; sliders and colour pickers are grouped (≥ 0.6 s apart).
-function hist() {
+// Undo / redo: one step per action; sliders and colour pickers are grouped (≥ 0.6 s apart). force: always a new step (layer ops).
+function hist(force) {
   if (!E) return;
   const now = Date.now();
-  if (now - (E.histAt || 0) < 600) { E.histAt = now; return; }
+  if (!force && now - (E.histAt || 0) < 600) { E.histAt = now; return; }
   E.histAt = now;
   E.undo.push(JSON.stringify(E.cfg));
-  if (E.undo.length > 40) E.undo.shift();
+  if (E.undo.length > 60) E.undo.shift();
+  E.redo = [];
   for (const id of S.overlayIds(E.cfg)) E.hold.add(id);
   syncTop();
 }
+function restore(json) {
+  const k = selKey();
+  E.cfg = JSON.parse(json);
+  E.sel = null; E.histAt = 0;
+  if (k && (S.layers.find(E.cfg, k) || !/^[tp]_/.test(k))) selectKey(k, {quiet:true});
+  changed(); drawNow(); buildPanel(); syncTop();
+}
 function undo() {
   if (!E || !E.undo.length) { toast('되돌릴 것이 없어요'); return; }
-  E.cfg = JSON.parse(E.undo.pop());
-  E.sel = null; E.histAt = 0;
-  changed(); drawNow(); buildPanel(); syncTop();
+  E.redo.push(JSON.stringify(E.cfg));
+  restore(E.undo.pop());
+}
+function redo() {
+  if (!E || !E.redo || !E.redo.length) { toast('다시 할 것이 없어요'); return; }
+  E.undo.push(JSON.stringify(E.cfg));
+  restore(E.redo.pop());
 }
 // op(fn) — snapshot for undo, then run a studio.js op or a local edit.
 function op(fn) { return (...a) => { if (!E) return; hist(); return fn(...a); }; }
@@ -177,6 +190,7 @@ function changed() {
   if (fresh) storeDraft();               // a new frame picture is recorded at once, so studio.js's clean-up keeps it
   else saveT = setTimeout(storeDraft, 350);
   syncTop();
+  layersSoon();
 }
 
 /* ---------------- sessions ---------------- */
@@ -200,7 +214,7 @@ function dropDraftRecord() { try { localStorage.removeItem(DRAFT_KEY); } catch (
 function startSession(o) {
   const cfg = o.cfg;
   E = {id:o.id || null, name:o.name || '', cfg, baseSig:o.baseSig != null ? o.baseSig : S.sig(cfg), baseName:o.baseName != null ? o.baseName : (o.name || ''),
-    baseOv:o.baseOv || S.overlayIds(cfg), hold:new Set([...(o.hold || []), ...S.overlayIds(cfg)]), undo:[], histAt:0, sel:null,
+    baseOv:o.baseOv || S.overlayIds(cfg), hold:new Set([...(o.hold || []), ...S.overlayIds(cfg)]), undo:[], redo:[], histAt:0, sel:null, zoom:1,
     group:prefs.group && GROUPS.some(g => g[0] === prefs.group) ? prefs.group : 'theme', sub:{text:'main', sticker:'top'}, photos:'sample', fresh:!o.id};
   if (!LAYS.some(x => x[0] === E.cfg.layout)) E.cfg.layout = liveLayout();
   storeDraft();
@@ -211,16 +225,19 @@ function blankCfg(ed) {
   return S.sanitizeCfg({...base, bg:'studio', bgFx:{mode:'solid', c1:'#f7f1e6', c2:'#e8d9c4', angle:180, size:28}, top:[], corner:'none', bottom:'none',
     border:'white', borderColor:'#ffffff', titleText:'', message:'', dateOn:false, brandOn:false, titleColor:'#3b2a1a', textColor:'#5a4a3a', edition:ed});
 }
-function newFrame(kind) {
-  const live = MC.state.cfg, ed = edOk(MC.state.edition || live.edition);
+// kind: 'blank' | 'new' (the current shooting theme) | 'preset' (preset id: a theme as a template)
+function newFrame(kind, presetId) {
+  const live = MC.state.cfg, ed = edOk((E && E.cfg && E.cfg.edition) || MC.state.edition || live.edition);
   let cfg;
   if (kind === 'blank') cfg = blankCfg(ed);
+  else if (kind === 'preset' && (MC.PRESETS || []).some(p => p.id === presetId)) cfg = S.sanitizeCfg({...MC.cfgFromPreset(presetId), preset:presetId});
   else { const c = clone(live); if (c.bg === 'image') c.bg = 'custom'; cfg = S.sanitizeCfg(c); }
   if (!cfg) cfg = blankCfg(ed);
   cfg.layout = liveLayout();
   const n = S.count() + 1;
   startSession({id:null, name:'', cfg, baseSig:'', baseName:''});
-  E.defName = (kind === 'blank' ? '새 프레임 ' : (String(cfg.titleText || '').trim().slice(0, 20) || '새 프레임') + ' ') + n;
+  const P = kind === 'preset' ? (MC.PRESETS || []).find(p => p.id === presetId) : null;
+  E.defName = (kind === 'blank' ? '새 프레임 ' : ((P && P.name) || String(cfg.titleText || '').trim().slice(0, 20) || '새 프레임') + ' ') + n;
   E.defName = E.defName.trim();
   mode = 'edit'; render();
 }
@@ -495,6 +512,7 @@ function addPin(p) {
   const arr = Array.isArray(C().frameStickers) ? C().frameStickers : (C().frameStickers = []);
   if (arr.length >= S.consts.MAX_PINS) { toast(`프레임 스티커는 ${S.consts.MAX_PINS}개까지 붙일 수 있어요`); return null; }
   const L = layoutOf(C()), k = clamp(L.k, 0.5, 3), R = Math.random;
+  p = {...p}; delete p.id;   // a copy gets its own id
   const pin = p.s ? S.sanitizePin({...p, x:clamp((+p.x || 0.5) + 0.04, 0, 1), y:clamp((+p.y || 0.5) + 0.03, 0, 1)})
     : S.sanitizePin({...p, x:0.35 + R() * 0.3, y:0.3 + R() * 0.4, s:(p.a ? 110 : 70) * k, r:0, k});
   if (!pin) return null;
@@ -514,10 +532,39 @@ function hitPin(pt) {
   const L = layoutOf(C()), arr = pins();
   for (let i = arr.length - 1; i >= 0; i--) {
     const p = arr[i], s = pinSize(p), a = -(+p.r || 0);
+    if (S.layers.hidden(C(), 'p_' + p.id) || S.layers.locked(C(), 'p_' + p.id)) continue;
     const dx = (pt.x - p.x) * L.W, dy = (pt.y - p.y) * L.H, lx = dx * Math.cos(a) - dy * Math.sin(a), ly = dx * Math.sin(a) + dy * Math.cos(a);
     if (Math.abs(lx) < s * 0.62 && Math.abs(ly) < s * 0.62) return i;
   }
   return -1;
+}
+
+/* ---------------- selection ↔ layers ---------------- */
+// The selected layer's key: t_<id> / p_<id> for texts and stickers, or a whole part (logo, overlay, deco, title…)
+function selKey() {
+  if (!E || !E.sel) return '';
+  if (E.sel.kind === 'text') return 't_' + E.sel.id;
+  if (E.sel.kind === 'pin') { const p = pins()[E.sel.i]; return p && p.id ? 'p_' + p.id : ''; }
+  return E.sel.kind === 'layer' ? E.sel.key : '';
+}
+// which tool group shows a layer's properties
+const GROUP_OF = {logo:['logo'], overlay:['art'], deco:['sticker', 'top'], title:['text', 'main'], msg:['text', 'main'], date:['text', 'main'], brand:['text', 'main'], photos:['slot'], bg:['bg']};
+function selectKey(key, opts) {
+  opts = opts || {};
+  if (!E) return;
+  if (!key) { E.sel = null; }
+  else if (key.startsWith('t_')) { E.sel = {kind:'text', id:key.slice(2)}; if (!opts.quiet) { E.group = 'text'; E.sub.text = 'more'; } }
+  else if (key.startsWith('p_')) {
+    const i = pins().findIndex(p => 'p_' + p.id === key);
+    E.sel = i >= 0 ? {kind:'pin', i} : null;
+    if (!opts.quiet) { E.group = 'sticker'; E.sub.sticker = 'pins'; }
+  } else {
+    E.sel = {kind:'layer', key};
+    const g = GROUP_OF[key];
+    if (g && !opts.quiet) { E.group = g[0]; if (g[1]) E.sub[g[0]] = g[1]; }
+  }
+  if (opts.quiet) return;
+  buildPanel(); drawNow();
 }
 
 /* ---------------- tool panels ---------------- */
@@ -537,6 +584,7 @@ function buildPanel() {
     b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; b.classList.toggle('on', on);
   }
   syncPanel();
+  buildLayers();
 }
 function setGroup(g) { if (!E || !GROUPS.some(x => x[0] === g)) return; E.group = g; prefs.group = g; savePrefs(); buildPanel(); drawSoon(); }
 const tileCache = new Map();
@@ -575,7 +623,7 @@ function bgTile(B) {
 }
 function pBg() {
   const c = C(), ed = edOk(c.edition);
-  const list = forEd(MC.BGS, ed).filter(B => !B.hidden);
+  const list = forEd(MC.BGS, ed).filter(B => !B.hidden && B.listed !== false);
   const tiles = h('div', {class:'ft-bgs', role:'group', 'aria-label':'배경'});
   list.forEach(B => tiles.appendChild(h('button', {type:'button', 'data-v':B.id, title:B.name, 'aria-label':'배경 ' + B.name, onclick:() => { hist(); setBg(B.id); buildPanel(); }}, bgTile(B))));
   reg(() => { for (const b of tiles.children) { const on = b.dataset.v === C().bg; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); } });
@@ -738,20 +786,24 @@ function pArt() {
 }
 
 /* ---------------- preview ---------------- */
-let cv = null, wrapEl = null, drag = null;
+let cv = null, wrapEl = null, drag = null, pan = null, pinch = null;
 function drawSoon() { if (drawT) return; drawT = setTimeout(() => { drawT = 0; drawNow(); }, 16); }
 function drawNow() {
   clearTimeout(drawT); drawT = 0;
   if (!E || !cv || mode !== 'edit') return;
   const cfg = E.cfg, L = layoutOf(cfg);
-  const bw = (wrapEl && wrapEl.clientWidth) || 0, bh = (wrapEl && wrapEl.clientHeight) || 0;
+  const pad = 8, bw = Math.max(0, ((wrapEl && wrapEl.clientWidth) || 0) - pad), bh = Math.max(0, ((wrapEl && wrapEl.clientHeight) || 0) - pad);
   let fit = bw && bh ? Math.min(bw / L.W, bh / L.H) : 0.4;
   if (!isFinite(fit) || fit <= 0) fit = 0.4;
+  E.fit = fit;
+  const z = clamp(+E.zoom || 1, ZMIN, ZMAX), css = fit * z;
   const dpr = clamp(window.devicePixelRatio || 1, 1, 2.5);
-  const scale = clamp(fit * dpr, 0.15, 2.4);
+  const scale = clamp(css * dpr, 0.15, 3);
   S.renderPreview(cv, cfg, {scale, images:previewImages()});
-  cv.style.width = Math.round(L.W * fit) + 'px'; cv.style.height = Math.round(L.H * fit) + 'px';
+  cv.style.width = Math.round(L.W * css) + 'px'; cv.style.height = Math.round(L.H * css) + 'px';
+  if (wrapEl) wrapEl.classList.toggle('ft-zoomed', z > 1.01);
   drawSel(L, scale);
+  syncZoom();
   cv.setAttribute('aria-label', `프레임 미리보기 (${S.consts.LAY_NAME[cfg.layout]}). 글자 ${(cfg.texts || []).length}개, 스티커 ${pins().length}개`);
 }
 function drawSel(L, scale) {
@@ -777,13 +829,15 @@ function drawSel(L, scale) {
 }
 function ptOf(e) { const r = cv.getBoundingClientRect(); return {x:clamp((e.clientX - r.left) / (r.width || 1), 0, 1), y:clamp((e.clientY - r.top) / (r.height || 1), 0, 1)}; }
 function onDown(e) {
-  if (!E) return;
-  const p = ptOf(e), t = S.hitText(p, C());
+  if (!E || pinch) return;
+  if (e.isPrimary === false) return;
+  const p = ptOf(e), key = S.layers.hit(p, C());
   let target = null;
-  if (t) target = {kind:'text', id:t.id, obj:t};
-  else { const i = hitPin(p); if (i >= 0) target = {kind:'pin', i, obj:pins()[i]}; }
+  if (key && key[0] === 't') { const t = S.layers.find(C(), key); if (t) target = {kind:'text', id:t.id, obj:t}; }
+  else if (key) { const i = pins().findIndex(q => 'p_' + q.id === key); if (i >= 0) target = {kind:'pin', i, obj:pins()[i]}; }
   if (!target) {
-    if (E.sel) { E.sel = null; drawNow(); if (E.group === 'text' || E.group === 'sticker') buildPanel(); }
+    if (E.zoom > 1.01 && wrapEl) { pan = {x:e.clientX, y:e.clientY, sl:wrapEl.scrollLeft, st:wrapEl.scrollTop}; try { cv.setPointerCapture(e.pointerId); } catch (x) {} }
+    if (E.sel) { E.sel = null; drawNow(); if (E.group === 'text' || E.group === 'sticker') buildPanel(); else buildLayers(); }
     return;
   }
   e.preventDefault();
@@ -794,13 +848,14 @@ function onDown(e) {
   buildPanel(); drawNow();
 }
 function onMove(e) {
-  if (!drag || !E) return;
+  if (pan && wrapEl && !pinch) { wrapEl.scrollLeft = pan.sl - (e.clientX - pan.x); wrapEl.scrollTop = pan.st - (e.clientY - pan.y); return; }
+  if (!drag || !E || pinch) return;
   const p = ptOf(e);
   if (!drag.moved) hist();
   drag.obj.x = clamp(p.x - drag.dx, 0, 1); drag.obj.y = clamp(p.y - drag.dy, 0, 1); drag.moved = true;
   changed(); drawSoon();
 }
-function onUp() { if (!drag) return; drag = null; syncPanel(); }
+function onUp() { pan = null; if (!drag) return; drag = null; syncPanel(); }
 function onKey(e) {
   if (!E || !E.sel) return;
   const obj = E.sel.kind === 'text' ? (C().texts || []).find(q => q.id === E.sel.id) : selPin();
@@ -808,10 +863,290 @@ function onKey(e) {
   const st = e.shiftKey ? 0.05 : 0.01, mv = {ArrowLeft:[-st, 0], ArrowRight:[st, 0], ArrowUp:[0, -st], ArrowDown:[0, st]}[e.key];
   if (mv) { e.preventDefault(); hist(); obj.x = clamp(obj.x + mv[0], 0, 1); obj.y = clamp(obj.y + mv[1], 0, 1); changed(); drawSoon(); return; }
   if (e.key === 'Delete' || e.key === 'Backspace') {
-    e.preventDefault(); hist();
+    e.preventDefault(); hist(true);
     if (E.sel.kind === 'text') { S.ops.delText(T, E.sel.id); } else delPin();
     buildPanel();
   } else if (e.key === 'Escape') { E.sel = null; drawNow(); buildPanel(); }
+}
+
+/* ---------------- zoom (buttons, Ctrl+wheel, pinch) ---------------- */
+const ZMIN = 0.5, ZMAX = 4;
+let zoomEls = null;
+function realZoom() {   // zoom at which one canvas pixel is one pixel of the saved PNG
+  if (!E || !E.fit) return 1;
+  const L = layoutOf(C()), dpr = clamp(window.devicePixelRatio || 1, 1, 2.5);
+  return clamp(2 / dpr / E.fit, ZMIN, ZMAX);
+}
+function setZoom(z, keepCenter) {
+  if (!E) return;
+  const old = E.zoom || 1;
+  E.zoom = clamp(Math.round(z * 100) / 100, ZMIN, ZMAX);
+  if (Math.abs(E.zoom - 1) < 0.04) E.zoom = 1;
+  if (wrapEl && keepCenter !== false) {   // keep the middle of the view in place
+    const cx = (wrapEl.scrollLeft + wrapEl.clientWidth / 2) / (old || 1), cy = (wrapEl.scrollTop + wrapEl.clientHeight / 2) / (old || 1);
+    drawNow();
+    wrapEl.scrollLeft = cx * E.zoom - wrapEl.clientWidth / 2; wrapEl.scrollTop = cy * E.zoom - wrapEl.clientHeight / 2;
+  } else drawNow();
+}
+function syncZoom() {
+  if (!zoomEls || !E) return;
+  const L = layoutOf(C()), dpr = clamp(window.devicePixelRatio || 1, 1, 2.5);
+  const pct = Math.round((E.fit || 0.4) * (E.zoom || 1) * dpr / 2 * 100);   // of the saved PNG's pixels
+  zoomEls.label.textContent = (E.zoom || 1) === 1 ? `맞춤 ${pct}%` : pct + '%';
+  zoomEls.label.setAttribute('aria-label', `확대 ${pct}%, 누르면 화면에 맞춰요`);
+  zoomEls.out.disabled = E.zoom <= ZMIN; zoomEls.in.disabled = E.zoom >= ZMAX;
+}
+const ptrs = new Map();
+function wrapDown(e) {
+  if (e.pointerType === 'mouse') return;
+  ptrs.set(e.pointerId, {x:e.clientX, y:e.clientY});
+  if (ptrs.size === 2 && E) {
+    const [a, b] = [...ptrs.values()];
+    if (drag && drag.moved) { /* keep what the first finger did */ }
+    drag = null; pan = null;
+    pinch = {d:Math.hypot(a.x - b.x, a.y - b.y) || 1, z:E.zoom || 1};
+  }
+}
+function wrapMove(e) {
+  if (!ptrs.has(e.pointerId)) return;
+  ptrs.set(e.pointerId, {x:e.clientX, y:e.clientY});
+  if (pinch && ptrs.size >= 2) {
+    e.preventDefault();
+    const [a, b] = [...ptrs.values()];
+    setZoom(pinch.z * (Math.hypot(a.x - b.x, a.y - b.y) || 1) / pinch.d);
+  }
+}
+function wrapUp(e) { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = null; }
+function wrapWheel(e) {
+  if (!E || !(e.ctrlKey || e.metaKey)) return;
+  e.preventDefault();
+  setZoom((E.zoom || 1) * Math.exp(-clamp(e.deltaY, -100, 100) * 0.004));
+}
+
+/* ---------------- layers panel ---------------- */
+const LICON = {
+  eye:'<path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',
+  eyeoff:'<path d="M4 4l16 16M9.9 5.8A9.7 9.7 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-3 3.7M6.3 7.4A16 16 0 0 0 2.5 12s3.5 6.5 9.5 6.5c1.4 0 2.7-.3 3.8-.8"/>',
+  lock:'<rect x="5.5" y="10.5" width="13" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>',
+  unlock:'<rect x="5.5" y="10.5" width="13" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 6.8-1.2"/>',
+  grip:'<circle cx="9" cy="7" r="1.2"/><circle cx="15" cy="7" r="1.2"/><circle cx="9" cy="12" r="1.2"/><circle cx="15" cy="12" r="1.2"/><circle cx="9" cy="17" r="1.2"/><circle cx="15" cy="17" r="1.2"/>',
+  up:'<path d="M12 19V5M6 11l6-6 6 6"/>', down:'<path d="M12 5v14M6 13l6 6 6-6"/>',
+  copy:'<rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/>',
+  rename:'<path d="M4 20h4l10.5-10.5-4-4L4 16v4zM13.5 6.5l4 4"/>', trash:'<path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/>',
+  layers:'<path d="M12 3.5l9 4.5-9 4.5-9-4.5z"/><path d="M3 12.5l9 4.5 9-4.5"/><path d="M3 16.5l9 4.5 9-4.5" opacity=".55"/>',
+  text:'<path d="M5 6V4.5h14V6M12 4.5v15M9 19.5h6"/>', pin:SVG.sticker, logo:SVG.logo, overlay:SVG.art, photos:SVG.slot, bg:SVG.bg, core:'<path d="M4 7h16M4 12h10M4 17h13"/>',
+  undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>', redo:'<path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>',
+  zin:'<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3M8 11h6M11 8v6"/>', zout:'<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3M8 11h6"/>',
+  png:'<path d="M12 4v11M7 10.5l5 5 5-5"/><path d="M5 19.5h14"/>', open:'<path d="M12 20V9M7 13.5l5-5 5 5"/><path d="M5 4.5h14"/>', plus:'<path d="M12 5v14M5 12h14"/>'
+};
+const lico = (id, cls) => h('span', {class:'ft-ico' + (cls ? ' ' + cls : ''), 'aria-hidden':'true', html:`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${LICON[id] || ''}</svg>`});
+const iconBtn = (id, label, onclick, cls, attrs) => h('button', {type:'button', class:'ft-ibtn' + (cls ? ' ' + cls : ''), 'aria-label':label, title:label, onclick, ...(attrs || {})}, lico(id));
+let layersEl = null, layT = 0, ldrag = null;
+function layersSoon() { clearTimeout(layT); layT = setTimeout(() => { layT = 0; if (!ldrag) buildLayers(); }, 120); }
+// every layer op: one undo step, then refresh the panel (the op itself renders)
+function lop(fn) { return (...a) => { if (!E) return; hist(true); const r = fn(...a); buildPanel(); return r; }; }
+const layerHide = lop(k => S.ops.layerHide(k, undefined, T));
+const layerLock = lop(k => S.ops.layerLock(k, undefined, T));
+const layerMove = lop((k, d) => S.ops.layerMove(k, d, T));
+const layerDup = lop(k => { const nk = S.ops.layerDup(k, T); if (nk) selectKey(nk, {quiet:true}); return nk; });
+const layerDel = lop(k => { const ok = S.ops.layerDelete(k, T); if (ok && selKey() === k) E.sel = null; return ok; });
+async function layerRename(k) {
+  if (!E) return;
+  const row = S.layers.list(C()).find(x => x.key === k);
+  if (!row) return;
+  const n = await askText('레이어 이름', row.name, '레이어 이름', 30);
+  if (n == null || !E) return;
+  hist(true); S.ops.layerRename(k, n, T); buildPanel();
+}
+function buildLayers() {
+  if (!layersEl || !E) return;
+  const rows = S.layers.list(C()), cur = selKey();
+  const list = layersEl.querySelector('.ft-laylist'), acts = layersEl.querySelector('.ft-lacts'), cnt = layersEl.querySelector('.ft-lcount');
+  if (!list) return;
+  const had = document.activeElement && list.contains(document.activeElement) ? document.activeElement.closest('[data-k]') : null;
+  const focusKey = had && had.dataset.k, focusRole = had && document.activeElement.dataset.r;
+  list.innerHTML = '';
+  if (cnt) cnt.textContent = String(rows.length);
+  rows.forEach(r => {
+    const on = r.key === cur;
+    const li = h('li', {class:'ft-lrow' + (on ? ' on' : '') + (r.hidden ? ' off' : '') + (r.fixed ? ' fixed' : ''), 'data-k':r.key, 'data-kind':r.kind});
+    li.appendChild(r.canMove && r.kind !== 'overlay' ? h('span', {class:'ft-lgrip', 'aria-hidden':'true', title:'끌어서 순서 바꾸기', 'data-r':'grip', onpointerdown:e => gripDown(e, r.key)}, lico('grip')) : h('span', {class:'ft-lgrip none', 'aria-hidden':'true'}));
+    li.appendChild(r.canHide ? h('button', {type:'button', class:'ft-ibtn ft-leye', 'data-r':'eye', 'aria-pressed':r.hidden ? 'false' : 'true', 'aria-label':(r.hidden ? '보이기: ' : '숨기기: ') + r.name, title:r.hidden ? '보이기' : '숨기기', onclick:() => layerHide(r.key)}, lico(r.hidden ? 'eyeoff' : 'eye'))
+      : h('span', {class:'ft-ibtn ft-leye none', 'aria-hidden':'true'}));
+    const nameBtn = h('button', {type:'button', class:'ft-lname', 'data-r':'name', 'aria-pressed':on ? 'true' : 'false', 'aria-label':`${r.name} 레이어${r.hidden ? ', 숨김' : ''}${r.locked ? ', 잠김' : ''}`,
+      onclick:() => { selectKey(r.key); }, ondblclick:() => { if (!r.fixed) layerRename(r.key); },
+      onkeydown:e => {
+        if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown') && r.canMove) { e.preventDefault(); layerMove(r.key, e.key === 'ArrowUp' ? 1 : -1); focusRow(r.key); }
+        else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); const b = [...list.querySelectorAll('.ft-lname')], i = b.indexOf(e.currentTarget); const n = b[i + (e.key === 'ArrowUp' ? -1 : 1)]; if (n) n.focus(); }
+        else if ((e.key === 'Delete' || e.key === 'Backspace') && r.canDel) { e.preventDefault(); layerDel(r.key); focusRow(null); }
+        else if (e.key === 'F2' && !r.fixed) { e.preventDefault(); layerRename(r.key); }
+      }}, lico(r.kind === 'core' ? 'core' : r.kind), h('span', {class:'ft-lnm', text:r.name, 'data-no-i18n':(S.layers.name(C(), r.key) || r.kind === 'text') ? '' : null}));
+    li.appendChild(nameBtn);
+    li.appendChild(r.canLock ? h('button', {type:'button', class:'ft-ibtn ft-llock' + (r.locked ? ' on' : ''), 'data-r':'lock', 'aria-pressed':r.locked ? 'true' : 'false', 'aria-label':(r.locked ? '잠금 풀기: ' : '잠그기: ') + r.name, title:r.locked ? '잠금 풀기' : '잠그기', onclick:() => layerLock(r.key)}, lico(r.locked ? 'lock' : 'unlock'))
+      : r.fixed ? h('span', {class:'ft-ibtn ft-llock fixed', title:'고정된 레이어', 'aria-hidden':'true'}, lico('lock')) : h('span', {class:'ft-ibtn ft-llock none', 'aria-hidden':'true'}));
+    list.appendChild(li);
+  });
+  // actions for the selected layer
+  const r = rows.find(x => x.key === cur);
+  if (acts) {
+    acts.innerHTML = '';
+    const dis = (c) => (r && c ? null : true);
+    acts.appendChild(iconBtn('up', '위로', () => layerMove(cur, 1), 'ft-lup', {disabled:dis(r && r.canMove && r.up)}));
+    acts.appendChild(iconBtn('down', '아래로', () => layerMove(cur, -1), 'ft-ldown', {disabled:dis(r && r.canMove && r.down)}));
+    acts.appendChild(iconBtn('copy', '복제', () => layerDup(cur), 'ft-ldup', {disabled:dis(r && r.canDup)}));
+    acts.appendChild(iconBtn('rename', '이름 바꾸기', () => layerRename(cur), 'ft-lren', {disabled:dis(r && !r.fixed)}));
+    acts.appendChild(iconBtn('trash', '지우기', () => layerDel(cur), 'ft-ldel ft-danger', {disabled:dis(r && r.canDel)}));
+    acts.appendChild(h('button', {type:'button', class:'secondary ft-sm ft-lprops', text:'속성', onclick:() => showLayers(false)}));
+  }
+  if (focusKey) focusRow(focusKey, focusRole);
+}
+function focusRow(k, role) {
+  const list = layersEl && layersEl.querySelector('.ft-laylist');
+  if (!list) return;
+  const li = k ? list.querySelector(`[data-k="${k}"]`) : list.querySelector('.ft-lrow.on') || list.querySelector('.ft-lrow');
+  const b = li && (li.querySelector(`[data-r="${role || 'name'}"]`) || li.querySelector('.ft-lname'));
+  try { b && b.focus(); } catch (e) {}
+}
+// drag a free layer's grip up/down (pointer events: mouse, pen and touch)
+function gripDown(e, key) {
+  if (!E || !layersEl) return;
+  e.preventDefault();
+  const list = layersEl.querySelector('.ft-laylist');
+  const free = S.layers.order(C()), rows = [...list.querySelectorAll('.ft-lrow')].filter(li => free.includes(li.dataset.k));
+  const src = rows.find(li => li.dataset.k === key);
+  if (!src) return;
+  ldrag = {key, rows, src, y:e.clientY, to:rows.indexOf(src)};
+  src.classList.add('drag');
+  try { e.currentTarget.setPointerCapture(e.pointerId); } catch (x) {}
+  const move = ev => {
+    if (!ldrag) return;
+    ev.preventDefault();
+    let to = 0;
+    ldrag.rows.forEach((li, i) => { const b = li.getBoundingClientRect(); if (ev.clientY > b.top + b.height / 2) to = i + (i >= ldrag.rows.indexOf(ldrag.src) ? 0 : 1); });
+    to = clamp(to, 0, ldrag.rows.length - 1);
+    ldrag.to = to;
+    ldrag.rows.forEach((li, i) => { li.classList.toggle('drop-above', i === to && to < ldrag.rows.indexOf(ldrag.src)); li.classList.toggle('drop-below', i === to && to > ldrag.rows.indexOf(ldrag.src)); });
+  };
+  const up = () => {
+    const g = ldrag; ldrag = null;
+    document.removeEventListener('pointermove', move, true); document.removeEventListener('pointerup', up, true); document.removeEventListener('pointercancel', up, true);
+    if (!g || !E) return;
+    const from = g.rows.indexOf(g.src), n = g.rows.length;
+    if (g.to !== from) { hist(true); S.ops.layerMoveTo(g.key, n - 1 - g.to, T); }   // display is top → bottom, the order bottom → top
+    buildPanel();
+  };
+  document.addEventListener('pointermove', move, true); document.addEventListener('pointerup', up, true); document.addEventListener('pointercancel', up, true);
+}
+function showLayers(on) {
+  if (!root) return;
+  root.classList.toggle('ft-showlayers', !!on);
+  const b = root.querySelector('.ft-laybtn'); if (b) b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  if (on) { buildLayers(); focusRow(null); }
+}
+function renderLayers() {
+  layersEl = h('section', {class:'ft-layers', 'aria-labelledby':'ftLayT'},
+    h('div', {class:'ft-lhead'}, h('h3', {id:'ftLayT'}, lico('layers'), h('span', {text:'레이어'}), h('small', {class:'ft-lcount'})),
+      h('button', {type:'button', class:'ft-ibtn ft-lclose', 'aria-label':'레이어 닫기', onclick:() => showLayers(false)}, h('span', {'aria-hidden':'true', text:'×'}))),
+    h('ul', {class:'ft-laylist', 'aria-label':'레이어 (위가 앞)'}),
+    h('div', {class:'ft-lacts', role:'group', 'aria-label':'고른 레이어'}));
+  return layersEl;
+}
+
+/* ---------------- thumbnail rail: my frames + templates ---------------- */
+const thumbCache = new Map();
+function railThumb(cfg, key) {
+  const lay = E ? E.cfg.layout : liveLayout(), k = key + '|' + lay;
+  let src = key ? thumbCache.get(k) : null;
+  if (!src) {
+    src = document.createElement('canvas');
+    const sc = lay === 'strip' || lay === 'grid6' ? 0.09 : lay === 'wide' || lay === 'grid6w' ? 0.07 : 0.1;
+    try { S.renderPreview(src, cfg, {scale:sc, layout:lay, images:sampleImages()}); } catch (e) {}
+    if (thumbCache.size > 80) thumbCache.delete(thumbCache.keys().next().value);
+    if (key) thumbCache.set(k, src);
+  }
+  const c = document.createElement('canvas'); c.width = src.width || 40; c.height = src.height || 60;
+  try { const x = c.getContext('2d'); x && src.width && x.drawImage(src, 0, 0); } catch (e) {}
+  return c;
+}
+function renderRail() {
+  const list = S.loadFrames(), ed = edOk(C().edition);
+  const item = (label, thumb, on, onclick, cls) => h('li', {class:'ft-ritem' + (on ? ' on' : '') + (cls ? ' ' + cls : '')},
+    h('button', {type:'button', class:'ft-rbtn', 'aria-label':label, 'aria-current':on ? 'true' : null, title:label, onclick}, thumb, h('span', {text:label})));
+  const mine = h('ul', {class:'ft-rlist', 'aria-label':'내 프레임'});
+  if (!E.id) mine.appendChild(item(resolvedName() + ' (만드는 중)', railThumb(C(), null), true, () => {}, 'draft'));
+  list.forEach(fr => mine.appendChild(item(fr.name, railThumb(fr.cfg, 'fr:' + fr.id + ':' + fr.at), fr.id === E.id, () => open(fr.id))));
+  const tpl = h('ul', {class:'ft-rlist', 'aria-label':'템플릿'});
+  tpl.appendChild(item('빈 프레임', railThumb(blankCfg(ed), 'blank:' + ed), false, () => startFrom('blank'), 'tpl'));
+  forEd(MC.PRESETS, ed).forEach(P => tpl.appendChild(item(P.name, railThumb({...MC.cfgFromPreset(P.id), message:'', dateOn:false}, 'p:' + P.id), false, () => startFrom(P.id), 'tpl')));
+  return h('nav', {class:'ft-rail', 'aria-label':'프레임 목록'},
+    h('div', {class:'ft-rhead'}, h('b', {text:'내 프레임'}), h('small', {text:`${list.length}/${S.consts.MAX}`})), mine,
+    h('div', {class:'ft-rhead'}, h('b', {text:'템플릿'})), tpl,
+    h('div', {class:'ft-racts'}, importBtn('PNG 불러오기')));
+}
+// a new frame from a template (asks first when the open frame isn't saved)
+async function startFrom(what) {
+  if (E && isDirty() && !(await leave())) return;
+  if (what === 'blank' || what === 'new') return newFrame(what);
+  newFrame('preset', what);
+}
+
+/* ---------------- PNG save / open (file picker + drag and drop) ---------------- */
+function importBtn(label) { return fileBtn(label, 'image/png,.png,image/jpeg,image/webp,.json,application/json', f => importAny(f), 'ft-import'); }
+async function importAny(file) {
+  if (!file || !S.importFile) return;
+  if (E && isDirty() && !(await leave())) return;
+  const r = await S.importFile(file);
+  if (!r) return;
+  if (r.frame) { thumbCache.clear(); await open(r.frame.id); return; }
+  if (r.image) return openImage(r.image, r.note);
+}
+// a plain picture → a new blank frame with it as the frame picture, in the layout closest to its shape
+async function openImage(file, note) {
+  if (!ensure()) return;
+  showHost();
+  if (E && isDirty() && !(await leave())) return;
+  let ar = 0;
+  try { const u = URL.createObjectURL(file); const im = new Image(); ar = await new Promise(res => { im.onload = () => res(im.width / im.height); im.onerror = () => res(0); im.src = u; }); URL.revokeObjectURL(u); } catch (e) {}
+  newFrame('blank');
+  if (ar > 0) {
+    const n = layN(E.cfg.layout);
+    const best = LAYS.filter(x => x[2] === n).map(x => { const L = MC.getLayout(x[0]); return [x[0], Math.abs(Math.log((L.W / L.H) / ar))]; }).sort((a, b) => a[1] - b[1])[0];
+    if (best && best[0] !== E.cfg.layout) { E.cfg.layout = best[0]; render(); }
+  }
+  hist(true);
+  await S.ops.overlayFromFile(file, T);
+  if (!E) return;
+  E.group = 'art'; buildPanel(); drawNow();
+  if (note) toast(note);
+}
+let dropDepth = 0;
+function onDragOver(e) { if (!hasFiles(e)) return; e.preventDefault(); try { e.dataTransfer.dropEffect = 'copy'; } catch (x) {} if (root) root.classList.add('ft-drop'); }
+function onDragLeave(e) { if (root && (!e.relatedTarget || !root.contains(e.relatedTarget))) root.classList.remove('ft-drop'); }
+function onDrop(e) {
+  if (!hasFiles(e)) return;
+  e.preventDefault();
+  if (root) root.classList.remove('ft-drop');
+  const f = e.dataTransfer.files && e.dataTransfer.files[0];
+  if (f) importAny(f);
+}
+function hasFiles(e) { try { return [...(e.dataTransfer && e.dataTransfer.types || [])].includes('Files'); } catch (x) { return false; } }
+async function savePng(preview) {
+  if (!E) return;
+  // a new frame isn't free to keep: it is saved (and paid for, when frames cost) before it leaves as a file
+  if (!E.id && !frameFree()) {
+    const a = await ask('먼저 프레임을 저장해 주세요', '새 프레임은 내 프레임에 저장한 뒤 PNG로 받을 수 있어요.', [['save', '저장하기', 'primary'], ['no', '취소', 'secondary']]);
+    if (a !== 'save') return;
+    const fr = await save(false);
+    if (fr) await S.exportFrame(fr, {preview, images:sampleImages()});
+    return;
+  }
+  const cfg = S.sanitizeCfg(clone(E.cfg));
+  if (!cfg) { toast('저장하지 못했어요'); return; }
+  cfg.layout = E.cfg.layout;
+  return S.exportFrame({id:E.id, name:resolvedName(), cfg}, {preview, images:previewImages()});
+}
+function pngMenu(btn) {
+  openMenu(btn, [['프레임 PNG (사진 칸 투명)', () => savePng(false)], ['미리보기 PNG (샘플 사진)', () => savePng(true)]]);
 }
 
 /* ---------------- screens ---------------- */
@@ -823,22 +1158,28 @@ function syncTop() {
   topEls.dirty.textContent = !E.id ? (f && typeof f.left === 'function' && f.left() <= 0 ? `새 프레임 · 저장할 때 ${f.price()}` : '새 프레임') : d ? '저장 안 됨' : '저장됨';
   topEls.dirty.classList.toggle('warn', !!(E.id && d));
   if (topEls.undo) topEls.undo.disabled = !E.undo.length;
+  if (topEls.redo) topEls.redo.disabled = !(E.redo && E.redo.length);
 }
 function renderEdit() {
-  const c = E.cfg;
   const nameIn = h('input', {type:'text', class:'ft-name', maxlength:'30', 'aria-label':'프레임 이름', placeholder:E.defName || '프레임 이름', value:E.name});
   nameIn.addEventListener('input', () => { E.name = nameIn.value; changed(); });
   nameIn.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); nameIn.blur(); } });
   topEls = {dirty:h('span', {class:'ft-dirty', 'aria-live':'polite'})};
+  topEls.undo = h('button', {type:'button', class:'secondary ft-sm ft-undo', 'aria-label':'되돌리기', title:'되돌리기 (Ctrl+Z)', onclick:undo}, lico('undo'), h('span', {class:'lg', text:'되돌리기'}));
+  topEls.redo = h('button', {type:'button', class:'secondary ft-sm ft-redo', 'aria-label':'다시 하기', title:'다시 하기 (Ctrl+Shift+Z)', onclick:redo}, lico('redo'));
   const saveNew = E.id ? h('button', {type:'button', class:'secondary ft-sm ft-savenew', onclick:() => save(true)}, h('span', {class:'lg', text:'새 프레임으로 저장'}), h('span', {class:'sm', text:'새로 저장'})) : null;
+  const png = h('button', {type:'button', class:'secondary ft-sm ft-png', 'aria-haspopup':'menu', 'aria-expanded':'false', title:'PNG로 저장', onclick:e => pngMenu(e.currentTarget)},
+    lico('png'), h('span', {class:'lg', text:'PNG로 저장'}));
   const top = h('div', {class:'ft-top'},
     h('button', {type:'button', class:'ft-back', 'aria-label':'내 프레임으로 돌아가기', onclick:() => leave()}, h('span', {'aria-hidden':'true', text:'‹'}), h('span', {class:'lg', text:'내 프레임'})),
     h('div', {class:'ft-namebox'}, nameIn, topEls.dirty),
     h('div', {class:'ft-saves'},
+      h('div', {class:'ft-hist'}, topEls.undo, topEls.redo),
+      h('div', {class:'ft-pngbox'}, png),
       h('button', {type:'button', class:'secondary ft-sm ft-cancel', text:'취소', onclick:() => leave()}),
       saveNew,
       h('button', {type:'button', class:'primary ft-save', text:'저장', onclick:() => save(false)})));
-  // stage
+  // stage: the real frame, zoomed to fit
   cv = h('canvas', {class:'ft-canvas', tabindex:'0', role:'img'});
   cv.addEventListener('pointerdown', onDown);
   cv.addEventListener('pointermove', onMove);
@@ -846,17 +1187,32 @@ function renderEdit() {
   cv.addEventListener('pointercancel', onUp);
   cv.addEventListener('keydown', onKey);
   wrapEl = h('div', {class:'ft-cwrap'}, cv);
-  topEls.undo = h('button', {type:'button', class:'secondary ft-sm ft-undo', 'aria-label':'되돌리기', title:'되돌리기 (Ctrl+Z)', onclick:undo}, h('span', {'aria-hidden':'true', text:'↶'}), h('span', {class:'lg', text:'되돌리기'}));
-  const layCtl = layControls(() => E.cfg.layout, v => { E.cfg.layout = v; layCtl.sync(); changed(); drawNow(); if (E.group === 'art' || E.group === 'slot') buildPanel(); }, '미리보기');
+  wrapEl.addEventListener('pointerdown', wrapDown, true);
+  wrapEl.addEventListener('pointermove', wrapMove, true);
+  wrapEl.addEventListener('pointerup', wrapUp, true);
+  wrapEl.addEventListener('pointercancel', wrapUp, true);
+  wrapEl.addEventListener('wheel', wrapWheel, {passive:false});
+  const setLay = v => { E.cfg.layout = v; layCtl.sync(); syncLayBtn(); changed(); thumbRail(); drawNow(); if (E.group === 'art' || E.group === 'slot') buildPanel(); };
+  const layCtl = layControls(() => E.cfg.layout, setLay, '미리보기');
+  // narrow screens: one button with a menu instead of the two segments
+  const layBtnLabel = () => `${tt(layN(E.cfg.layout) + '컷')} · ${tt((LAYS.find(x => x[0] === E.cfg.layout) || LAYS[0])[1])}`;
+  const layMenuBtn = h('button', {type:'button', class:'secondary ft-sm ft-laymenu', 'aria-haspopup':'menu', 'aria-expanded':'false', onclick:e => openMenu(e.currentTarget,
+    LAYS.map(([v, t, n]) => [(v === E.cfg.layout ? '✓ ' : '') + `${tt(n + '컷')} ${tt(t)}`, () => setLay(v)]))});
+  const syncLayBtn = () => { layMenuBtn.textContent = layBtnLabel() + ' ▾'; layMenuBtn.setAttribute('aria-label', '모양: ' + layBtnLabel()); };
+  syncLayBtn();
   const photoSeg = mineAvailable() ? h('div', {class:'seg ft-seg ft-photos', role:'group', 'aria-label':'미리보기 사진'},
     [['sample', '샘플'], ['mine', '내 사진']].map(([v, t]) => h('button', {type:'button', 'data-v':v, text:t, class:E.photos === v ? 'on' : '', 'aria-pressed':E.photos === v ? 'true' : 'false',
       onclick:ev => { E.photos = v; for (const b of ev.currentTarget.parentNode.children) { const on = b.dataset.v === v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); } drawNow(); }}))) : null;
+  zoomEls = {out:iconBtn('zout', '축소', () => setZoom((E.zoom || 1) / 1.25), 'ft-zout'), in:iconBtn('zin', '확대', () => setZoom((E.zoom || 1) * 1.25), 'ft-zin'),
+    label:h('button', {type:'button', class:'ft-zlab', onclick:() => setZoom(1)}), real:h('button', {type:'button', class:'secondary ft-sm ft-z11', text:'1:1', title:'실제 크기 (저장되는 PNG의 픽셀 그대로)', 'aria-label':'실제 크기로 보기', onclick:() => setZoom(realZoom())})};
+  const zoom = h('div', {class:'ft-zoom', role:'group', 'aria-label':'확대'}, zoomEls.out, zoomEls.label, zoomEls.in, zoomEls.real);
+  const layBtn = h('button', {type:'button', class:'secondary ft-sm ft-laybtn', 'aria-pressed':'false', 'aria-label':'레이어', onclick:() => showLayers(!root.classList.contains('ft-showlayers'))}, lico('layers'), h('span', {text:'레이어'}));
   const stage = h('div', {class:'ft-stage'},
-    h('div', {class:'ft-stagebar'}, ...layCtl.els, photoSeg, topEls.undo), wrapEl,
-    h('div', {class:'small ft-hint', text:'글자와 스티커는 미리보기에서 끌어서 옮겨요'}));
-  // tools
+    h('div', {class:'ft-stagebar'}, ...layCtl.els, h('div', {class:'ft-laywrap'}, layMenuBtn), photoSeg, h('div', {class:'ft-sbr'}, layBtn)), wrapEl,
+    h('div', {class:'ft-sfoot'}, h('div', {class:'small ft-hint', text:'글자와 스티커는 끌어서 옮겨요 · 두 손가락이나 Ctrl+휠로 확대해요'}), zoom));
+  // tools (properties of the chosen part)
   const tabs = h('div', {class:'ft-groups', role:'tablist', 'aria-label':'꾸미기 도구'},
-    GROUPS.map(([g, t]) => h('button', {type:'button', role:'tab', id:'ftG-' + g, 'data-g':g, 'aria-controls':'ftPanel', onclick:() => setGroup(g)}, icon(g), h('span', {text:t}))));
+    GROUPS.map(([g, t]) => h('button', {type:'button', role:'tab', id:'ftG-' + g, 'data-g':g, 'aria-controls':'ftPanel', onclick:() => { showLayers(false); setGroup(g); }}, icon(g), h('span', {text:t}))));
   tabs.addEventListener('keydown', e => {
     const i = GROUPS.findIndex(x => x[0] === E.group);
     const n = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? GROUPS.length - 1 : null;
@@ -869,8 +1225,11 @@ function renderEdit() {
   const handle = h('button', {type:'button', class:'ft-handle', 'aria-label':'도구 접기·펴기', 'aria-expanded':'true', onclick:() => {
     const min = !root.classList.contains('ft-sheetmin'); root.classList.toggle('ft-sheetmin', min); handle.setAttribute('aria-expanded', min ? 'false' : 'true'); fitSoon(); }}, h('span'));
   const tools = h('div', {class:'ft-tools'}, handle, tabs, panelEl);
-  return h('div', {class:'ft-edit'}, top, h('div', {class:'ft-body'}, stage, tools));
+  railEl = renderRail();
+  return h('div', {class:'ft-edit'}, top, h('div', {class:'ft-body'}, railEl, renderLayers(), stage, tools));
 }
+let railEl = null;
+function thumbRail() { if (!railEl || !E) return; const n = renderRail(); railEl.replaceWith(n); railEl = n; }
 function cardThumb(fr) {
   const c = document.createElement('canvas');
   const lay = gridLay || liveLayout(), sc = lay === 'strip' || lay === 'wide' || lay === 'grid6w' ? 0.2 : lay === 'grid6' ? 0.24 : 0.3;
@@ -887,13 +1246,9 @@ function renderGrid() {
   const list = S.loadFrames(), live = S.sig(MC.state.cfg);
   const lay = gridLay || liveLayout();
   const draft = !E ? readDraft() : null;
-  const imp = fileBtn('파일 불러오기', '.json,application/json', async f => {
-    if (f.size > 24 * 1024 * 1024) { toast('24MB보다 큰 파일은 불러올 수 없어요'); return; }
-    let text; try { text = await f.text(); } catch (e) { toast('파일을 읽지 못했어요'); return; }
-    const fr = await S.importText(text); if (fr) { renderGridSoon(); flashCard(fr.id); }
-  });
+  const imp = importBtn('PNG 불러오기');
   const head = h('div', {class:'ft-ghead'},
-    h('div', {class:'ft-gtitle'}, h('h2', {id:'ftTitle', text:'내 프레임'}), h('p', {text:`${list.length}/${S.consts.MAX}개 · 만든 프레임을 고치거나 바로 찍어요`}),
+    h('div', {class:'ft-gtitle'}, h('h2', {id:'ftTitle', text:'내 프레임'}), h('p', {text:`${list.length}/${S.consts.MAX}개 · 만든 프레임을 고치거나 바로 찍어요 · 저장한 PNG를 끌어 놓으면 다시 고칠 수 있어요`}),
       frameHint() ? h('p', {class:'ft-pricehint', text:frameHint()}) : null),
     h('div', {class:'ft-gact'},
       ...layControls(() => lay, v => { gridLay = v; render(); }, '미리보기').els,
@@ -916,7 +1271,7 @@ function renderGrid() {
         const go = () => { const c = S.duplicateFrame(fr.id); if (c) { frameClaim(c.id); renderGridSoon(); flashCard(c.id); } };
         if (frameFree()) go(); else frameGate().then(ok => { if (ok) go(); });
       }],
-      ['파일로 내보내기', () => S.exportFrame(fr)],
+      ['PNG로 저장', () => S.exportFrame(fr)],
       ['공유 코드 복사', () => S.copyShareCode(fr)],
       ['지우기', async () => {
         if (await ask(`"${fr.name}" 프레임을 지울까요?`, '지운 프레임은 되돌릴 수 없어요.', [['yes', '지우기', 'primary'], ['no', '취소', 'secondary']]) !== 'yes') return;
@@ -964,10 +1319,11 @@ function render() {
   if (!root) return;
   closeFloat();
   root.innerHTML = '';
-  cv = null; wrapEl = null; panelEl = null; topEls = {}; syncers = [];
+  cv = null; wrapEl = null; panelEl = null; layersEl = null; railEl = null; zoomEls = null; topEls = {}; syncers = []; ptrs.clear(); pinch = null; pan = null;
   root.classList.toggle('ft-editing', mode === 'edit' && !!E);
   if (mode === 'edit' && E) {
     root.appendChild(renderEdit());
+    root.classList.remove('ft-showlayers');
     buildPanel(); syncTop();
     fit(); drawNow();
   } else {
@@ -985,7 +1341,7 @@ function fit() {
   try {
     if (document.body.classList.contains('mc-tabs')) bar = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--mc-tabbar-h')) || 64;
   } catch (e) {}
-  const hh = Math.max(460, Math.round((window.innerHeight || 800) - top - bar - (bar ? 26 : 12)));
+  const hh = Math.max(isPhone() ? 380 : 460, Math.round((window.innerHeight || 800) - top - bar - (bar ? 32 : 14)));
   root.style.setProperty('--ft-h', hh + 'px');
 }
 function fitSoon() { clearTimeout(fitT); fitT = setTimeout(() => { fit(); drawNow(); }, 60); }
@@ -1001,10 +1357,12 @@ async function shootWith(fr) {
 function onResize() { fitSoon(); }
 function onGlobalKey(e) {
   if (!root || mode !== 'edit' || !E || !visible()) return;
-  if ((e.ctrlKey || e.metaKey) && !e.shiftKey && (e.key === 'z' || e.key === 'Z')) {
+  const z = e.key === 'z' || e.key === 'Z', y = e.key === 'y' || e.key === 'Y';
+  if ((e.ctrlKey || e.metaKey) && (z || y)) {
     const a = document.activeElement;
     if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'range') return;
-    e.preventDefault(); undo();
+    e.preventDefault();
+    if (y || e.shiftKey) redo(); else undo();
   }
 }
 function visible() { const s = root && root.closest && root.closest('.screen'); return !s || s.classList.contains('active'); }
@@ -1014,7 +1372,10 @@ function mount(container) {
   if (root && host === container) { render(); return root; }
   unmount();
   host = container;
-  root = h('div', {class:'ft'});
+  root = h('div', {class:'ft', 'data-drop':tt('여기에 놓으면 프레임 PNG를 불러와요')});
+  root.addEventListener('dragover', onDragOver);
+  root.addEventListener('dragleave', onDragLeave);
+  root.addEventListener('drop', onDrop);
   host.appendChild(root);
   window.addEventListener('resize', onResize);
   window.addEventListener('keydown', onGlobalKey);
@@ -1156,7 +1517,6 @@ function installCss() {
 .ft-saves{flex:none;display:flex;gap:6px;align-items:center}
 .ft-saves .primary{min-height:44px;padding:8px 22px}
 .ft-savenew .sm{display:none}
-.ft-body{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(380px,440px);gap:16px}
 .ft-stage{min-height:0;display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:var(--mc-r-lg);background:var(--mc-sunken);border:1px solid var(--mc-border)}
 .ft-stagebar{flex:none;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .ft-stagebar .ft-lay{flex:0 1 240px}
@@ -1221,15 +1581,98 @@ function installCss() {
 .ft-dlgin{width:100%;margin:6px 0 14px}
 .ft-dlgbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .ft-dlgbtns button{min-height:44px;padding:8px 16px}
-/* iPad portrait and small laptops */
-@media (max-width:1023px){
-  .ft-body{grid-template-columns:minmax(0,1fr) minmax(340px,380px);gap:12px}
+/* editor: thumbnail rail · real-size frame · layers · tools */
+.ft{position:relative}
+.ft-body{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:236px minmax(0,1fr) minmax(360px,400px);grid-template-rows:minmax(0,5fr) minmax(0,6fr);grid-template-areas:"rail stage tools" "layers stage tools";gap:12px}
+.ft-rail{grid-area:rail;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:var(--mc-r-lg);background:var(--mc-surface);border:1px solid var(--mc-border);overscroll-behavior:contain}
+.ft-rhead{flex:none;display:flex;align-items:baseline;justify-content:space-between;gap:6px;font-size:var(--mc-fs-xs);color:var(--mc-muted);margin:2px 2px 0}
+.ft-rhead b{font-weight:600;letter-spacing:.04em;color:var(--mc-gold)}
+.ft-rlist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.ft-rbtn{width:100%;min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;padding:6px 4px 4px;border-radius:var(--mc-r-sm);border:1.5px solid transparent;background:var(--mc-sunken);color:var(--mc-muted);font:inherit;font-size:11px;line-height:1.25;cursor:pointer}
+.ft-rbtn canvas{display:block;width:auto;height:auto;max-width:100%;max-height:78px;border-radius:2px;box-shadow:0 2px 6px rgba(0,0,0,.16)}
+.ft-rbtn span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ft-rbtn:hover{border-color:var(--mc-border-strong);color:var(--mc-text)}
+.ft-rbtn:focus-visible{outline:2px solid var(--mc-focus);outline-offset:1px}
+.ft-ritem.on .ft-rbtn{border-color:var(--mc-gold);color:var(--mc-text);background:var(--mc-sel-bg)}
+.ft-ritem.draft .ft-rbtn{cursor:default}
+.ft-racts{flex:none;margin-top:auto;padding-top:4px}
+.ft-racts .ft-file{width:100%;display:flex;align-items:center;justify-content:center}
+.ft-layers{grid-area:layers;min-height:0;display:flex;flex-direction:column;border-radius:var(--mc-r-lg);background:var(--mc-surface);border:1px solid var(--mc-border)}
+.ft-lhead{flex:none;display:flex;align-items:center;justify-content:space-between;min-height:40px;padding:2px 4px 2px 12px;border-bottom:1px solid var(--mc-border)}
+.ft-lhead h3{margin:0;display:flex;align-items:center;gap:6px;font-size:var(--mc-fs-sm);font-weight:600;font-family:var(--mc-font-ui)}
+.ft-lhead small{color:var(--mc-muted);font-weight:normal;font-size:var(--mc-fs-xs)}
+.ft-lclose{display:none !important;font-size:22px}
+.ft-laylist{flex:1 1 auto;min-height:0;overflow:auto;list-style:none;margin:0;padding:4px;overscroll-behavior:contain}
+.ft-lrow{display:flex;align-items:center;min-height:44px;border-radius:var(--mc-r-sm);border:1px solid transparent}
+.ft-lrow + .ft-lrow{margin-top:1px}
+.ft-lrow.on{background:var(--mc-sel-bg);border-color:var(--mc-gold)}
+.ft-lrow.off .ft-lname{color:var(--mc-faint)}
+.ft-lrow.fixed .ft-lname{color:var(--mc-muted)}
+.ft-lrow.drag{opacity:.55}
+.ft-lrow.drop-above{box-shadow:inset 0 3px 0 var(--mc-gold)}
+.ft-lrow.drop-below{box-shadow:inset 0 -3px 0 var(--mc-gold)}
+.ft-lgrip{flex:none;width:20px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--mc-faint);cursor:grab;touch-action:none}
+.ft-lgrip.none{cursor:default}
+.ft-lgrip .ft-ico svg{width:16px;height:16px}
+.ft-ibtn{flex:none;width:38px;height:44px;display:inline-flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:var(--mc-r-sm);background:none;color:var(--mc-muted);cursor:pointer}
+.ft-ibtn:hover:not(:disabled){color:var(--mc-text);background:var(--mc-surface-2)}
+.ft-ibtn:disabled{opacity:.32;cursor:default}
+span.ft-ibtn{cursor:default}
+.ft-ibtn.none{visibility:hidden}
+.ft-ibtn.fixed{opacity:.45}
+.ft-ibtn:focus-visible,.ft-lname:focus-visible,.ft-zlab:focus-visible{outline:2px solid var(--mc-focus);outline-offset:-2px}
+.ft-llock.on{color:var(--mc-gold)}
+.ft-lname{flex:1 1 auto;min-width:0;min-height:44px;display:flex;align-items:center;gap:8px;padding:0 6px;border:0;border-radius:var(--mc-r-sm);background:none;color:var(--mc-text);font:inherit;font-size:var(--mc-fs-sm);text-align:left;cursor:pointer}
+.ft-lname .ft-ico{color:var(--mc-muted);flex:none}
+.ft-lname .ft-ico svg{width:18px;height:18px}
+.ft-lnm{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ft-lacts{flex:none;display:flex;align-items:center;gap:2px;padding:2px 6px;border-top:1px solid var(--mc-border)}
+.ft-lprops{display:none !important;margin-left:auto}
+.ft-stage{grid-area:stage}
+.ft-tools{grid-area:tools}
+.ft-stagebar{row-gap:6px}
+.ft-sbr{margin-left:auto;display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.ft-zoom{display:flex;align-items:center;border:1px solid var(--mc-border);border-radius:var(--mc-r-sm);background:var(--mc-surface)}
+.ft-zlab{min-width:74px;min-height:44px;padding:0 4px;border:0;background:none;color:var(--mc-text);font:inherit;font-size:var(--mc-fs-xs);font-variant-numeric:tabular-nums;cursor:pointer}
+.ft-z11{min-height:34px !important;padding:2px 8px !important;margin:0 5px 0 2px;font-size:var(--mc-fs-xs) !important}
+.ft-hist{display:flex;gap:4px}
+.ft-undo,.ft-redo{display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.ft-redo{padding:8px 10px}
+.ft-laybtn{display:none !important;align-items:center;gap:4px}
+.ft-laywrap{position:relative;display:none}
+.ft-laywrap .ft-menu{top:50px;left:0;right:auto;bottom:auto}
+.ft-sfoot{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ft-sfoot .ft-hint{flex:1 1 auto;text-align:left}
+.ft-laybtn[aria-pressed="true"]{border-color:var(--mc-gold);color:var(--mc-gold)}
+.ft-cwrap{position:relative}
+.ft-cwrap.ft-zoomed{display:block;overflow:auto;touch-action:none}
+.ft-cwrap.ft-zoomed .ft-canvas{max-width:none;max-height:none;margin:4px auto}
+.ft-saves{position:relative}
+.ft-pngbox{position:relative}
+.ft-png{display:inline-flex;align-items:center;gap:6px}
+.ft-pngbox .ft-menu{top:50px;bottom:auto;right:0;min-width:220px}
+.ft.ft-drop::after{content:attr(data-drop);position:absolute;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;border:2px dashed var(--mc-gold);border-radius:var(--mc-r-lg);background:var(--mc-scrim);color:var(--mc-text);font-size:var(--mc-fs-md);pointer-events:none}
+/* iPad and small laptops: thumbnails in a row on top; layers over the tools */
+@media (max-width:1099px){
+  .ft-stagebar > .ft-lay,.ft-stagebar > .ft-cnt{display:none}
+  .ft-laywrap{display:block}
+  .ft-hint{display:none}
+  .ft-sfoot{justify-content:flex-end}
+  .ft-body{grid-template-columns:minmax(0,1fr) minmax(320px,360px);grid-template-rows:auto minmax(0,2fr) minmax(0,3fr);grid-template-areas:"rail rail" "stage layers" "stage tools";gap:10px}
+  .ft-rail{flex-direction:row;align-items:stretch;overflow-x:auto;overflow-y:hidden;padding:6px;gap:8px}
+  .ft-rhead{flex-direction:column;justify-content:center;align-items:flex-start;margin:0 0 0 2px;min-width:44px}
+  .ft-rlist{display:flex;gap:6px}
+  .ft-rlist li{flex:none;width:72px}
+  .ft-rbtn canvas{max-height:52px}
+  .ft-racts{margin:0 0 0 auto;padding:0;display:flex;align-items:center}
+  .ft-racts .ft-file{white-space:nowrap}
   .ft-groups button{font-size:11px}
   .ft-range{grid-template-columns:64px minmax(0,1fr) 42px}
   .ft-tiles{grid-template-columns:repeat(6,minmax(0,1fr))}
 }
-@media (max-width:860px){ .ft-savenew .lg{display:none} .ft-savenew .sm{display:inline} .ft-undo .lg{display:none} }
-/* phones: preview on top, tools in a bottom sheet */
+@media (max-width:1199px){ .ft-undo .lg{display:none} }
+@media (max-width:860px){ .ft-savenew .lg{display:none} .ft-savenew .sm{display:inline} .ft-png .lg{display:none} .ft-z11{display:none} }
+/* phones: thumbnails, then the frame; tools (or layers) in a bottom sheet */
 @media (max-width:699px){
   .ft-top{gap:6px;margin-bottom:6px}
   .ft-back .lg,.ft-cancel{display:none}
@@ -1237,12 +1680,34 @@ function installCss() {
   .ft-dirty{display:none}
   .ft-name{font-size:var(--mc-fs-md) !important}
   .ft-saves .primary{padding:8px 16px}
-  .ft-body{display:flex;flex-direction:column}
-  .ft-edit{height:calc(var(--ft-h) - var(--ft-sheet,46vh));min-height:240px}
-  .ft-stage{flex:1 1 auto;min-height:0;padding:6px}
+  .ft-png{padding:8px 10px}
+  /* one row: 모양 · thumbnails · 레이어, then the frame */
+  .ft-body{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"lay rail lb" "ph ph ph" "cv cv cv";gap:6px}
+  .ft-stage,.ft-stagebar,.ft-sbr{display:contents}
+  .ft-laywrap{grid-area:lay;align-self:center}
+  .ft-laymenu{padding:8px 10px !important;white-space:nowrap}
+  .ft-photos{grid-area:ph}
+  .ft-laybtn{grid-area:lb;align-self:center}
+  .ft-cwrap{grid-area:cv;min-height:0;border-radius:var(--mc-r-lg);background:var(--mc-sunken);border:1px solid var(--mc-border)}
+  .ft-edit{height:calc(var(--ft-h) - var(--ft-sheet,40vh));min-height:220px}
+  .ft-rail{flex:none;padding:3px 4px;border-radius:var(--mc-r-md)}
+  .ft-rhead{display:none}
+  .ft-rlist li{width:44px}
+  .ft-rbtn{padding:3px 2px;gap:1px;font-size:10px}
+  .ft-rbtn canvas{max-height:36px}
+  .ft-rbtn span{display:none}
+  .ft-racts .ft-file{min-height:44px;padding:4px 10px}
+  .ft-stage{flex:1 1 auto;min-height:0;padding:6px;gap:6px}
+  .ft-stagebar{gap:6px}
+  .ft-stagebar .ft-lay{flex:1 1 auto}
+  .ft-sfoot{display:none}
+  .ft-laybtn{display:inline-flex !important}
   .ft-hint{display:none}
-  .ft-tools{position:fixed;left:0;right:0;bottom:0;z-index:14;height:var(--ft-sheet,46vh);border-radius:var(--mc-r-xl) var(--mc-r-xl) 0 0;padding-bottom:env(safe-area-inset-bottom,0px);background:var(--mc-elevated)}
-  body.mc-tabs .ft-tools{bottom:calc(var(--mc-tabbar-h) + env(safe-area-inset-bottom,0px))}
+  .ft-tools,.ft-layers{position:fixed;left:0;right:0;bottom:0;z-index:14;height:var(--ft-sheet,40vh);border-radius:var(--mc-r-xl) var(--mc-r-xl) 0 0;padding-bottom:env(safe-area-inset-bottom,0px);background:var(--mc-elevated);box-shadow:var(--mc-shadow-3)}
+  body.mc-tabs .ft-tools,body.mc-tabs .ft-layers{bottom:calc(var(--mc-tabbar-h) + env(safe-area-inset-bottom,0px))}
+  .ft-layers{z-index:15;display:none}
+  .ft.ft-showlayers .ft-layers{display:flex}
+  .ft-lclose,.ft-lprops{display:inline-flex !important}
   .ft-handle{display:flex;justify-content:center;align-items:center;flex:none;height:22px;min-height:22px;border:0;background:none;cursor:pointer;width:100%}
   .ft-handle span{width:44px;height:5px;border-radius:3px;background:var(--mc-border-strong)}
   .ft.ft-sheetmin{--ft-sheet:104px}
@@ -1253,13 +1718,15 @@ function installCss() {
   .ft-thumb{height:170px}
   .ft-gact .ft-lay{min-width:0;flex:1 1 100%}
 }
+@media (max-width:379px){ .ft-redo{display:none} .ft-laybtn span:not(.ft-ico){display:none} .ft-laybtn{padding:8px 10px} }
 @media (prefers-reduced-motion: reduce){ .ft-card.ft-flash{animation:none;outline:2px solid var(--mc-gold)} }
 `;
   (document.head || document.body).appendChild(st);
 }
 
-const api = {mount, unmount, open, mode:() => (mode === 'edit' && E ? 'edit' : 'grid'), dirty:() => isDirty(), onShoot:null,
-  _t:{T, get E() { return E; }, save, leave, undo, setGroup, applyTheme, setEdition, setBg, addPin, hitPin, sampleImages, readDraft, render, isDirty, ask}};
+const api = {mount, unmount, open, openImage, importFile:importAny, mode:() => (mode === 'edit' && E ? 'edit' : 'grid'), dirty:() => isDirty(), onShoot:null,
+  _t:{T, get E() { return E; }, save, leave, undo, redo, setGroup, applyTheme, setEdition, setBg, addPin, hitPin, sampleImages, readDraft, render, isDirty, ask,
+    selKey, selectKey, buildLayers, showLayers, setZoom, savePng, startFrom}};
 MC.frameTab = api;
 MC.onReady(() => { ensure(); try { MC._studio && MC._studio.syncFtLinks && MC._studio.syncFtLinks(); } catch (e) {} });
 })();

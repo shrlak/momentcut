@@ -14,7 +14,10 @@
  * Purchases are one server transaction (balance ↓, creator share ↑, commission recorded, license) — see server/MARKET.md.
  * Not configured → the switch still shows 프레임 마켓 with one calm "준비 중" line; nothing else changes.
  *
- * API: MC.market = { open(view?), close(), isOpen(), refresh(), renderOwned(container), renderSales(container), _t }
+ * 공식 프레임: a row at the top of 둘러보기 with Moment Cut's own free holiday frames (Korean holidays, US holidays) from the
+ *   static frames/official.json (frames/official/*), so it works with or without the server; 내 프레임에 넣기 needs no login.
+ *   The same frames are seeded on the server (server/migrations/0008_official_frames.sql + migrations-market/0002_official_files.sql), and are left out of the server grid here.
+ * API: MC.market = { open(view?), close(), isOpen(), refresh(), renderOwned(container), renderSales(container), official, _t }
  */
 (() => {
 'use strict';
@@ -194,6 +197,17 @@ body.mkt-editing .mkt-switch{display:none}
 .mkt-sum div{padding:10px;border-radius:var(--mc-r-sm,10px);background:var(--mc-surface-2,rgba(255,255,255,.05));font-size:var(--mc-fs-xs,12px);color:var(--mc-muted,#bbb)}
 .mkt-sum b{display:block;font-size:var(--mc-fs-md,16px);color:var(--mc-text,#fff);font-variant-numeric:tabular-nums}
 #s-market .mkt{padding-top:8px}
+.mkt-off{margin:0 0 16px}
+.mkt-offhead{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 8px}
+.mkt-offhead h3{margin:0;font-family:var(--mc-font-display,serif);font-size:var(--mc-fs-lg,17px);font-weight:600}
+.mkt-offhead .mkt-sorts button{min-height:36px;padding:4px 12px}
+.mkt-offrow{list-style:none;margin:0;padding:2px 2px 8px;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(118px,132px);gap:10px;overflow-x:auto;scroll-snap-type:x proximity;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.mkt-offrow li{scroll-snap-align:start}
+.mkt-offrow .mkt-th{height:188px;background:var(--mc-sunken,rgba(0,0,0,.06))}
+.mkt-offrow .mkt-meta b{font-size:var(--mc-fs-xs,12px);white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.35}
+.mkt-price.off{background:none;border:1px solid var(--mc-champagne,#b99560);color:var(--mc-gold,#7a5c22)}
+.mkt-offdet .stage{height:min(56vh,460px)}
+@media (max-width:480px){.mkt-offrow{grid-auto-columns:108px}.mkt-offrow .mkt-th{height:168px}}
 @media (max-width:760px){.mkt-det{grid-template-columns:1fr}.mkt-prev .stage{height:min(40vh,320px)}.mkt-two{grid-template-columns:1fr}}
 @media (max-width:480px){.mkt-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.mkt-th{height:160px}.mkt-sum{grid-template-columns:1fr 1fr}}
 @media (prefers-reduced-motion: reduce){.mkt-cardbtn{transition:none}.mkt-cardbtn:hover{transform:none}}
@@ -254,6 +268,118 @@ function open(v) {
   setOpen(true, true);
 }
 
+/* ---------- 공식 프레임 (static, frames/official.json) ---------- */
+const OFF_URL = 'frames/official.json';
+const OFF_FILE = /^frames\/official\/[A-Za-z0-9_-]{1,40}\.momentcut-frame\.json$/, OFF_THUMB = /^frames\/official\/[A-Za-z0-9_-]{1,40}\.jpg$/;
+let offP = null, offItems = null, offCountry = '';
+const en = () => { try { return MC.lang && MC.lang() === 'en'; } catch (e) { return false; } };
+const offTxt = (it, k) => (en() && it[k + 'En']) || it[k] || '';
+function loadOfficial() {
+  if (offP) return offP;
+  offP = (async () => {
+    let j = null;
+    try { const r = await fetch(OFF_URL, { cache: 'no-cache' }); if (r.ok) j = await r.json(); } catch (e) { j = null; }
+    const list = j && j.kind === 'momentcut-official' && Array.isArray(j.items) ? j.items : [];
+    offItems = list.filter((x) => x && /^[A-Za-z0-9_-]{16}$/.test(x.id) && OFF_FILE.test(x.file) && OFF_THUMB.test(x.thumb) && typeof x.name === 'string').slice(0, 60)
+      .map((x) => ({ id: x.id, country: x.country === 'us' ? 'us' : 'kr', edition: String(x.edition || ''), name: x.name.slice(0, 40), nameEn: String(x.nameEn || '').slice(0, 60),
+        when: String(x.when || '').slice(0, 30), whenEn: String(x.whenEn || '').slice(0, 40), desc: String(x.desc || '').slice(0, 200), descEn: String(x.descEn || '').slice(0, 240),
+        tags: Array.isArray(x.tags) ? x.tags.map(String).slice(0, 8) : [], file: x.file, thumb: x.thumb }));
+    return offItems;
+  })();
+  return offP;
+}
+const offIds = () => new Set((offItems || []).map((x) => x.id));
+function offMatch(it) {
+  if (offCountry && it.country !== offCountry) return false;
+  if (q.edition && it.edition !== q.edition) return false;
+  const t = (q.text || '').toLowerCase();
+  if (!t) return true;
+  return [it.name, it.nameEn, it.desc, it.descEn, it.when, it.whenEn, 'moment cut', '공식'].concat(it.tags).some((v) => String(v).toLowerCase().includes(t));
+}
+function officialSection() {
+  const sec = h('section', { class: 'mkt-off', 'aria-labelledby': 'mktOffT' });
+  const chips = h('div', { class: 'mkt-sorts', role: 'group', 'aria-label': '공식 프레임 나라' });
+  [['', '전체'], ['kr', '한국 명절'], ['us', '미국 기념일']].forEach(([v, t]) => chips.appendChild(h('button', { type: 'button', 'data-v': v, text: t, 'aria-pressed': offCountry === v ? 'true' : 'false',
+    onclick: () => { offCountry = v; chips.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === v ? 'true' : 'false')); fill(); } })));
+  const row = h('ul', { class: 'mkt-offrow', 'aria-labelledby': 'mktOffT' });
+  sec.append(h('div', { class: 'mkt-offhead' }, h('h3', { id: 'mktOffT', text: '공식 프레임' }), h('span', { class: 'mkt-badge', text: 'Moment Cut · 무료' }), h('span', { class: 'sp', style: 'flex:1 1 auto' }), chips), row);
+  function fill() {
+    row.innerHTML = '';
+    const list = (offItems || []).filter(offMatch);
+    sec.hidden = !(offItems && offItems.length) || (!list.length && !!(q.text || q.edition));
+    list.forEach((it) => {
+      const img = h('img', { alt: '', loading: 'lazy', decoding: 'async', src: it.thumb });
+      img.addEventListener('error', () => { img.remove(); });
+      const name = offTxt(it, 'name');
+      row.appendChild(h('li', null, h('button', { type: 'button', class: 'mkt-cardbtn', 'aria-label': `${name}, ${offTxt(it, 'when')}, 무료`, onclick: () => openOfficial(it) },
+        h('span', { class: 'mkt-th' }, img), h('span', { class: 'mkt-meta' }, h('b', { text: name, 'data-no-i18n': '' }), h('small', { text: offTxt(it, 'when'), 'data-no-i18n': '' }),
+          h('span', { class: 'mkt-price off', text: got()['off:' + it.id] ? '받음' : '무료' })))));
+    });
+    if (!list.length && offItems && offItems.length) row.appendChild(h('li', null, h('span', { class: 'mkt-calm', text: '이 조건에 맞는 공식 프레임이 없어요.' })));
+  }
+  sec.hidden = true;
+  loadOfficial().then(() => { fill(); if (browseEl && items.length) drawGrid(); });
+  sec._fill = fill;
+  return sec;
+}
+async function officialFile(it) {
+  const r = await fetch(it.file, { cache: 'no-cache' });
+  if (!r.ok) throw Object.assign(new Error('http ' + r.status), { code: 'network' });
+  const t = await r.text();
+  if (t.length > 2 * 1024 * 1024) throw Object.assign(new Error('too large'), { code: 'too_large' });
+  return t;
+}
+function openOfficial(it) {
+  const name = offTxt(it, 'name');
+  openDialog(name, (card, close) => {
+    const stage = h('div', { class: 'stage' });
+    const img = h('img', { alt: name + ' 미리보기', src: it.thumb });
+    let text = null, cfg = null;
+    const showThumb = () => { stage.innerHTML = ''; stage.appendChild(img); };
+    const showLive = async (lay) => {
+      try { if (!text) text = await officialFile(it); if (!cfg) { const raw = JSON.parse(text); cfg = S() && S().sanitizeCfg ? S().sanitizeCfg(raw.cfg) : null; } } catch (e) { msg.textContent = errText(e); return; }
+      if (!cfg) return;
+      stage.innerHTML = '';
+      const c = document.createElement('canvas');
+      const ln = typeof MC.layoutName === 'function' ? MC.layoutName(lay) : (LAYN[lay] || lay);
+      c.setAttribute('role', 'img'); c.setAttribute('aria-label', name + ' · ' + ln + ' 미리보기');
+      try { S().renderPreview(c, cfg, { scale: lay === 'strip' ? 0.26 : lay === 'wide' ? 0.22 : 0.3, layout: lay, images: samples() }); } catch (e) { console.warn('[market] official preview', e); }
+      stage.appendChild(c);
+    };
+    showThumb();
+    const lays = (Array.isArray(MC.LAYOUTS) ? MC.LAYOUTS.map((l) => l.id) : Object.keys(LAYN)).slice(0, 6);
+    const seg = h('div', { class: 'seg', role: 'group', 'aria-label': '미리보기' },
+      h('button', { type: 'button', class: 'on', 'aria-pressed': 'true', text: '대표 이미지', onclick: (e) => { mk(e.currentTarget); showThumb(); } }),
+      ...lays.map((l) => h('button', { type: 'button', 'aria-pressed': 'false', text: typeof MC.layoutName === 'function' ? MC.layoutName(l) : (LAYN[l] || l), onclick: (e) => { mk(e.currentTarget); showLive(l); } })));
+    function mk(b) { seg.querySelectorAll('button').forEach((x) => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); }); }
+    const msg = h('p', { class: 'mkt-msg', role: 'status', 'aria-live': 'polite' });
+    const has = !!got()['off:' + it.id];
+    const main = h('button', { type: 'button', class: 'primary', 'data-focus': '', text: has ? '내 프레임에 한 번 더 넣기' : '무료로 받기', onclick: async () => {
+      if (!S() || !S().importText) { msg.textContent = '이 버전에서는 프레임을 넣을 수 없어요.'; return; }
+      main.disabled = true; msg.textContent = '내 프레임에 넣는 중이에요…';
+      try {
+        if (!text) text = await officialFile(it);
+        const fr = await S().importText(text);
+        if (!fr) { msg.textContent = '내 프레임에 넣지 못했어요.'; return; }
+        if (en() && it.nameEn && S().renameFrame) { try { S().renameFrame(fr.id, it.nameEn.slice(0, 30)); fr.name = it.nameEn.slice(0, 30); } catch (e) { /* keep the Korean name */ } }
+        const g = got(); g['off:' + it.id] = { frame: fr.id, at: Date.now() }; lsS(LS_GOT, g);
+        msg.textContent = ''; close();
+        toast(`"${fr.name}"을 내 프레임에 넣었어요`);
+        if (!ownScreen) { setOpen(false, false); try { if (MC.frameTab && MC.frameTab.open) MC.frameTab.open(); } catch (e) { /* ignore */ } }
+      } catch (e) { msg.textContent = errText(e); }
+      finally { main.disabled = false; }
+    } });
+    const ed = edName(it.edition);
+    card.appendChild(h('div', { class: 'mkt-det mkt-offdet' }, h('div', { class: 'mkt-prev' }, stage, seg),
+      h('div', { class: 'mkt-info' }, h('h2', { text: name, 'data-no-i18n': '' }),
+        h('p', { class: 'by', text: ['Moment Cut 공식', offTxt(it, 'when'), ed ? ed + ' 에디션' : ''].filter(Boolean).join(' · ') }),
+        it.tags.length ? h('div', { class: 'mkt-tags' }, it.tags.map((t) => h('span', { text: '#' + t, 'data-no-i18n': '' }))) : null,
+        h('p', { class: 'desc', text: offTxt(it, 'desc'), 'data-no-i18n': '' }),
+        h('div', { class: 'mkt-actions' }, main), msg,
+        h('p', { class: 'mkt-note', text: '무료예요. 로그인하지 않아도 받을 수 있어요. 받으면 이 프레임의 에디션 음악과 스티커로 바뀌고, 4·6·9컷 모든 모양에 맞춰져요.' }))));
+  }, { wide: true });
+}
+
 /* ---------- browse ---------- */
 const q = { sort: 'new', edition: '', text: '', offset: 0 };
 let items = [], next = null, browseEl = null, listSeq = 0;
@@ -263,8 +389,8 @@ function renderBrowse() {
   if (!host) return;
   host.innerHTML = '';
   if (!B()) {
-    host.append(h('div', { class: 'mkt-head' }, h('h2', { text: '프레임 마켓' })),
-      h('p', { class: 'mkt-calm', text: '프레임 마켓은 준비 중이에요. 열리면 다른 사람이 만든 프레임을 받아 쓰고, 내 프레임도 나눌 수 있어요.' }));
+    host.append(h('div', { class: 'mkt-head' }, h('h2', { id: 'mktTitle', text: '프레임 마켓' })), officialSection(),
+      h('p', { class: 'mkt-calm', text: '다른 사람이 만든 프레임을 나누는 마켓은 준비 중이에요. 열리면 내 프레임도 올릴 수 있어요.' }));
     return;
   }
   const bal = h('button', { type: 'button', class: 'mkt-bal', text: '✦ ' + CNAME, onclick: () => { if (needLogin()) return; if (MC.account) MC.account.open('wallet'); } });
@@ -285,11 +411,14 @@ function renderBrowse() {
   ed.value = q.edition;
   ed.addEventListener('change', () => { q.edition = ed.value; reload(); });
   host.appendChild(h('div', { class: 'mkt-tools' }, search, sorts, ed));
+  const off = officialSection();
+  host.appendChild(off);
+  host._offFill = () => { if (off._fill && offItems) off._fill(); };
   browseEl = h('div', { 'aria-live': 'polite' });
   host.appendChild(browseEl);
   reload();
 }
-function reload() { q.offset = 0; items = []; next = null; loadList(); }
+function reload() { q.offset = 0; items = []; next = null; if (host && host._offFill) host._offFill(); loadList(); }
 async function loadList() {
   if (!browseEl) return;
   const seq = ++listSeq;
@@ -316,7 +445,8 @@ function priceTag(it) {
 function drawGrid() {
   browseEl.innerHTML = '';
   const hide = hiddenSellers();
-  const show = items.filter((x) => !hide.has(x.sellerKey) || x.mine);
+  const off = q.sort === 'owned' ? new Set() : offIds();   // 공식 프레임 have their own row above
+  const show = items.filter((x) => (!hide.has(x.sellerKey) || x.mine) && !off.has(x.id));
   if (!show.length) {
     browseEl.appendChild(h('p', { class: 'mkt-calm', text: q.sort === 'owned' ? '아직 받은 프레임이 없어요.' : q.text ? '찾는 프레임이 없어요. 다른 말로 찾아보세요.' : '아직 올라온 프레임이 없어요. 첫 프레임을 올려 보세요!' }));
   }
@@ -657,10 +787,12 @@ MC.hooks.onShow.push((id) => {
 MC.market = {
   open, close: () => { if (!ownScreen) setOpen(false, false); closeDialog(); }, isOpen: () => open_ || (ownScreen && !!sec && sec.classList.contains('active')),
   refresh: () => { if (host && (open_ || ownScreen)) renderBrowse(); }, renderOwned, renderSales, openItem, openUpload,
+  official: { load: loadOfficial, open: (id) => loadOfficial().then((l) => { const it = l.find((x) => x.id === id); if (it) openOfficial(it); return !!it; }), items: () => (offItems || []).slice() },
   _t: { errText, frameFile, frameImages, makeThumb, setOpen, syncEditing, q, items: () => items, priceTag, mount }
 };
 MC.onReady(() => {
   mount();
+  if (typeof MC.onLang === 'function') MC.onLang(() => { if (host && host._offFill) host._offFill(); });   // 공식 프레임 names follow the language
   if (B() && MC.backend.onUser) MC.backend.onUser(() => { if (host && (open_ || ownScreen) && !host.hidden) renderBrowse(); });
 });
 })();

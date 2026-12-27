@@ -17,7 +17,7 @@
  */
 'use strict';
 
-const VERSION = '2026-12-27.1';
+const VERSION = '2026-12-27.2';
 const PREFIX = 'momentcut-';
 const CACHE = PREFIX + VERSION;
 
@@ -33,7 +33,8 @@ const PRECACHE_OPTIONAL = [
   'js/photofx.js', 'js/doodle.js', 'js/gesture.js', 'js/remote.js', 'js/flipbook.js', 'js/outfit.js', 'js/tilt.js', 'js/stamp.js', 'js/pet.js', 'js/cards.js', 'js/relay.js', 'js/gift.js', 'js/capsule.js', 'js/ouralbum.js', 'js/wallet.js', 'js/account.js', 'js/market.js', 'js/pricing.js',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-192.png', 'icons/maskable-512.png',
   'icons/apple-touch-icon.png', 'icons/favicon-32.png', 'icons/favicon.svg',
-  'privacy.html', 'terms.html', 'support.html', 'pricing.html'
+  'privacy.html', 'terms.html', 'support.html', 'pricing.html',
+  'frames/official-art.js', 'frames/official.json', 'about.html', 'photos.html', 'site/site.css', 'site/photos.js'
 ];
 
 const NET_TIMEOUT_MS = 4000;

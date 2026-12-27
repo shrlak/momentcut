@@ -1252,6 +1252,8 @@
     box.innerHTML = '';
     add(box, h('div', { class: 'mcs-kv' }, h('span', { text: '버전' }), h('b', { text: ver ? ver + (C.BUILD ? ` (${C.BUILD})` : '') : '—' })),
       h('div', { class: 'mcs-links' },
+        h('a', { href: 'about.html', target: '_blank', rel: 'noopener', text: 'Moment Cut 소개' }),
+        h('a', { href: 'photos.html', target: '_blank', rel: 'noopener', text: '내 사진 (웹 페이지)' }),
         h('a', { href: 'privacy.html', target: '_blank', rel: 'noopener', text: '개인정보처리방침' }),
         h('a', { href: 'terms.html', target: '_blank', rel: 'noopener', text: '이용약관' }),
         h('a', { href: 'support.html', target: '_blank', rel: 'noopener', text: '고객 지원' })));

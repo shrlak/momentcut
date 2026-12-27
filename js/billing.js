@@ -384,9 +384,9 @@
     if (allFree || !id || hasSync('frames')) return false;
     const all = MC.PRESETS || [];
     const P = all.find((p) => p.id === id);
-    if (!P) return false;
+    if (!P || P.basic) return false;                                          // 기본 프레임 (solid colour) is always free
     if (MC.ED && MC.ED[P.ed] && MC.ED[P.ed].first === id) return false;   // the edition's start frame is always free
-    const list = all.filter((p) => !p.ed || p.ed === P.ed);
+    const list = all.filter((p) => !p.basic && (!p.ed || p.ed === P.ed));
     return locked('frames', list.indexOf(P), list.length);
   }
   const noMark = () => allFree || !CFG.FREE_WATERMARK || hasSync('nomark');
