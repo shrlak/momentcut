@@ -119,7 +119,7 @@ WALLET_REFUND_DAYS = "7"              # unused web top-ups can be refunded (청�
 #   invoice.payment_failed, charge.refunded, charge.dispute.created.
 # BILLING_RETURN_URL = "https://shrlak.github.io/momentcut/"   # optional; default WALLET_RETURN_URL (?mc_bill=done&order=…)
 # STRIPE_PORTAL_CONFIG = "bpc_…"      # optional; otherwise the Worker creates a Customer Portal configuration once by API
-MARKET_COMMISSION_BPS = "3000"        # platform commission in basis points (3000 = 30 %); recorded on every sale
+MARKET_COMMISSION_BPS = "0"           # no market fee: the seller keeps the whole 1 Moment (Spencer 2026-12-27, option 1). Basis points, recorded on every sale
 MARKET_MAX_PRICE = "50000"            # credits
 MARKET_FILE_MAX_KB = "1200"           # one frame file (D1 row limit 2 MB)
 MARKET_THUMB_MAX_KB = "120"
