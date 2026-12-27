@@ -271,6 +271,12 @@ Moment Cut의 암호화는 HTTPS(TLS)와 WebKit/OS에 들어 있는 WebRTC(DTLS-
 | `pro_monthly` | **Auto-Renewable Subscription** (같은 구독 그룹 `Moment Cut`, 레벨 1 = 가장 높음) | Pro Monthly | 1개월, 자동 갱신 | ₩15,000 / $14.99 / €14.99 (EUR 임시) |
 | `pass_event_7d` | **Non-Renewing Subscription** | Event Pass 7 days | 7일 | ₩12,900 / $12.99 / €12.99 (EUR 임시) |
 | `custom_frame` | **Consumable** | Custom Frame | — | ₩4,900 / $4.99 / €4.99 (EUR 임시) |
+| `moments_5` | **Consumable** | 5 Moments | — | $6.99 (웹 Stripe $5.99) |
+| `moments_10` | **Consumable** | 10 Moments | — | $12.99 (웹 $11.99) |
+| `moments_20` | **Consumable** | 20 Moments | — | $25.99 (웹 $22.99) |
+| `moments_50` | **Consumable** | 50 Moments | — | $64.99 (웹 $56.99) |
+
+- Moments 묶음(Spencer 2026-12-27 확정): 1 Moment = $1 가치, 앱 가격은 애플 수수료 15%(소규모 개발자 프로그램) 뒤에도 약 10%가 남게 잡았어요. 30%면 더 올려야 해요. 원화·유로는 App Store 가격표에서 가장 가까운 값을 고르세요. 웹 충전은 아직 숨겨져 있어요.
 
 - 베이직과 프로를 **같은 구독 그룹**에 넣으면 Apple이 업그레이드(베이직 → 프로, 바로 바뀜)·다운그레이드(다음 갱신부터)를 처리하고, 한 사람이 두 구독을 동시에 결제하지 않아요. 프로를 레벨 1(가장 높은 등급)로 두세요 `[App Store Connect 구독 그룹 문서로 확인]`.
 - 예전 계획의 `pass_basic_7d`, `pass_pro_7d`, `plus_monthly`, `event_pass_7d`, `pro_yearly`는 **만들지 않아요**. 앱은 혹시 있는 옛 (테스트) 구매를 읽기만 해요(`pass_basic_7d` → 베이직, `pass_pro_7d` → 프로, `plus_monthly` → 이전 플러스, `event_pass_7d` → 행사).

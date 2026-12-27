@@ -120,10 +120,13 @@
       // consumable products below exist in App Store Connect / Play Console and in the RevenueCat offering.
       NATIVE_PURCHASES: false,
       // Consumable store product ids = the server's credit package ids (server/src/wallet.js DEFAULT_PACKAGES / CREDIT_PACKAGES).
+      // Moments bundles (Spencer 2026-12-27: "원래 가격 유지" = these prices, each leaves him ~10% after fees).
+      // web = Stripe price in cents (USD); app = App Store / Google Play price tier (USD) to pick in the consoles.
       PACKS: Object.freeze([
-        Object.freeze({ id: 'credits_1000', credits: 1000 }),
-        Object.freeze({ id: 'credits_5000', credits: 5000 }),
-        Object.freeze({ id: 'credits_10000', credits: 10000 })
+        Object.freeze({ id: 'moments_5', credits: 5, web: 599, app: 699 }),
+        Object.freeze({ id: 'moments_10', credits: 10, web: 1199, app: 1299 }),
+        Object.freeze({ id: 'moments_20', credits: 20, web: 2299, app: 2599 }),
+        Object.freeze({ id: 'moments_50', credits: 50, web: 5699, app: 6499 })
       ])
     }),
     MARKET: Object.freeze({

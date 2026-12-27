@@ -43,6 +43,13 @@ const isNative = () => { try { return !!(Cap() && Cap().isNativePlatform && Cap(
 const signedIn = () => { try { return !!(MC.auth && MC.auth.signedIn && MC.auth.signedIn()); } catch (e) { return false; } };
 const fmt = (n) => (Number(n) || 0).toLocaleString('ko-KR') + ' ' + NAME;
 const won = (n) => '₩' + (Number(n) || 0).toLocaleString('ko-KR');
+// A pack's price as the server sends it: KRW in won, USD/EUR in cents (pk.currency; older servers send KRW only).
+const money = (n, cur) => {
+  const c = String(cur || 'krw').toLowerCase(), v = Number(n) || 0;
+  if (c === 'usd') return '$' + (v / 100).toFixed(2);
+  if (c === 'eur') return '€' + (v / 100).toFixed(2);
+  return won(v);
+};
 const day = (t) => { try { const d = new Date(t); return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`; } catch (e) { return ''; } };
 function errText(e) {
   const c = e && e.code;
@@ -179,7 +186,7 @@ function packButtons(p, onPick) {
   const wrap = h('div', { class: 'mcw-packs', role: 'group', 'aria-label': `충전할 ${NAME}` });
   const list = isNative() ? (CFG.PACKS || []) : (p && p.packages) || [];
   list.forEach((x) => {
-    const priceLine = isNative() ? '스토어 가격으로 결제' : won(x.price);
+    const priceLine = isNative() ? '스토어 가격으로 결제' : money(x.price, x.currency);
     wrap.appendChild(h('button', { type: 'button', class: 'mcw-pack', 'data-id': x.id, onclick: () => onPick(x) }, h('b', { text: fmt(x.credits) }), h('small', { text: priceLine })));
   });
   return wrap;

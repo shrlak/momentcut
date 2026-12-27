@@ -251,6 +251,12 @@ Source: https://support.google.com/googleplay/android-developer/answer/9898843?h
 | `pro_monthly` | **정기 결제(subscription)**, 기본 요금제 `monthly` (1개월, 자동 갱신) | 프로 (월 구독) / Pro (Monthly) | 1개월 | ₩15,000 / $14.99 / €14.99 (EUR 임시) |
 | `pass_event_7d` | 일회성(소비형) | 행사 7일 이용권 / Event Pass (7 days) | 7일 (앱이 계산) | ₩12,900 / $12.99 / €12.99 (EUR 임시) |
 | `custom_frame` | 일회성(소비형) | 내 프레임 1개 / Custom Frame | — | ₩4,900 / $4.99 / €4.99 (EUR 임시) |
+| `moments_5` | 일회성(소비형) | 5 Moments | — | $6.99 (웹 Stripe $5.99) |
+| `moments_10` | 일회성(소비형) | 10 Moments | — | $12.99 (웹 $11.99) |
+| `moments_20` | 일회성(소비형) | 20 Moments | — | $25.99 (웹 $22.99) |
+| `moments_50` | 일회성(소비형) | 50 Moments | — | $64.99 (웹 $56.99) |
+
+- Moments 묶음(Spencer 2026-12-27 확정): 앱 가격은 구글 수수료 15% 뒤에도 약 10%가 남게 잡았어요. 원화·유로는 Play Console 가격표에서 가까운 값을 고르세요.
 
 - 예전 계획의 `pass_basic_7d`, `pass_pro_7d`, `plus_monthly`, `event_pass_7d`, `pro_yearly`는 **만들지 않아요**. 앱은 옛 id를 읽기만 해요.
 - 상품 설명: app-store.md 6절 문구를 그대로 써요. 가격은 기본 가격(KRW)을 넣고 미국 가격을 $9.99 / $14.99 / $12.99 / $4.99, 유로 국가를 €9.99 / €14.99 / €12.99 / €4.99(임시)로 직접 고쳐요. 나머지 나라는 자동 환산.
