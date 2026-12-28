@@ -186,6 +186,28 @@ const CSS = `
 @media (max-width:520px){.mcac-grid{grid-template-columns:1fr}.mcac-grid .mcac-phf{order:5}.mcac-sum .mcac-box .mcac-link{font-size:var(--mc-fs-xs,12px)}.mcac-sum .mcac-box .mcac-row{gap:0 8px}.mcac-seg button{font-size:12px}.mcac-cons.mini .chk2{grid-template-columns:1fr}.mcac-sum .mcac-box .note{display:none}}
 @media (max-width:360px){.mcac-ph{grid-template-columns:1fr}}
 @media (max-width:360px){.mcac-seg button{font-size:11px;padding:0 2px}}
+/* profile spacing (Spencer 2026-12-28): room between groups, hints sit right under their box, narrow country box, normal-size 저장 */
+.mcac-sum + .mcac-grid.tight{margin-top:20px}
+.mcac-grid.tight{gap:18px 16px;align-items:start}
+.mcac-grid.tight label.f,.mcac-grid.tight .f.fx{gap:6px;justify-content:flex-start}
+.mcac-grid.tight .f > .hint{margin-top:-1px}
+.mcac-top{align-items:start}
+.mcac-grid.tight + .mcac-cons{margin-top:22px}
+.mcac-cons.mini{padding:14px 16px}
+.mcac-cons.mini h4{margin:0 0 6px}
+.mcac-cons.mini .chk2{gap:4px 16px}
+.mcac-cons.mini .mcac-calm{margin-top:6px}
+.mcac-cons.mini .chk2 .check{min-height:0;margin:0;padding:4px 0;align-items:flex-start}
+.mcac-cons + .mcac-save{margin-top:18px}
+.mcac-save .primary{min-height:40px;padding:0 22px;font-size:var(--mc-fs-sm,14px);border-radius:var(--mc-r-pill,999px)}
+.mcac-ph{grid-template-columns:auto minmax(0,1fr);gap:8px}
+.mcac-cc{position:relative;display:flex;align-items:center;min-height:44px;padding:0 26px 0 12px;border-radius:var(--mc-r-sm,10px);border:1px solid var(--mc-border-strong,rgba(255,255,255,.25));background:var(--mc-sunken,rgba(0,0,0,.25));color:var(--mc-text,#fff);font-size:var(--mc-fs-sm,14px);white-space:nowrap;font-variant-numeric:tabular-nums}
+.mcac-cc::after{content:"";position:absolute;right:11px;top:50%;width:6px;height:6px;margin-top:-5px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);opacity:.6;pointer-events:none}
+.mcac-ph .mcac-cc select{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;cursor:pointer;padding:0;border:0}
+.mcac-cc:focus-within{outline:2px solid var(--mc-focus,#f2c14e);outline-offset:1px}
+.mcac-sum .mcac-box{padding:12px 14px}
+@media (max-width:520px){.mcac-sum .mcac-box .mcac-row{row-gap:0}.mcac-sum .mcac-box .mcac-link{min-height:30px}.mcac-grid.tight{gap:16px}.mcac-sum + .mcac-grid.tight{margin-top:18px}.mcac-grid.tight + .mcac-cons{margin-top:20px}}
+@media (max-width:360px){.mcac-ph{grid-template-columns:auto minmax(0,1fr)}}
 `;
 
 let card = null, root = null, body = null, view = 'profile', data = null, loadP = null;
@@ -321,8 +343,12 @@ function phoneField(value) {
   sel.value = cur.iso;
   const ph = { KR: '10-1234-5678', US: '412-555-0123', CA: '416-555-0123' };
   const num = h('input', { type: 'tel', maxlength: '24', autocomplete: 'tel-national', inputmode: 'tel', value: cur.nat, 'aria-label': '전화번호', placeholder: ph[cur.iso] || '' });
-  sel.addEventListener('change', () => { num.placeholder = ph[sel.value] || ''; });
-  return { node: h('div', { class: 'mcac-ph' }, sel, num), value: () => composePhone(sel.value, num.value), sel, num };
+  // The closed select shows only the flag and +code (the full country names are in the list), so the box stays narrow.
+  const face = h('span', { class: 'mcac-ccf', 'aria-hidden': 'true', 'data-no-i18n': '' });
+  const showFace = () => { face.textContent = flag(sel.value) + ' +' + dialOf(sel.value); };
+  showFace();
+  sel.addEventListener('change', () => { num.placeholder = ph[sel.value] || ''; showFace(); });
+  return { node: h('div', { class: 'mcac-ph' }, h('span', { class: 'mcac-cc' }, face, sel), num), value: () => composePhone(sel.value, num.value), sel, num };
 }
 
 /* ---------- 한 번만 등록: confirm before the first save ---------- */
