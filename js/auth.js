@@ -199,7 +199,7 @@
   // Native deep link: momentcut://auth/callback?ticket=… (or ?error=…)
   async function handleCallback(url) {
     if (!url || String(url).toLowerCase().indexOf(REDIRECT_NATIVE.toLowerCase()) !== 0) return false;
-    try { if (Browser) await Browser.close(); } catch (e) { /* already closed (Android) */ }
+    try { if (Browser) await Browser.close(); } catch (e) { /* already closed */ }
     let params;
     try { params = new URL(url).searchParams; } catch (e) { return true; }
     const err = params.get('error');
@@ -454,7 +454,7 @@
       return;
     }
     if (view === 'delete') {
-      const store = platform === 'android' ? 'Google Play' : platform === 'ios' ? 'App Store' : '앱스토어·Google Play';
+      const store = 'App Store';   // the only in-app store (iOS app); web subscriptions (Stripe) end with the account
       card.innerHTML = `${close}<h2 id="mcaTitle">계정을 삭제할까요?</h2>
         <div class="mca-warn">삭제하면 되돌릴 수 없어요.
           <ul><li>로그인 정보, 프로필과 서버에 있는 구독·이용권 기록이 모두 지워지고, 프레임 마켓에 올린 프레임은 내려가요.</li>

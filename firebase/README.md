@@ -15,7 +15,7 @@
          · Cloudflare TURN 1시간짜리 자격 증명 발급
          · 방 만들기/들어가기 (6자리 코드 + 128비트 PeerJS ID, 요청 횟수 제한)
          · 카카오 로그인 (카카오 OAuth → Firebase 커스텀 토큰 발급)
-         · 앱(iOS/Android)의 Google/Apple 로그인 중계 (일회용 티켓)
+         · iOS 앱의 Google/Apple 로그인 중계 (일회용 티켓)
          · 계정 삭제, RevenueCat 웹훅 → 유료 권한 기록
          · 사진 속 메시지: 목소리·영상 편지 파일은 Workers KV(무료), 기록은 D1 (server/src/message.js)
 ```
@@ -177,9 +177,7 @@ curl <워커주소>/health      # {"ok":true,"providers":["google","apple","kaka
 - 한도에 닿으면 앱은 “오늘 올릴 수 있는 메시지가 다 찼어요” 같은 안내를 보여 주고, 사진은 QR 없이 그대로 저장돼요.
 - 서버가 설정되지 않았으면 앱은 녹음을 기기에만 두고(파일로 저장 가능) QR은 그리지 않아요.
 
-앱에서 마이크를 쓰려면(웹은 브라우저가 물어봐요):
-- iOS `Info.plist`에 `NSMicrophoneUsageDescription`(예: “사진 속 목소리 메시지를 녹음하려면 마이크가 필요해요.”)
-- Android `AndroidManifest.xml`에 `android.permission.RECORD_AUDIO`, `android.permission.MODIFY_AUDIO_SETTINGS`
+iOS 앱에서 마이크를 쓰려면(웹은 브라우저가 물어봐요): `Info.plist`에 `NSMicrophoneUsageDescription`(예: “사진 속 목소리 메시지를 녹음하려면 마이크가 필요해요.”)
 
 ## 4. 카카오 로그인 (무료)
 
@@ -320,7 +318,7 @@ API_BASE: 'https://moment-cut-api.<서브도메인>.workers.dev',   // 끝에 / 
 >
 > **처리 위탁·국외 이전**  Google LLC(Firebase 인증: 계정 ID, 이름, 이메일, 프로필 사진 주소, 미국 등), Cloudflare, Inc.(서버·데이터베이스·TURN 중계·메시지 저장: IP 주소, 위의 방·요청 기록, 중계 중인 암호화된 데이터, 사진 속 메시지 파일과 사진, 전 세계 데이터센터), Kakao Corp.(카카오 로그인), Apple Inc.(Apple 로그인), RevenueCat, Inc.(구매 확인: 계정 ID). 서버 설정 후 Metered 항목은 지워요.
 >
-> **계정 삭제**  앱 오른쪽 위 계정 → 계정 삭제. 로그인 정보, 이용권 기록, 카카오 연결 정보, 올린 사진 속 메시지가 지워져요. App Store·Google Play 구독은 따로 해지해야 해요.
+> **계정 삭제**  앱 오른쪽 위 계정 → 계정 삭제. 로그인 정보, 이용권 기록, 카카오 연결 정보, 올린 사진 속 메시지가 지워져요. App Store 구독은 따로 해지해야 해요.
 
 ## SDK 다시 만들기 (Firebase 버전을 올릴 때만)
 

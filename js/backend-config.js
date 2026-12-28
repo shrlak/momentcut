@@ -23,8 +23,7 @@
     // Login providers shown in the 로그인 sheet, in this order. Apple must stay on iOS (App Store guideline 4.8).
     PROVIDERS: Object.freeze(['google', 'kakao']),   // Apple off until Spencer has a paid Apple Developer account (2026-12-26)
 
-    // Native (Capacitor) login callback. Must match the Worker's NATIVE_REDIRECT, iOS Info.plist CFBundleURLSchemes and
-    // the Android intent filter (mobile/android/app/src/main/AndroidManifest.xml).
+    // Native (Capacitor, iOS) login callback. Must match the Worker's NATIVE_REDIRECT and iOS Info.plist CFBundleURLSchemes.
     NATIVE_SCHEME: 'momentcut',
     NATIVE_REDIRECT: 'momentcut://auth/callback',
     // Web return address for Kakao login. null = the app's own address (MC.appBase()). Must be in the Worker's WEB_RETURN_URLS.

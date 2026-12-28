@@ -1,4 +1,4 @@
-// Moment Cut native glue (Capacitor app only; does nothing on the web).
+// Moment Cut native glue (the iOS Capacitor app for iPhone/iPad only; does nothing on the web, in any browser).
 // - Saves photos/videos into a "Moment Cut" album (@capacitor-community/media)
 // - Shares saved files with the system share sheet (@capacitor/share)
 // - Light haptic on every shot (@capacitor/haptics)
@@ -39,11 +39,6 @@
   async function findAlbum() {
     const r = await Media.getAlbums();
     const list = (r && r.albums) || [];
-    if (PLATFORM === 'android') {
-      let base = '';
-      try { base = ((await Media.getAlbumsPath()) || {}).path || ''; } catch (e) { /* ignore */ }
-      return list.find((a) => a.name === ALBUM && (!base || String(a.identifier).startsWith(base))) || null;
-    }
     return list.find((a) => a.name === ALBUM && (!a.type || a.type === 'user')) || null;
   }
   function albumId() {

@@ -35,13 +35,13 @@
       frameMore: '한 번 결제하면 그 프레임을 계속 쓰고 고칠 수 있어요. 구독·이용권과 따로예요.',
       refund: '사용하지 않았다면 결제 후 7일 안에 전액 환불돼요.',
       curNote: (c) => ({ KRW: '가격은 원(₩)으로 보여요.', USD: '가격은 미국 달러($)로 보여요.', EUR: '가격은 유로(€)로 보여요.' }[c] || ''),
-      store: 'iPhone·iPad·Android 앱에서는 Apple App Store·Google Play로 결제하고, 환불도 그 스토어에서 요청해요. 앱에는 스토어 가격(세금 포함)이 표시돼요.',
+      store: 'iPhone·iPad 앱에서는 Apple App Store로 결제하고, 환불도 App Store에서 요청해요. 앱에는 App Store 가격(세금 포함)이 표시돼요.',
       buy: '구매', subscribe: '구독하기', test: '테스트 결제', own: '이용 중', incl: '포함돼 있어요', soon: '준비 중', buyFrame: '프레임 1개 구매', frameLeft: (n) => `저장할 수 있는 새 프레임 ${n}개`,
       otherSub: '지금 구독을 해지한 뒤 바꿀 수 있어요', manage: '구독 관리', restore: '구매 복원', restoring: '구매 내역을 확인하는 중이에요…',
       restored: '구매를 복원했어요.', nothing: '복원할 구매 내역이 없어요.',
       redirect: 'Stripe 결제 창으로 이동하고 있어요…', subState: (name, d, renews) => `${name} 이용 중 · ${d}${renews ? '에 갱신' : '까지'}`,
       testNote: '테스트 결제 모드예요 · 실제로 청구되지 않아요', done: '결제가 끝났어요', doneTest: '테스트 결제가 끝났어요. 실제로 청구되지 않았어요.',
-      fail: '결제를 마치지 못했어요. 잠시 뒤 다시 시도해 주세요.', web: '실제 결제는 앱스토어·구글 플레이 앱에서 할 수 있어요.',
+      fail: '결제를 마치지 못했어요. 잠시 뒤 다시 시도해 주세요.', web: '실제 결제는 App Store의 iPhone·iPad 앱에서 할 수 있어요.',
       soonMsg: '이 상품은 아직 준비 중이에요.', yes: '있어요', no: '없어요'
     }
   };

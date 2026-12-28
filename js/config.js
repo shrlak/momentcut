@@ -1,27 +1,27 @@
 // Moment Cut app configuration (loaded first, before billing.js).
-// RevenueCat public SDK keys are meant to ship inside the app (appl_… / goog_…). Never put a secret (sk_…) key here.
-// Replace the REPLACE_ME values after creating the RevenueCat project (see mobile/README.md).
+// The only native app is the iOS app (iPhone/iPad, App Store); every other device uses the website.
+// The RevenueCat public SDK key is meant to ship inside the app (appl_…). Never put a secret (sk_…) key here.
+// Replace the REPLACE_ME value after creating the RevenueCat project (see mobile/README.md).
 (() => {
   'use strict';
   window.MC_CONFIG = Object.freeze({
     APP_VERSION: '1.0.0',
     BUILD: 1,
 
-    // RevenueCat → Project settings → API keys → public app-specific keys
+    // RevenueCat → Project settings → API keys → the public Apple App Store key
     REVENUECAT_IOS_KEY: 'REPLACE_ME',      // starts with appl_
-    REVENUECAT_ANDROID_KEY: 'REPLACE_ME',  // starts with goog_
 
     // RevenueCat entitlement identifiers. Only entitlements WITH an expiry (the monthly subscriptions) are trusted on the
     // device; the 행사 7일 이용권 is non-renewing, so its end is worked out from the purchase date (see js/billing.js).
     // 'plus' is the old 플러스 subscription (still read, never sold).
     ENTITLEMENTS: Object.freeze({ PRO: 'pro', EVENT: 'event', BASIC: 'basic', PLUS: 'plus' }),
 
-    // Store product identifiers (must match App Store Connect / Play Console exactly).
+    // Store product identifiers (must match App Store Connect exactly).
     //   basic_monthly, pro_monthly: auto-renewing monthly subscriptions (iOS "Auto-Renewable Subscription", one
-    //     subscription group "Moment Cut"; Android subscriptions; web: Stripe Checkout mode=subscription).
+    //     subscription group "Moment Cut"; web: Stripe Checkout mode=subscription).
     //     RevenueCat entitlements 'basic' and 'pro'.
-    //   pass_event_7d: the 행사 7일 이용권 — one payment, no renewal (iOS "Non-Renewing Subscription", Android one-time
-    //     product; web: Stripe Checkout mode=payment).
+    //   pass_event_7d: the 행사 7일 이용권 — one payment, no renewal (iOS "Non-Renewing Subscription";
+    //     web: Stripe Checkout mode=payment).
     //   custom_frame: one frame you made yourself (consumable).
     PRODUCTS: Object.freeze({
       BASIC_MONTHLY: 'basic_monthly',
@@ -45,7 +45,7 @@
     // Prices shown on the web / pricing page (the app shows the real localized store price instead).
     // Minor units: KRW in won, USD and EUR in cents. One currency per visitor, picked from where they are
     // (window.MC_REGION below: Korea → KRW, Europe → EUR, everyone else → USD). Change here, in server/src/billing.js
-    // PRODUCTS (server/test/billing.test.mjs fails when they differ) and in App Store Connect / Play Console together.
+    // PRODUCTS (server/test/billing.test.mjs fails when they differ) and in App Store Connect together.
     // EUR amounts are PLACEHOLDERS (Spencer gave KRW and USD prices only): €9.99 / €12.99 / €14.99 / €4.99.
     PRICES: Object.freeze({
       basic_monthly: Object.freeze({ KRW: 9900, USD: 999, EUR: 999 }),     // per month
@@ -85,7 +85,7 @@
     // Worker's own answer (/v1/entitlements → mode), so the site and the server never disagree on screen.
     // 'test' = the old behaviour: "테스트 결제", and without the Worker (or its Stripe key) a local grant on this browser.
     // server/stripe-setup-mac.sh looks for the line below in exactly this shape. Keep it on one line.
-    // In the iOS/Android app purchases always go through Apple / Google (RevenueCat), whatever this says.
+    // In the iOS app purchases always go through Apple (RevenueCat), whatever this says.
     PAYMENT_MODE: 'live',
 
     // true = every paid feature is free (owner's call, 2026-12-26). false = week 1: watermark, locked frames, passes.
@@ -115,13 +115,13 @@
       // false = buying Moments (충전) is hidden everywhere (Spencer, 2026-12-26: "충전은 일단 숨기기"). Moments already held,
       // from invites, still buy market frames.
       TOPUP: false,
-      // In the iOS/Android app credits can ONLY be bought with Apple In-App Purchase / Google Play Billing (RevenueCat
-      // consumables). false = the app shows "앱에서 충전은 준비 중이에요" instead of the store buttons. Turn on after the
-      // consumable products below exist in App Store Connect / Play Console and in the RevenueCat offering.
+      // In the iOS app credits can ONLY be bought with Apple In-App Purchase (RevenueCat consumables).
+      // false = the app shows "앱에서 충전은 준비 중이에요" instead of the store buttons. Turn on after the
+      // consumable products below exist in App Store Connect and in the RevenueCat offering.
       NATIVE_PURCHASES: false,
       // Consumable store product ids = the server's credit package ids (server/src/wallet.js DEFAULT_PACKAGES / CREDIT_PACKAGES).
       // Moments bundles (Spencer 2026-12-27: "원래 가격 유지" = these prices, each leaves him ~10% after fees).
-      // web = Stripe price in cents (USD); app = App Store / Google Play price tier (USD) to pick in the consoles.
+      // web = Stripe price in cents (USD); app = App Store price tier (USD) to pick in App Store Connect.
       PACKS: Object.freeze([
         Object.freeze({ id: 'moments_5', credits: 5, web: 599, app: 699 }),
         Object.freeze({ id: 'moments_10', credits: 10, web: 1199, app: 1299 }),
@@ -134,10 +134,8 @@
       PRICE_STEPS: Object.freeze([0, 1])   // 무료 or 1 Moment per frame (Spencer, 2026-12-27; 1 Moment = $1)
     }),
 
-    // Store pages for "구독 관리"
-    MANAGE_SUBSCRIPTIONS_IOS: 'https://apps.apple.com/account/subscriptions',
-    MANAGE_SUBSCRIPTIONS_ANDROID: 'https://play.google.com/store/account/subscriptions',
-    ANDROID_PACKAGE: 'com.shrlak.momentcut'
+    // App Store page for "구독 관리" (when RevenueCat gives no managementURL)
+    MANAGE_SUBSCRIPTIONS_IOS: 'https://apps.apple.com/account/subscriptions'
   });
 })();
 
@@ -145,7 +143,7 @@
 // Korea → KRW, Europe (every Europe/* time zone, plus the EU's Atlantic islands, Cyprus, Ceuta, Iceland, Svalbard) → EUR,
 // everyone else (the US included) → USD. The time zone decides; when it says nothing (UTC, Etc/*, none) the region of
 // navigator.languages breaks the tie. Only for tests: localStorage 'mc_test_currency' = 'KRW' | 'USD' | 'EUR' overrides it
-// (not shown anywhere in the UI). The iOS/Android app shows the store's own localized price instead.
+// (not shown anywhere in the UI). The iOS app shows the App Store's own localized price instead.
 (() => {
   'use strict';
   const EU_REGIONS = new Set(('AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE ' +

@@ -1,6 +1,6 @@
 # App Review notes — Moment Cut
 
-Paste the block below into App Store Connect › App Review Information › Notes (limit 4,000 characters, per Apple's In-App Purchase information reference: "Review Notes: No more than 4,000 characters"). The same text, shortened, works for Google Play › App access.
+Paste the block below into App Store Connect › App Review Information › Notes (limit 4,000 characters, per Apple's In-App Purchase information reference: "Review Notes: No more than 4,000 characters").
 Replace the `{{…}}` placeholders and check button names against the final build (Duo/Gallery/Event UI is still being built; names marked † are provisional).
 
 ```

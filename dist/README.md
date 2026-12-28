@@ -1,16 +1,14 @@
 # Moment Cut — 다른 배포 방법 가이드
 
 작성일: 2026-12-26 · 금액·정책은 이 날짜에 공식 문서에서 확인한 내용이에요. `[미확인]`은 공식 문서로 확인하지 못한 부분이에요.
-App Store / Google Play 준비는 `store/` 폴더에 따로 있어요. 이 문서는 **그 밖의 배포 경로**만 다뤄요.
+네이티브 앱은 **App Store(iPhone·iPad)에만** 내요 (2026-12-28 결정). App Store 준비는 `store/` 폴더에 따로 있어요. 이 문서는 **그 밖의 배포 경로**만 다뤄요. 다른 폰·태블릿은 웹사이트(아래 1. PWA 설치 포함)로 써요.
 
 | 경로 | 계정 | 등록비 | 무엇을 올리나 | 준비 상태 |
 |---|---|---|---|---|
 | 1. 웹 앱 설치 (PWA) | 필요 없음 | 0원 | 지금 사이트 그대로 | ✅ 파일 완성 (`manifest.webmanifest`, `sw.js`, `js/pwa.js`, `icons/`) — `index.html`에 몇 줄만 넣으면 끝 |
 | 2. Microsoft Store (Windows) | Microsoft 개인 계정 + 신분증 인증 | **0원** (새 가입 흐름) | PWABuilder가 만든 `.msixbundle` + `.classic.appxbundle` | 🟡 PWA가 배포되면 바로 패키징 가능 |
-| 3. Samsung Galaxy Store | Samsung 계정 + Seller Portal (상업 판매자 승인) | 등록비 언급 없음 (해외에서는 D-U-N-S 발급비가 들 수 있음) | `mobile/`의 Android 빌드 (AAB 또는 APK) | 🟡 Android 빌드 재사용 |
-| 4. Amazon Appstore | — | — | — | ❌ **Android 휴대폰용은 2025-08-20 종료**. Fire 태블릿/Fire TV용만 남음 |
-| 5. Mac / Windows 데스크톱 | Mac App Store는 Apple Developer Program | PWA 0원 / Mac App Store는 이미 내는 US$99/년에 포함 | PWA 설치, 또는 iPad 앱을 Apple 실리콘 Mac에 그대로 | 🟡 App Store Connect에서 체크 한 번 |
-| 6. 웹 (자기 도메인) | 도메인 등록업체 | 도메인 값만 (연 1~2만 원대, 업체마다 다름) | GitHub Pages 설정 + DNS | 🟡 선택 사항 |
+| 3. Mac / Windows 데스크톱 | Mac App Store는 Apple Developer Program | PWA 0원 / Mac App Store는 이미 내는 US$99/년에 포함 | PWA 설치, 또는 iPad 앱을 Apple 실리콘 Mac에 그대로 | 🟡 App Store Connect에서 체크 한 번 |
+| 4. 웹 (자기 도메인) | 도메인 등록업체 | 도메인 값만 (연 1~2만 원대, 업체마다 다름) | GitHub Pages 설정 + DNS | 🟡 선택 사항 |
 
 ---
 
@@ -61,32 +59,7 @@ Source: https://blogs.windows.com/windowsdeveloper/2025/09/10/free-developer-reg
 
 ---
 
-## 3. Samsung Galaxy Store — Android 빌드 재사용
-
-**계정** (Source: https://developer.samsung.com/galaxy-store/how-to-distribute.html)
-1. Samsung 계정 만들기. 상업 판매자 신청을 하려면 **gmail 같은 공용 메일이 아닌 개인/회사 도메인 메일**을 쓰라고 해요.
-2. https://seller.samsungapps.com 에서 Seller Portal 가입 — 개인(Private) 또는 법인(Corporate).
-3. **상업 판매자(commercial seller) 승인** 신청 — "무료든 유료든 Galaxy Store에 배포하려면 필요". 정산 정보(PayPal이 가장 쉬움)와 사업 확인(D-U-N-S가 가장 쉬움, 없으면 사업자 등록 서류 등) 필요, 승인에 며칠.
-   - 등록비는 공식 페이지에 없어요. "미국 밖에서는 D-U-N-S 번호 발급에 돈이 들 수 있다"고만 적혀 있어요.
-
-**앱 등록** (Source: https://developer.samsung.com/galaxy-store/launch.html)
-- Seller Portal › Add New Application › 탭마다 저장. **Play 스토어 정보 가져오기(import)** 가능.
-- 바이너리: Google Play용과 같은 빌드(`mobile/android`)를 써요. **AAB를 올리면 Galaxy Store가 서명 키를 관리**해요. 직접 서명한 APK를 올릴 수도 있어요 (Samsung 포럼 답변: "Both APK and AAB files are supported" — https://forum.developer.samsung.com/t/can-i-just-upload-my-google-play-version-to-galaxy-store/33355).
-- 인앱 결제를 Galaxy Store에서 받으려면 **Samsung IAP SDK**를 넣어야 해요. 지금은 유료 기능이 모두 무료라 문제없지만, 나중에 Google Play 결제(RevenueCat)를 켜면 Galaxy Store용 빌드에서 결제 방식이 달라야 할 수 있어요 `[미확인: Galaxy Store가 Google Play 결제를 허용하는지 공식 문서 확인 필요]`.
-- 같은 패키지 이름(`com.shrlak.momentcut`)을 그대로 쓰는 게 보통이에요. Galaxy Store에서 설치한 사람은 Play 스토어로 업데이트를 받지 않아요.
-
----
-
-## 4. Amazon Appstore — 휴대폰용은 종료
-
-- Amazon 공식 블로그: **2025-02-20부터 Android 기기용 신규 앱 제출 불가, 2025-08-20에 Android 기기용 Appstore 지원 종료**.
-- **Fire 태블릿·Fire TV용 Appstore는 계속 운영**돼요.
-Source: https://developer.amazon.com/apps-and-games/blogs/2025/02/upcoming-changes-to-amazon-appstore-for-android-devices-and-coins-program ("We will be discontinuing support of Amazon Appstore for Android devices on August 20, 2025", "Amazon Appstore will continue to be available and supported on Fire TV, Fire Tablet, and Fire TV built-in products")
-- 결론: 일반 휴대폰 사용자를 위한 경로로는 의미가 없어요. Fire 태블릿을 행사 키오스크로 쓰려는 게 아니라면 **건너뛰기를 권해요**. (Fire 태블릿은 Google Play가 없어서 Capacitor 앱을 Amazon 개발자 콘솔에 따로 올려야 하고, Fire OS 카메라·WebView 동작은 실제 기기 확인이 필요해요 `[미확인]`.)
-
----
-
-## 5. Mac / Windows 데스크톱
+## 3. Mac / Windows 데스크톱
 
 **A. PWA 설치 (추천, 0원, 오늘 바로)**
 - Windows/Mac의 **Chrome·Edge**: 주소창 오른쪽 설치 아이콘 또는 앱의 **⬇ 앱으로 설치** 버튼 → 시작 메뉴/Dock에 앱으로 생겨요.
@@ -108,7 +81,7 @@ Source: https://developer.apple.com/help/app-store-connect/manage-your-apps-avai
 
 ---
 
-## 6. 웹 — GitHub Pages에 자기 도메인 연결 (선택)
+## 4. 웹 — GitHub Pages에 자기 도메인 연결 (선택)
 
 Source: https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site
 
@@ -139,8 +112,6 @@ Source: https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-gi
 |---|---|---|
 | PWA (웹 설치) | 아니요 (GitHub에 올리기만) | 0원 |
 | Microsoft Store | 예 — Microsoft 개인 계정 + 신분증·셀카 인증 | 0원 (새 가입 흐름) |
-| Galaxy Store | 예 — Samsung 계정 + Seller Portal + 상업 판매자 승인 (D-U-N-S 또는 사업 서류, PayPal) | 등록비 표시 없음, D-U-N-S 발급비가 들 수 있음 |
-| Amazon Appstore | (휴대폰용 종료) | — |
 | Mac App Store (iPad 앱) | 예 — 이미 쓰는 Apple Developer 계정 | 추가 0원 (US$99/년 안에 포함) |
 | 자기 도메인 | 예 — 도메인 등록업체 | 도메인 값 |
 | Search Console / 서치어드바이저 | 예 — Google / 네이버 계정 | 0원 |

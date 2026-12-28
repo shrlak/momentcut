@@ -1,6 +1,6 @@
 // Moment Cut billing: 베이직 월 구독 · 행사 7일 이용권 · 프로 월 구독, per-frame custom frames, watermark and locks, paywall.
 // Old products (7-day 베이직/프로 passes, the 플러스 monthly subscription) are no longer sold but still read.
-// Native app (Capacitor + RevenueCat): real App Store / Google Play purchases.
+// iOS app (Capacitor + RevenueCat; the only native app, for iPhone/iPad): real App Store purchases.
 // Web with the Worker configured (MC.backend.configured) and a signed-in account: Stripe Checkout (hosted page) through
 // the Worker (server/src/billing.js); purchases are kept per account on the server (/v1/entitlements, cached here).
 // The Worker refuses live Stripe keys while its PAYMENT_MODE is "test", so nothing is charged (Stripe test cards).
@@ -266,7 +266,7 @@
   async function init() {
     if (!isNative()) { state = webState(); fetchServer(true); return state; }
     Purchases = plugin('Purchases');
-    const key = platform() === 'ios' ? CFG.REVENUECAT_IOS_KEY : CFG.REVENUECAT_ANDROID_KEY;
+    const key = platform() === 'ios' ? CFG.REVENUECAT_IOS_KEY : '';   // the app ships for iOS only
     if (!Purchases || !key || key === 'REPLACE_ME') {
       console.warn('[billing] RevenueCat not configured (plugin or key missing)');
       state = loadCache() || { tiers: emptyTiers(), frames: 0, source: 'none', checkedAt: now() };
@@ -537,10 +537,7 @@
       if (serverMode() && signedIn()) return webPortal().catch((e) => { console.warn('[billing] portal', e && e.code); toast('구독 관리를 열지 못했어요. 잠시 뒤 다시 시도해 주세요.'); return false; });
       return Promise.resolve(false);
     }
-    const url = (state && state.managementURL) ||
-      (platform() === 'android'
-        ? CFG.MANAGE_SUBSCRIPTIONS_ANDROID + '?package=' + encodeURIComponent(CFG.ANDROID_PACKAGE || '')
-        : CFG.MANAGE_SUBSCRIPTIONS_IOS);
+    const url = (state && state.managementURL) || CFG.MANAGE_SUBSCRIPTIONS_IOS;
     openExternal(url);
   }
   const pageURL = (name) => { let b = ''; try { b = MC.appBase(); } catch (e) { b = MC.PUBLIC_URL || ''; } b = b.replace(/[^/]*$/, ''); return b + name; };
@@ -646,7 +643,7 @@
     return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
   }
   async function redeemTestCode(code) {
-    if (isNative()) return false; // store builds never accept codes (App Store 3.1.1 / Play payments policy)
+    if (isNative()) return false; // store builds never accept codes (App Store 3.1.1)
     if (!testPay()) return false; // live: no 테스트 코드 (프로모 코드 are checked by the server: 설정 > 계정 > 혜택)
     const norm = String(code || '').trim().toUpperCase();
     if (!norm || !CFG.TEST_UNLOCK_SHA256) return false;
@@ -779,7 +776,7 @@
     const status = frameMode() ? `구매한 프레임 ${framesBought()}개 · 남은 자리 ${left === Infinity ? '무제한' : left + '개'}` : statusText();
     $in('mcpwStatus').innerHTML = status ? `<div class="mcpw-status">${esc(status)}</div>` : '';
     $in('mcpwTest').innerHTML = showTest() ? '<p class="mcpw-testnote">테스트 결제 모드예요 · 실제로 청구되지 않아요</p>' : '';
-    const store = platform() === 'android' ? 'Google 계정' : 'Apple ID';
+    const store = 'Apple ID';
     const charge = native ? `결제는 구매 확인 시 ${store}로 청구돼요. ` : serverMode() ? '결제는 Stripe 결제 창에서 해요. ' : '';
     const subLegal = `베이직·프로 월 구독은 해지할 때까지 매달 자동으로 갱신되고 결제돼요. 구독 관리에서 언제든 해지할 수 있고, 해지해도 결제한 달 끝까지 쓸 수 있어요.${native ? ` 해지는 다음 갱신 24시간 전까지 ${store} 구독 설정에서 해요.` : ''}`;
     $in('mcpwLegal').textContent = frameMode()
@@ -793,7 +790,7 @@
     const codeBox = testPay() ? `
       <div class="mcpw-test"><input id="mcpwCode" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="테스트 코드" aria-label="테스트 코드"><button data-a="code">확인</button></div>` : '';
     $in('mcpwWeb').innerHTML = native ? '' : serverMode() ? `<div class="mcpw-web">${signedIn() ? '구독과 이용권은 로그인한 계정에 저장돼요.' : '구독하거나 구매하려면 먼저 로그인해 주세요. 구독과 이용권은 계정에 저장돼요.'}${codeBox}</div>`
-      : `<div class="mcpw-web">${testPay() ? '실제 결제는 앱스토어·구글 플레이 앱에서 할 수 있어요.' : '웹 결제는 준비 중이에요. 앱스토어·구글 플레이 앱에서 구매할 수 있어요.'}${codeBox}</div>`;
+      : `<div class="mcpw-web">${testPay() ? '실제 결제는 App Store의 iPhone·iPad 앱에서 할 수 있어요.' : '웹 결제는 준비 중이에요. App Store의 iPhone·iPad 앱에서 구매할 수 있어요.'}${codeBox}</div>`;
     const ci = $in('mcpwCode');
     if (ci) ci.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); redeemFromInput(); } });
     return need;

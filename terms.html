@@ -62,11 +62,11 @@
 
 <h2>제3조 유료 서비스와 결제</h2>
 <ol>
-  <li>앱(iPhone·iPad·Android)에서의 결제는 Apple App Store 또는 Google Play의 결제 시스템으로, 웹사이트에서의 결제는 결제대행사 Stripe의 결제 창으로 이루어집니다. 카드 정보는 Stripe가 처리하며 개발자는 카드 번호를 받거나 보관하지 않습니다. 가격은 구매 화면에 표시된 금액(앱은 스토어가 표시한 세금 포함 금액)입니다.</li>
+  <li>앱(iPhone·iPad, App Store에서 배포)에서의 결제는 Apple App Store의 결제 시스템으로, 웹사이트에서의 결제는 결제대행사 Stripe의 결제 창으로 이루어집니다. 카드 정보는 Stripe가 처리하며 개발자는 카드 번호를 받거나 보관하지 않습니다. 가격은 구매 화면에 표시된 금액(앱은 App Store가 표시한 세금 포함 금액)입니다.</li>
   <li id="currency">웹사이트는 이용자가 있는 곳에 따라 한 가지 통화로만 가격을 표시하고 그 통화로 결제합니다: 한국은 원(KRW), 유럽은 유로(EUR), 미국과 그 밖의 나라는 미국 달러(USD).</li>
   <li id="subscription"><b>베이직 월 구독과 프로 월 구독</b>은 결제한 날부터 한 달 단위로 이용하며, <b>해지하지 않으면 매달 같은 날 자동으로 갱신되고 결제됩니다</b>. 웹 가격은 베이직 월 ₩9,900 / $9.99 / €9.99, 프로 월 ₩15,000 / $14.99 / €14.99이고(위 통화 규칙에 따라 하나만 적용), 앱에서는 스토어가 표시한 나라별 가격(세금 포함)입니다. 결제 전 구매 화면에 자동 갱신 여부·금액·주기를 표시합니다.
     <ul>
-      <li><b>언제든 해지할 수 있습니다.</b> 웹: 설정 &gt; 요금제 &gt; 구독 관리(Stripe 고객 포털). 앱: Apple ID 또는 Google Play의 구독 설정(다음 갱신 24시간 전까지 해지해야 그 갱신이 결제되지 않습니다).</li>
+      <li><b>언제든 해지할 수 있습니다.</b> 웹: 설정 &gt; 요금제 &gt; 구독 관리(Stripe 고객 포털). 앱: Apple ID의 구독 설정(다음 갱신 24시간 전까지 해지해야 그 갱신이 결제되지 않습니다).</li>
       <li>해지하면 다음 갱신부터 결제되지 않고, 이미 결제한 달의 끝까지 그 구독을 쓸 수 있습니다.</li>
       <li>웹에서는 한 계정에 구독 하나만 둘 수 있습니다. 베이직과 프로를 바꾸려면 지금 구독을 해지한 뒤 새 구독을 시작합니다. 앱에서는 스토어의 구독 설정에서 바꿉니다.</li>
       <li>요금제마다 쓸 수 있는 기기 수(베이직 1대, 행사 3대, 프로 5대)는 요금제 페이지에 표시합니다.</li>
@@ -77,7 +77,7 @@
   <li id="pass"><b>행사 7일 이용권</b>은 한 번 결제하면 구매 시점부터 7일 동안 해당 기능을 쓸 수 있고, <b>자동으로 갱신되거나 다시 결제되지 않습니다</b>. 웹 가격은 ₩12,900 / $12.99 / €12.99이고(하나만 적용), 앱에서는 스토어가 표시한 나라별 가격(세금 포함)입니다.</li>
   <li id="custom-frame"><b>내 프레임</b>은 프레임 하나에 ₩4,900 / $4.99 / €4.99(하나만 적용)를 한 번 결제합니다. 구매한 수만큼 직접 만든 프레임을 내 프레임에 저장할 수 있고, 저장한 프레임을 고치는 것은 무료입니다. 프레임을 지우면 그 자리에 새 프레임을 저장할 수 있습니다. 공유 코드로 받은 프레임은 무료입니다. 구독과 이용권에는 내 프레임이 포함되지 않습니다.</li>
   <li>웹사이트의 "테스트 결제"는 시험용이며 실제로 청구되지 않습니다(Stripe 테스트 모드 또는 그 브라우저에만 저장되는 시험 구매).</li>
-  <li>같은 스토어 계정을 쓰는 다른 기기에서는 앱의 '구매 복원'으로 이용 권한을 다시 받을 수 있습니다. 웹에서 결제한 구독·이용권은 같은 계정으로 로그인한 브라우저에서 쓸 수 있습니다. 스토어 사이(예: Apple에서 산 것을 Android)에는 옮겨지지 않을 수 있습니다.</li>
+  <li>같은 Apple 계정을 쓰는 다른 iPhone·iPad에서는 앱의 '구매 복원'으로 이용 권한을 다시 받을 수 있습니다. 웹에서 결제한 구독·이용권은 같은 계정으로 로그인한 브라우저에서 쓸 수 있습니다.</li>
   <li>가격이나 유료 기능 구성이 바뀌면 미리 알리며, 이미 결제한 기간에는 영향을 주지 않습니다.</li>
 </ol>
 
@@ -85,10 +85,9 @@
 <p><b>행사 7일 이용권이나 내 프레임을 사용하지 않았다면 구매 후 7일 안에 전액 환불됩니다.</b> 사용이란 이용권으로 열린 기능을 쓰거나(예: 워터마크 없는 사진 저장, 행사 모드 시작), 구매한 내 프레임을 저장한 것을 말합니다.</p>
 <p id="subscription-refund"><b>베이직·프로 월 구독</b>은 첫 결제나 갱신 결제 후 7일 안에 그 달의 구독 기능을 쓰지 않았다면 그 결제를 전액 환불합니다. 그 밖에는 해지해도 이미 결제한 달은 환불되지 않고 그 달 끝까지 쓸 수 있습니다. 다만 「전자상거래 등에서의 소비자보호에 관한 법률」 등 관련 법령이 정한 청약철회·환불 권리는 이 조항보다 우선합니다.</p>
 <p>웹사이트(Stripe)에서 한 결제의 환불은 고객지원으로 요청하면 개발자가 Stripe를 통해 처리하며, 환불되면 해당 구독·이용권·프레임의 이용 권한도 끝납니다.</p>
-<p>앱에서 한 결제와 환불은 각 스토어가 처리하므로 환불 요청은 해당 스토어의 절차로 합니다. 개발자는 직접 환불하거나 결제를 취소할 수 없지만, 위 조건에 맞는 요청은 스토어 환불 요청을 돕겠습니다.</p>
+<p>앱에서 한 결제와 환불은 Apple(App Store)이 처리하므로 환불 요청은 App Store의 절차로 합니다. 개발자는 직접 환불하거나 결제를 취소할 수 없지만, 위 조건에 맞는 요청은 App Store 환불 요청을 돕겠습니다.</p>
 <ul>
   <li>App Store: reportaproblem.apple.com 에서 환불 요청</li>
-  <li>Google Play: Google Play 고객센터의 환불 요청 절차</li>
 </ul>
 <p>관련 법령(「전자상거래 등에서의 소비자보호에 관한 법률」 등)에 따른 청약철회 권리는 스토어의 절차를 통해 행사할 수 있습니다. 서비스 장애로 유료 기능을 쓰지 못한 경우 개발자에게 알려 주시면 스토어 환불 요청을 돕겠습니다.</p>
 
@@ -99,7 +98,7 @@
 <ol>
   <li><b>테스트 운영</b>: 크레딧과 프레임 마켓 결제는 현재 테스트 모드로만 운영되며, 실제 돈이 결제되거나 지급되지 않습니다. 테스트 크레딧과 테스트 거래 기록은 실제 운영을 시작할 때 지워질 수 있습니다. 실제 운영을 시작하기 전에 이 조항을 고쳐 미리 알립니다.</li>
   <li>크레딧은 서비스 안에서 프레임 마켓의 유료 프레임을 사는 데에만 쓸 수 있으며, 현금으로 바꾸거나 다른 이용자에게 보낼 수 없습니다. 1 크레딧은 웹 충전 가격 기준 1원입니다.</li>
-  <li>충전: 앱(iOS·Android)에서는 App Store·Google Play 인앱 결제로만 충전하며 환불은 각 스토어 절차를 따릅니다. 웹에서는 결제 서비스(Stripe)로 충전합니다.</li>
+  <li>충전: 앱(iOS)에서는 App Store 인앱 결제로만 충전하며 환불은 App Store 절차를 따릅니다. 웹에서는 결제 서비스(Stripe)로 충전합니다.</li>
   <li>청약철회: 웹에서 충전한 크레딧은 충전일부터 7일 안에, 그 충전분을 하나도 쓰지 않았다면 앱의 내 계정 &gt; 크레딧에서 전액 환불을 요청할 수 있습니다. 그 밖의 환불은 관련 법령에 따릅니다.</li>
   <li>한 계정이 가질 수 있는 크레딧에는 한도가 있습니다. 계정을 삭제하면 남은 크레딧은 소멸하며 되돌릴 수 없습니다(삭제 전에 화면에서 알려 드립니다).</li>
   <li>크레딧은 유효기간이 없습니다. 서비스를 종료하는 경우 최소 30일 전에 알리고, 남은 유료 충전 크레딧은 관련 법령에 따라 환불합니다.</li>
@@ -192,11 +191,11 @@
 
 <h2>3. Purchases</h2>
 <ol>
-  <li>In the app (iPhone, iPad, Android) payments are made through the Apple App Store or Google Play; on the website through the hosted checkout of our payment processor, Stripe. Stripe handles your card details; the developer never receives or stores card numbers. Prices are those shown on the purchase screen (in the app, the store's price including tax).</li>
+  <li>In the app (iPhone and iPad, distributed through the App Store) payments are made through the Apple App Store; on the website through the hosted checkout of our payment processor, Stripe. Stripe handles your card details; the developer never receives or stores card numbers. Prices are those shown on the purchase screen (in the app, the App Store's price including tax).</li>
   <li id="en-currency">The website shows prices, and charges, in one currency only, based on where you are: Korea in won (KRW), Europe in euros (EUR), the United States and everywhere else in US dollars (USD).</li>
   <li id="en-subscription">The <b>Basic and Pro monthly subscriptions</b> run month by month from the day you pay and <b>renew and are charged automatically every month on the same day until you cancel</b>. Web prices: Basic ₩9,900 / $9.99 / €9.99 a month, Pro ₩15,000 / $14.99 / €14.99 a month (one of these applies, by the currency rule above); in the app, the local store price including tax. The purchase screen shows the auto-renewal, amount and period before you pay.
     <ul>
-      <li><b>You can cancel any time.</b> Web: Settings &gt; Pricing &gt; Manage subscription (Stripe customer portal). App: your Apple ID or Google Play subscription settings (cancel at least 24 hours before the next renewal to avoid that charge).</li>
+      <li><b>You can cancel any time.</b> Web: Settings &gt; Pricing &gt; Manage subscription (Stripe customer portal). App: your Apple ID subscription settings (cancel at least 24 hours before the next renewal to avoid that charge).</li>
       <li>After you cancel you are not charged again and keep the subscription until the end of the month you paid for.</li>
       <li>On the web an account has one subscription at a time: to switch between Basic and Pro, cancel the current one and then start the new one. In the app, switch in the store's subscription settings.</li>
       <li>Device counts (Basic 1, Event 3, Pro 5) are shown on the pricing page.</li>
@@ -207,7 +206,7 @@
   <li id="en-pass">The <b>Event 7-day pass</b> is a one-time purchase that unlocks its features for 7 days from purchase. <b>It does not renew and is not charged again.</b> Web price ₩12,900 / $12.99 / €12.99 (one applies); in the app, the local store price including tax.</li>
   <li>A <b>custom frame</b> is a one-time purchase of ₩4,900 / $4.99 / €4.99 (one applies) per frame. You can keep as many self-made frames as you bought; editing a saved frame is free, and deleting one frees its place. Frames received by share code are free. Subscriptions and passes do not include custom frames.</li>
   <li>"Test payment" on the website is for testing only and charges nothing (Stripe test mode, or a test purchase kept only in that browser).</li>
-  <li>Use "Restore Purchases" in the app to get access on another device with the same store account. Subscriptions and passes paid for on the web work in any browser signed in to the same account. Purchases may not move between Apple and Google.</li>
+  <li>Use "Restore Purchases" in the app to get access on another iPhone or iPad with the same Apple account. Subscriptions and passes paid for on the web work in any browser signed in to the same account.</li>
   <li>We will give notice before changing prices or what a pass includes; passes and frames you already paid for are not affected.</li>
 </ol>
 
@@ -215,7 +214,7 @@
 <p><b>If you have not used an Event pass or a custom frame, you get a full refund within 7 days of purchase.</b> "Used" means you used a feature the pass unlocked (for example saved a photo without the watermark or started Event mode) or saved the custom frame.</p>
 <p id="en-subscription-refund"><b>Basic and Pro monthly subscriptions</b>: if you have not used the subscription's features in the month you paid for, you get a full refund of that payment (the first one or a renewal) within 7 days. Otherwise cancelling does not refund the month already paid, and you keep the subscription until its end. Rights of withdrawal and refunds under applicable law, including the Korean Act on Consumer Protection in Electronic Commerce, take precedence over this section.</p>
 <p>Refunds of website (Stripe) payments: ask support and the developer refunds through Stripe; a refund ends the subscription, pass or frame it paid for.</p>
-<p>Refunds of in-app payments are handled by the store you paid through, under its policy (App Store: reportaproblem.apple.com; Google Play: the refund request process in Google Play Help). The developer cannot issue refunds or cancel payments directly. Statutory withdrawal rights are exercised through the store. If a fault stopped you from using a paid feature, tell us and we will help with your store request.</p>
+<p>Refunds of in-app payments are handled by Apple (App Store) under its policy (reportaproblem.apple.com). The developer cannot issue refunds or cancel payments directly. Statutory withdrawal rights are exercised through the App Store. If a fault stopped you from using a paid feature, tell us and we will help with your App Store request.</p>
 
 <h3>Right of withdrawal for consumers in the EEA, EU and UK</h3>
 <p>If you are a consumer in the EEA, EU or UK, you may withdraw from a web purchase of a subscription, pass, custom frame or credits within 14 days of paying, without giving a reason. Email support to withdraw. If you asked us to start right away and agreed that you would lose the right of withdrawal, the right ends for digital content (custom frames, market frames) once you receive it, and for services (subscriptions, passes) you get back the amount paid minus the part you already used. Withdrawals from in-app purchases follow each store's process.</p>
@@ -224,7 +223,7 @@
 <ol>
   <li><b>Test operation</b>: credits and Frame market payments currently run in test mode only; no real money is charged or paid out. Test credits and test transaction records may be deleted when real operation starts. We will amend this section and give notice before real operation starts.</li>
   <li>Credits can only be used inside the service to buy paid frames in the Frame market. They cannot be exchanged for cash or sent to other users. One credit equals ₩1 at the web top-up price.</li>
-  <li>Top-ups: in the apps (iOS, Android) credits are topped up only through App Store or Google Play in-app purchases, and refunds follow each store's process. On the web, top-ups go through a payment service (Stripe).</li>
+  <li>Top-ups: in the app (iOS) credits are topped up only through App Store in-app purchases, and refunds follow the App Store's process. On the web, top-ups go through a payment service (Stripe).</li>
   <li>Withdrawal: for credits topped up on the web, you can request a full refund in the app under My account &gt; Credits within 7 days of the top-up, as long as none of that top-up has been used. Other refunds follow the applicable law.</li>
   <li>There is a limit on how many credits one account can hold. If you delete your account, the remaining credits expire and cannot be restored (we tell you on screen before deleting).</li>
   <li>Credits do not expire. If the service ends, we will give at least 30 days' notice and refund remaining paid credits as required by law.</li>

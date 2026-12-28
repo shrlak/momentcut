@@ -4,8 +4,8 @@
  * packages it returns, and never sends an amount — only a package id.
  *   Web:          Stripe Checkout (hosted page; nothing is loaded into the app) in TEST MODE, or the server's
  *                 "테스트 충전" button while PAYMENT_MODE = "test". Back from Stripe: ?mc_pay=done&order=… → wallet-confirm.
- *   iOS/Android:  ONLY Apple In-App Purchase / Google Play Billing (RevenueCat consumables, MC_CONFIG.CREDITS). The app
- *                 never shows or mentions the web top-up (App Store 3.1.1 · 3.1.3, Google Play Payments policy).
+ *   iOS app:      ONLY Apple In-App Purchase (RevenueCat consumables, MC_CONFIG.CREDITS). The app never shows or
+ *                 mentions the web top-up (App Store 3.1.1 · 3.1.3).
  * Without a configured backend or a real login, everything here stays hidden or shows one calm line.
  *
  * API: MC.wallet = { available(), signedIn(), native(), state() → {balance, earned, mode}|null, refresh(), packages(),
@@ -60,7 +60,7 @@ function errText(e) {
   if (c === 'rate_limited') return '요청이 많아요. 잠시 뒤 다시 해 주세요.';
   if (c === 'credits_used') return `이미 쓴 ${NAME}가 있어서 환불할 수 없어요.`;
   if (c === 'refund_window') return '환불할 수 있는 기간이 지났어요.';
-  if (c === 'store_refund') return `앱에서 산 ${NAME}는 App Store · Google Play에서 환불을 요청해 주세요.`;
+  if (c === 'store_refund') return `앱에서 산 ${NAME}는 App Store에서 환불을 요청해 주세요.`;
   if (c === 'not_refundable') return '환불할 수 없는 충전이에요.';
   if (c === 'payment_provider') return '결제 서비스에 연결하지 못했어요. 잠시 뒤 다시 해 주세요.';
   if (c === 'network' || c === 'timeout') return '인터넷 연결을 확인해 주세요.';
@@ -204,7 +204,7 @@ function buyBox(p, msgEl, done) {
         if (r && r.ok) done && done();
       } catch (e) { msgEl.textContent = errText(e); }
     }));
-    box.appendChild(h('p', { class: 'mcw-calm', text: 'App Store · Google Play 계정으로 결제돼요. 환불은 스토어에서 요청해요.' }));
+    box.appendChild(h('p', { class: 'mcw-calm', text: 'Apple ID(App Store)로 결제돼요. 환불은 App Store에서 요청해요.' }));
     return box;
   }
   const methods = (p && p.methods) || {};

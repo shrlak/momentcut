@@ -44,7 +44,7 @@
      Cloudflare Realtime TURN through the Worker (the Metered fallback is used only while js/backend-config.js is not configured),
      rooms kept ≤ 24 h + 1 day, rate limits with salted IP / uid hashes ≈ 1 day, deleted_users 2 days,
      PeerJS cloud signalling (0.peerjs.com), STUN stun.cloudflare.com / stun.l.google.com, RevenueCat (app user id = account ID when signed in),
-     Stripe (test mode; customer metadata = account ID), MET Norway, BigDataCloud, GitHub Pages, Google Fonts,
+     Stripe (test mode; customer metadata = account ID), native app: iOS only (App Store, since 2026-12-28), MET Norway, BigDataCloud, GitHub Pages, Google Fonts,
      no analytics/ads/tracking, microphone only for 사진 속 메시지 recordings, account deletion server/src/index.js delete-account
      (+ each module's deleteUser; payment records kept 5 years under a keyed pseudonym). Retention as in wrangler.toml [vars]. -->
 <div class="wrap">
@@ -142,7 +142,7 @@
 <ul>
   <li><b>개인 페이지</b>(이용자가 직접 적은 경우에만): 이름, 프로필 사진(작게 줄인 사진, 다른 사람에게 보이지 않음), 연락용 이메일, 전화번호(문자 인증은 하지 않음), 생일, 소개, 마케팅 정보 수신 동의 여부와 동의·철회 일시. 로그인 이메일(Google 등에서 받은 것)은 해당 로그인 서비스의 계정에서 바꿉니다.</li>
   <li><b>판매자 정보</b>(프레임을 올리는 경우): 판매자 이름(마켓과 후기에 공개), 판매자 약관 동의 일시. 정산(출금) 기능은 아직 없으며, 계좌번호·신분증·주민등록번호는 받지 않습니다.</li>
-  <li><b>크레딧</b>: 잔액, 충전·사용·판매 수익·환불 내역(일시, 수량, 주문 번호), 결제 서비스의 주문 ID·결제 ID. 카드 번호 등 결제 수단 정보는 결제 서비스(웹: Stripe, 앱: Apple·Google)가 직접 처리하며 개발자는 받지 않습니다.</li>
+  <li><b>크레딧</b>: 잔액, 충전·사용·판매 수익·환불 내역(일시, 수량, 주문 번호), 결제 서비스의 주문 ID·결제 ID. 카드 번호 등 결제 수단 정보는 결제 서비스(웹: Stripe, 앱: Apple)가 직접 처리하며 개발자는 받지 않습니다.</li>
   <li><b>프레임 마켓</b>: 올린 프레임 파일(프레임 그림·로고 포함)과 미리보기 이미지, 제목·설명·태그·가격, 받은·산 프레임 목록, 좋아요, 후기(별점·내용·판매자 이름 또는 '구매자'), 신고 내용</li>
   <li>판매자에게는 구매자의 정보가 보이지 않으며, 다른 이용자에게는 판매자 이름만 보입니다.</li>
   <li>현재 크레딧과 결제는 <b>테스트 모드</b>로만 운영되며 실제 돈이 오가지 않습니다. 실제 결제를 시작하기 전에 이 방침을 고쳐 미리 알립니다.</li>
@@ -153,7 +153,7 @@
 <ul>
   <li><b>앱 안 구매</b>: RevenueCat 고객 ID(로그인한 경우 Moment Cut 계정 ID, 아니면 RevenueCat이 만드는 익명 ID), 구매 기록(상품, 구매·만료 일시, 거래 ID, 스토어 영수증), 앱 버전·기기 플랫폼, IP 주소로 추정한 국가. 개발자 서버에는 이 구매로 열린 이용 권한(상품, 만료 일시, 스토어)이 계정 ID와 함께 저장됩니다.</li>
   <li><b>웹 결제</b>(월 구독, 행사 이용권, 내 프레임): 주문 번호, 상품, 금액과 통화, 결제 상태, 구독 상태와 다음 결제일, Stripe 고객 ID — 서버: Cloudflare D1. Stripe에는 계정 ID가 함께 전달됩니다.</li>
-  <li>이름, 이메일, 카드 번호 등 결제 정보는 Apple·Google·Stripe가 직접 처리하며 개발자는 받지 않습니다.</li>
+  <li>이름, 이메일, 카드 번호 등 결제 정보는 Apple·Stripe가 직접 처리하며 개발자는 받지 않습니다.</li>
 </ul>
 
 <h3>5. 서비스 운영 기록</h3>
@@ -218,7 +218,7 @@
   <tr><td>BigDataCloud Pty Ltd (api.bigdatacloud.net)</td><td>호주 등</td><td>약 1km 단위로 줄인 위치, IP 주소</td><td>날짜·날씨 도장에 넣을 도시 이름 (위와 같은 때만)</td><td>각 회사 정책, 개발자는 저장하지 않음</td></tr>
 </table>
 <p><b>로그인 서비스</b>: Google LLC, 주식회사 카카오(와 Apple 로그인을 제공하는 경우 Apple Inc.)는 이용자가 그 서비스에 로그인할 때 자체 개인정보 처리방침에 따라 처리하며, 개발자는 제2조 2항의 항목만 받습니다.</p>
-<p><b>결제</b>: 인앱 결제는 Apple Inc.(App Store) 또는 Google LLC(Google Play)가 자체 개인정보 처리방침에 따라 처리합니다. 개발자는 결제 수단 정보를 받지 않습니다.</p>
+<p><b>결제</b>: 인앱 결제(iPhone·iPad 앱)는 Apple Inc.(App Store)가 자체 개인정보 처리방침에 따라 처리합니다. 개발자는 결제 수단 정보를 받지 않습니다.</p>
 
 <h2>제6조 개인정보의 파기</h2>
 <ul>
@@ -235,7 +235,7 @@
   <li>설정 › 계정 › 계정 관리 · 삭제 › 계정 삭제(또는 홈 화면 오른쪽 위의 계정 버튼 › 계정 삭제)에서 할 수 있어요. 보안을 위해 로그인한 지 오래됐다면 한 번 더 로그인해야 할 수 있어요.</li>
   <li>삭제하면 로그인 계정(Firebase)이 지워지고, 서버에 있는 개인 페이지, 이용 권한, 크레딧 잔액, 카카오 연결 정보, 연결 방 기록, 좋아요·후기, 온라인 앨범, 사진 속 메시지, 릴레이 네컷(만든 릴레이와 내가 올린 컷), 선물 링크가 지워지며, 프레임 마켓에 올린 프레임은 내려갑니다.</li>
   <li>웹에서 결제한 월 구독은 계정을 삭제할 때 Stripe에서 바로 해지됩니다. 서버에 연결되지 않아 해지할 수 없을 때는 아무것도 지우지 않고 구독을 먼저 해지하도록 안내해요.</li>
-  <li>App Store·Google Play에서 시작한 구독은 계정을 지워도 자동으로 해지되지 않으니 스토어의 구독 관리에서 따로 해지해 주세요.</li>
+  <li>App Store에서 시작한 구독은 계정을 지워도 자동으로 해지되지 않으니 Apple ID의 구독 관리에서 따로 해지해 주세요.</li>
   <li>결제·거래·신고 기록은 제3조의 기간 동안 계정 ID를 알아볼 수 없는 값으로 바꿔 보관합니다. 기기에 저장한 사진은 그대로 남아요.</li>
   <li>카카오로 로그인했다면 카카오 계정의 연결된 서비스 관리에서 Moment Cut 연결을 끊을 수도 있어요.</li>
   <li>서버 정리가 끝나지 않았다는 안내를 받았거나 남은 정보가 있다면 고객지원으로 알려 주세요. 바로 정리해 드려요.</li>
@@ -378,7 +378,7 @@
 <ul>
   <li><b>Personal page</b> (only what you enter yourself): name, profile photo (a small resized copy, not shown to others), contact email, phone number (no text verification), birthday, bio, and whether you agreed to marketing messages with the time of agreeing or withdrawing. Your sign-in email (received from Google or another sign-in service) is changed in that service's account.</li>
   <li><b>Seller info</b> (if you list frames): seller name (public in the market and in reviews) and when you agreed to the seller terms. There are no payouts yet, and we do not collect bank account numbers, ID cards or resident registration numbers.</li>
-  <li><b>Credits</b>: balance, history of top-ups, spending, sales earnings and refunds (time, amount, order number), and the payment service's order and payment IDs. Card numbers and other payment details are handled directly by the payment service (web: Stripe; apps: Apple, Google); the developer never receives them.</li>
+  <li><b>Credits</b>: balance, history of top-ups, spending, sales earnings and refunds (time, amount, order number), and the payment service's order and payment IDs. Card numbers and other payment details are handled directly by the payment service (web: Stripe; app: Apple); the developer never receives them.</li>
   <li><b>Frame market</b>: the frame files you list (including frame pictures and logos) and their preview images, titles, descriptions, tags and prices, the frames you got or bought, likes, reviews (rating, text, seller name or "Buyer") and reports.</li>
   <li>Sellers cannot see buyers' information; other users see only the seller name.</li>
   <li>Credits and payments currently run in <b>test mode</b> only, and no real money changes hands. We will update this policy and give notice before real payments start.</li>
@@ -388,7 +388,7 @@
 <ul>
   <li><b>In-app purchases</b>: your RevenueCat customer ID (your Moment Cut account ID when signed in, otherwise an anonymous ID made by RevenueCat), purchase history (product, purchase and expiry time, transaction ID, store receipt), app version and platform, and a country estimated from your IP address. Our server stores the access the purchase opens (product, expiry, store) with your account ID.</li>
   <li><b>Web payments</b> (monthly subscriptions, the Event pass, custom frames): order number, product, amount and currency, payment status, subscription status and next billing date, and the Stripe customer ID. Server: Cloudflare D1. Your account ID is passed to Stripe.</li>
-  <li>Your name, email and card details are handled by Apple, Google or Stripe; the developer never receives them.</li>
+  <li>Your name, email and card details are handled by Apple or Stripe; the developer never receives them.</li>
 </ul>
 <h3>Service records</h3>
 <ul>
@@ -447,7 +447,7 @@
   <tr><td>BigDataCloud Pty Ltd (api.bigdatacloud.net)</td><td>Australia and others</td><td>Location rounded to about 1 km, IP address</td><td>City name for the date &amp; weather stamp (same as above)</td></tr>
 </table>
 <p><b>Sign-in services</b>: Google LLC, Kakao Corp. (and Apple Inc. where Apple sign-in is offered) handle your sign-in on their own side under their own privacy policies; we receive only the items listed under "Sign-in and accounts".</p>
-<p><b>Payments</b> are processed by Apple Inc. (App Store) or Google LLC (Google Play) under their own privacy policies. You can avoid these transfers by not using sign-in, purchases, device-to-device or online features, but those features will not work.</p>
+<p><b>Payments</b> in the iPhone and iPad app are processed by Apple Inc. (App Store) under its own privacy policy. You can avoid these transfers by not using sign-in, purchases, device-to-device or online features, but those features will not work.</p>
 
 <h2>6. Deletion</h2>
 <p>Data is destroyed promptly when its retention period ends or its purpose is met; timed server records are cleared automatically once a day. Photos you took are cleared with "처음부터 다시" (Start over) and decoration settings with "꾸미기 초기화" (Reset decoration); all on-device data is removed by clearing the site data in your browser or by deleting the app. Your account and your data on our servers are removed with Delete account (see 7). On request we delete your customer record in RevenueCat.</p>
@@ -459,7 +459,7 @@
   <li>Go to Settings › Account › Manage · delete account › Delete account (or the account button at the top right of the home screen › Delete account). If you signed in a while ago, you may be asked to sign in once more for security.</li>
   <li>This deletes your sign-in account (Firebase) and, on our servers, your personal page, access records, credit balance, Kakao link, room records, likes and reviews, online albums, messages in photos, relay 4-cuts (relays you made and the photos you added) and gift links; frames you listed in the market are taken down.</li>
   <li>Monthly subscriptions paid on the web are cancelled at Stripe when you delete your account. If our server can't be reached to cancel them, nothing is deleted and you are asked to cancel the subscription first.</li>
-  <li>Subscriptions started in the App Store or Google Play are not cancelled automatically; please cancel them in the store's subscription settings.</li>
+  <li>Subscriptions started in the App Store are not cancelled automatically; please cancel them in your Apple ID subscription settings.</li>
   <li>Payment, transaction and report records are kept for the periods in 3 with the account ID replaced by an unidentifiable value. Photos saved on your device stay there.</li>
   <li>If you signed in with Kakao, you can also disconnect Moment Cut under connected services in your Kakao account.</li>
   <li>If you were told the server clean-up didn't finish, or anything is left, contact support and we will clear it right away.</li>

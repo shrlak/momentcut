@@ -23,22 +23,12 @@
 - [ ] 노트북 웹캠으로 설치본 카메라 테스트
 - [ ] 이후 매니페스트를 바꾸면 패키지 다시 만들어 제출
 
-## C. Samsung Galaxy Store — 본인 계정 + 상업 판매자 승인
-- [ ] 개인/회사 도메인 메일로 Samsung 계정 (gmail 등 공용 메일은 상업 판매자 신청에 부적합)
-- [ ] seller.samsungapps.com 가입 → 상업 판매자 신청 (PayPal, D-U-N-S 또는 사업 서류) → 승인 대기 며칠
-- [ ] `mobile/`에서 Google Play용과 같은 Android 빌드(AAB 권장 — Galaxy Store가 서명 키 관리) 만들기
-- [ ] Add New Application → Play 스토어에서 정보 가져오기 → 바이너리 업로드 → 지원 기기 선택
-- [ ] 결제를 다시 유료로 켤 때: Galaxy Store용 결제 정책(Samsung IAP) 먼저 확인
-
-## D. Amazon Appstore
-- [ ] 건너뛰기 (Android 휴대폰용은 2025-08-20 종료, Fire 태블릿/TV만 남음)
-
-## E. Mac
+## C. Mac
 - [ ] (0원) Mac Safari › 파일 › Dock에 추가 / Chrome·Edge 설치 버튼으로 동작 확인
 - [ ] (Mac App Store) iOS 빌드를 올린 뒤 App Store Connect › Pricing and Availability › iPhone and iPad Apps on Apple Silicon Mac › Make this app available
 - [ ] Verify Compatibility + TestFlight로 Apple 실리콘 Mac에서 카메라·창 크기·저장·인쇄 확인
 
-## F. 자기 도메인 (선택)
+## D. 자기 도메인 (선택)
 - [ ] 도메인 구매 → GitHub Pages Custom domain 입력 → DNS (서브도메인 CNAME `shrlak.github.io` / 루트 A 레코드 4개)
 - [ ] 24시간 안에 Enforce HTTPS
 - [ ] 주소 바꾸기: `MC.PUBLIC_URL`, canonical·og:url·og:image·twitter:image, `sitemap.xml`, `robots.txt`

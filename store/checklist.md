@@ -1,6 +1,6 @@
 # Moment Cut 출시 체크리스트 (오너가 직접 할 일)
 
-작성일: 2026-12-26 · 위에서부터 순서대로 하면 돼요. `[미확인]`은 공식 문서로 확인하지 못한 내용이에요. 금액은 2026-12 기준.
+작성일: 2026-12-26 · 2026-12-28: **앱은 App Store(iPhone·iPad)에만 내요.** Android 폰은 웹사이트로 써요(Google Play 단계는 뺐어요). · 위에서부터 순서대로 하면 돼요. `[미확인]`은 공식 문서로 확인하지 못한 내용이에요. 금액은 2026-12 기준.
 
 ## 0. 먼저 정할 것
 - [ ] **어디 거주자로 등록할지** (한국 / 미국). 세금 양식, 한국 준수 정보(사업자등록번호), 수익 신고가 이걸로 갈려요.
@@ -61,37 +61,8 @@ Source: https://developer.apple.com/help/app-store-connect/reference/app-informa
 - [ ] 버전 페이지에서 **인앱 상품 3개를 같이 선택**해 제출 `[첫 IAP는 버전과 함께 심사]`.
 - [ ] 심사 제출 → 결과는 보통 1–3일 `[Apple 공식 수치 미확인]`. 반려되면 Resolution Center에서 답변.
 
-## 8. Google Play 개발자 계정 — **US$25 일회**
-- [ ] 개인 계정 생성, 신분증·신용카드(본인 명의, 선불카드 불가)로 신원 확인. 정보가 틀리면 등록비 환불 안 됨.
-- [ ] Play Console 앱으로 **Android 기기 접근 인증** (개인 계정 필수).
-Source: https://support.google.com/googleplay/android-developer/answer/6112435?hl=en
-- [ ] 결제 프로필(판매자 계정) 만들기, 은행 계좌 연결 → 인앱 상품 판매 가능.
-- [ ] 한국 거주 개인이면 계정 세부정보에 **연락처 전화번호** (사업자면 주소·사업자등록번호·통신판매업 신고번호). Source: https://support.google.com/googleplay/android-developer/answer/3255733?hl=en
-- [ ] (참고) Google의 Android 개발자 신원 확인 제도가 2026년부터 단계적으로 시행 중 — Play 계정 인증으로 대부분 충족 `[미확인, 콘솔 안내 따르기]`.
-
-## 9. Google Play 앱 준비
-- [ ] 앱 만들기 (기본 언어 한국어, 앱, 무료).
-- [ ] AAB 빌드 (`targetSdk 36` 이상 — "Starting August 31 2026… must target Android 16 (API level 36)"). Source: https://developer.android.com/google/play/requirements/target-sdk
-- [ ] **내부 테스트**에 첫 빌드 업로드 (결제 권한 포함 빌드가 있어야 상품을 만들 수 있어요 `[일반 지식]`).
-- [ ] 상품: 정기 결제 `basic_monthly`·`pro_monthly`(각 기본 요금제 `monthly`) + 일회성 `pass_event_7d`, `custom_frame` — `store/google-play.md` 5절.
-- [ ] RevenueCat에 Play 앱 연결 (Google Cloud 서비스 계정 키, 권한 반영까지 최대 하루 이상 걸릴 수 있음 `[미확인]`).
-- [ ] 라이선스 테스트 계정 등록 → 실제 청구 없이 구매 테스트.
-- [ ] 앱 콘텐츠 선언: 개인정보처리방침 URL, 앱 액세스, 광고 없음, IARC 설문, 타겟층(13세 이상), 데이터 보안 — `store/google-play.md` 3절.
-- [ ] 스토어 등록정보: 아이콘 512×512, 그래픽 이미지 1024×500, 휴대전화 스크린샷 2–8장(1080×1920 이상 4장 권장), 태블릿 4장.
-
-## 10. Google Play 비공개 테스트 — **최소 12명, 14일 연속** (2023-11-13 이후 개인 계정)
-- [ ] 테스터 15–20명 모으기 (친구·교회, 중간 이탈 대비). Google 그룹으로 묶으면 편해요.
-- [ ] 비공개 테스트 트랙에 출시 → 테스터 참여 링크 공유 → **14일 동안 계속 참여** 유지.
-- [ ] 테스트 중 피드백 받고 업데이트 1–2회.
-- [ ] 대시보드에서 **프로덕션 액세스 신청** (테스트 소감, 앱 대상·가치, 출시 준비 내용).
-Source: https://support.google.com/googleplay/android-developer/answer/14151465?hl=en ("at least 12 testers", "opted in continuously for the preceding 14 days")
-
-## 11. Google Play 프로덕션 출시
-- [ ] 승인 후 프로덕션 트랙에 출시 → 심사 (보통 며칠, 처음엔 더 걸릴 수 있음 `[미확인]`).
-- [ ] 수수료 참고: 한국은 2026-12-31부터 새 체계, 자동 갱신 정기 결제 10% + 결제 수수료 5% 등. Source: https://support.google.com/googleplay/android-developer/answer/16954621?hl=en
-
-## 12. 출시 후
-- [ ] 수익 신고: 한국 거주자면 해외(Apple·Google) 수익도 종합소득세 신고 대상 `[세무 상담 권장]`.
+## 8. 출시 후
+- [ ] 수익 신고: 한국 거주자면 해외(Apple) 수익도 종합소득세 신고 대상 `[세무 상담 권장]`.
 - [ ] Metered TURN 무료 한도·PeerJS 공개 서버 안정성 점검 (사용자가 늘면 유료 플랜 또는 자체 서버 검토). TURN 계정 정보가 공개 JS에 들어 있으니 사용량 알림 설정 권장.
 - [ ] 1월 말 설날(2027-02-06 `[날짜 확인]`) 전에 설날 에디션 홍보 스크린샷으로 바꾸기 (프로모션 텍스트는 심사 없이 수정 가능).
 
@@ -99,11 +70,10 @@ Source: https://support.google.com/googleplay/android-developer/answer/14151465?
 | 항목 | 금액 | 주기 |
 |---|---|---|
 | Apple Developer Program | US$99 (현지 통화) | 매년 |
-| Google Play 등록 | US$25 | 1회 |
 | RevenueCat | 초기 무료 구간 `[요금 미확인]` | 월 |
 | Metered TURN | 현재 무료 계정 `[한도 미확인]` | 월 |
 | 사업자등록(한국) | 무료 | 1회 |
-| 수수료 | Apple 15%(Small Business) / Google 정기 결제 10%+5% 등 | 판매마다 |
+| 수수료 | Apple 15%(Small Business) · 웹은 Stripe 수수료 | 판매마다 |
 
 ## 웹 결제 (Stripe, 테스트 모드)
 - [ ] Stripe 계정(개인, 미국, SSN)에서 **테스트 모드** 비밀 키(`sk_test_…`)를 Worker에 넣기: `npx wrangler secret put STRIPE_SECRET_KEY`.

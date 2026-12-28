@@ -6,7 +6,7 @@
  *            전화번호 (선택, 인증 없음) · 생일 (선택) · 소개 · 광고성 정보 수신 동의 (문자 · 이메일 따로, 바로 저장)
  *   Moments  MC.wallet.renderPanel (잔액 · 내역; 충전 is hidden while MC_CONFIG.CREDITS.TOPUP is false)
  *   혜택     프로모 코드 (server/src/promo.js promo-redeem) · 친구 초대 (invite-get: my link, n/5명, Moments earned).
- *            Web only: the iOS/Android app shows no codes (App Store 3.1.1 / Google Play payments policy).
+ *            Web only: the iOS app shows no codes (App Store 3.1.1).
  *   구매     MC.market.renderOwned (받은/산 프레임 → 내 프레임에 넣기)
  *   판매     판매자 정보 (판매자 이름, 판매자 약관 동의, 정산 정보 — 준비 중) + MC.market.renderSales
  * Also: ?invite=<code> on load is kept (localStorage) and claimed after the first real sign-in (invite-claim; the server
