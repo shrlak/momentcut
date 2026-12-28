@@ -3896,3 +3896,47 @@ window.MC_I18N_EN = {
   var E = window.MC_I18N_EN || (window.MC_I18N_EN = {});
   for (var k in D) if (Object.prototype.hasOwnProperty.call(D, k) && !(k in E)) E[k] = D[k];
 })();
+
+// 2026-12-28: 일반 edition (plain solid-colour frames)
+(function () {
+  var D = {
+    "일반": "Classic",
+    "📸 일반": "📸 Classic",
+    "일반 네컷": "Classic 4-cut",
+    "오늘의 순간을 네 컷에": "Today's moments, in four frames",
+    "기본 · 화이트": "Basic · White",
+    "기본 · 블랙": "Basic · Black",
+    "기본 · 블러시": "Basic · Blush",
+    "기본 · 버터": "Basic · Butter",
+    "기본 화이트": "Basic white",
+    "기본 블랙": "Basic black",
+    "기본 블러시": "Basic blush",
+    "기본 버터": "Basic butter",
+    "오후의 산책 (창작)": "Afternoon Stroll (original)",
+    "맑은 날 (창작)": "Clear Day (original)"
+  };
+  var E = window.MC_I18N_EN || (window.MC_I18N_EN = {});
+  for (var k in D) if (Object.prototype.hasOwnProperty.call(D, k) && !(k in E)) E[k] = D[k];
+})();
+
+// 2026-12-28: home (일반 · 생일 only), 내 계정 (한 번만 등록, 국가 번호), 생일 Moments
+(function () {
+  var D = {
+    "깔끔한 단색 프레임": "Clean solid-colour frames",
+    "생일 축하 프레임": "Birthday frames",
+    "연락용 이메일": "Contact email",
+    "전화번호": "Phone number",
+    "국가 번호": "Country code",
+    "한 번 저장하면 바꿀 수 없어요.": "Can't be changed once saved.",
+    "한 번 저장하면 바꿀 수 없어요. 생일마다 {0}를 선물로 드려요.": "Can't be changed once saved. You get {0} on every birthday.",
+    "한 번 저장한 이름·생일·이메일은 바꿀 수 없어요. 바꾸려면 고객센터에 문의해 주세요.": "A saved name, birthday or email can't be changed. To change one, please contact support.",
+    "이대로 저장할까요?": "Save these details?",
+    "아래 정보는 한 번 저장하면 바꾸거나 지울 수 없어요. 바꾸려면 고객센터에 문의해야 해요.": "Once saved, these details can't be changed or removed. To change them later, you'll need to contact support.",
+    "저장한 정보 바꾸기 문의": "Ask to change saved details",
+    "생일 축하해요! 🎂 {0}를 선물로 드렸어요": "Happy birthday! 🎂 You got {0} as a gift",
+    "생일 축하 Moments 🎂": "Birthday Moments 🎂",
+    "생일 축하 {0} 🎂": "Birthday {0} 🎂"
+  };
+  var E = window.MC_I18N_EN || (window.MC_I18N_EN = {});
+  for (var k in D) if (Object.prototype.hasOwnProperty.call(D, k) && !(k in E)) E[k] = D[k];
+})();

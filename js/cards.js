@@ -67,7 +67,7 @@
       { id: 'family', name: '사랑해요', paper: '#fff3f1', ink: '#8a1f2e', accent: '#e8627c', motif: 'hearts', title: '사랑해요', line: '', message: '늘 곁에 있어 줘서 고마워요. 사랑해요.' }
     ]
   };
-  const EDITION_DEFAULT = { xmas: ['postcard', 'xmas'], ny: ['postcard', 'ny'], val: ['postcard', 'love'], grad: ['thanks', 'congrats'], bday: ['invite', 'party'] };
+  const EDITION_DEFAULT = { xmas: ['postcard', 'xmas'], ny: ['postcard', 'ny'], val: ['postcard', 'love'], grad: ['thanks', 'congrats'], bday: ['invite', 'party'], basic: ['postcard', 'daily'] };
 
   function loadState() {
     try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && typeof s === 'object') return s; } catch (e) { /* ignore */ }

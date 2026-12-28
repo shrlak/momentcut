@@ -280,9 +280,9 @@ function brandLine(spec) {
 }
 // Frame cfg for js/studio.js (everything inside its whitelist); overlay ids are filled in by makeFrame.
 function buildCfg(spec, overlay) {
-  const ed = MC.state && MC.state.edition === 'ny' ? 'ny' : 'xmas';
+  const ed = MC.state && (MC.state.edition === 'ny' || MC.state.edition === 'basic') ? MC.state.edition : 'xmas';
   const E = (MC.ED && MC.ED[ed]) || {};
-  const base = MC.cfgFromPreset(E.first);
+  const base = MC.cfgFromPreset(E.first, ed);
   const T = typeOf(spec.type), col = textOn(spec.bg, spec.accent);
   const fonts = MC.TITLE_FONTS || [];
   const cfg = Object.assign({}, base, {

@@ -46,10 +46,12 @@
   };
   const SEQ = {
     xmas: ['v', 'heart', 'hoho', 'cheek', 'wave', 'flower', 'gift', 'surprise'],
-    ny: ['v', 'sebae', 'heart', 'cheek', 'bok', 'flower', 'jump', 'think']
+    ny: ['v', 'sebae', 'heart', 'cheek', 'bok', 'flower', 'jump', 'think'],
+    basic: ['v', 'heart', 'cheek', 'wave', 'flower', 'jump', 'surprise', 'think']   // 일반: no seasonal poses
   };
+  const poseEd = (e) => (e === 'ny' || e === 'basic' ? e : 'xmas');
   function list(ed) {
-    ed = ed === 'ny' ? 'ny' : 'xmas';
+    ed = poseEd(ed);
     return Object.keys(POSES).filter((k) => !POSES[k].ed || POSES[k].ed === ed);
   }
 
@@ -162,7 +164,7 @@
   let shuffled = null;
   function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
   function forShot(n) {
-    const ed = (MC.state && MC.state.edition) === 'ny' ? 'ny' : 'xmas';
+    const ed = poseEd(MC.state && MC.state.edition);
     let L;
     if (P.order === 'random') {
       if (!shuffled || shuffled.ed !== ed) { shuffled = shuffle(list(ed)); shuffled.ed = ed; }
@@ -358,7 +360,7 @@
   }
   function drawGrid() {
     if (!grid) return;
-    const ed = (MC.state && MC.state.edition) === 'ny' ? 'ny' : 'xmas';
+    const ed = poseEd(MC.state && MC.state.edition);
     const ids = P.order === 'random' ? list(ed) : SEQ[ed].concat(list(ed).filter((k) => !SEQ[ed].includes(k)));
     grid.innerHTML = '';
     ids.forEach((id, i) => {

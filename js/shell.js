@@ -343,12 +343,24 @@
   .mcs-back-row{width:100%}
   .mcs-pane-lead{margin:-8px 0 16px;color:var(--mc-muted);font-size:var(--mc-fs-sm);line-height:1.6}
   @media (min-width:901px){
-    .mcs-setwrap{display:grid;grid-template-columns:300px minmax(0,1fr);gap:28px;align-items:start}
-    .mcs-setnav{position:sticky;top:12px}
+    .mcs-setwrap{display:grid;grid-template-columns:300px minmax(0,1fr);gap:28px;align-items:start;margin-bottom:-40px}
+    .mcs-setdetail{padding-bottom:40px}   /* lets the sticky list stay put to the very end of the page's scroll */
+    /* the left list stays put while the page (the right pane) scrolls: dense rows so it fits the window; only if a very
+       short window still can't hold it does the list scroll inside itself (never cut off) */
+    .mcs-setnav{position:sticky;top:12px;max-height:calc(100dvh - 24px - var(--mcx-bar,0px));overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+    #s-settings .mcs-setnav .mcs-sgroup{margin:0 0 10px}
+    #s-settings .mcs-setnav .mcs-sgroup > h3{margin:0 0 4px 4px;font-size:11px}
+    #s-settings .mcs-setnav .mcs-rowbtn{min-height:40px;padding:4px 12px;gap:10px;grid-template-columns:28px minmax(0,1fr) auto 14px;font-size:var(--mc-fs-sm,14px)}
+    #s-settings .mcs-setnav .mcs-rico{width:28px;height:28px;font-size:14px}
+    #s-settings .mcs-setnav .mcs-rico svg{width:15px;height:15px}
     .mcs-rowbtn[aria-current="true"]{background:var(--mc-sel-bg);box-shadow:inset 2px 0 0 var(--mc-claret)}
     .mcs-rowbtn[aria-current="true"] .mcs-rtt{color:var(--mc-text);font-weight:600}
     #s-settings:not(.mcs-fromcam) .mcs-back-row{display:none}
     .mcs-pane-head{margin-top:2px}
+  }
+  @media (min-width:901px) and (max-height:760px){
+    #s-settings .mcs-setnav .mcs-rowbtn{min-height:36px;padding:3px 12px}
+    #s-settings .mcs-setnav .mcs-sgroup{margin-bottom:8px}
   }
   @media (max-width:900px){
     #s-settings.mcs-inpane .mcs-setnav,#s-settings.mcs-inpane .mcs-sethead{display:none}

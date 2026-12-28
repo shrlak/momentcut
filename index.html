@@ -113,6 +113,12 @@
     --mc-glow-a:rgba(91,63,153,.06); --mc-glow-b:rgba(168,50,94,.06); --mc-glow-c:rgba(230,190,110,.13);
     --mc-ink:#f5ece9; --mc-ink-2:#fbf5f2;
   }
+  /* 일반 (plain): the untinted paper & ink, no seasonal colour */
+  body.ed-basic{
+    --mc-accent:#8a2433; --mc-accent-hi:#9b2c3c; --mc-accent-deep:#6b1a27;
+    --mc-accent-2:#34304a; --mc-accent-2-hi:#423d5c; --mc-accent-2-deep:#1f1c2b;
+    --mc-glow-a:rgba(31,28,43,.035); --mc-glow-b:rgba(138,36,51,.035); --mc-glow-c:rgba(185,149,96,.08);
+  }
 
   *{box-sizing:border-box}
   html,body{margin:0;min-height:100%}
@@ -301,6 +307,11 @@
     background:var(--mc-claret);color:#fff;font-size:11px;font-weight:600;letter-spacing:.06em;line-height:1;
     padding:5px 10px;border-radius:3px;box-shadow:0 2px 6px rgba(107,26,39,.25)}
   .edcard .edbadge[hidden]{display:none}
+  .edcard[hidden]{display:none!important}
+  /* home: 일반 + 생일 only, a balanced pair */
+  .edcards.home2{max-width:560px;gap:18px}
+  .edcards.home2 .edcard{max-width:260px;padding:18px 12px 14px}
+  .edcards.home2 .edcard span{font-size:var(--mc-fs-xs,12px);line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
   .edcard.now{flex-grow:1.3;max-width:260px;border-color:var(--mc-claret);box-shadow:0 0 0 1px var(--mc-claret),var(--mc-shadow-2)}
   .edcard.now:hover,.edcard.now:focus-visible{border-color:var(--mc-claret);box-shadow:0 0 0 1px var(--mc-claret),var(--mc-shadow-3)}
   .edcard.now canvas{max-height:min(calc(40*var(--vh,1vh)),360px)}
@@ -313,6 +324,7 @@
   .edcard.val{--ed-c:#a52a55}
   .edcard.grad{--ed-c:#2c4f8f}
   .edcard.bday{--ed-c:#5b3f99}
+  .edcard.basic{--ed-c:#b99560}
   /* short screens (laptops): the shelf stays above the fold */
   @media (min-width:701px) and (max-height:860px){
     .edpick .mc-mark-lg{width:52px;height:52px;border-radius:13px;margin-bottom:12px}
@@ -804,7 +816,8 @@
             <button class="edcard ny" data-ed="ny"><i class="edbadge" hidden>지금 시즌</i><canvas id="edPrevNy"></canvas><b>설날</b></button>
             <button class="edcard val" data-ed="val"><i class="edbadge" hidden>지금 시즌</i><canvas id="edPrevVal"></canvas><b>발렌타인</b></button>
             <button class="edcard grad" data-ed="grad"><i class="edbadge" hidden>지금 시즌</i><canvas id="edPrevGrad"></canvas><b>졸업</b></button>
-            <button class="edcard bday" data-ed="bday"><i class="edbadge" hidden>지금 시즌</i><canvas id="edPrevBday"></canvas><b>생일</b></button>
+            <button class="edcard bday" data-ed="bday"><i class="edbadge" hidden>지금 시즌</i><canvas id="edPrevBday"></canvas><b>생일</b><span>생일 축하 프레임</span></button>
+            <button class="edcard basic" data-ed="basic"><i class="edbadge" hidden>지금 시즌</i><canvas id="edPrevBasic"></canvas><b>일반</b><span>깔끔한 단색 프레임</span></button>
           </div>
         </div>
       </div>
@@ -1113,7 +1126,9 @@ const STICKERS_NY=['🪁','🙇','💰','🐑','🐐','🌸','🌕','☀️','�
 const STICKERS_VAL=['💘','💝','💖','💗','💓','💕','💞','❤️','💟','🤍','🌹','🍫','💌','💋','🧸','💍','🍓','🍰','🥂','🎀','💐','✨','🌟','🥰','😍','😘','😚','🐰','💑','🐻','🦢','🍒'];
 const STICKERS_GRAD=['🎓','📜','🏆','🥇','🎖️','🏅','💐','🌷','🌸','🎉','🎊','🥳','📚','✏️','🎒','🏫','🔔','⭐','🌟','✨','👏','💪','🙌','🍀','🎈','📸','😎','🥰','😊','🤍','🦉','🚀'];
 const STICKERS_BDAY=['🎂','🍰','🧁','🎈','🎉','🎊','🥳','🎁','🎀','🕯️','👑','🍭','🍬','🍦','🍓','🍕','🥤','🎵','🎶','⭐','🌟','✨','💖','💝','🥰','😘','😎','🐻','🐶','🐱','🦄','🌈'];
-const LIGHT_BGS=[...((window.MCOFFICIAL&&typeof window.MCOFFICIAL.lights==='function')?window.MCOFFICIAL.lights():[]),'mcb_ivory','mcb_sage','mcb_sky','candy','cream','whitesnow','pastel','hanji','plum','kitesky','saekdong','munsal','minhwa',
+// 일반: everyday stickers with no season in them
+const STICKERS_BASIC=['❤️','🧡','💛','💚','💙','💜','🤍','🖤','💖','💕','✨','⭐','🌟','💫','☀️','🌙','☁️','🌈','🌸','🌷','🍀','🎵','🎶','📸','😊','🥰','😎','😘','🤭','👍','✌️','💯'];
+const LIGHT_BGS=[...((window.MCOFFICIAL&&typeof window.MCOFFICIAL.lights==='function')?window.MCOFFICIAL.lights():[]),'mcb_ivory','mcb_sage','mcb_sky','mcb_white','mcb_blush','mcb_butter','candy','cream','whitesnow','pastel','hanji','plum','kitesky','saekdong','munsal','minhwa',
   'v_blush','v_letter','v_gingham','v_petals','v_lace','v_candy','g_paper','g_confetti','g_notebook','g_sky','g_kraft','g_bloom','b_pink','b_confetti','b_stripe','b_dots','b_frosting','b_mint','b_rainbow'];
 const IS_TOUCH=(typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches)||(navigator.maxTouchPoints||0)>1;
 {const de=document.documentElement;if(de&&!(de.requestFullscreen||de.webkitRequestFullscreen))document.body.classList.add('no-fs')}
@@ -1128,8 +1143,11 @@ const ED={
     intro:[['g_navy','strip',-5],['g_paper','square',2],['g_confetti','strip',4],['g_chalk','strip',-3]]},
   bday:{logo:'Moment Cut',small:'생일 네컷',sub:'우리만의 생일 네컷 🎂',brand:'M O M E N T   C U T',first:'b_pink',stickers:STICKERS_BDAY,name:'생일',emoji:'🎂',demo:'🎂',done:'🎂',
     intro:[['b_pink','strip',-5],['b_night','square',2],['b_frosting','strip',4],['b_confetti','strip',-3]]},
+  // 일반: plain solid-colour frames only (the 기본 presets), no season, no decoration
+  basic:{logo:'Moment Cut',small:'일반 네컷',sub:'오늘의 순간을 네 컷에',brand:'M O M E N T   C U T',first:'mc_ivory',stickers:STICKERS_BASIC,name:'일반',emoji:'📸',demo:'📸',done:'✨',
+    intro:[['mc_ivory','strip',-5],['mc_sage','square',2],['mc_blush','strip',4],['mc_ink','strip',-3]]},
 };
-const EDS=['xmas','ny','val','grad','bday'];
+const EDS=['xmas','ny','val','grad','bday','basic'];
 const edOk=(e)=>EDS.includes(e)?e:'xmas';
 const edName=(e)=>{const E=ED[edOk(e)];return E.emoji+' '+E.name};
 // Graduating class year: Aug–Dec counts toward next year's class (Korean graduations are Jan–Feb, US ones May–Jun).
@@ -1137,15 +1155,16 @@ function gradYear(){const d=new Date();return d.getMonth()>=7?d.getFullYear()+1:
 function gradMessage(){return _en()?'Class of '+gradYear():gradYear()+' 졸업을 축하해요'}
 // Season windows [startMonth,startDay,endMonth,endDay] (1-based months) for the picker's "지금 시즌" badge and card order.
 // 설날 runs from Dec 20 to two days after Seollal; graduation season covers Korean (Jan–Feb) and US (May–Jun) ceremonies; 생일 is always on.
-const SEASONS={xmas:[[11,15,12,26]],ny:[[12,20,12,31],[1,1,'seollal']],val:[[1,20,2,15]],grad:[[1,5,2,28],[5,1,6,30]],bday:[]};
+// 일반 has no season (never badged) and always comes last.
+const SEASONS={xmas:[[11,15,12,26]],ny:[[12,20,12,31],[1,1,'seollal']],val:[[1,20,2,15]],grad:[[1,5,2,28],[5,1,6,30]],bday:[],basic:[]};
 function seasonInfo(now){now=now||new Date();const y=now.getFullYear(),today=new Date(y,now.getMonth(),now.getDate()),day=86400000;
   return EDS.map((ed,i)=>{let inS=false,endIn=1e9,startIn=1e9;
     for(const w of SEASONS[ed]||[])for(const yy of [y-1,y,y+1]){const st=new Date(yy,w[0]-1,w[1]);let en;
       if(w[2]==='seollal'){const sd=SEOLLAL[yy];en=sd?new Date(yy,sd[0],sd[1]+2):new Date(yy,1,10)}else en=new Date(yy,w[2]-1,w[3]);
       if(today>=st&&today<=en){inS=true;endIn=Math.min(endIn,Math.round((en-today)/day))}else if(st>today)startIn=Math.min(startIn,Math.round((st-today)/day))}
     return {ed,i,now:inS,endIn,startIn}})}
-// In-season editions first (the one ending soonest leads), then 생일, then the rest by how soon their season starts.
-function edOrder(now){return seasonInfo(now).sort((a,b)=>(b.now-a.now)||(a.now&&b.now?a.endIn-b.endIn:0)||((a.ed==='bday')-(b.ed==='bday'))*-1||(a.startIn-b.startIn)||(a.i-b.i))}
+// In-season editions first (the one ending soonest leads), then 생일, then the rest by how soon their season starts; 일반 last.
+function edOrder(now){return seasonInfo(now).sort((a,b)=>((a.ed==='basic')-(b.ed==='basic'))||(b.now-a.now)||(a.now&&b.now?a.endIn-b.endIn:0)||((a.ed==='bday')-(b.ed==='bday'))*-1||(a.startIn-b.startIn)||(a.i-b.i))}
 function bdayTexts(name,age){name=String(name||'').trim().slice(0,8);age=String(age||'').replace(/\D/g,'').slice(0,3);
   if(_en()){const o=age?window.MCI18N.ordinal(age):'';return {titleText:name?'Happy Birthday '+name:'Happy Birthday',message:name&&age?`${name}'s ${o} birthday`:name?`Happy birthday, ${name}`:age?`Happy ${o} birthday`:"Today's star"}}
   return {titleText:name?'Happy Birthday '+name:'Happy Birthday',message:name&&age?`${name}의 ${age}번째 생일`:name?`${name}의 생일을 축하해요`:age?`${age}번째 생일을 축하해요`:'오늘의 주인공'}}
@@ -1169,7 +1188,10 @@ const GRAD_DEFAULT={...DEFAULT_CFG,v:3,edition:'grad',preset:'g_navy',bg:'g_navy
   titleText:'Congratulations',titleFont:'serif',titleColor:'#f2c14e',textColor:'#dfe6f7',message:gradMessage(),dateFmt:'dot',brandText:'CONGRATULATIONS GRADUATE '+gradYear()};
 const BDAY_DEFAULT={...DEFAULT_CFG,v:3,edition:'bday',preset:'b_pink',bg:'b_pink',top:['b_bunting'],corner:'none',bottom:'b_cake',border:'white',borderColor:'#ffffff',
   titleText:'Happy Birthday',titleFont:'script',titleColor:'#d81b60',textColor:'#7a3a5a',message:_t('오늘의 주인공'),dateFmt:'dot',brandText:'HAPPY BIRTHDAY',bdayName:'',bdayAge:''};
-const EDDEF={xmas:DEFAULT_CFG,ny:NY_DEFAULT,val:VAL_DEFAULT,grad:GRAD_DEFAULT,bday:BDAY_DEFAULT};
+// 일반: the plain ivory frame, footer = Moment Cut mark + date only; no title, line or seasonal text
+const BASIC_DEFAULT={...DEFAULT_CFG,v:3,edition:'basic',preset:'mc_ivory',bg:'mcb_ivory',top:[],corner:'none',bottom:'mcbrand',border:'none',borderColor:'#ffffff',
+  titleText:'',titleFont:'serif',titleColor:'#1f1c2b',textColor:'#57505d',message:'',dateFmt:'dot',brandText:'MOMENT CUT'};
+const EDDEF={xmas:DEFAULT_CFG,ny:NY_DEFAULT,val:VAL_DEFAULT,grad:GRAD_DEFAULT,bday:BDAY_DEFAULT,basic:BASIC_DEFAULT};
 // UI language switch: the default title/line of each edition (and of a cfg that still shows the old default) follow it;
 // text the user typed is never touched.
 function defTexts(ed,c){const was=window.MCI18N,y=nextYear();const D={xmas:{message:_t('우리의 크리스마스')},ny:{titleText:_t('새해 복 많이 받으세요'),message:nyMessage(y)},
@@ -1274,7 +1296,7 @@ function sampleImage(src){try{const w0=src.width||src.naturalWidth,h0=src.height
   const x=cv.getContext('2d',{willReadFrequently:true});if(!x||!x.getImageData)return null;x.drawImage(src,0,0,w,h);const id=x.getImageData(0,0,w,h);return id&&id.data?paletteFromPixels(id.data):null}catch(e){return null}}
 // Mood for frames without a preset: light frames → bright/cozy, dark ones → party/calm.
 function moodFromColors(cfg){const p=paletteForCfg(cfg);if(!p)return 'cozy';const L=relLum(p.dom),s=chroma(p.acc);return L>0.45?(s>0.35?'bright':'cozy'):(s>0.45?'party':'calm')}
-const EDINK={xmas:[19,27,69],ny:[29,26,70],val:[42,18,51],grad:[20,32,74],bday:[34,22,80]};
+const EDINK={xmas:[19,27,69],ny:[29,26,70],val:[42,18,51],grad:[20,32,74],bday:[34,22,80],basic:[31,28,43]};
 function ambCheck(P){const worst=over(over(P.top,P.ga,P.aa),P.gb,P.ab),bot=over(P.bottom,P.gc,P.ac),hover=over(worst,AMB_TEXT,0.045);
   return {faint:Math.min(contrast(AMB_FAINT,worst),contrast(AMB_FAINT,bot)),muted:contrast(AMB_MUTED,hover),text:contrast(AMB_TEXT,hover)}}
 const ambOk=r=>r.faint>=4.5&&r.muted>=4.5&&r.text>=7;
@@ -1433,6 +1455,18 @@ const SONGS=[
   {id:'b_twinkle',ed:'bday',mood:'calm',name:'작은 별 (오르골)',bpm:100,oct:1,inst:'box',glock:false,timp:false,pad:0.6,
     mel:'C4:1 C4:1 G4:1 G4:1 A4:1 A4:1 G4:2 F4:1 F4:1 E4:1 E4:1 D4:1 D4:1 C4:2 G4:1 G4:1 F4:1 F4:1 E4:1 E4:1 D4:2 G4:1 G4:1 F4:1 F4:1 E4:1 E4:1 D4:2 C4:1 C4:1 G4:1 G4:1 A4:1 A4:1 G4:2 F4:1 F4:1 E4:1 E4:1 D4:1 D4:1 C4:2',
     ch:'C:4 F:2 C:2 F:2 C:2 G7:2 C:2 C:2 F:2 C:2 G:2 C:2 F:2 C:2 G:2 C:4 F:2 C:2 F:2 C:2 G7:2 C:2'},
+  // 일반: everyday tunes with no season — "Twinkle" (public domain, as above) on the music box, and two originals written for this app
+  {id:'m_twinkle',ed:'basic',mood:'calm',name:'작은 별 (오르골)',bpm:100,oct:1,inst:'box',glock:false,timp:false,pad:0.6,
+    mel:'C4:1 C4:1 G4:1 G4:1 A4:1 A4:1 G4:2 F4:1 F4:1 E4:1 E4:1 D4:1 D4:1 C4:2 G4:1 G4:1 F4:1 F4:1 E4:1 E4:1 D4:2 G4:1 G4:1 F4:1 F4:1 E4:1 E4:1 D4:2 C4:1 C4:1 G4:1 G4:1 A4:1 A4:1 G4:2 F4:1 F4:1 E4:1 E4:1 D4:1 D4:1 C4:2',
+    ch:'C:4 F:2 C:2 F:2 C:2 G7:2 C:2 C:2 F:2 C:2 G:2 C:2 F:2 C:2 G:2 C:4 F:2 C:2 F:2 C:2 G7:2 C:2'},
+  {id:'m_stroll',ed:'basic',mood:'cozy',name:'오후의 산책 (창작)',bpm:84,oct:0,inst:'piano',glock:false,timp:false,pad:0.7,
+    mel:'E4:1 G4:1 C5:1.5 B4:.5 A4:2 E4:1 G4:1 F4:1 A4:1 C5:1 D5:1 B4:3 R:1 E5:1 D5:.5 C5:.5 G4:1 C5:1 B4:1.5 A4:.5 G4:2 A4:1 C5:1 F5:1 E5:.5 D5:.5 D5:3 R:1 '
+       +'C5:1 E5:1 A5:1.5 G5:.5 G5:1 E5:1 B4:2 A4:1 C5:1 F5:1.5 E5:.5 E5:2 G4:2 F4:1 A4:1 D5:1.5 C5:.5 B4:1 D5:1 G5:2 F5:1 D5:1 B4:1 G4:1 C5:3 R:1',
+    ch:'C:4 Am:4 F:4 G:4 C:4 Em:4 F:4 G:4 Am:4 Em:4 F:4 C:4 Dm:4 G:4 G7:4 C:4'},
+  {id:'m_daylight',ed:'basic',mood:'bright',name:'맑은 날 (창작)',bpm:118,oct:0,inst:'piano',drums:'pop',glock:true,timp:false,pad:0.7,
+    mel:'G4:.5 B4:.5 D5:1 D5:.5 E5:.5 D5:1 A4:1 F#4:.5 A4:.5 D5:2 B4:.5 E5:.5 G5:1 F#5:.5 E5:.5 B4:1 C5:1 E5:1 G5:1 E5:1 D5:.5 B4:.5 G4:1 B4:.5 D5:.5 G5:1 F#5:1 E5:.5 D5:.5 A4:2 E5:1 G5:1 E5:.5 D5:.5 C5:1 D5:3 R:1 '
+       +'G4:.5 B4:.5 D5:1 D5:.5 E5:.5 D5:1 A4:1 F#4:.5 A4:.5 D5:2 B4:.5 E5:.5 G5:1 F#5:.5 E5:.5 B4:1 C5:1 E5:1 G5:1 E5:1 D5:.5 B4:.5 G4:1 B4:.5 D5:.5 G5:1 F#5:1 E5:.5 D5:.5 A4:2 E5:1 G5:1 F#5:.5 E5:.5 D5:1 G5:3 R:1',
+    ch:'G:4 D:4 Em:4 C:4 G:4 D:4 C:4 D:4 G:4 D:4 Em:4 C:4 G:4 D:4 C:4 G:4'},
 ];
 const SEMI={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
 function hz(n){const m=/^([A-G])(#|b)?(-?\d)$/.exec(n);const midi=12*(+m[3]+1)+SEMI[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0);return 440*Math.pow(2,(midi-69)/12)}
@@ -1523,7 +1557,9 @@ const PRESET_SONG={snownight:'silent',tree:'tannenbaum',candy:'jingle',cozy:'coc
   hanji:'bokjumeoni',saekdong:'yutnori',hanbok:'arirang2',dancheong:'arirang3',moonnight:'arirang1',plum:'arirang1',geumbak:'arirang2',kite:'yutnori',jogakbo:'bokjumeoni',munsal:'arirang1',folkgames:'yutnori',minhwa:'arirang3',sheep:'bokjumeoni',
   v_blush:'v_box',v_wine:'v_rose',v_choco:'v_swing',v_letter:'v_waltz',v_gingham:'v_swing',v_night:'v_box',v_petals:'v_rose',v_lace:'v_waltz',v_candy:'v_swing',v_cherry:'v_rose',v_teddy:'v_box',v_cupid:'v_waltz',
   g_navy:'g_march',g_chalk:'g_song',g_paper:'g_march',g_confetti:'g_pop',g_notebook:'g_pop',g_maroon:'g_march',g_sky:'g_dream',g_kraft:'g_song',g_plaid:'g_song',g_bloom:'g_dream',g_owl:'g_pop',g_trophy:'g_march',
-  b_pink:'b_party',b_confetti:'b_hbd_band',b_night:'b_party',b_stripe:'b_hbd_box',b_dots:'b_twinkle',b_frosting:'b_hbd_box',b_sprinkle:'b_hbd_band',b_mint:'b_twinkle',b_galaxy:'b_twinkle',b_rainbow:'b_party',b_star:'b_hbd_band',b_balloon:'b_party'};
+  b_pink:'b_party',b_confetti:'b_hbd_band',b_night:'b_party',b_stripe:'b_hbd_box',b_dots:'b_twinkle',b_frosting:'b_hbd_box',b_sprinkle:'b_hbd_band',b_mint:'b_twinkle',b_galaxy:'b_twinkle',b_rainbow:'b_party',b_star:'b_hbd_band',b_balloon:'b_party',
+  // 기본 프레임: only in 일반 (in the season editions songForCfg ignores a song of another edition and goes by the colours)
+  mc_ivory:'m_twinkle',mc_ink:'m_stroll',mc_claret:'m_stroll',mc_sage:'m_twinkle',mc_sky:'m_daylight',mc_white:'m_daylight',mc_black:'m_stroll',mc_blush:'m_twinkle',mc_butter:'m_daylight'};
 // 행사 맞춤 event types (js/eventkit.js) → mood
 const EVENT_MOOD={wedding:'elegant',church:'calm',company:'bright',birthday:'party',club:'bright',other:'cozy'};
 const CROSSFADE=1;
@@ -2324,6 +2360,11 @@ const BGS=[
   {id:'mcb_claret',name:'기본 클라렛',title:'#fbf6ec',text:'#f1d9d4',draw(ctx,L){ctx.fillStyle='#7e2230';ctx.fillRect(0,0,L.W,L.H)}},
   {id:'mcb_sage',name:'기본 세이지',title:'#22301f',text:'#3d4a39',draw(ctx,L){ctx.fillStyle='#c9d3bf';ctx.fillRect(0,0,L.W,L.H)}},
   {id:'mcb_sky',name:'기본 스카이',title:'#1c2a40',text:'#38475e',draw(ctx,L){ctx.fillStyle='#cfdeec';ctx.fillRect(0,0,L.W,L.H)}},
+  // 일반 edition only: four more plain colours
+  {id:'mcb_white',ed:'basic',name:'기본 화이트',title:'#1f1c2b',text:'#57505d',draw(ctx,L){ctx.fillStyle='#ffffff';ctx.fillRect(0,0,L.W,L.H)}},
+  {id:'mcb_black',ed:'basic',name:'기본 블랙',title:'#fbf6ec',text:'#d6d0c6',draw(ctx,L){ctx.fillStyle='#141414';ctx.fillRect(0,0,L.W,L.H)}},
+  {id:'mcb_blush',ed:'basic',name:'기본 블러시',title:'#3a1f26',text:'#6a4a50',draw(ctx,L){ctx.fillStyle='#f2d9d7';ctx.fillRect(0,0,L.W,L.H)}},
+  {id:'mcb_butter',ed:'basic',name:'기본 버터',title:'#33290f',text:'#5c5130',draw(ctx,L){ctx.fillStyle='#f5e8bf';ctx.fillRect(0,0,L.W,L.H)}},
   // 공식 프레임 backgrounds (frames/official-art.js): listed:false = valid in every edition, but not in the background pickers
   ...((window.MCOFFICIAL&&typeof window.MCOFFICIAL.bgs==='function')?window.MCOFFICIAL.bgs():[]),
   {id:'custom',name:'단색',title:null,text:null,draw(ctx,L,R,cfg){ctx.fillStyle=cfg.bgColor;ctx.fillRect(0,0,L.W,L.H)}},
@@ -2337,6 +2378,11 @@ const PRESETS=[
   {id:'mc_claret',basic:true,name:'기본 · 클라렛',bg:'mcb_claret',top:[],corner:'none',bottom:'mcbrand',border:'none',borderColor:'#ffffff',titleFont:'serif'},
   {id:'mc_sage',basic:true,name:'기본 · 세이지',bg:'mcb_sage',top:[],corner:'none',bottom:'mcbrand',border:'none',borderColor:'#ffffff',titleFont:'serif'},
   {id:'mc_sky',basic:true,name:'기본 · 스카이',bg:'mcb_sky',top:[],corner:'none',bottom:'mcbrand',border:'none',borderColor:'#ffffff',titleFont:'serif'},
+  // 일반 edition only (also free): white, black, blush, butter
+  {ed:'basic',id:'mc_white',basic:true,name:'기본 · 화이트',bg:'mcb_white',top:[],corner:'none',bottom:'mcbrand',border:'none',borderColor:'#ffffff',titleFont:'serif'},
+  {ed:'basic',id:'mc_black',basic:true,name:'기본 · 블랙',bg:'mcb_black',top:[],corner:'none',bottom:'mcbrand',border:'none',borderColor:'#ffffff',titleFont:'serif'},
+  {ed:'basic',id:'mc_blush',basic:true,name:'기본 · 블러시',bg:'mcb_blush',top:[],corner:'none',bottom:'mcbrand',border:'none',borderColor:'#ffffff',titleFont:'serif'},
+  {ed:'basic',id:'mc_butter',basic:true,name:'기본 · 버터',bg:'mcb_butter',top:[],corner:'none',bottom:'mcbrand',border:'none',borderColor:'#ffffff',titleFont:'serif'},
   {ed:'xmas',id:'snownight',name:'눈 오는 밤',bg:'snownight',top:['moon'],corner:'none',bottom:'snowflakes',border:'line',borderColor:'#ffffff',titleFont:'xmas'},
   {ed:'xmas',id:'tree',name:'트리 그린',bg:'treegreen',top:['lights'],corner:'none',bottom:'trees',border:'line',borderColor:'#e9c46a',titleFont:'script'},
   {ed:'xmas',id:'candy',name:'캔디케인',bg:'candy',top:[],corner:'none',bottom:'candy',border:'white',borderColor:'#ffffff',titleFont:'xmas'},
@@ -2504,7 +2550,7 @@ function drawMcMark(ctx,x,y,h,ink,paper,heart){const w=h*0.56,r=h*0.07;ctx.save(
   ctx.bezierCurveTo(-hs*1.9,hy-hs*0.25,-hs*0.85,hy-hs*1.45,0,hy-hs*0.45);ctx.bezierCurveTo(hs*0.85,hy-hs*1.45,hs*1.9,hy-hs*0.25,0,hy+hs*0.95);ctx.fill();
   ctx.beginPath();ctx.arc(0,h/2-h*0.075,h*0.033,0,7);ctx.fill();ctx.restore()}
 function drawMcBrand(ctx,L,cfg){const f=L.footer,k=L.k,cx=L.W/2,lt=isLight(cfg)||(cfg.bg==='custom'&&lum(cfg.bgColor||'#000')>0.5);
-  const ink=lt?(cfg.titleColor&&/^#[0-9a-f]{6}$/i.test(cfg.titleColor)?cfg.titleColor:'#1f1c2b'):'#fbf6ec',paper=lt?'#fbf6ec':(cfg.bg==='mcb_claret'?'#7e2230':'#1f1c2b');
+  const ink=lt?(cfg.titleColor&&/^#[0-9a-f]{6}$/i.test(cfg.titleColor)?cfg.titleColor:'#1f1c2b'):'#fbf6ec',paper=lt?'#fbf6ec':(cfg.bg==='mcb_claret'?'#7e2230':cfg.bg==='mcb_black'?'#141414':'#1f1c2b');
   const heart=lt?'#8a2433':(cfg.bg==='mcb_claret'?'#f3c7c9':'#d9727f');
   const date=cfg.dateOn?dateStr(cfg.dateFmt):'',wide=f.h<L.H*0.11;
   let fs=Math.min(34*k,f.h*(wide?0.34:0.24));const font=s=>`italic 700 ${s}px 'Playfair Display', 'Song Myung', serif`;   // not the watermark's font stack (js/billing.js drawMark)ctx.font=font(fs);
@@ -2607,7 +2653,8 @@ function compose(canvas,cfg,images,{scale=1,stickers=[],active=-1,bgImg=null}={}
     ctx.restore()});
   runLayer(ctx,L,cfg,scale,'top');   // stage 'top': over the stickers (js/doodle.js 손글씨 낙서)
   return canvas}
-function cfgFromPreset(id,base){const P=PRESETS.find(p=>p.id===id)||PRESETS.find(p=>p.id===ED[edOk(state.edition)].first)||PRESETS.find(p=>p.ed),BG=BGS.find(b=>b.id===P.bg);
+// base: a cfg to build on, or an edition id (needed for the 기본 presets, which have no edition of their own: cfgFromPreset(ED.basic.first,'basic'))
+function cfgFromPreset(id,base){if(typeof base==='string')base=EDDEF[edOk(base)];const P=PRESETS.find(p=>p.id===id)||PRESETS.find(p=>p.id===ED[edOk(state.edition)].first)||PRESETS.find(p=>p.ed),BG=BGS.find(b=>b.id===P.bg);
   const pe=P.ed||edOk((base&&base.edition)||state.edition);base=base||EDDEF[pe]||DEFAULT_CFG;
   return {...base,edition:pe,preset:P.id,bg:P.bg,top:[...P.top],corner:P.corner,bottom:P.bottom,border:P.border,borderColor:P.borderColor,titleFont:P.titleFont,
     titleColor:BG.title,textColor:BG.text}}
@@ -2735,10 +2782,15 @@ function markAll(){const c=state.cfg;
   const bs=$('#bdaySec');if(bs){bs.hidden=state.edition!=='bday';const bn=$('#bdayName'),ba=$('#bdayAge');if(bn)bn.value=c.bdayName||'';if(ba)ba.value=c.bdayAge||''}
   syncCount()}
 // Picker: in-season cards first, with a 지금 시즌 badge (see SEASONS).
-function orderEdCards(now){const box=$('.edcards');if(!box)return;edOrder(now).forEach(o=>{const b=$('.edcard[data-ed="'+o.ed+'"]');if(!b)return;
-  const bd=b.querySelector&&b.querySelector('.edbadge');if(bd)bd.hidden=!o.now;b.classList.toggle('now',o.now);if(box.appendChild)box.appendChild(b)})}
+// Home shows two cards only, 일반 then 생일 (Spencer, 2026-12-28: "메인 페이지에서는 일반 프레임과 생일만 보이게 해줘"). The other
+// editions keep their (hidden) cards, frames, ?ed= links and saved settings, and the 프레임 tab still lists every edition.
+const HOME_EDS=['basic','bday'];
+function orderEdCards(now){const box=$('.edcards');if(!box)return;
+  HOME_EDS.concat(edOrder(now).map(o=>o.ed).filter(e=>!HOME_EDS.includes(e))).forEach(ed=>{const b=$('.edcard[data-ed="'+ed+'"]');if(!b)return;
+    b.hidden=!HOME_EDS.includes(ed);const bd=b.querySelector&&b.querySelector('.edbadge');if(bd)bd.hidden=true;b.classList.remove('now');if(box.appendChild)box.appendChild(b)});
+  if(box.classList)box.classList.add('home2')}
 function renderEdPreviews(){EDS.map(ed=>['#edPrev'+ed[0].toUpperCase()+ed.slice(1),ed]).forEach(([sel,ed])=>{const c=$(sel);if(!c)return;
-  compose(c,{...cfgFromPreset(ED[ed].first),layout:'strip',message:'',dateOn:false},[],{scale:0.3})})}
+  compose(c,{...cfgFromPreset(ED[ed].first,ed),layout:'strip',message:'',dateOn:false},[],{scale:0.3})})}
 function buildChips(){
   chips('#topChips',forEd(TOPS),v=>{const t=state.cfg.top,i=t.indexOf(v);i>=0?t.splice(i,1):t.push(v)});
   chips('#cornerChips',forEd(CORNERS),v=>state.cfg.corner=v);

@@ -140,7 +140,8 @@
 
 <h3 id="profile">3-4. 내 계정(개인 페이지), 크레딧, 프레임 마켓을 쓸 때 (선택)</h3>
 <ul>
-  <li><b>개인 페이지</b>(이용자가 직접 적은 경우에만): 이름, 프로필 사진(작게 줄인 사진, 다른 사람에게 보이지 않음), 연락용 이메일, 전화번호(문자 인증은 하지 않음), 생일, 소개, 마케팅 정보 수신 동의 여부와 동의·철회 일시. 로그인 이메일(Google 등에서 받은 것)은 해당 로그인 서비스의 계정에서 바꿉니다.</li>
+  <li><b>개인 페이지</b>(이용자가 직접 적은 경우에만): 이름, 프로필 사진(작게 줄인 사진, 다른 사람에게 보이지 않음), 연락용 이메일, 전화번호(국가 번호를 포함한 국제 형식으로 저장, 문자 인증은 하지 않음), 생일과 생일을 처음 등록한 일시, 마케팅 정보 수신 동의 여부와 동의·철회 일시. 소개(자기소개 글)는 더 이상 받지 않으며, 예전에 적은 소개는 다음에 저장할 때 지워집니다. 이름·생일·연락용 이메일은 한 번 등록하면 앱에서 바꿀 수 없고, 고치려면 고객지원으로 요청해 주세요. 로그인 이메일(Google 등에서 받은 것)은 해당 로그인 서비스의 계정에서 바꿉니다.</li>
+  <li><b>생일 크레딧</b>: 생일을 등록하면 해마다 생일에 크레딧을 드리기 위해 생일(월·일)과 등록 일시를 쓰고, 지급한 해와 지급 일시를 기록합니다. 계정을 삭제하면 이 기록도 지웁니다(크레딧 내역은 아래 크레딧 항목과 같이 처리).</li>
   <li><b>판매자 정보</b>(프레임을 올리는 경우): 판매자 이름(마켓과 후기에 공개), 판매자 약관 동의 일시. 정산(출금) 기능은 아직 없으며, 계좌번호·신분증·주민등록번호는 받지 않습니다.</li>
   <li><b>크레딧</b>: 잔액, 충전·사용·판매 수익·환불 내역(일시, 수량, 주문 번호), 결제 서비스의 주문 ID·결제 ID. 카드 번호 등 결제 수단 정보는 결제 서비스(웹: Stripe, 앱: Apple)가 직접 처리하며 개발자는 받지 않습니다.</li>
   <li><b>프레임 마켓</b>: 올린 프레임 파일(프레임 그림·로고 포함)과 미리보기 이미지, 제목·설명·태그·가격, 받은·산 프레임 목록, 좋아요, 후기(별점·내용·판매자 이름 또는 '구매자'), 신고 내용</li>
@@ -191,7 +192,7 @@
   <tr><td>선물 링크(사진·메모)</td><td>만든 날부터 30일(최대 90일) 뒤 자동 삭제. 앱 설정에서 언제든 지울 수 있고, 계정을 삭제하면 함께 삭제</td></tr>
   <tr><td>구매 기록(RevenueCat)</td><td>이용 권한을 제공하는 동안. 삭제 요청 시 지체 없이 삭제. 다만 관련 법령이 보존을 요구하면 그 기간</td></tr>
   <tr><td>이용 권한(구독·이용권 상태), Stripe 고객 연결</td><td>계정을 삭제할 때까지. 계정을 삭제하면 삭제</td></tr>
-  <tr><td>개인 페이지 정보(이름, 사진, 연락처, 생일, 소개, 판매자 이름)</td><td>이용자가 지우거나 계정을 삭제할 때까지. 계정을 삭제하면 지체 없이 삭제</td></tr>
+  <tr><td>개인 페이지 정보(이름, 사진, 연락처, 생일, 판매자 이름)</td><td>이용자가 지우거나 계정을 삭제할 때까지. 계정을 삭제하면 지체 없이 삭제</td></tr>
   <tr><td>크레딧 잔액</td><td>계정을 삭제할 때까지(삭제하면 남은 크레딧과 판매 수익은 소멸)</td></tr>
   <tr><td>크레딧 충전·사용·환불 기록, 프레임 판매·구매 기록, 웹 결제(구독·이용권·내 프레임) 주문·구독 기록</td><td>「전자상거래 등에서의 소비자보호에 관한 법률」에 따라 5년(대금 결제·재화 공급 기록). 계정을 삭제하면 계정 ID를 알아볼 수 없는 값으로 바꿔 보관</td></tr>
   <tr><td>신고 기록</td><td>3년(소비자 불만·분쟁 처리 기록). 계정을 삭제하면 내용 없이 알아볼 수 없는 값으로 바꿔 보관</td></tr>
@@ -376,7 +377,8 @@
 </ul>
 <h3 id="en-profile">My account (personal page), credits and the Frame market (optional)</h3>
 <ul>
-  <li><b>Personal page</b> (only what you enter yourself): name, profile photo (a small resized copy, not shown to others), contact email, phone number (no text verification), birthday, bio, and whether you agreed to marketing messages with the time of agreeing or withdrawing. Your sign-in email (received from Google or another sign-in service) is changed in that service's account.</li>
+  <li><b>Personal page</b> (only what you enter yourself): name, profile photo (a small resized copy, not shown to others), contact email, phone number (stored in international format with its country code; no text verification), birthday and when you first added it, and whether you agreed to marketing messages with the time of agreeing or withdrawing. We no longer collect a bio; a bio written earlier is removed the next time you save. Your name, birthday and contact email can be added once and then cannot be changed in the app; to correct one, ask support. Your sign-in email (received from Google or another sign-in service) is changed in that service's account.</li>
+  <li><b>Birthday credits</b>: if you add your birthday, we use it (month and day) and the time you added it to give you credits on your birthday each year, and record the year and time of each gift. These records are deleted with your account (the credit history is handled like the credits item below).</li>
   <li><b>Seller info</b> (if you list frames): seller name (public in the market and in reviews) and when you agreed to the seller terms. There are no payouts yet, and we do not collect bank account numbers, ID cards or resident registration numbers.</li>
   <li><b>Credits</b>: balance, history of top-ups, spending, sales earnings and refunds (time, amount, order number), and the payment service's order and payment IDs. Card numbers and other payment details are handled directly by the payment service (web: Stripe; app: Apple); the developer never receives them.</li>
   <li><b>Frame market</b>: the frame files you list (including frame pictures and logos) and their preview images, titles, descriptions, tags and prices, the frames you got or bought, likes, reviews (rating, text, seller name or "Buyer") and reports.</li>
@@ -420,7 +422,7 @@
   <li>Messages in photos (recordings, videos, photos) are deleted automatically one year after upload; you can delete them earlier at any time in the app's settings, and they are deleted with the account.</li>
   <li>Relay 4-cuts (photos, names, frame) and gift links (photo, note) are deleted automatically 30 days (at most 90) after they are made; the creator can delete them at any time, relay participants can remove their own photo, and they are deleted with the account.</li>
   <li>Access records (subscription and pass status) and the link to your Stripe customer are kept until you delete your account.</li>
-  <li>Personal page information (name, photo, contact details, birthday, bio, seller name) is kept until you delete it or your account, and is deleted promptly when the account is deleted.</li>
+  <li>Personal page information (name, photo, contact details, birthday, seller name) is kept until you delete it or your account, and is deleted promptly when the account is deleted.</li>
   <li>Your credit balance is kept until you delete your account (remaining credits and sales earnings then expire).</li>
   <li>Records of credit top-ups, spending and refunds, of frame sales and purchases, and of web payment orders and subscriptions are kept for 5 years under the Korean Act on Consumer Protection in Electronic Commerce (payment and supply records); when you delete your account, the account ID in them is replaced with an unidentifiable value.</li>
   <li>Report records are kept for 3 years (consumer complaint and dispute records); when you delete your account, they are kept without their content and with an unidentifiable value.</li>

@@ -59,12 +59,20 @@
     html.mcx #s-edition .edcards:has(.now ~ .now) .edcard{grid-column:span 2;max-width:none}
     html.mcx #s-edition .edcards:has(.now ~ .now) .edcard:not(.now){grid-column:span 2}
     html.mcx #s-edition .edcards:not(:has(.now)){grid-template-columns:repeat(3,minmax(0,1fr))}
+    /* one in season + five more (일반 last): three on a row, then two wider ones */
+    html.mcx #s-edition .edcards:has(.now):not(:has(.now ~ .now)){grid-template-columns:repeat(6,minmax(0,1fr))}
+    html.mcx #s-edition .edcards:has(.now):not(:has(.now ~ .now)) .edcard:not(.now){grid-column:span 2}
+    html.mcx #s-edition .edcards:has(.now):not(:has(.now ~ .now)) .edcard:not(.now):nth-child(n+5){grid-column:span 3}
     html.mcx #s-edition .edcard canvas{max-height:min(calc(var(--mcx-avail) * .2),150px)}
     html.mcx #s-edition .edcard.now canvas{max-height:min(calc(var(--mcx-avail) * .22),170px)}
+    /* three rows (season card + 3 + 2): smaller previews so the shelf still fits a short phone */
+    html.mcx #s-edition .edcards:has(.now):not(:has(.now ~ .now)) .edcard canvas{max-height:min(calc(var(--mcx-avail) * .135),130px)}
+    html.mcx #s-edition .edcards:has(.now):not(:has(.now ~ .now)) .edcard.now canvas{max-height:min(calc(var(--mcx-avail) * .17),160px)}
   }
   @media (min-width:701px), (orientation:landscape) and (min-width:480px){
-    html.mcx #s-edition .edcards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;max-width:1040px}
+    html.mcx #s-edition .edcards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;max-width:1120px}
     html.mcx #s-edition .edcard{max-width:none}
+    html.mcx #s-edition .edcard b{font-size:clamp(13px,1.7vw,17px)}
     html.mcx #s-edition .mc-mark-lg{width:56px;height:56px;margin-bottom:10px}
     html.mcx #s-edition .edlogo .wm-hero{font-size:clamp(48px,7vw,84px)}
   }
@@ -73,6 +81,22 @@
     html.mcx #s-edition .edq{margin:6px 0 8px;font-size:16px}
     html.mcx #s-edition .edcard canvas,html.mcx #s-edition .edcard.now canvas{max-height:calc(var(--mcx-avail) - 170px)}
     html.mcx #s-edition .edcard{padding:8px 6px 6px}
+  }
+
+  /* 홈 with two cards (일반 · 생일, index.html HOME_EDS): one centred pair at every size, bigger previews */
+  html.mcx #s-edition .edcards.home2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,3vw,20px);max-width:min(100%,540px);margin:0 auto}
+  html.mcx #s-edition .edcards.home2::after{display:none}
+  html.mcx #s-edition .edcards.home2 .edcard{max-width:none;min-width:0;padding:clamp(12px,2.4vw,18px) 8px clamp(10px,2vw,14px);gap:3px}
+  html.mcx #s-edition .edcards.home2 .edcard b{font-size:clamp(15px,4.2vw,19px)}
+  html.mcx #s-edition .edcards.home2 .edcard canvas{max-height:min(calc(var(--mcx-avail) * .46),calc(var(--mcx-avail) - 380px),360px);margin-bottom:10px}
+  @media (max-width:700px) and (orientation:portrait), (max-width:479px){
+    html.mcx #s-edition .edcards.home2 .edcard canvas{max-height:min(calc(var(--mcx-avail) - 280px),420px);padding:5px}
+    html.mcx #s-edition .edpick:has(.edcards.home2) > .edlogo{margin-top:auto}
+  }
+  @media (max-height:520px) and (orientation:landscape){
+    html.mcx #s-edition .edcards.home2{max-width:min(100%,460px)}
+    html.mcx #s-edition .edcards.home2 .edcard canvas{max-height:calc(var(--mcx-avail) - 190px);margin-bottom:5px}
+    html.mcx #s-edition .edcards.home2 .edcard span{display:none}
   }
 
   /* ---------- 촬영 홈 (intro) ---------- */
@@ -242,6 +266,8 @@
   html.mcx #s-edit .panel section{margin-bottom:12px}
   html.mcx #s-edit .panel .small,html.mcx #s-edit .panel .count-hint{font-size:11.5px}
   html.mcx #s-edit .tiles button canvas{max-height:84px}
+  /* 320 px (Split View): four background tiles leave ~50 px for a label; "Custom background" needs three columns */
+  @media (max-width:359px){html.mcx #s-edit #bgs.tiles.four{grid-template-columns:repeat(3,minmax(0,1fr))}}
   html.mcx #s-edit .bottom{flex:none;max-height:none;overflow:visible;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 52px;gap:6px;padding:8px 10px 0}
   html.mcx #s-edit .bottom .primary,html.mcx #s-edit .bottom .qrbtn{grid-column:auto;padding:8px 6px;min-height:48px;font-size:var(--mc-fs-sm);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   html.mcx #s-edit .mcx-morebtn{display:flex;align-items:center;justify-content:center;min-height:48px;padding:0;background:transparent;border:1px solid var(--mc-border-strong);border-radius:var(--mc-r-sm);color:var(--mc-text);cursor:pointer}

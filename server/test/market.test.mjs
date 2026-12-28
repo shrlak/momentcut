@@ -88,7 +88,9 @@ const env = {
   DB, MARKET_DB: MDB, FIREBASE_PROJECT_ID: PROJECT, FIREBASE_SA_EMAIL: 'firebase-adminsdk-x@' + PROJECT + '.iam.gserviceaccount.com',
   FIREBASE_SA_PRIVATE_KEY: pem('sa.key'), RATE_LIMIT_SALT: 'salt', ALLOWED_ORIGINS: 'https://shrlak.github.io', WEB_RETURN_URLS: 'https://shrlak.github.io/momentcut/',
   PAYMENT_MODE: 'test', WALLET_TEST_TOPUP: 'true', MARKET_COMMISSION_BPS: '3000', MARKET_ADMIN_UIDS: 'adminUser1', MARKET_AUTO_HIDE_REPORTS: '3', MARKET_FRAME_PRICE: '1000',   // the real default is 1 Moment; 1000 keeps the commission maths visible
-  REVENUECAT_WEBHOOK_SECRET: 'rc-secret-0123456789abcdef', STRIPE_WEBHOOK_SECRET: 'whsec_test_secret_123'
+  REVENUECAT_WEBHOOK_SECRET: 'rc-secret-0123456789abcdef', STRIPE_WEBHOOK_SECRET: 'whsec_test_secret_123',
+  // old fixed-KRW packs (1 크레딧 = ₩1, no fee line) and a high balance cap keep these ledger maths; Moments pricing + fee: test/wallet.test.mjs
+  CREDIT_PACKAGES: 'credits_1000:1000:1000,credits_5000:5000:5000,credits_10000:10000:10000', WALLET_MAX_BALANCE: '500000'
 };
 let ipN = 1;
 const freshIp = () => '203.0.113.' + (ipN++ % 250);
@@ -210,7 +212,7 @@ const tokAdmin = await idToken('adminUser1', 'google.com');
   r = await call('profile-get', {}, { token: tokSeller });
   ok(r.status === 200 && r.j.profile.name === '' && r.j.login.email === 'seller@example.com' && r.j.wallet.balance === 0 && r.j.seller.payouts === false, 'profile-get: empty profile, login e-mail from the token, payouts off');
   r = await call('profile-update', { name: '  스펜서  ', phone: '010-1234-5678', contactEmail: 'me@example.com', birthday: '1999-03-04', marketing: true, bio: '안녕\n\n\n\n하세요' }, { token: tokSeller });
-  ok(r.status === 200 && r.j.profile.name === '스펜서' && r.j.profile.phone === '01012345678' && r.j.profile.contactEmail === 'me@example.com' && r.j.profile.marketing === true && r.j.profile.marketingAt > 0 && r.j.profile.bio === '안녕\n\n하세요', 'profile-update: cleaned and saved, consent time recorded');
+  ok(r.status === 200 && r.j.profile.name === '스펜서' && r.j.profile.phone === '01012345678' && r.j.profile.contactEmail === 'me@example.com' && r.j.profile.marketing === true && r.j.profile.marketingAt > 0 && !('bio' in r.j.profile), 'profile-update: cleaned and saved, consent time recorded, bio ignored (no longer collected)');
   for (const [n, b] of [['bad email', { contactEmail: 'nope' }], ['bad phone', { phone: '12' }], ['bad birthday', { birthday: '2001-02-30' }], ['future birthday', { birthday: '2999-01-01' }], ['marketing not boolean', { marketing: 'yes' }], ['seller name too short', { sellerName: 'a' }]]) {
     const x = await call('profile-update', b, { token: tokSeller });
     ok(x.status === 400, 'profile-update rejects: ' + n);

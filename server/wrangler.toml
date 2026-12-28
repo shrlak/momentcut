@@ -8,7 +8,7 @@ compatibility_date = "2026-08-01"
 workers_dev = true
 preview_urls = false
 
-# Free plan: Cron Triggers are included. Daily housekeeping at 04:00 UTC (old rooms, counters, tickets).
+# Free plan: Cron Triggers are included. Daily at 04:00 UTC: housekeeping (old rooms, counters, tickets) + 생일 Moments (birthday.js).
 [triggers]
 crons = ["0 4 * * *"]
 
@@ -92,26 +92,30 @@ PASS_PRODUCT_IDS = "pass_basic_7d,pass_event_7d,pass_pro_7d,event_pass_7d"
 PASS_DAYS = "7"
 # 사진 속 메시지 (server/src/message.js). Caps keep the service inside the free KV/D1 quotas; when one is reached the
 # app shows a calm "오늘은 더 올릴 수 없어요" / "저장 공간이 가득 찼어요" and the photo still works without a QR.
-MSG_TTL_DAYS = "365"                  # how long a message stays (then it deletes itself)
-MSG_DAILY_CAP = "400"                 # new messages per UTC day, all users together (KV free: 1,000 writes/day)
-MSG_STORAGE_CAP_MB = "900"            # all recordings together (KV free: 1 GB)
-MSG_PHOTO_STORAGE_CAP_MB = "100"      # all play-page photos together, kept in D1 (D1 free: 500 MB per database)
-MSG_MAX_PER_USER = "30"               # live messages per account
-MSG_USER_DAILY = "10"                 # uploads per account per day
-MSG_IP_DAILY = "30"                   # uploads per IP per day
-MSG_VOICE_MAX_SEC = "60"
-MSG_VIDEO_MAX_SEC = "15"
-MSG_VOICE_MAX_KB = "1024"
-MSG_VIDEO_MAX_KB = "3072"
-MSG_PHOTO_MAX_KB = "160"
+# (same as code default; off to stay under the free 64-variable limit) MSG_TTL_DAYS = "365"                  # how long a message stays (then it deletes itself)
+# (same as code default; off to stay under the free 64-variable limit) MSG_DAILY_CAP = "400"                 # new messages per UTC day, all users together (KV free: 1,000 writes/day)
+# (same as code default; off to stay under the free 64-variable limit) MSG_STORAGE_CAP_MB = "900"            # all recordings together (KV free: 1 GB)
+# (same as code default; off to stay under the free 64-variable limit) MSG_PHOTO_STORAGE_CAP_MB = "100"      # all play-page photos together, kept in D1 (D1 free: 500 MB per database)
+# (same as code default; off to stay under the free 64-variable limit) MSG_MAX_PER_USER = "30"               # live messages per account
+# (same as code default; off to stay under the free 64-variable limit) MSG_USER_DAILY = "10"                 # uploads per account per day
+# (same as code default; off to stay under the free 64-variable limit) MSG_IP_DAILY = "30"                   # uploads per IP per day
+# (same as code default; off to stay under the free 64-variable limit) MSG_VOICE_MAX_SEC = "60"
+# (same as code default; off to stay under the free 64-variable limit) MSG_VIDEO_MAX_SEC = "15"
+# (same as code default; off to stay under the free 64-variable limit) MSG_VOICE_MAX_KB = "1024"
+# (same as code default; off to stay under the free 64-variable limit) MSG_VIDEO_MAX_KB = "3072"
+# (same as code default; off to stay under the free 64-variable limit) MSG_PHOTO_MAX_KB = "160"
 # ---- 크레딧 · 프레임 마켓 (wallet.js, market.js, account.js) — read server/MARKET.md first ----
 # TEST MODE. Only Spencer switches this to "live" (then also: live Stripe key, PAYMENTS go real, the app's 테스트 labels go).
 PAYMENT_MODE = "test"
 WALLET_TEST_TOPUP = "true"            # test mode only: "테스트 충전" button that adds credits without any payment
+WALLET_STRIPE_TOPUP = "true"          # "false" = no card top-ups (Spencer 2026-12-26: hidden while live); held Moments still work
 WALLET_RETURN_URL = "https://shrlak.github.io/momentcut/"   # Stripe Checkout returns here (?mc_pay=done&order=…)
-WALLET_MAX_BALANCE = "500000"         # credits one account may hold (see MARKET.md: 선불전자지급수단 한도)
+WALLET_MAX_BALANCE = "300"            # Moments one account may hold (1 Moment = $1; see MARKET.md: 선불전자지급수단 한도)
 WALLET_REFUND_DAYS = "7"              # unused web top-ups can be refunded (청약철회) within this many days
-# CREDIT_PACKAGES = "credits_1000:1000:1000,credits_5000:5000:5000,credits_10000:10000:10000"   # id:credits:price(KRW)
+# Buying Moments (wallet.js): web packs moments_5 / 10 / 20 / 50 at $5.99 / $11.99 / $22.99 / $56.99 (Spencer 2026-12-27),
+# priced so his 10 % stays after Stripe's fee; KRW ₩9,500 / 18,500 / 36,500 / 89,000, EUR €6.49 / 12.49 / 23.99 / 58.99 (wallet.js DEFAULT_PACKAGES).
+WALLET_FEE_BPS = "1000"               # only for packs given as "id:moments" in CREDIT_PACKAGES (value + this fee, two lines)
+# CREDIT_PACKAGES = "moments_5:5,…"   # replaces the packs above (id:moments, or old id:credits:krwPrice)
 # 웹 결제 (billing.js): 이용권 · 내 프레임 · Moment Cut 플러스 월 구독 through Stripe Checkout, same STRIPE_SECRET_KEY and
 # webhook endpoint <워커주소>/hooks/stripe as the credits. Prices live in billing.js PRODUCTS (= js/config.js PRICES).
 # Webhook events to send: checkout.session.completed, checkout.session.async_payment_succeeded, checkout.session.expired,

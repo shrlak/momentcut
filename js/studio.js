@@ -581,7 +581,7 @@ function sanitizeLayers(L, out) {
 function sanitizeCfg(raw) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
   const ed = typeof MC.edOk === 'function' ? MC.edOk(raw.edition) : raw.edition === 'ny' ? 'ny' : 'xmas';
-  const base = MC.cfgFromPreset(MC.ED[ed].first);
+  const base = MC.cfgFromPreset(MC.ED[ed].first, ed);
   const out = clone(base);
   for (const k of Object.keys(base)) {
     if (!(k in raw) || k === 'edition' || k === 'v') continue;

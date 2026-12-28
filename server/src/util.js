@@ -120,6 +120,7 @@ export function errorResponse(req, env, e) {
   if (e.extra && e.extra.maxBytes) body.maxBytes = e.extra.maxBytes;
   if (e.extra && e.extra.need != null) body.need = e.extra.need;
   if (e.extra && e.extra.limit != null) body.limit = e.extra.limit;
+  if (e.extra && Array.isArray(e.extra.fields)) body.fields = e.extra.fields.slice(0, 8);
   return json(req, env, status, body, extra);
 }
 

@@ -68,7 +68,7 @@ function errText(e) {
 }
 const KIND = { topup: '충전', purchase: '프레임 구매', sale: '판매 수익', commission: '수수료', refund: '환불', clawback: '환불 회수', adjust: '조정' };
 // ledger memos written by the server that have a name of their own (server/src/promo.js)
-const MEMO = { invite: '친구 초대', invite_welcome: '초대 선물' };
+const MEMO = { invite: '친구 초대', invite_welcome: '초대 선물', birthday: '생일 축하 ' + NAME + ' 🎂' };   // birthday: server/src/birthday.js
 const kindOf = (x) => (x.kind === 'adjust' && MEMO[x.memo]) || KIND[x.kind] || x.kind;
 
 /* ---------- state ---------- */

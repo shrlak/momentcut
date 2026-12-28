@@ -2,8 +2,12 @@
  *
  * Lives inside 설정 > 계정 (MC.shell.addSettingsSection('계정', …) adds this card under the login box), so it needs no
  * screen of its own and the tab bar keeps 설정 highlighted. Five views, one at a time (little scrolling):
- *   프로필   내 요금제 (지금 플랜 · 요금제 보기 · 구독 관리) · Moments 잔액 · 이름 · 프로필 사진 · 연락용 이메일 ·
- *            전화번호 (선택, 인증 없음) · 생일 (선택) · 소개 · 광고성 정보 수신 동의 (문자 · 이메일 따로, 바로 저장)
+ *   프로필   내 요금제 (지금 플랜 · 요금제 보기 · 구독 관리) · Moments 잔액 · 프로필 사진 + 이름 (one row) · 생일 (선택) ·
+ *            연락용 이메일 · 전화번호 (선택, 국가 번호 + 번호 → E.164, 인증 없음) · 광고성 정보 수신 동의 (문자 · 이메일 따로, 바로 저장).
+ *            이름 · 생일 · 연락용 이메일 are saved once (Spencer, 2026-12-28): after that they show read-only (server: 409
+ *            'locked'); the first save asks first, listing the values that will be locked. 소개 (bio) is gone.
+ * 생일 Moments (server/src/birthday.js): after a real sign-in and when Moments open, birthday-check (grants on the birthday);
+ * a grant not yet shown gets one toast, then { seen: year } so it isn't shown again on any device.
  *   Moments  MC.wallet.renderPanel (잔액 · 내역; 충전 is hidden while MC_CONFIG.CREDITS.TOPUP is false)
  *   혜택     프로모 코드 (server/src/promo.js promo-redeem) · 친구 초대 (invite-get: my link, n/5명, Moments earned).
  *            Web only: the iOS app shows no codes (App Store 3.1.1).
@@ -55,6 +59,7 @@ const pageURL = (name) => { let b = ''; try { b = MC.appBase(); } catch (e) { b 
 function errText(e) {
   if (MC.wallet && MC.wallet.errText && !/^bad_/.test((e && e.code) || '')) return MC.wallet.errText(e);
   const c = e && e.code;
+  if (c === 'locked') return '한 번 저장한 이름·생일·이메일은 바꿀 수 없어요. 바꾸려면 고객센터에 문의해 주세요.';
   return { bad_email: '이메일 주소를 확인해 주세요.', bad_phone: '전화번호를 확인해 주세요.', bad_birthday: '생일을 확인해 주세요.', bad_seller_name: '판매자 이름은 2글자 이상이에요.',
     bad_image: 'JPEG 사진만 올릴 수 있어요.', too_large: '사진이 너무 커요.' }[c] || '저장하지 못했어요. 잠시 뒤 다시 해 주세요.';
 }
@@ -137,7 +142,49 @@ const CSS = `
 .mcac-cs h2{margin:2px 0 6px}
 .mcac-cs .mcac-row{justify-content:flex-end;margin-top:10px}
 .mcac-cs .mcac-row button{min-width:96px}
-@media (max-width:520px){.mcac-grid,.mcac-sum{grid-template-columns:1fr}.mcac-seg button{font-size:12px}}
+.mcac-top{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start}
+.mcac-top .mcac-avwrap{padding-top:4px}
+.mcac-avwrap{display:flex;flex-direction:column;align-items:center;gap:0}
+.mcac-avbtn{position:relative;width:56px;height:56px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer}
+.mcac-avbtn .mcac-av{width:56px;height:56px;font-size:24px}
+.mcac-avbtn::after{content:"";position:absolute;right:-2px;bottom:-2px;width:20px;height:20px;border-radius:50%;background:var(--mc-surface,#fff) center/12px 12px no-repeat;border:1px solid var(--mc-border-strong,rgba(0,0,0,.2));
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23555' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h3l2-3h6l2 3h3v11H4z'/%3E%3Ccircle cx='12' cy='13' r='3.5'/%3E%3C/svg%3E")}
+.mcac-avbtn:focus-visible{outline:2px solid var(--mc-focus,#f2c14e);outline-offset:2px}
+.mcac-avdel{min-height:28px;font-size:var(--mc-fs-xs,12px)}
+.mcac .ro{display:flex;align-items:center;gap:6px;min-height:40px;padding:6px 2px;color:var(--mc-text,#fff);font-size:var(--mc-fs-sm,14px);overflow-wrap:anywhere}
+.mcac .ro::before{content:"🔒";font-size:11px;opacity:.6}
+.mcac-ph{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:6px}
+.mcac-ph select{min-height:44px;min-width:0;padding:6px 8px;border-radius:var(--mc-r-sm,10px);border:1px solid var(--mc-border-strong,rgba(255,255,255,.25));background:var(--mc-sunken,rgba(0,0,0,.25));color:var(--mc-text,#fff);font:inherit;font-size:var(--mc-fs-sm,14px);text-overflow:ellipsis}
+.mcac-ph select:focus-visible{outline:2px solid var(--mc-focus,#f2c14e);outline-offset:1px}
+.mcac-ph input{min-width:0;min-height:44px;padding:9px 12px;border-radius:var(--mc-r-sm,10px);border:1px solid var(--mc-border-strong,rgba(255,255,255,.25));background:var(--mc-sunken,rgba(0,0,0,.25));color:var(--mc-text,#fff);font:inherit;font-size:var(--mc-fs-sm,14px)}
+.mcac-ph input:focus-visible{outline:2px solid var(--mc-focus,#f2c14e);outline-offset:1px}
+.mcac > h3{margin:0}
+.mcac-sum .mcac-box .mcac-row{gap:0 12px;margin-top:2px}
+.mcac-sum .mcac-box b{line-height:1.3}
+.mcac-pl{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px}
+.mcac-grid.tight{gap:8px 12px}
+.mcac-grid.tight label.f,.mcac-grid.tight .f.fx{gap:3px}
+.mcac label.f .hint,.mcac .f .hint{line-height:1.35}
+.mcac .f.fx{display:flex;flex-direction:column;gap:4px;font-size:var(--mc-fs-xs,12px);color:var(--mc-muted,#bbb)}
+.mcac-sum .mcac-box{padding:10px 12px;gap:2px}
+.mcac-sum .mcac-box h4{margin:0;font-size:var(--mc-fs-xs,12px);font-weight:500;color:var(--mc-muted,#bbb)}
+.mcac-sum .mcac-box .mcac-link{min-height:32px}
+.mcac-cons.mini{padding:10px 12px}
+.mcac-cons.mini h4{margin:0 0 2px}
+.mcac-cons.mini .chk2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+.mcac-cons.mini .check{min-height:40px}
+.mcac-cons.mini .mcac-calm{font-size:var(--mc-fs-xs,12px);margin:2px 0 0;line-height:1.45}
+.mcac-cons.mini .mcac-msg{margin:2px 0 0}
+.mcac-cons.mini .mcac-msg:empty{min-height:0;margin:0}
+.mcac-main:empty{min-height:0;margin:0}
+.mcac-save{display:flex;gap:4px 12px;flex-wrap:wrap;align-items:center}
+.mcac-save .mcac-msg{flex:1 1 12em}
+.mcac-lk{margin:0}
+.mcac-lk li{display:flex;gap:8px;padding:6px 0;border-bottom:1px solid var(--mc-border,rgba(255,255,255,.12));font-size:var(--mc-fs-sm,14px)}
+.mcac-lk li span{min-width:6em;color:var(--mc-muted,#bbb)}
+.mcac-lk li b{font-weight:600;overflow-wrap:anywhere}
+@media (max-width:520px){.mcac-grid{grid-template-columns:1fr}.mcac-grid .mcac-phf{order:5}.mcac-sum .mcac-box .mcac-link{font-size:var(--mc-fs-xs,12px)}.mcac-sum .mcac-box .mcac-row{gap:0 8px}.mcac-seg button{font-size:12px}.mcac-cons.mini .chk2{grid-template-columns:1fr}.mcac-sum .mcac-box .note{display:none}}
+@media (max-width:360px){.mcac-ph{grid-template-columns:1fr}}
 @media (max-width:360px){.mcac-seg button{font-size:11px;padding:0 2px}}
 `;
 
@@ -181,7 +228,13 @@ function setView(v) {
 function draw() {
   if (!body || card.hidden) return;
   body.innerHTML = '';
-  if (view === 'wallet') { if (MC.wallet && MC.wallet.renderPanel) MC.wallet.renderPanel(body); else body.appendChild(h('p', { class: 'mcac-calm', text: `${NAME}는 준비 중이에요.` })); return; }
+  if (view === 'wallet') {
+    if (!(MC.wallet && MC.wallet.renderPanel)) { body.appendChild(h('p', { class: 'mcac-calm', text: `${NAME}는 준비 중이에요.` })); return; }
+    MC.wallet.renderPanel(body);
+    // on the birthday the gift shows in the history at once (birthday-check grants it, then the panel redraws)
+    birthdayCheck().then((b) => { if (b && b.justGranted && view === 'wallet' && body) MC.wallet.renderPanel(body); });
+    return;
+  }
   if (view === 'perks') { drawPerks(); return; }
   if (view === 'owned') { if (MC.market && MC.market.renderOwned) MC.market.renderOwned(body); else body.appendChild(h('p', { class: 'mcac-calm', text: '프레임 마켓은 준비 중이에요.' })); return; }
   body.appendChild(h('p', { class: 'mcac-calm', text: '불러오는 중이에요…' }));
@@ -199,20 +252,111 @@ async function save(patch, msg) {
     const r = await B().invoke('profile-update', patch);
     data.profile = r.profile;
     msg.textContent = '저장했어요.';
+    save.lastCode = null;
     return true;
-  } catch (e) { msg.textContent = errText(e); return false; }
+  } catch (e) { save.lastCode = (e && e.code) || 'server'; msg.textContent = errText(e); return false; }
 }
 function field(label, input, hint, wide) {
   return h('label', { class: 'f' + (wide ? ' wide' : '') }, label, input, hint ? h('span', { class: 'hint', text: hint }) : null);
 }
 
+/* ---------- 전화번호: 국가 번호 + 번호 → E.164 ---------- */
+// ISO 3166 code + calling code (+1 countries with their own area code list it: 1264 = Anguilla). Names come from
+// Intl.DisplayNames in the UI language; sorted by that name.
+const DIAL = 'AF93 AX358 AL355 DZ213 AS1684 AD376 AO244 AI1264 AG1268 AR54 AM374 AW297 AU61 AT43 AZ994 BS1242 BH973 BD880 BB1246 BY375 BE32 BZ501 BJ229 BM1441 BT975 BO591 BQ599 BA387 BW267 BR55 IO246 VG1284 BN673 BG359 BF226 BI257 KH855 CM237 CA1 CV238 KY1345 CF236 TD235 CL56 CN86 CX61 CC61 CO57 KM269 CG242 CD243 CK682 CR506 CI225 HR385 CU53 CW599 CY357 CZ420 DK45 DJ253 DM1767 DO1 EC593 EG20 SV503 GQ240 ER291 EE372 SZ268 ET251 FK500 FO298 FJ679 FI358 FR33 GF594 PF689 GA241 GM220 GE995 DE49 GH233 GI350 GR30 GL299 GD1473 GP590 GU1671 GT502 GG44 GN224 GW245 GY592 HT509 HN504 HK852 HU36 IS354 IN91 ID62 IR98 IQ964 IE353 IM44 IL972 IT39 JM1876 JP81 JE44 JO962 KZ7 KE254 KI686 XK383 KW965 KG996 LA856 LV371 LB961 LS266 LR231 LY218 LI423 LT370 LU352 MO853 MG261 MW265 MY60 MV960 ML223 MT356 MH692 MQ596 MR222 MU230 YT262 MX52 FM691 MD373 MC377 MN976 ME382 MS1664 MA212 MZ258 MM95 NA264 NR674 NP977 NL31 NC687 NZ64 NI505 NE227 NG234 NU683 NF672 KP850 MK389 MP1670 NO47 OM968 PK92 PW680 PS970 PA507 PG675 PY595 PE51 PH63 PN64 PL48 PT351 PR1 QA974 RE262 RO40 RU7 RW250 BL590 SH290 KN1869 LC1758 MF590 PM508 VC1784 WS685 SM378 ST239 SA966 SN221 RS381 SC248 SL232 SG65 SX1721 SK421 SI386 SB677 SO252 ZA27 KR82 SS211 ES34 LK94 SD249 SR597 SJ47 SE46 CH41 SY963 TW886 TJ992 TZ255 TH66 TL670 TG228 TK690 TO676 TT1868 TN216 TR90 TM993 TC1649 TV688 UG256 UA380 AE971 GB44 US1 UY598 VI1340 UZ998 VU678 VA39 VE58 VN84 WF681 EH212 YE967 ZM260 ZW263 AC247 AQ672'.split(' ').map((x) => [x.slice(0, 2), x.slice(2)]);
+const KEEP0 = new Set(['IT', 'SM', 'VA']);       // the leading 0 is part of the number there
+const MAIN = { 1: 'US', 7: 'RU', 39: 'IT', 44: 'GB', 47: 'NO', 61: 'AU', 64: 'NZ', 212: 'MA', 262: 'RE', 290: 'SH', 358: 'FI', 590: 'GP', 599: 'CW', 672: 'NF' };
+const uiLang = () => { try { return MC.lang && MC.lang() === 'en' ? 'en' : 'ko'; } catch (e) { return 'ko'; } };
+const flag = (iso) => String.fromCodePoint(...[...iso].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65));
+function regionNames() {
+  let dn = null;
+  try { dn = new Intl.DisplayNames([uiLang()], { type: 'region' }); } catch (e) { dn = null; }
+  return (iso) => { try { return (dn && dn.of(iso)) || iso; } catch (e) { return iso; } };
+}
+function defaultCountry() {
+  const has = (iso) => DIAL.some((d) => d[0] === iso);
+  let r = '';
+  try { r = window.MC_REGION && window.MC_REGION.region ? window.MC_REGION.region() : ''; } catch (e) { r = ''; }
+  if (r === 'KR' || r === 'US') return r;
+  try {
+    for (const t of (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language])) {
+      const m = String(t || '').match(/^[a-z]{2,3}[-_](?:[A-Za-z]{4}[-_])?([A-Za-z]{2})\b/);
+      if (m && has(m[1].toUpperCase())) return m[1].toUpperCase();
+    }
+  } catch (e) { /* ignore */ }
+  return uiLang() === 'ko' ? 'KR' : 'US';
+}
+const dialOf = (iso) => { const d = DIAL.find((x) => x[0] === iso); return d ? d[1] : ''; };
+// '+821012345678' → { iso:'KR', nat:'1012345678' }; an old number without + stays as typed, under the default country
+function splitPhone(v, def) {
+  v = String(v || '');
+  if (!v.startsWith('+')) return { iso: def, nat: v };
+  const d = v.slice(1);
+  let len = 0, cands = [];
+  for (const [iso, dial] of DIAL) {
+    if (!d.startsWith(dial)) continue;
+    if (dial.length > len) { len = dial.length; cands = [iso]; } else if (dial.length === len) cands.push(iso);
+  }
+  if (!cands.length) return { iso: def, nat: v };
+  const dial = d.slice(0, len);
+  const iso = cands.includes(def) ? def : cands.includes(MAIN[dial]) ? MAIN[dial] : cands[0];
+  return { iso, nat: d.slice(len) };
+}
+function composePhone(iso, nat) {
+  const raw = String(nat || '').trim();
+  let digits = raw.replace(/\D/g, '');
+  if (!digits) return '';
+  if (raw.startsWith('+')) return '+' + digits;            // typed with its own country code
+  if (!KEEP0.has(iso)) digits = digits.replace(/^0+/, '');
+  return '+' + dialOf(iso) + digits;
+}
+function phoneField(value) {
+  const def = defaultCountry();
+  const cur = splitPhone(value, def);
+  const nm = regionNames();
+  const sel = h('select', { 'aria-label': '국가 번호', autocomplete: 'tel-country-code', 'data-no-i18n': '' });
+  const lang = uiLang();
+  DIAL.map(([iso, dial]) => ({ iso, dial, name: nm(iso) })).sort((a, b) => a.name.localeCompare(b.name, lang))
+    .forEach((c) => { const o = document.createElement('option'); o.value = c.iso; o.textContent = `${flag(c.iso)} ${c.name} +${c.dial}`; sel.appendChild(o); });
+  sel.value = cur.iso;
+  const ph = { KR: '10-1234-5678', US: '412-555-0123', CA: '416-555-0123' };
+  const num = h('input', { type: 'tel', maxlength: '24', autocomplete: 'tel-national', inputmode: 'tel', value: cur.nat, 'aria-label': '전화번호', placeholder: ph[cur.iso] || '' });
+  sel.addEventListener('change', () => { num.placeholder = ph[sel.value] || ''; });
+  return { node: h('div', { class: 'mcac-ph' }, sel, num), value: () => composePhone(sel.value, num.value), sel, num };
+}
+
+/* ---------- 한 번만 등록: confirm before the first save ---------- */
+function confirmLock(items) {
+  return new Promise((resolve) => {
+    const last = document.activeElement;
+    const card = h('div', { class: 'modal-card mcac' });
+    const sheet = h('div', { class: 'modal mcac-cs', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'mcacLkT' }, card);
+    const close = (v) => { sheet.remove(); try { last && last.focus && last.focus(); } catch (e) { /* ignore */ } resolve(v); };
+    const ok = h('button', { type: 'button', class: 'primary', text: '저장하기', onclick: () => close(true) });
+    card.append(h('h2', { id: 'mcacLkT', text: '이대로 저장할까요?' }),
+      h('p', { class: 'mcac-calm', text: '아래 정보는 한 번 저장하면 바꾸거나 지울 수 없어요. 바꾸려면 고객센터에 문의해야 해요.' }),
+      h('ul', { class: 'mcac-lk', role: 'list', style: 'list-style:none;padding:0' }, items.map(([k, v]) => h('li', null, h('span', { text: k }), h('b', { 'data-no-i18n': '', text: v })))),
+      h('div', { class: 'mcac-row' }, h('button', { type: 'button', class: 'secondary', text: '취소', onclick: () => close(false) }), ok));
+    sheet.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(false); } });
+    sheet.addEventListener('click', (e) => { if (e.target === sheet) close(false); });
+    document.body.appendChild(sheet);
+    try { ok.focus(); } catch (e) { /* ignore */ }
+  });
+}
+const bdayText = (v) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || ''); if (!m) return v || ''; return uiLang() === 'en' ? new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }) : `${+m[1]}년 ${+m[2]}월 ${+m[3]}일`; };
+
 function drawProfile() {
   body.innerHTML = '';
   const p = data.profile, login = data.login || {};
+  const lk = p.locked || { name: !!p.name, birthday: !!p.birthday, contactEmail: !!p.contactEmail };
+  const gift = (data.birthday && data.birthday.credits) || 5;
   const msg = h('p', { class: 'mcac-msg mcac-main', role: 'status', 'aria-live': 'polite' });
   const av = h('span', { class: 'mcac-av', 'aria-hidden': 'true', text: p.photo ? '' : '🙂' });
   if (p.photo) av.style.backgroundImage = `url("${p.photo}")`;
   const fileIn = h('input', { type: 'file', accept: 'image/*', hidden: true });
+  const del = h('button', { type: 'button', class: 'mcac-link mcac-avdel', text: '사진 지우기', hidden: !p.photo, onclick: async () => {
+    try { await rawCall('profile-photo', new Uint8Array(0), 'image/jpeg'); data.profile.photo = ''; av.style.backgroundImage = ''; av.textContent = '🙂'; del.hidden = true; msg.textContent = '사진을 지웠어요.'; } catch (e) { msg.textContent = errText(e); }
+  } });
   fileIn.addEventListener('change', async () => {
     const f = fileIn.files && fileIn.files[0]; fileIn.value = '';
     if (!f) return;
@@ -221,42 +365,53 @@ function drawProfile() {
       const jpg = await photoJpeg(f);
       if (!jpg) { msg.textContent = '사진을 줄이지 못했어요. 다른 사진으로 해 주세요.'; return; }
       const r = await rawCall('profile-photo', jpg, 'image/jpeg');
-      data.profile.photo = r.photo; av.textContent = ''; av.style.backgroundImage = `url("${r.photo}")`;
+      data.profile.photo = r.photo; av.textContent = ''; av.style.backgroundImage = `url("${r.photo}")`; del.hidden = false;
       msg.textContent = '프로필 사진을 바꿨어요.';
     } catch (e) { msg.textContent = errText(e); }
   });
-  const name = h('input', { type: 'text', maxlength: '30', autocomplete: 'name', value: p.name || (MC.auth && MC.auth.nameOf ? MC.auth.nameOf(MC.auth.user()) : '').replace(/^내 계정$/, '') });
-  const email = h('input', { type: 'email', maxlength: '120', autocomplete: 'email', inputmode: 'email', value: p.contactEmail, placeholder: login.email || 'me@example.com' });
-  const phone = h('input', { type: 'tel', maxlength: '24', autocomplete: 'tel', inputmode: 'tel', value: p.phone, placeholder: '010-0000-0000' });
-  const bday = h('input', { type: 'date', value: p.birthday, max: new Date().toISOString().slice(0, 10) });
-  const bio = h('textarea', { maxlength: '160', rows: '2' }); bio.value = p.bio || '';
+  const ONCE = '한 번 저장하면 바꿀 수 없어요.';
+  const ro = (v) => h('div', { class: 'ro', 'data-no-i18n': '', text: v });
+  // a saved value: read-only; an empty one: an input with the "only once" hint
+  const once = (label, locked, shown, input, hint) => locked
+    ? h('div', { class: 'f fx', role: 'group', 'aria-label': label }, label, ro(shown))
+    : h('label', { class: 'f' }, label, input, h('span', { class: 'hint', text: hint || ONCE }));
+  const provName = (MC.auth && MC.auth.nameOf ? MC.auth.nameOf(MC.auth.user()) : '').replace(/^내 계정$/, '');
+  const name = lk.name ? null : h('input', { type: 'text', maxlength: '30', autocomplete: 'name', value: '', placeholder: provName || '이름' });
+  const bday = lk.birthday ? null : h('input', { type: 'date', value: '', max: new Date().toISOString().slice(0, 10) });
+  const email = lk.contactEmail ? null : h('input', { type: 'email', maxlength: '120', autocomplete: 'email', inputmode: 'email', value: '', placeholder: login.email || 'me@example.com' });
+  const phone = phoneField(p.phone);
   const cons = consentBox(p);
+  const anyLocked = lk.name || lk.birthday || lk.contactEmail;
   body.append(
     planSummary(),
-    h('div', { class: 'mcac-photo' }, av, h('div', { class: 'mcac-row' },
-      h('button', { type: 'button', class: 'secondary', text: '사진 바꾸기', onclick: () => fileIn.click() }),
-      h('button', { type: 'button', class: 'secondary', text: '사진 지우기', onclick: async () => {
-        try { await rawCall('profile-photo', new Uint8Array(0), 'image/jpeg'); data.profile.photo = ''; av.style.backgroundImage = ''; av.textContent = '🙂'; msg.textContent = '사진을 지웠어요.'; } catch (e) { msg.textContent = errText(e); }
-      } })), fileIn),
-    h('div', { class: 'mcac-grid' },
-      field('이름', name),
-      field('생일 (선택)', bday),
-      field('연락용 이메일 (선택)', email, login.email ? `로그인 이메일 ${login.email}은 Apple·Google·카카오 계정에서 바꿔요.` : '로그인 계정과 따로, 연락받을 주소를 적어요.', true),
-      field('전화번호 (선택)', phone, '적은 경우에만 저장해요. 문자 인증은 하지 않아요.', true),
-      field('소개 (선택)', bio, null, true)),
+    // phones: photo + name, 생일, 이메일, 전화번호 in one column; wider: (photo + name | 전화번호) and (생일 | 이메일)
+    h('div', { class: 'mcac-grid tight' },
+      h('div', { class: 'mcac-top' },
+        h('div', { class: 'mcac-avwrap' }, h('button', { type: 'button', class: 'mcac-avbtn', 'aria-label': '사진 바꾸기', title: '사진 바꾸기', onclick: () => fileIn.click() }, av), del, fileIn),
+        once('이름', lk.name, p.name, name)),
+      h('div', { class: 'f fx mcac-phf', role: 'group', 'aria-label': '전화번호 (선택)' }, '전화번호 (선택)', phone.node, h('span', { class: 'hint', text: '적은 경우에만 저장해요. 문자 인증은 하지 않아요.' })),
+      once('생일 (선택)', lk.birthday, bdayText(p.birthday), bday, `${ONCE} 생일마다 ${fmtM(gift)}를 선물로 드려요.`),
+      once('연락용 이메일 (선택)', lk.contactEmail, p.contactEmail, email)),
     cons.node,
-    h('div', { class: 'mcac-row' }, h('button', { type: 'button', class: 'primary', text: '저장', onclick: async () => {
-      const patch = {};
-      if (name.value.trim() !== (p.name || '')) patch.name = name.value;
-      if (email.value.trim() !== (p.contactEmail || '')) patch.contactEmail = email.value;
-      if (phone.value.trim() !== (p.phone || '')) patch.phone = phone.value;
-      if (bday.value !== (p.birthday || '')) patch.birthday = bday.value;
-      if (bio.value.trim() !== (p.bio || '')) patch.bio = bio.value;
+    h('div', { class: 'mcac-save' }, h('button', { type: 'button', class: 'primary', text: '저장', onclick: async (ev) => {
+      const patch = {}, locking = [];
+      if (name && name.value.trim()) { patch.name = name.value; locking.push(['이름', name.value.trim()]); }
+      if (bday && bday.value) { patch.birthday = bday.value; locking.push(['생일', bdayText(bday.value)]); }
+      if (email && email.value.trim()) { patch.contactEmail = email.value; locking.push(['연락용 이메일', email.value.trim()]); }
+      const ph = phone.value();
+      if (ph !== (p.phone || '')) patch.phone = ph;
       if (cons.legacy && cons.legacy.checked !== !!p.marketing) patch.marketing = cons.legacy.checked;
       if (!Object.keys(patch).length) { msg.textContent = '바뀐 내용이 없어요.'; return; }
-      if (await save(patch, msg)) drawProfileSoon(msg.textContent);
-    } }), h('a', { href: pageURL('privacy.html#profile'), target: '_blank', rel: 'noopener', text: '어떤 정보를 왜 저장하나요?' })),
+      if (locking.length && !(await confirmLock(locking))) { msg.textContent = ''; return; }
+      const btn = ev && ev.currentTarget; if (btn) btn.disabled = true;
+      const okSave = await save(patch, msg);
+      if (btn) btn.disabled = false;
+      if (okSave) drawProfileSoon(msg.textContent);
+      else if (save.lastCode === 'locked') { data = null; load(true).then(() => drawProfileSoon(errText({ code: 'locked' }))).catch(() => {}); }
+    } }), h('a', { href: pageURL('privacy.html#profile'), target: '_blank', rel: 'noopener', text: '어떤 정보를 왜 저장하나요?' }),
+    anyLocked ? h('a', { href: pageURL('support.html'), target: '_blank', rel: 'noopener', text: '저장한 정보 바꾸기 문의' }) : null),
     msg);
+  maybeBirthdayToast(data.birthday);
 }
 // 내 요금제 + Moments: what runs now, with 요금제 보기 · 구독 관리 and Moments 내역 (one tap to each)
 function planSummary() {
@@ -276,7 +431,7 @@ function planSummary() {
     }
   } catch (e) { /* billing not loaded */ }
   const manageOK = !!(b && b.manageAvailable && b.manageAvailable());
-  plan.append(h('b', { text: name }), note ? h('span', { class: 'hint', text: note }) : null,
+  plan.append(h('div', { class: 'mcac-pl' }, h('b', { text: name }), note ? h('span', { class: 'hint note', text: note }) : null),
     h('div', { class: 'mcac-row' },
       MC.pricing && MC.pricing.open ? h('button', { type: 'button', class: 'mcac-link', text: '요금제 보기', onclick: () => MC.pricing.open() }) : null,
       manageOK ? h('button', { type: 'button', class: 'mcac-link', text: '구독 관리', onclick: () => { try { b.manage(); } catch (e) { /* ignore */ } } }) : null));
@@ -335,11 +490,11 @@ async function saveConsent(patch) {
   return r;
 }
 function consentBox(p) {
-  const node = h('div', { class: 'mcac-box mcac-cons' }, h('h4', { text: '소식 받기' }));
+  const node = h('div', { class: 'mcac-box mcac-cons mini' }, h('h4', { text: '소식 받기' }));
   const msg = h('p', { class: 'mcac-msg', role: 'status', 'aria-live': 'polite' });
   const out = { node, legacy: null };
   const draw = (c) => {
-    node.querySelectorAll('label.check,.mcac-calm,.mcac-msg').forEach((x) => x.remove());
+    node.querySelectorAll('label.check,.mcac-calm,.mcac-msg,.chk2').forEach((x) => x.remove());
     if (c === 'legacy') {
       // older Worker: the single flag, saved with 저장 as before
       out.legacy = h('input', { type: 'checkbox', checked: !!p.marketing });
@@ -347,6 +502,8 @@ function consentBox(p) {
         h('span', { class: 'hint', text: p.marketingAt ? '마지막 변경 ' + new Date(p.marketingAt).toLocaleDateString('ko-KR') : '언제든 끌 수 있어요.' }))));
       return;
     }
+    const two = h('div', { class: 'chk2' });
+    node.append(two);
     for (const ch of ['sms', 'email']) {
       const box = h('input', { type: 'checkbox', checked: !!c[ch].on });
       box.addEventListener('change', async () => {
@@ -355,8 +512,8 @@ function consentBox(p) {
         try { const r = await saveConsent({ [ch]: box.checked }); draw(r); node.querySelector('.mcac-msg').textContent = consentResult(r); }
         catch (e) { box.checked = !box.checked; box.disabled = false; msg.textContent = errText(e); }
       });
-      const hint = c[ch].at ? `${c[ch].on ? '동의' : '거부'} · ${ymd(c[ch].at)}` : '언제든 여기서 끌 수 있어요.';
-      node.append(h('label', { class: 'check' }, box, h('span', null, consentText[ch], h('br'), h('span', { class: 'hint', text: hint }))));
+      const hint = c[ch].at ? `${c[ch].on ? '동의' : '거부'} · ${ymd(c[ch].at)}` : '';
+      two.append(h('label', { class: 'check' }, box, h('span', null, consentText[ch], hint ? [h('br'), h('span', { class: 'hint', text: hint })] : null)));
     }
     node.append(h('p', { class: 'mcac-calm', text: '문자는 프로필의 전화번호로, 이메일은 연락용 이메일(없으면 로그인 이메일)로 보내요. 체크를 풀면 바로 그만 받아요.' }), msg);
   };
@@ -405,6 +562,28 @@ function askConsent(uid) {
     document.body.appendChild(sheet);
     try { sms.focus(); } catch (e) { /* ignore */ }
   });
+}
+
+/* ---------- 생일 Moments (server/src/birthday.js) ---------- */
+// The server grants on the birthday (cron, or here on open). A grant the app hasn't shown yet: one toast, then seen.
+let bdayShown = null;
+function maybeBirthdayToast(b) {
+  const g = b && b.granted;
+  if (!g || g.seen || bdayShown === g.year) return;
+  bdayShown = g.year;
+  toast(`생일 축하해요! 🎂 ${fmtM(g.credits)}를 선물로 드렸어요`);
+  B().invoke('birthday-check', { seen: g.year }).catch(() => { bdayShown = null; });
+  if (b.justGranted) { try { if (MC.wallet && MC.wallet.refresh) MC.wallet.refresh().catch(() => {}); } catch (e) { /* ignore */ } }
+}
+function birthdayCheck() {
+  if (!B() || !signedIn()) return Promise.resolve(null);
+  return B().invoke('birthday-check', {}).then((r) => {
+    const b = r && r.birthday;
+    if (b && data) data.birthday = b;
+    if (b && b.justGranted) { try { if (MC.wallet && MC.wallet.refresh) MC.wallet.refresh().catch(() => {}); } catch (e) { /* ignore */ } }
+    maybeBirthdayToast(b);
+    return b;
+  }).catch(() => null);      // an older Worker without birthday-check: nothing to do
 }
 
 /* ---------- 혜택: 프로모 코드 · 친구 초대 (web only) ---------- */
@@ -541,7 +720,7 @@ function open(v) {
 MC.account = { open, view: () => view, refresh: () => { data = null; consent = null; invite = null; draw(); }, available: () => !!B() && signedIn(),
   pendingInvite, inviteLink: () => (B() && signedIn() ? loadInvite().then((r) => (r && r.code ? inviteURL(r.code) : null)).catch(() => null) : Promise.resolve(null)),
   askConsent: () => (B() && signedIn() ? askConsent(MC.backend.user() && MC.backend.user().id) : Promise.resolve(false)),
-  _t: { consentResult, inviteURL, claimInvite, maybeAskConsent, promoErr } };
+  _t: { consentResult, inviteURL, claimInvite, maybeAskConsent, promoErr, splitPhone, composePhone, defaultCountry, birthdayCheck, DIAL } };
 MC.onReady(() => {
   build();
   setView(view);
@@ -552,10 +731,11 @@ MC.onReady(() => {
     const real = u && !u.is_anonymous ? u.id : null;
     if (real && real !== lastUid) {
       // after a real sign-in: the invite first (it must come before anything else is recorded), then the consent sheet
-      setTimeout(() => { claimInvite().finally(() => setTimeout(() => maybeAskConsent(real), 1200)); }, 600);
+      setTimeout(() => { claimInvite().finally(() => birthdayCheck().finally(() => setTimeout(() => maybeAskConsent(real), 1200))); }, 600);
     }
     lastUid = real;
   });
+  try { if (MC.onLang) MC.onLang(() => { if (card && !card.hidden && view === 'profile' && data && body) drawProfile(); }); } catch (e) { /* ignore */ }
   // plan / credit changes redraw the summary when the profile view is showing
   const again = () => { if (card && !card.hidden && view === 'profile' && data && body && body.querySelector('.mcac-sum')) { const old = body.querySelector('.mcac-sum'); old.replaceWith(planSummary()); } };
   try { if (MC.billing && MC.billing.onChange) MC.billing.onChange(again); } catch (e) { /* ignore */ }

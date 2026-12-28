@@ -221,7 +221,7 @@ function startSession(o) {
 }
 function blankCfg(ed) {
   ed = edOk(ed);
-  const base = MC.cfgFromPreset(MC.ED[ed].first);
+  const base = MC.cfgFromPreset(MC.ED[ed].first, ed);   // ed: the 일반 start frame (기본 · 아이보리) has no edition of its own
   return S.sanitizeCfg({...base, bg:'studio', bgFx:{mode:'solid', c1:'#f7f1e6', c2:'#e8d9c4', angle:180, size:28}, top:[], corner:'none', bottom:'none',
     border:'white', borderColor:'#ffffff', titleText:'', message:'', dateOn:false, brandOn:false, titleColor:'#3b2a1a', textColor:'#5a4a3a', edition:ed});
 }
@@ -488,7 +488,7 @@ function setEdition(ed) {
   ed = edOk(ed);
   const o = C();
   if (o.edition === ed) return;
-  E.cfg = {...MC.cfgFromPreset(MC.ED[ed].first), layout:o.layout, ...heldStudio(o)};
+  E.cfg = {...MC.cfgFromPreset(MC.ED[ed].first, ed), layout:o.layout, ...heldStudio(o)};
   E.sel = null;
   T.render(); buildPanel();
 }
