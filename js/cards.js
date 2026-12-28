@@ -383,7 +383,7 @@
   .mcc-modal .modal-card h2{text-align:center}
   .mcc-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
   .mcc-prev{display:flex;flex-direction:column;align-items:center;gap:10px;position:sticky;top:0}
-  .mcc-prev canvas{display:block;max-width:100%;max-height:min(56vh,560px);width:auto;height:auto;border-radius:4px;box-shadow:var(--mc-shadow-photo,0 18px 50px rgba(0,0,0,.55))}
+  .mcc-prev canvas{display:block;max-width:100%;max-height:min(calc(56*var(--vh,1vh)),560px);width:auto;height:auto;border-radius:4px;box-shadow:var(--mc-shadow-photo,0 18px 50px rgba(0,0,0,.55))}
   .mcc-seg{display:flex;flex-wrap:wrap;gap:6px}
   .mcc-seg button{flex:1 1 0;min-width:70px;min-height:44px;border-radius:var(--mc-r-pill,999px);border:1px solid var(--mc-border,rgba(255,255,255,.12));background:var(--mc-surface,rgba(255,255,255,.055));color:var(--mc-text,#f7f3ec);font:inherit;cursor:pointer;padding:6px 12px}
   .mcc-seg button[aria-pressed="true"]{border-color:var(--mc-gold,#f2c14e);background:var(--mc-sel-bg,rgba(242,193,78,.14));color:var(--mc-gold-hi,#ffdf8c)}
@@ -397,7 +397,7 @@
   .mcc-acts{display:flex;flex-wrap:wrap;gap:8px}
   .mcc-acts button{flex:1 1 130px;min-height:48px}
   .mcc-sub{font-size:var(--mc-fs-sm,13px);color:var(--mc-muted,#b6bdd5);margin:0}
-  @media (max-width:760px){.mcc-grid{grid-template-columns:1fr}.mcc-prev{position:static}.mcc-prev canvas{max-height:38vh}.mcc-fields{grid-template-columns:1fr}}
+  @media (max-width:760px){.mcc-grid{grid-template-columns:1fr}.mcc-prev{position:static}.mcc-prev canvas{max-height:calc(38*var(--vh,1vh))}.mcc-fields{grid-template-columns:1fr}}
   @media print{.mcc-modal{display:none!important}}`;
   let ui = null, redrawT = 0;
   function seg(items, cur, onPick, label) {

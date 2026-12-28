@@ -657,9 +657,9 @@
 
   /* ---------- UI ---------- */
   const CSS = `
-  .mcpw{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;background:rgba(5,8,20,.72);padding:16px;backdrop-filter:blur(4px)}
+  .mcpw{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;background:rgba(5,8,20,.72);padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));backdrop-filter:blur(4px)}
   .mcpw[hidden]{display:none}
-  .mcpw-card{position:relative;width:min(520px,100%);max-height:calc(100vh - 32px);overflow:auto;background:linear-gradient(180deg,var(--bg2),var(--bg1));border:1px solid var(--line);border-radius:22px;padding:22px 20px 16px;color:var(--text);box-shadow:0 20px 60px rgba(0,0,0,.5)}
+  .mcpw-card{position:relative;width:min(520px,100%);max-height:100%;overflow:auto;background:linear-gradient(180deg,var(--bg2),var(--bg1));border:1px solid var(--line);border-radius:22px;padding:22px 20px 16px;color:var(--text);box-shadow:0 20px 60px rgba(0,0,0,.5)}
   .mcpw h2{margin:0 0 4px;font-weight:normal;color:var(--gold);font-size:24px;text-align:center}
   .mcpw .mcpw-lead{margin:0 0 14px;text-align:center;color:var(--muted);font-size:14px}
   .mcpw-x{position:absolute;top:6px;right:8px;background:none;border:none;color:var(--muted);font-size:24px;cursor:pointer;line-height:1;min-width:44px;min-height:44px}

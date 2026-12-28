@@ -481,7 +481,7 @@
   const CSS = `
   .mcfb-modal .modal-card{max-width:560px;padding:26px 22px 22px}
   .mcfb-prev{position:relative;display:flex;justify-content:center;margin:4px auto 12px}
-  .mcfb-prev canvas{display:block;width:min(100%,46vh,420px);height:auto;aspect-ratio:1;border-radius:var(--mc-r-md,14px);box-shadow:var(--mc-shadow-photo,0 18px 50px rgba(0,0,0,.55))}
+  .mcfb-prev canvas{display:block;width:min(100%,calc(46*var(--vh,1vh)),420px);height:auto;aspect-ratio:1;border-radius:var(--mc-r-md,14px);box-shadow:var(--mc-shadow-photo,0 18px 50px rgba(0,0,0,.55))}
   .mcfb-play{position:absolute;right:8px;bottom:8px;min-width:44px;min-height:44px;border-radius:var(--mc-r-pill,999px);border:1px solid rgba(255,255,255,.3);background:rgba(6,10,28,.66);color:#fff;font:inherit;font-size:var(--mc-fs-sm,13px);padding:6px 14px;cursor:pointer}
   .mcfb-prog{margin:0 0 12px}
   .mcfb-prog[hidden]{display:none}

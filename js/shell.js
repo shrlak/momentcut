@@ -182,8 +182,8 @@
     .mc-tabbar button[aria-current="page"]::after{display:none}
   }
   @media (min-width:701px){
-    body.mc-tabs .panel{max-height:calc(100vh - 110px - var(--mc-tabbar-h) - 24px - env(safe-area-inset-bottom,0px))}
-    body.mc-tabs .frame-pick .side{max-height:calc(100vh - 120px - var(--mc-tabbar-h) - 24px - env(safe-area-inset-bottom,0px))}
+    body.mc-tabs .panel{max-height:calc(calc(100*var(--vh,1vh)) - 110px - var(--mc-tabbar-h) - 24px - env(safe-area-inset-bottom,0px))}
+    body.mc-tabs .frame-pick .side{max-height:calc(calc(100*var(--vh,1vh)) - 120px - var(--mc-tabbar-h) - 24px - env(safe-area-inset-bottom,0px))}
   }
   body.mc-tabs main{padding-bottom:calc(var(--mc-tabbar-h) + 30px + env(safe-area-inset-bottom,0px))}
   body.mc-tabs .toast{bottom:calc(var(--mc-tabbar-h) + 22px + env(safe-area-inset-bottom,0px))}
@@ -233,7 +233,7 @@
   /* 촬영 옵션 */
   .mcs-opts{display:grid;grid-template-columns:minmax(200px,300px) minmax(0,1fr);gap:22px;align-items:start}
   .mcs-opts .mcs-prev{position:sticky;top:12px;text-align:center}
-  .mcs-opts .mcs-prev canvas{max-width:100%;max-height:min(62vh,560px);width:auto;height:auto;border-radius:6px;box-shadow:var(--mc-shadow-photo)}
+  .mcs-opts .mcs-prev canvas{max-width:100%;max-height:min(calc(62*var(--vh,1vh)),560px);width:auto;height:auto;border-radius:6px;box-shadow:var(--mc-shadow-photo)}
   .mcs-opts .mcs-prev .small{margin-top:10px}
   .mcs-opts .seg{margin-bottom:0}
   .mcs-opts .tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -336,7 +336,7 @@
   .mcs-pane-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0 16px}
   .mcs-pane-head h2{flex:1 1 auto;font-family:var(--mc-font-display);font-size:var(--mc-fs-2xl);margin:0;line-height:1.25;letter-spacing:-.005em}
   .mcs-pane-head h2:focus{outline:none}
-  .mcs-back{display:inline-flex;align-items:center;gap:2px;min-height:44px;margin-left:-8px;padding:0 12px 0 4px;background:none;border:0;border-radius:var(--mc-r-pill);
+  .mcs-back{display:inline-flex;align-items:center;gap:2px;min-height:44px;margin-left:min(0px,calc(env(safe-area-inset-left,0px) - 8px));padding:0 12px 0 4px;background:none;border:0;border-radius:var(--mc-r-pill);
     color:var(--mc-claret);font:inherit;font-size:var(--mc-fs-md);font-weight:500;cursor:pointer}
   .mcs-back:hover{background:rgba(138,36,51,.06)}
   .mcs-back:focus-visible{outline:2px solid var(--mc-focus);outline-offset:0}

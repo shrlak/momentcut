@@ -1529,7 +1529,8 @@ function installCss() {
 .ft-tools{position:relative;min-height:0;display:flex;flex-direction:column;border-radius:var(--mc-r-lg);background:var(--mc-surface);border:1px solid var(--mc-border);box-shadow:var(--mc-shadow-2)}
 .ft-handle{display:none}
 .ft-groups{flex:none;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;padding:6px;border-bottom:1px solid var(--mc-border)}
-.ft-groups button{min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 2px;border:0;border-radius:var(--mc-r-sm);background:none;color:var(--mc-muted);font:inherit;font-size:11.5px;cursor:pointer;white-space:nowrap}
+.ft-groups button{min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 2px;border:0;border-radius:var(--mc-r-sm);background:none;color:var(--mc-muted);font:inherit;font-size:11.5px;cursor:pointer;white-space:normal;text-align:center;line-height:1.15}
+.ft-groups button span{max-width:100%;overflow-wrap:anywhere}
 .ft-groups button:hover{color:var(--mc-text);background:var(--mc-surface-2)}
 .ft-groups button.on{color:var(--mc-gold);background:var(--mc-sel-bg)}
 .ft-groups button:focus-visible{outline:2px solid var(--mc-focus);outline-offset:-2px}
@@ -1689,7 +1690,7 @@ span.ft-ibtn{cursor:default}
   .ft-photos{grid-area:ph}
   .ft-laybtn{grid-area:lb;align-self:center}
   .ft-cwrap{grid-area:cv;min-height:0;border-radius:var(--mc-r-lg);background:var(--mc-sunken);border:1px solid var(--mc-border)}
-  .ft-edit{height:calc(var(--ft-h) - var(--ft-sheet,40vh));min-height:220px}
+  .ft-edit{height:calc(var(--ft-h) - var(--ft-sheet,calc(40*var(--vh,1vh))));min-height:220px}
   .ft-rail{flex:none;padding:3px 4px;border-radius:var(--mc-r-md)}
   .ft-rhead{display:none}
   .ft-rlist li{width:44px}
@@ -1703,7 +1704,7 @@ span.ft-ibtn{cursor:default}
   .ft-sfoot{display:none}
   .ft-laybtn{display:inline-flex !important}
   .ft-hint{display:none}
-  .ft-tools,.ft-layers{position:fixed;left:0;right:0;bottom:0;z-index:14;height:var(--ft-sheet,40vh);border-radius:var(--mc-r-xl) var(--mc-r-xl) 0 0;padding-bottom:env(safe-area-inset-bottom,0px);background:var(--mc-elevated);box-shadow:var(--mc-shadow-3)}
+  .ft-tools,.ft-layers{position:fixed;left:0;right:0;bottom:0;z-index:14;height:var(--ft-sheet,calc(40*var(--vh,1vh)));border-radius:var(--mc-r-xl) var(--mc-r-xl) 0 0;padding-bottom:env(safe-area-inset-bottom,0px);background:var(--mc-elevated);box-shadow:var(--mc-shadow-3)}
   body.mc-tabs .ft-tools,body.mc-tabs .ft-layers{bottom:calc(var(--mc-tabbar-h) + env(safe-area-inset-bottom,0px))}
   .ft-layers{z-index:15;display:none}
   .ft.ft-showlayers .ft-layers{display:flex}

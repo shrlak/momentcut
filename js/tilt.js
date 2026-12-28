@@ -182,7 +182,7 @@
   const CSS = `
   .mct-modal .modal-card{max-width:620px;padding:24px 20px 20px}
   .mct-stage{position:relative;display:flex;justify-content:center;align-items:center;margin:4px auto 14px;perspective:900px;touch-action:none;min-height:160px;padding:10px}
-  .mct-stage canvas{display:block;max-width:100%;max-height:min(58vh,620px);width:auto;height:auto;border-radius:6px;box-shadow:var(--mc-shadow-photo,0 18px 50px rgba(0,0,0,.55));
+  .mct-stage canvas{display:block;max-width:100%;max-height:min(calc(58*var(--vh,1vh)),620px);width:auto;height:auto;border-radius:6px;box-shadow:var(--mc-shadow-photo,0 18px 50px rgba(0,0,0,.55));
     transform-style:preserve-3d;will-change:transform}
   .mct-hint{font-size:var(--mc-fs-sm,13px);color:var(--mc-muted,#b6bdd5);margin:0 0 10px}
   .mct-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}

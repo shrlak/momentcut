@@ -283,7 +283,7 @@
   .mcm-btn[hidden]{display:none}
   .mcm-modal .modal-card{max-width:520px;padding:26px 24px 22px}
   .mcm-prev{position:relative;display:flex;justify-content:center;align-items:center;margin:4px auto 14px;min-height:120px}
-  .mcm-prev canvas{display:block;max-width:100%;max-height:min(46vh,440px);width:auto;height:auto;border-radius:6px;box-shadow:var(--mc-shadow-photo,0 18px 50px rgba(0,0,0,.55))}
+  .mcm-prev canvas{display:block;max-width:100%;max-height:min(calc(46*var(--vh,1vh)),440px);width:auto;height:auto;border-radius:6px;box-shadow:var(--mc-shadow-photo,0 18px 50px rgba(0,0,0,.55))}
   .mcm-prev[hidden]{display:none}
   .mcm-play{position:absolute;right:8px;bottom:8px;min-width:44px;min-height:44px;border-radius:var(--mc-r-pill,999px);border:1px solid rgba(255,255,255,.3);
     background:rgba(6,10,28,.66);color:#fff;font:inherit;font-size:var(--mc-fs-sm,13px);padding:6px 14px;cursor:pointer}

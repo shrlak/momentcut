@@ -186,7 +186,7 @@
   .mcr-split{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:16px;align-items:start}
   @media (max-width:640px){.mcr-split{grid-template-columns:1fr}}
   .mcr-prev{display:flex;justify-content:center;align-items:center;background:var(--mc-sunken,rgba(0,0,0,.2));border-radius:var(--mc-r-md,12px);padding:10px;min-height:120px}
-  .mcr-prev canvas{max-width:100%;max-height:46vh;height:auto;border-radius:4px;box-shadow:var(--mc-shadow-photo,0 6px 20px rgba(0,0,0,.35))}
+  .mcr-prev canvas{max-width:100%;max-height:calc(46*var(--vh,1vh));height:auto;border-radius:4px;box-shadow:var(--mc-shadow-photo,0 6px 20px rgba(0,0,0,.35))}
   .mcr-check{display:flex;align-items:center;gap:8px;min-height:44px;margin-top:6px}
   .mcr-check input{width:22px;height:22px}
   .mcr-slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin:10px 0}
@@ -208,7 +208,7 @@
   .mcr-list li span{flex:1 1 160px;min-width:0;font-size:var(--mc-fs-sm,14px);line-height:1.5}
   .mcr-list li button{min-height:44px}
   .mcr-final{text-align:center}
-  .mcr-final canvas{max-width:100%;max-height:62vh;height:auto;border-radius:4px;box-shadow:var(--mc-shadow-photo,0 8px 30px rgba(0,0,0,.4))}
+  .mcr-final canvas{max-width:100%;max-height:calc(62*var(--vh,1vh));height:auto;border-radius:4px;box-shadow:var(--mc-shadow-photo,0 8px 30px rgba(0,0,0,.4))}
   @media (prefers-reduced-motion: no-preference){.mcr-final canvas.pop{animation:mcrPop .7s cubic-bezier(.2,.9,.3,1.3)}}
   @keyframes mcrPop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
   .mcr-err{color:var(--mc-danger)!important;min-height:1.4em}
@@ -217,7 +217,7 @@
   .mcr-turn h3{font-family:var(--mc-font-display);font-style:italic;font-weight:normal;font-size:var(--mc-fs-2xl,28px);margin:0 0 8px}
   /* camera sheet */
   div.mcr-cam[role="dialog"]{position:fixed;inset:0;z-index:60;background:rgba(6,8,20,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));gap:10px;color:var(--mc-text)}
-  div.mcr-cam[role="dialog"] .stage{position:relative;width:min(92vw,calc(62vh * 4 / 3));aspect-ratio:4/3;background:#000;border-radius:14px;overflow:hidden}
+  div.mcr-cam[role="dialog"] .stage{position:relative;width:min(92vw,calc(calc(62*var(--vh,1vh)) * 4 / 3));aspect-ratio:4/3;background:#000;border-radius:14px;overflow:hidden}
   div.mcr-cam[role="dialog"] video,div.mcr-cam[role="dialog"] .shot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   div.mcr-cam[role="dialog"] video.mirror{transform:scaleX(-1)}
   div.mcr-cam[role="dialog"] .cnt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:88px;font-weight:700;color:#fff;text-shadow:0 4px 20px rgba(0,0,0,.6);pointer-events:none}

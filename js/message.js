@@ -352,7 +352,7 @@
   .mcm-seg button[aria-pressed="true"]{border-color:var(--mc-gold);background:var(--mc-sel-bg);color:var(--mc-gold-hi)}
   .mcm-seg button:disabled{opacity:.5;cursor:default}
   .mcm-stage{position:relative;margin:0 auto 10px;border-radius:var(--mc-r-lg);background:var(--mc-sunken);border:1px solid var(--mc-border);overflow:hidden;display:flex;align-items:center;justify-content:center;min-height:120px}
-  .mcm-stage video{display:block;width:100%;max-height:44vh;background:#000;transform:scaleX(-1)}
+  .mcm-stage video{display:block;width:100%;max-height:calc(44*var(--vh,1vh));background:#000;transform:scaleX(-1)}
   .mcm-stage video.mcm-review{transform:none}
   .mcm-stage audio{width:calc(100% - 24px);margin:14px 12px}
   .mcm-meter{--lvl:0;display:flex;gap:4px;align-items:flex-end;height:64px;padding:18px}
@@ -379,8 +379,8 @@
   #s-msg .recv-brand{justify-content:center}
   #s-msg h2{font-family:var(--mc-font-display);font-weight:normal;font-size:var(--mc-fs-2xl);margin:16px 0 6px;line-height:1.3}
   #s-msg .mcm-sub{color:var(--mc-muted);margin:0 0 18px}
-  .mcm-photo{display:block;margin:0 auto 18px;max-width:100%;max-height:52vh;border-radius:6px;box-shadow:var(--mc-shadow-photo);background:#fff}
-  .mcm-pvid{display:block;width:100%;max-height:56vh;margin:0 auto 14px;border-radius:var(--mc-r-lg);background:#000;box-shadow:var(--mc-shadow-photo)}
+  .mcm-photo{display:block;margin:0 auto 18px;max-width:100%;max-height:calc(52*var(--vh,1vh));border-radius:6px;box-shadow:var(--mc-shadow-photo);background:#fff}
+  .mcm-pvid{display:block;width:100%;max-height:calc(56*var(--vh,1vh));margin:0 auto 14px;border-radius:var(--mc-r-lg);background:#000;box-shadow:var(--mc-shadow-photo)}
   .mcm-play-btn{width:88px;height:88px;border-radius:50%;border:0;background:var(--mc-gold);color:var(--mc-on-gold);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;box-shadow:var(--mc-shadow-2)}
   .mcm-play-btn svg{width:34px;height:34px}
   .mcm-play-btn:disabled{opacity:.5;cursor:default}

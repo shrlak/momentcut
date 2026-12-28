@@ -31,7 +31,7 @@
   html.mcx.mcx-fit body{padding-bottom:0!important}
   html.mcx.mcx-fit body:not(.mc-tabs) main{padding-bottom:max(8px,env(safe-area-inset-bottom,0px))!important}
   html.mcx header{min-height:52px}
-  @media (max-width:700px){html.mcx header{min-height:50px;padding-top:max(4px,env(safe-area-inset-top,0px));padding-bottom:2px}
+  @media (max-width:700px) and (orientation:portrait), (max-width:479px){html.mcx header{min-height:50px;padding-top:max(4px,env(safe-area-inset-top,0px));padding-bottom:2px}
     html.mcx main{padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px))}}
   html.mcx .mc-tabbar button{min-height:46px}
   html.mcx{--mc-tabbar-h:58px}
@@ -44,7 +44,7 @@
   html.mcx #s-edition .edcards{width:100%;min-height:0}
   html.mcx #s-edition .edcard canvas{max-height:min(calc(var(--mcx-avail) * .42),300px)}
   html.mcx #s-edition .edq{margin:12px 0 12px}
-  @media (max-width:700px){
+  @media (max-width:700px) and (orientation:portrait), (max-width:479px){
     html.mcx #s-edition .mc-mark-lg{display:none}
     html.mcx #s-edition .edlogo .wm-hero{font-size:clamp(34px,10.5vw,52px)}
     html.mcx #s-edition .edlogo::after{margin-top:6px}
@@ -62,7 +62,7 @@
     html.mcx #s-edition .edcard canvas{max-height:min(calc(var(--mcx-avail) * .2),150px)}
     html.mcx #s-edition .edcard.now canvas{max-height:min(calc(var(--mcx-avail) * .22),170px)}
   }
-  @media (min-width:701px){
+  @media (min-width:701px), (orientation:landscape) and (min-width:480px){
     html.mcx #s-edition .edcards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;max-width:1040px}
     html.mcx #s-edition .edcard{max-width:none}
     html.mcx #s-edition .mc-mark-lg{width:56px;height:56px;margin-bottom:10px}
@@ -102,17 +102,21 @@
   html.mcx #s-frame .mcx-pair .seg{margin:0;flex-wrap:nowrap}
   html.mcx #s-frame .mcx-pair .seg button{min-width:0;padding:6px 8px}
   html.mcx #s-frame .count-hint{margin:0 0 8px;grid-column:1/-1}
+  /* English labels (Vertical · Horizontal · Square) are long: smaller on a phone, one segment per row in the side column */
+  html.mcx[lang="en"] #s-frame .mcx-pair .seg button{padding:6px 3px;font-size:12px;letter-spacing:-.01em}
+  @media (max-width:340px){html.mcx[lang="en"] #s-frame .mcx-pairs{grid-template-columns:minmax(0,1fr)}}
   html.mcx #s-frame #prePresets{flex:1 1 auto;min-height:0;overflow:auto;align-content:start;grid-auto-rows:max-content;padding:2px;margin:0 -2px;overscroll-behavior:contain}
   html.mcx #s-frame #prePresets button{min-height:0}
   html.mcx #s-frame #prePresets button canvas{max-height:84px;max-width:100%}
-  @media (max-width:700px){html.mcx #s-frame #prePresets{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}html.mcx #s-frame #prePresets button{padding:5px 3px 4px;font-size:11px}html.mcx #s-frame #prePresets button canvas{max-height:72px}}
+  @media (max-width:700px) and (orientation:portrait), (max-width:479px){html.mcx #s-frame #prePresets{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}html.mcx #s-frame #prePresets button{padding:5px 3px 4px;font-size:11px}html.mcx #s-frame #prePresets button canvas{max-height:72px}}
   html.mcx #s-frame #stPreMine{flex:none}
   html.mcx #s-frame #goShootBtn{position:static!important;flex:none;margin-top:8px;width:100%}
-  @media (min-width:701px){
+  @media (min-width:701px), (orientation:landscape) and (min-width:480px){
     html.mcx #s-frame .frame-pick{flex-direction:row;gap:24px;justify-content:center}
     html.mcx #s-frame .frame-pick > div:first-child{flex:1 1 auto;height:auto;max-width:calc(100% - 360px)}
     html.mcx #s-frame .side{flex:0 0 clamp(320px,38vw,440px)}
     html.mcx #s-frame .side h2{font-size:22px}
+    html.mcx[lang="en"] #s-frame .mcx-pairs{grid-template-columns:minmax(0,1fr)}
     html.mcx #s-frame #prePresets{grid-template-columns:repeat(3,minmax(0,1fr))}
     html.mcx #s-frame #prePresets button canvas{max-height:110px}
   }
@@ -165,7 +169,7 @@
   html.mcx #slotCam .mcr-cam:not([role="dialog"]){position:static!important;inset:auto!important;background:none!important;padding:0!important;display:block!important;z-index:auto!important}
   body.mc-shooting #s-cam .mcx-optbtn{visibility:hidden}
   /* iPhone: options in a sheet over the controls, the camera stays in view */
-  @media (max-width:700px){
+  @media (max-width:700px) and (orientation:portrait), (max-width:479px){
     html.mcx #s-cam .mcx-camopts{position:fixed;left:8px;right:8px;bottom:calc(var(--mcx-bar) + 8px);z-index:40;max-height:calc(var(--mcx-avail) * .62);overflow:auto;overscroll-behavior:contain;
       background:var(--mc-elevated,var(--mc-surface));background-image:var(--mc-grain);border:1px solid var(--mc-border);border-radius:var(--mc-r-lg);box-shadow:var(--mc-shadow-3);padding:0 14px 14px}
     html.mcx #s-cam .mcx-camopts[hidden]{display:none}
@@ -174,7 +178,7 @@
     html.mcx #s-cam .mcx-optshead button{min-width:44px;min-height:44px;background:none;border:0;color:var(--mc-text);font-size:22px;cursor:pointer;border-radius:50%}
   }
   /* iPad / desktop / phone landscape: camera + control column side by side */
-  @media (min-width:701px){
+  @media (min-width:701px), (orientation:landscape) and (min-width:480px){
     html.mcx #s-cam .booth{flex-direction:row;gap:16px;align-items:stretch}
     html.mcx #s-cam .booth > div:first-child{flex:1 1 auto;justify-content:center}
     html.mcx #s-cam .stage{max-width:min(100%,calc((var(--mcx-avail) - 70px) * 4 / 3))}
@@ -243,13 +247,17 @@
   html.mcx #s-edit .mcx-morebtn{display:flex;align-items:center;justify-content:center;min-height:48px;padding:0;background:transparent;border:1px solid var(--mc-border-strong);border-radius:var(--mc-r-sm);color:var(--mc-text);cursor:pointer}
   html.mcx #s-edit .mcx-morebtn svg{width:22px;height:22px}
   html.mcx #s-edit .mcx-morebtn[aria-expanded="true"]{background:var(--mc-sel-bg);border-color:var(--mc-gold)}
-  html.mcx #s-edit .mcx-more{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px;max-height:min(42vh,calc(var(--mcx-avail) * .42));overflow:auto;overscroll-behavior:contain;padding:2px 0 2px}
+  html.mcx #s-edit .mcx-more{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px;max-height:min(calc(42*var(--vh,1vh)),calc(var(--mcx-avail) * .42));overflow:auto;overscroll-behavior:contain;padding:2px 0 2px}
   html.mcx #s-edit .mcx-more[hidden]{display:none}
   html.mcx #s-edit .mcx-more .secondary,html.mcx #s-edit .mcx-more button{width:100%;min-height:44px;padding:6px 6px;font-size:var(--mc-fs-xs);border-radius:var(--mc-r-sm);white-space:normal;line-height:1.25}
   html.mcx #s-edit .mcx-more #slotEdit{display:contents}
   html.mcx #s-edit .mcx-more #slotEdit > *:not(button){grid-column:1/-1}
   html.mcx #s-edit .panel:has(.mcx-more:not([hidden])) .tabbody{min-height:56px}
-  @media (min-width:701px){
+  /* ⋯ open on a phone: the extra actions take the tool panel's place, so every one of them can be reached */
+  html.mcx #s-edit .panel:has(.mcx-morebtn[aria-expanded="true"]) .tabs,html.mcx #s-edit .panel:has(.mcx-morebtn[aria-expanded="true"]) .tabbody{display:none}
+  html.mcx #s-edit .panel:has(.mcx-morebtn[aria-expanded="true"]) .bottom{flex:1 1 auto;min-height:0;grid-template-rows:auto minmax(0,1fr);align-content:start}
+  html.mcx #s-edit .panel:has(.mcx-morebtn[aria-expanded="true"]) .mcx-more{max-height:none;min-height:0;align-content:start}
+  @media (min-width:701px), (orientation:landscape) and (min-width:480px){
     html.mcx #s-edit .editor{flex-direction:row;gap:20px;justify-content:center}
     html.mcx #s-edit .canvas-box{flex:1 1 auto;height:auto;max-width:calc(100% - 340px)}
     html.mcx #s-edit .panel{flex:0 0 clamp(330px,40vw,440px)}
@@ -263,6 +271,22 @@
     html.mcx #s-edit .mcx-more{grid-template-columns:repeat(3,minmax(0,1fr));max-height:calc(var(--mcx-avail) * .3)}
   }
 
+  /* the doodle bar under the preview: always one line, the hint gives way first */
+  html.mcx #s-edit .dd-quick{flex-wrap:nowrap;max-width:100%}
+  html.mcx #s-edit .dd-quick button{flex:none}
+  html.mcx #s-edit .dd-quick .dd-hint{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  /* short landscape phones: two rows of tool tabs at most, the doodle bar on one line */
+  @media (max-height:520px) and (orientation:landscape){
+    html.mcx #s-edit .tabs{grid-template-columns:repeat(auto-fill,minmax(54px,1fr));padding-top:0}
+    html.mcx #s-edit .tabs button{min-height:34px;padding:5px 2px 4px;font-size:var(--mc-fs-xs)}
+    html.mcx #s-edit .tabbody{padding-top:6px}
+    html.mcx #s-edit .bottom{padding-top:6px}
+    html.mcx #s-edit .bottom .primary,html.mcx #s-edit .bottom .qrbtn,html.mcx #s-edit .mcx-morebtn{min-height:44px}
+    html.mcx #s-edit .dd-quick{flex-wrap:nowrap;gap:4px}
+    html.mcx #s-edit .dd-quick .dd-hint{display:none}
+    html.mcx #s-edit .dd-quick button{padding:0 10px;font-size:var(--mc-fs-sm)}
+    html.mcx #s-edit .canvas-box:has(.dd-quick:not([hidden])) #out{max-height:calc(100% - 48px)!important}
+  }
   /* ---------- the other tabs: denser, fewer words ---------- */
   html.mcx .mcs{padding-top:0}
   html.mcx .mcs-head{margin:2px 0 10px}
@@ -275,7 +299,7 @@
   html.mcx .mcs-tgroup{margin-bottom:14px}
   html.mcx .mcs-tgrid > button.mcs-hcard{min-height:64px;padding:10px 14px}
   html.mcx .mcs-pane-head{margin:0 0 10px}
-  @media (max-width:700px){
+  @media (max-width:700px) and (orientation:portrait), (max-width:479px){
     html.mcx .mcs-head h2,html.mcx .mcs-pane-head h2{font-size:22px}
     html.mcx .mcs-head p,html.mcx .mcs-tgroup > p,html.mcx .mcs-pane-lead{display:none}
     html.mcx .mcs-tgrid > button.mcs-hcard .mcs-hdesc{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
@@ -295,7 +319,7 @@
   html.mcx .ft-newbtn{min-height:64px;padding:10px 12px}
   html.mcx .ft-meta{padding:8px 10px 0}
   html.mcx .ft-acts{padding:8px 10px 10px}
-  @media (max-width:700px){
+  @media (max-width:700px) and (orientation:portrait), (max-width:479px){
     html.mcx .ft-gtitle h2{font-size:22px}
     html.mcx .ft-gtitle p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:var(--mc-fs-xs)}
     html.mcx .ft-gact{width:100%}
@@ -308,10 +332,10 @@
   }
   /* dialogs: less padding, always inside the screen */
   html.mcx .modal-card{max-height:calc(var(--mcx-h) - 24px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow:auto;overscroll-behavior:contain}
-  @media (max-width:700px){html.mcx .modal-card{padding:20px 16px 16px}html.mcx .modal-card h2{font-size:20px}}
+  @media (max-width:700px) and (orientation:portrait), (max-width:479px){html.mcx .modal-card{padding:20px 16px 16px}html.mcx .modal-card h2{font-size:20px}}
   /* 갤러리 */
   html.mcx .mcs-note{padding:9px 12px;margin-bottom:10px;font-size:var(--mc-fs-xs)}
-  @media (min-width:701px){html.mcx .mcs-lib{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}}
+  @media (min-width:701px), (orientation:landscape) and (min-width:480px){html.mcx .mcs-lib{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}}
   `;
 
   /* ---------- metrics ---------- */
@@ -373,7 +397,7 @@
     (kids || []).forEach((k) => k && e.appendChild(k));
     return e;
   }
-  const narrow = () => { try { return matchMedia('(max-width:700px)').matches; } catch (e) { return false; } };
+  const narrow = () => { try { return matchMedia('(max-width:700px) and (orientation:portrait), (max-width:479px)').matches; } catch (e) { return false; } };
 
   function frameScreen() {
     const side = $('#s-frame .side'); if (!side || side.querySelector('.mcx-pairs')) return;

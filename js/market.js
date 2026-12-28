@@ -162,7 +162,7 @@ body.mkt-editing .mkt-switch{display:none}
 .mkt-danger{background:var(--mc-danger,#e8456b)!important;border-color:var(--mc-danger,#e8456b)!important}
 .mkt-det{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px}
 .mkt-prev{display:flex;flex-direction:column;gap:8px;align-items:center}
-.mkt-prev .stage{display:flex;align-items:center;justify-content:center;width:100%;height:min(52vh,440px);border-radius:var(--mc-r-md,12px);background:var(--mc-sunken,rgba(0,0,0,.25))}
+.mkt-prev .stage{display:flex;align-items:center;justify-content:center;width:100%;height:min(calc(52*var(--vh,1vh)),440px);border-radius:var(--mc-r-md,12px);background:var(--mc-sunken,rgba(0,0,0,.25))}
 .mkt-prev .stage img,.mkt-prev .stage canvas{max-width:100%;max-height:100%;object-fit:contain}
 .mkt-prev .seg button{min-height:40px;font-size:var(--mc-fs-xs,12px)}
 .mkt-info h2{margin:0 36px 2px 0;font-size:var(--mc-fs-xl,22px)}
@@ -206,9 +206,9 @@ body.mkt-editing .mkt-switch{display:none}
 .mkt-offrow .mkt-th{height:188px;background:var(--mc-sunken,rgba(0,0,0,.06))}
 .mkt-offrow .mkt-meta b{font-size:var(--mc-fs-xs,12px);white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.35}
 .mkt-price.off{background:none;border:1px solid var(--mc-champagne,#b99560);color:var(--mc-gold,#7a5c22)}
-.mkt-offdet .stage{height:min(56vh,460px)}
+.mkt-offdet .stage{height:min(calc(56*var(--vh,1vh)),460px)}
 @media (max-width:480px){.mkt-offrow{grid-auto-columns:108px}.mkt-offrow .mkt-th{height:168px}}
-@media (max-width:760px){.mkt-det{grid-template-columns:1fr}.mkt-prev .stage{height:min(40vh,320px)}.mkt-two{grid-template-columns:1fr}}
+@media (max-width:760px){.mkt-det{grid-template-columns:1fr}.mkt-prev .stage{height:min(calc(40*var(--vh,1vh)),320px)}.mkt-two{grid-template-columns:1fr}}
 @media (max-width:480px){.mkt-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.mkt-th{height:160px}.mkt-sum{grid-template-columns:1fr 1fr}}
 @media (prefers-reduced-motion: reduce){.mkt-cardbtn{transition:none}.mkt-cardbtn:hover{transform:none}}
 `;

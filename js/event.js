@@ -482,9 +482,9 @@ function setPrintPage(size) {
   remove(printCss);
   printCss = h('style', { id: 'mcev-print' });
   printCss.textContent = `@page{size:${size};margin:0}
-  @media print{html,body{margin:0!important;padding:0!important;height:100vh;overflow:hidden;background:#fff!important}
+  @media print{html,body{margin:0!important;padding:0!important;height:calc(100*var(--vh,1vh));overflow:hidden;background:#fff!important}
     .modal{display:none!important}
-    #printArea{display:flex!important;width:100vw;height:100vh;align-items:center;justify-content:center;overflow:hidden;break-inside:avoid;page-break-inside:avoid}
+    #printArea{display:flex!important;width:100vw;height:calc(100*var(--vh,1vh));align-items:center;justify-content:center;overflow:hidden;break-inside:avoid;page-break-inside:avoid}
     #printArea img{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:contain}}`;
   (document.head || document.body).appendChild(printCss);
 }

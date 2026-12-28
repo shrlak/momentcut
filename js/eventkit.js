@@ -235,13 +235,13 @@ function injectCss() {
   .mcek-bar i{display:block;height:100%;background:var(--mc-gold,#f2c14e);width:0;transition:width .3s}
   .mcek-view{position:fixed;inset:0;z-index:60;background:rgba(4,7,22,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:12px}
   .mcek-view[hidden]{display:none}
-  .mcek-view img{max-width:100%;max-height:calc(100vh - 150px);object-fit:contain;border-radius:6px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+  .mcek-view img{max-width:100%;max-height:calc(calc(100*var(--vh,1vh)) - 150px);object-fit:contain;border-radius:6px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
   .mcek-view .cap{color:var(--mc-muted,#b6bdd5);font-size:var(--mc-fs-sm,13px)}
   .mcek-view .mcek-row{justify-content:center}
   .mcek-view .mcek-row > button{flex:0 0 auto;min-width:44px}
   .mcek-show{position:fixed;inset:0;z-index:70;background:#05081a;display:flex;align-items:center;justify-content:center;cursor:none}
   .mcek-show[hidden]{display:none}
-  .mcek-show img{max-width:96vw;max-height:92vh;object-fit:contain;opacity:1;transition:opacity .8s ease}
+  .mcek-show img{max-width:96vw;max-height:calc(92*var(--vh,1vh));object-fit:contain;opacity:1;transition:opacity .8s ease}
   .mcek-show img.fade{opacity:0}
   .mcek-show .t{position:absolute;left:0;right:0;bottom:18px;text-align:center;color:rgba(255,255,255,.75);font-size:var(--mc-fs-md,15px);letter-spacing:.04em}
   .mcek-show .x{position:absolute;right:16px;top:16px;cursor:pointer;opacity:.75}

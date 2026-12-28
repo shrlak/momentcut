@@ -134,14 +134,14 @@
   .mcoa-cover small{color:#b6bdd5;font-size:12px}
   .mcoa-cover.add{border-style:dashed;background:transparent;box-shadow:none}
   .mcoa-stage{position:relative;flex:1 1 auto;display:flex;align-items:center;justify-content:center;perspective:2000px;min-height:0;max-width:980px;width:100%;margin:0 auto;touch-action:pan-y}
-  .mcoa-book{position:relative;height:min(100%,78vh);aspect-ratio:${PW}/${PH};max-width:100%}
+  .mcoa-book{position:relative;height:min(100%,calc(78*var(--vh,1vh)));aspect-ratio:${PW}/${PH};max-width:100%}
   .mcoa-pg{position:absolute;inset:0;border-radius:4px 10px 10px 4px;background:#f6f1e7;color:#2b2622;box-shadow:inset 10px 0 18px -10px rgba(0,0,0,.35),0 14px 40px rgba(0,0,0,.45);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:7% 7% 9%;box-sizing:border-box;transform-origin:left center;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
   .mcoa-pg img{max-width:100%;max-height:82%;object-fit:contain;box-shadow:0 6px 18px rgba(0,0,0,.25);background:#fff}
-  .mcoa-pg .cap{margin-top:4%;font-size:clamp(12px,2.2vh,17px);color:#5b524a}
+  .mcoa-pg .cap{margin-top:4%;font-size:clamp(12px,calc(2.2*var(--vh,1vh)),17px);color:#5b524a}
   .mcoa-pg .no{position:absolute;bottom:3.5%;left:0;right:0;text-align:center;font-size:12px;color:#9a8f84}
   .mcoa-pg.cov{background:linear-gradient(135deg,#2a2860,#16153a);color:#f7f3ec}
-  .mcoa-pg.cov i{font-style:normal;font-size:clamp(40px,9vh,80px)}
-  .mcoa-pg.cov h3{font-family:var(--mc-font-display);font-style:italic;font-weight:normal;font-size:clamp(26px,6vh,52px);color:#f2c14e;margin:12px 0 8px;text-align:center;line-height:1.2}
+  .mcoa-pg.cov i{font-style:normal;font-size:clamp(40px,calc(9*var(--vh,1vh)),80px)}
+  .mcoa-pg.cov h3{font-family:var(--mc-font-display);font-style:italic;font-weight:normal;font-size:clamp(26px,calc(6*var(--vh,1vh)),52px);color:#f2c14e;margin:12px 0 8px;text-align:center;line-height:1.2}
   .mcoa-pg.cov p{color:#b6bdd5;margin:0;text-align:center}
   .mcoa-pg.cov .wm{position:absolute;bottom:5%;font-family:var(--mc-font-display);font-style:italic;color:#d8c48f;opacity:.8}
   .mcoa-pg.end{background:linear-gradient(135deg,#1c1b42,#121127);color:#b6bdd5}

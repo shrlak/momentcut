@@ -259,7 +259,7 @@
   .mcoc-opt:hover{background:var(--mc-surface-hover,rgba(255,255,255,.13))}
   .mcoc-opt[aria-pressed="true"]{border-color:var(--mc-gold,#f2c14e);background:var(--mc-sel-bg,rgba(242,193,78,.14))}
   .mcoc-opt:focus-visible{outline:2px solid var(--mc-focus,#f2c14e);outline-offset:2px}
-  .mcoc-opt canvas{display:block;max-width:100%;max-height:min(30vh,230px);width:auto;height:auto;border-radius:4px;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+  .mcoc-opt canvas{display:block;max-width:100%;max-height:min(calc(30*var(--vh,1vh)),230px);width:auto;height:auto;border-radius:4px;box-shadow:0 6px 18px rgba(0,0,0,.4)}
   .mcoc-opt b{font-weight:600}
   .mcoc-opt small{color:var(--mc-muted,#b6bdd5);font-size:var(--mc-fs-xs,12px);line-height:1.4}
   .mcoc-row{display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap}
