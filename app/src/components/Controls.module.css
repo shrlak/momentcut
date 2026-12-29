@@ -1,0 +1,22 @@
+.seg{display:flex;gap:4px;padding:4px;border-radius:var(--mc-r-lg);background:var(--mc-sunken);border:1px solid var(--mc-border)}
+.seg button{flex:1 1 0;min-height:40px;min-width:0;padding:0 10px;border:0;border-radius:var(--mc-r-md);background:transparent;cursor:pointer;font-size:var(--mc-fs-sm);font-weight:500;color:var(--mc-muted)}
+.seg button.on{background:var(--mc-noir);color:var(--mc-on-noir);font-weight:600;box-shadow:var(--mc-shadow-1)}
+.seg button:disabled{opacity:.4}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:36px;padding:0 12px;border-radius:var(--mc-r-pill);border:1px solid var(--mc-border-strong);background:var(--mc-surface);cursor:pointer;font-size:var(--mc-fs-sm)}
+.chips button.on{background:var(--mc-sel-bg);border-color:var(--mc-gold);color:var(--mc-gold-lo);font-weight:600}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;cursor:pointer}
+.switch input{position:absolute;opacity:0;width:1px;height:1px}
+.switch i{flex:none;width:44px;height:26px;border-radius:13px;background:var(--mc-border-strong);position:relative;transition:background .15s}
+.switch i::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:var(--mc-shadow-1);transition:transform .15s var(--mc-ease)}
+.switch input:checked+i{background:var(--mc-noir)}
+.switch input:checked+i::after{transform:translateX(18px)}
+.switch input:focus-visible+i{outline:2px solid var(--mc-focus);outline-offset:2px}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.flabel{font-size:var(--mc-fs-xs);color:var(--mc-muted);font-weight:500}
+.hint{font-size:var(--mc-fs-xs);color:var(--mc-faint);line-height:1.4}
+.input{min-height:44px;padding:9px 12px;border-radius:var(--mc-r-sm);border:1px solid var(--mc-border-strong);background:var(--mc-field);min-width:0;width:100%}
+.card{background:var(--mc-surface);border:1px solid var(--mc-border);border-radius:var(--mc-r-xl);padding:16px;box-shadow:var(--mc-shadow-1);display:flex;flex-direction:column;gap:12px}
+.cardHead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cardHead h3{font-size:var(--mc-fs-lg)}
+.label{font-size:var(--mc-fs-xs);font-weight:600;color:var(--mc-gold);letter-spacing:.02em;margin:2px 0 -4px}

@@ -1,0 +1,7 @@
+.start{gap:22px}
+.strips{display:flex;align-items:center;justify-content:center;gap:clamp(6px,2vw,16px);flex-wrap:nowrap;max-width:100%}
+.strips canvas{transform:rotate(var(--r));box-shadow:var(--mc-shadow-photo);border-radius:2px;height:auto}
+.tall{width:clamp(60px,17vw,120px)}
+.wide{width:clamp(90px,27vw,190px)}
+.ed{margin:0;color:var(--mc-muted);font-size:var(--mc-fs-sm)}
+.ed button{border:0;background:none;color:var(--mc-claret);font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:4px}

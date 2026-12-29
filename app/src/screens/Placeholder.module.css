@@ -1,0 +1,4 @@
+.card{text-align:center;align-items:center}
+.big{margin:0;font-size:var(--mc-fs-lg);font-weight:600}
+.what{margin:0;color:var(--mc-muted);font-size:var(--mc-fs-sm)}
+.small{margin:0;font-size:var(--mc-fs-xs);color:var(--mc-faint)}

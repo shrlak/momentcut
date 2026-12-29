@@ -1,0 +1,10 @@
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:60px;padding:8px max(14px,env(safe-area-inset-left)) 6px;
+  background:linear-gradient(180deg,var(--mc-page-top) 60%,transparent)}
+.logo{display:flex;align-items:center;gap:9px;min-height:44px;border:0;background:none;padding:0 4px 0 0;cursor:pointer;color:var(--mc-text)}
+.btns{display:flex;align-items:center;gap:2px}
+.ib{width:44px;height:44px;border:0;border-radius:50%;background:transparent;display:grid;place-items:center;cursor:pointer;color:var(--mc-text)}
+.ib:hover{background:rgba(31,28,43,.065)}
+.dots{font-size:10px;letter-spacing:1px}
+.av{box-shadow:inset 0 0 0 1px var(--mc-border-strong);background:var(--mc-paper);width:36px;height:36px;margin-left:4px;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
+.av b{font-size:14px}

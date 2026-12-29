@@ -1,0 +1,11 @@
+.cl{display:grid;grid-template-columns:auto 1fr;gap:10px 14px;align-items:end}
+.cl>div{display:flex;flex-direction:column;gap:6px;min-width:0}
+.hint{grid-column:1/-1;margin:0;font-size:var(--mc-fs-xs);color:var(--mc-muted)}
+@media (max-width:520px){.cl{grid-template-columns:1fr}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px}
+.wideGrid{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
+.grid button{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 6px;border-radius:var(--mc-r-md);border:1px solid var(--mc-border);background:var(--mc-surface-2);cursor:pointer;font-size:11px;color:var(--mc-muted);min-width:0}
+.grid button canvas{max-width:100%;height:auto;max-height:92px;box-shadow:var(--mc-shadow-1)}
+.grid button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.grid button.on{border-color:var(--mc-gold);background:var(--mc-sel-bg);color:var(--mc-text);font-weight:600}
+.lock{position:absolute;top:4px;right:4px;font-style:normal;font-size:11px}

@@ -1,0 +1,6 @@
+.calm{margin:0;color:var(--mc-muted)}
+.small{margin:0;font-size:var(--mc-fs-xs);color:var(--mc-faint);text-align:center}
+.ic{display:inline-flex;width:20px;height:20px}
+.ic svg{width:20px;height:20px}
+.google{background:#fff}
+.kakao{background:#fee500;border-color:#fee500;color:#191600}

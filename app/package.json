@@ -1,0 +1,13 @@
+{
+  "name": "momentcut-app",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "extract": "node tools/extract-engine.mjs",
+    "typecheck": "tsc -b"
+  }
+}

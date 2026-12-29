@@ -1,0 +1,78 @@
+/* Moment Cut design tokens — THE place to restyle the app.
+ * Copied from the live index.html (paper & ink design system, 2026-12-28). Every component reads these variables;
+ * change a value here and the whole app follows. Edition tints: body.ed-<edition> (set when an edition is picked).
+ * The photo strip itself is drawn on canvas by the engine and is NOT styled here. */
+:root{
+  color-scheme:light;
+  /* paper + ink */
+  --mc-ink:#f4ecdf; --mc-ink-2:#faf5ec; --mc-paper:#fffbf4; --mc-plum:#5a2558;
+  --mc-noir:#1f1c2b; --mc-noir-2:#34304a; --mc-on-noir:#fbf6ec;
+  --mc-claret:#8a2433; --mc-claret-deep:#6b1a27; --mc-champagne:#b99560; --mc-rule:rgba(185,149,96,.55);
+  /* "gold" = antique gold: selected states, small labels (text-safe on paper) */
+  --mc-gold:#7a5c22; --mc-gold-hi:#94733a; --mc-gold-lo:#5f4718; --mc-on-gold:#fffbf4;
+  /* edition accents (Christmas default) — used for small details only */
+  --mc-accent:#9b2335; --mc-accent-hi:#ad2c3f; --mc-accent-deep:#6b1622; --mc-on-accent:#fff;
+  --mc-accent-2:#2f5d43; --mc-accent-2-hi:#386c4f; --mc-accent-2-deep:#1d3c2b;
+  --mc-glow-a:rgba(47,93,67,.07); --mc-glow-b:rgba(155,35,53,.055); --mc-glow-c:rgba(185,149,96,.10);
+  /* surfaces */
+  --mc-surface:#fffbf4; --mc-surface-2:#fdf7ee; --mc-surface-hover:#f7efe2;
+  --mc-sunken:rgba(60,44,28,.055); --mc-elevated:#fffbf4; --mc-scrim:rgba(33,27,24,.42);
+  --mc-field:#fffdf9;
+  --mc-border:rgba(31,28,43,.13); --mc-border-strong:rgba(31,28,43,.28);
+  --mc-sel-bg:rgba(185,149,96,.15);
+  /* text */
+  --mc-text:#1f1c2b; --mc-muted:#57505d; --mc-faint:#675f69; --mc-danger:#a3262f;
+  /* type */
+  --mc-font-ui:'IBM Plex Sans KR',system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  --mc-font-display:'Playfair Display','Song Myung','IBM Plex Sans KR','Apple SD Gothic Neo',serif;
+  --mc-font-brand:'Playfair Display',Georgia,'Times New Roman',serif;
+  --mc-fs-xs:12px; --mc-fs-sm:13px; --mc-fs-md:15px; --mc-fs-lg:17px; --mc-fs-xl:22px; --mc-fs-2xl:28px;
+  /* shape */
+  --mc-r-xs:6px; --mc-r-sm:8px; --mc-r-md:10px; --mc-r-lg:14px; --mc-r-xl:18px; --mc-r-pill:999px; --mc-r-btn:12px;
+  --mc-shadow-1:0 1px 0 rgba(31,28,43,.03),0 1px 3px rgba(31,28,43,.06);
+  --mc-shadow-2:0 1px 2px rgba(31,28,43,.05),0 12px 28px -14px rgba(31,28,43,.22);
+  --mc-shadow-3:0 2px 6px rgba(31,28,43,.06),0 30px 70px -24px rgba(31,28,43,.38);
+  --mc-shadow-photo:0 1px 2px rgba(31,28,43,.14),0 16px 34px -14px rgba(31,28,43,.42);
+  --mc-focus:#8a2433;
+  --mc-arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.2h13.2M13.4 7.3l4.9 4.9-4.9 4.8'/%3E%3C/svg%3E");
+  /* paper grain (tiny inline SVG noise, tiled) */
+  --mc-grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .25 0 0 0 0 .17 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* spacing */
+  --mc-s1:4px; --mc-s2:8px; --mc-s3:12px; --mc-s4:16px; --mc-s5:24px; --mc-s6:32px; --mc-s7:48px;
+  --mc-ease:cubic-bezier(.2,.7,.2,1);
+  /* legacy aliases (modules read these) */
+  --bg1:var(--mc-ink); --bg2:var(--mc-ink-2); --red:var(--mc-accent); --green:var(--mc-accent-2); --gold:var(--mc-gold);
+  --text:var(--mc-text); --muted:var(--mc-muted); --panel:var(--mc-surface); --line:var(--mc-border);
+}
+/* editions tint the paper and the small accents; the chrome stays ink + claret */
+body.ed-ny{
+  --mc-accent:#a3242f; --mc-accent-hi:#b42e3a; --mc-accent-deep:#6e1520;
+  --mc-accent-2:#28508f; --mc-accent-2-hi:#305ea4; --mc-accent-2-deep:#17325c;
+  --mc-glow-a:rgba(163,36,47,.06); --mc-glow-b:rgba(40,80,143,.06); --mc-glow-c:rgba(185,149,96,.12);
+  --mc-ink:#f3ebdc; --mc-ink-2:#faf4e8;
+}
+body.ed-val{
+  --mc-accent:#a52a55; --mc-accent-hi:#b6355f; --mc-accent-deep:#6e1838;
+  --mc-accent-2:#7a3570; --mc-accent-2-hi:#8a4080; --mc-accent-2-deep:#4a1d44;
+  --mc-glow-a:rgba(165,42,85,.065); --mc-glow-b:rgba(122,53,112,.05); --mc-glow-c:rgba(232,170,180,.14);
+  --mc-ink:#f6ebe6; --mc-ink-2:#fcf5f1;
+}
+body.ed-grad{
+  --mc-accent:#2c4f8f; --mc-accent-hi:#355ca2; --mc-accent-deep:#18305c;
+  --mc-accent-2:#7d2433; --mc-accent-2-hi:#8f2c3d; --mc-accent-2-deep:#4a1019;
+  --mc-glow-a:rgba(44,79,143,.06); --mc-glow-b:rgba(185,149,96,.12); --mc-glow-c:rgba(125,36,51,.05);
+  --mc-ink:#f1ede4; --mc-ink-2:#f9f6ef;
+}
+body.ed-bday{
+  --mc-accent:#a8325e; --mc-accent-hi:#b83d6a; --mc-accent-deep:#6e1c3d;
+  --mc-accent-2:#5b3f99; --mc-accent-2-hi:#684bab; --mc-accent-2-deep:#352460;
+  --mc-glow-a:rgba(91,63,153,.06); --mc-glow-b:rgba(168,50,94,.06); --mc-glow-c:rgba(230,190,110,.13);
+  --mc-ink:#f5ece9; --mc-ink-2:#fbf5f2;
+}
+/* 일반 (plain): the untinted paper & ink, no seasonal colour */
+body.ed-basic{
+  --mc-accent:#8a2433; --mc-accent-hi:#9b2c3c; --mc-accent-deep:#6b1a27;
+  --mc-accent-2:#34304a; --mc-accent-2-hi:#423d5c; --mc-accent-2-deep:#1f1c2b;
+  --mc-glow-a:rgba(31,28,43,.035); --mc-glow-b:rgba(138,36,51,.035); --mc-glow-c:rgba(185,149,96,.08);
+}
+

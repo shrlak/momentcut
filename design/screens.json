@@ -1,0 +1,1855 @@
+[
+ {
+  "id": "01-home",
+  "area": "home",
+  "title_ko": "홈 · 에디션 고르기",
+  "title_en": "Home · edition picker",
+  "description": "앱을 열면 보이는 첫 화면. 일반 · 생일 두 에디션 카드와 위쪽 헤더(로고, ⋯, 홈, 내 정보).",
+  "files": {
+   "iphone": "screens/home/01-home/iphone.jpg",
+   "ipad": "screens/home/01-home/ipad.jpg",
+   "desktop": "screens/home/01-home/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "02-header-more",
+  "area": "home",
+  "title_ko": "헤더 ⋯ 메뉴",
+  "title_en": "Header ⋯ menu",
+  "description": "좁은 화면에서 헤더의 ⋯ 버튼을 누르면 열리는 메뉴.",
+  "files": {
+   "iphone": "screens/home/02-header-more/iphone.jpg",
+   "ipad": null,
+   "desktop": null
+  },
+  "interactive": true
+ },
+ {
+  "id": "03-account-button",
+  "area": "home",
+  "title_ko": "내 정보 버튼을 누른 뒤",
+  "title_en": "After tapping the account button",
+  "description": "헤더 오른쪽 위 동그란 프로필 버튼(로그인 상태)을 누르면 열리는 곳.",
+  "files": {
+   "iphone": "screens/home/03-account-button/iphone.jpg",
+   "ipad": "screens/home/03-account-button/ipad.jpg",
+   "desktop": "screens/home/03-account-button/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "04-home-signedout",
+  "area": "home",
+  "title_ko": "홈 · 로그인 전",
+  "title_en": "Home · signed out",
+  "description": "로그인하지 않았을 때의 홈. 오른쪽 위가 로그인 버튼.",
+  "files": {
+   "iphone": "screens/home/04-home-signedout/iphone.jpg",
+   "ipad": "screens/home/04-home-signedout/ipad.jpg",
+   "desktop": "screens/home/04-home-signedout/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "05-home-en",
+  "area": "home",
+  "title_ko": "홈 · 영어",
+  "title_en": "Home · English",
+  "description": "영어 UI(?lang=en)의 홈. 영어 화면은 이 한 장만 넣었어요.",
+  "files": {
+   "iphone": "screens/home/05-home-en/iphone.jpg",
+   "ipad": "screens/home/05-home-en/ipad.jpg",
+   "desktop": "screens/home/05-home-en/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "06-install-help",
+  "area": "home",
+  "title_ko": "홈 화면에 추가 안내",
+  "title_en": "Add to Home Screen help",
+  "description": "iPhone Safari에서 앱 설치를 누르면 뜨는 안내 시트 (MC.pwa.showInstallHelp).",
+  "files": {
+   "iphone": "screens/home/06-install-help/iphone.jpg",
+   "ipad": "screens/home/06-install-help/ipad.jpg",
+   "desktop": "screens/home/06-install-help/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "07-toast",
+  "area": "home",
+  "title_ko": "토스트 알림",
+  "title_en": "Toast",
+  "description": "화면 아래에 잠깐 뜨는 알림 (예: 사진을 저장했어요).",
+  "files": {
+   "iphone": "screens/home/07-toast/iphone.jpg",
+   "ipad": "screens/home/07-toast/ipad.jpg",
+   "desktop": "screens/home/07-toast/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "10-intro-basic",
+  "area": "shoot",
+  "title_ko": "에디션 시작 화면 · 일반",
+  "title_en": "Edition intro · Basic",
+  "description": "홈에서 일반 카드를 누르면 나오는 시작 화면 (미리보기 + 프레임 고르고 시작하기).",
+  "files": {
+   "iphone": "screens/shoot/10-intro-basic/iphone.jpg",
+   "ipad": "screens/shoot/10-intro-basic/ipad.jpg",
+   "desktop": "screens/shoot/10-intro-basic/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "11-intro-bday",
+  "area": "shoot",
+  "title_ko": "에디션 시작 화면 · 생일",
+  "title_en": "Edition intro · Birthday",
+  "description": "홈에서 생일 카드를 누르면 나오는 시작 화면.",
+  "files": {
+   "iphone": "screens/shoot/11-intro-bday/iphone.jpg",
+   "ipad": "screens/shoot/11-intro-bday/ipad.jpg",
+   "desktop": "screens/shoot/11-intro-bday/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "12-framepick",
+  "area": "shoot",
+  "title_ko": "프레임 고르기 · 4컷 세로",
+  "title_en": "Frame picker · 4 cuts strip",
+  "description": "\"어떤 프레임으로 찍을까요?\" 화면. 4/6/9컷, 세로/가로/사각형, 프레임 색을 고르고 촬영으로.",
+  "files": {
+   "iphone": "screens/shoot/12-framepick/iphone.jpg",
+   "ipad": "screens/shoot/12-framepick/ipad.jpg",
+   "desktop": "screens/shoot/12-framepick/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "13-framepick-wide",
+  "area": "shoot",
+  "title_ko": "프레임 고르기 · 가로",
+  "title_en": "Frame picker · wide",
+  "description": "프레임 고르기에서 모양을 가로 (4×1)로 바꾼 상태.",
+  "files": {
+   "iphone": "screens/shoot/13-framepick-wide/iphone.jpg",
+   "ipad": "screens/shoot/13-framepick-wide/ipad.jpg",
+   "desktop": "screens/shoot/13-framepick-wide/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "14-framepick-square",
+  "area": "shoot",
+  "title_ko": "프레임 고르기 · 사각형",
+  "title_en": "Frame picker · square",
+  "description": "프레임 고르기에서 모양을 사각형 (2×2)로 바꾼 상태.",
+  "files": {
+   "iphone": "screens/shoot/14-framepick-square/iphone.jpg",
+   "ipad": "screens/shoot/14-framepick-square/ipad.jpg",
+   "desktop": "screens/shoot/14-framepick-square/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "15-framepick-6",
+  "area": "shoot",
+  "title_ko": "프레임 고르기 · 6컷",
+  "title_en": "Frame picker · 6 cuts",
+  "description": "단체 모드: 사진 수를 6컷으로 고른 상태.",
+  "files": {
+   "iphone": "screens/shoot/15-framepick-6/iphone.jpg",
+   "ipad": "screens/shoot/15-framepick-6/ipad.jpg",
+   "desktop": "screens/shoot/15-framepick-6/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "16-framepick-9",
+  "area": "shoot",
+  "title_ko": "프레임 고르기 · 9컷",
+  "title_en": "Frame picker · 9 cuts",
+  "description": "단체 모드: 사진 수를 9컷으로 고른 상태.",
+  "files": {
+   "iphone": "screens/shoot/16-framepick-9/iphone.jpg",
+   "ipad": "screens/shoot/16-framepick-9/ipad.jpg",
+   "desktop": "screens/shoot/16-framepick-9/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "17-framepick-color",
+  "area": "shoot",
+  "title_ko": "프레임 고르기 · 다른 색",
+  "title_en": "Frame picker · another colour",
+  "description": "프레임 색을 클라렛으로 바꾼 상태 (선택 표시 확인용).",
+  "files": {
+   "iphone": "screens/shoot/17-framepick-color/iphone.jpg",
+   "ipad": "screens/shoot/17-framepick-color/ipad.jpg",
+   "desktop": "screens/shoot/17-framepick-color/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "18-framepick-bday",
+  "area": "shoot",
+  "title_ko": "프레임 고르기 · 생일 에디션",
+  "title_en": "Frame picker · Birthday",
+  "description": "생일 에디션의 프레임 고르기 (에디션마다 프레임 목록이 달라요).",
+  "files": {
+   "iphone": "screens/shoot/18-framepick-bday/iphone.jpg",
+   "ipad": "screens/shoot/18-framepick-bday/ipad.jpg",
+   "desktop": "screens/shoot/18-framepick-bday/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "20-camera",
+  "area": "shoot",
+  "title_ko": "촬영 화면 · 준비",
+  "title_en": "Camera · ready",
+  "description": "카메라 미리보기, 타이머, 필터, 좌우반전, 구도 안내선, 촬영 시작 버튼.",
+  "files": {
+   "iphone": "screens/shoot/20-camera/iphone.jpg",
+   "ipad": "screens/shoot/20-camera/ipad.jpg",
+   "desktop": "screens/shoot/20-camera/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "21-camera-options",
+  "area": "shoot",
+  "title_ko": "촬영 화면 · 옵션 펼침",
+  "title_en": "Camera · options open",
+  "description": "좁은 화면에서 촬영 옵션(타이머·필터 등) 버튼을 눌러 펼친 상태.",
+  "files": {
+   "iphone": "screens/shoot/21-camera-options/iphone.jpg",
+   "ipad": null,
+   "desktop": null
+  },
+  "interactive": true
+ },
+ {
+  "id": "22-camera-countdown",
+  "area": "shoot",
+  "title_ko": "촬영 중 · 카운트다운",
+  "title_en": "Shooting · countdown",
+  "description": "촬영 시작을 누른 뒤 숫자가 세어지는 상태 (구도 안내선 켬).",
+  "files": {
+   "iphone": "screens/shoot/22-camera-countdown/iphone.jpg",
+   "ipad": "screens/shoot/22-camera-countdown/ipad.jpg",
+   "desktop": "screens/shoot/22-camera-countdown/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "23-camera-shots",
+  "area": "shoot",
+  "title_ko": "촬영 중 · 몇 장 찍힌 뒤",
+  "title_en": "Shooting · after a few shots",
+  "description": "연속 촬영 중간: 아래 썸네일 줄에 찍힌 사진이 채워진 상태.",
+  "files": {
+   "iphone": "screens/shoot/23-camera-shots/iphone.jpg",
+   "ipad": "screens/shoot/23-camera-shots/ipad.jpg",
+   "desktop": "screens/shoot/23-camera-shots/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "24-shoot-options",
+  "area": "shoot",
+  "title_ko": "촬영 옵션 페이지",
+  "title_en": "Shooting options page",
+  "description": "촬영 화면의 \"⚙︎ 촬영 옵션\"을 누르면 열리는 페이지 (타이머, 필터, 기본 모양, 움직이는 네컷, 포즈 가이드 …).",
+  "files": {
+   "iphone": "screens/shoot/24-shoot-options/iphone.jpg",
+   "ipad": "screens/shoot/24-shoot-options/ipad.jpg",
+   "desktop": "screens/shoot/24-shoot-options/desktop.jpg"
+  },
+  "interactive": true,
+  "full": {
+   "iphone": "screens/shoot/24-shoot-options/iphone-full.jpg",
+   "ipad": "screens/shoot/24-shoot-options/ipad-full.jpg",
+   "desktop": "screens/shoot/24-shoot-options/desktop-full.jpg"
+  }
+ },
+ {
+  "id": "25-select",
+  "area": "shoot",
+  "title_ko": "사진 고르기 · 선택 전",
+  "title_en": "Pick photos · none picked",
+  "description": "8장을 찍은 뒤 4장을 고르는 화면. 앞의 4장, 랜덤, 이 컷만 다시 찍기.",
+  "files": {
+   "iphone": "screens/shoot/25-select/iphone.jpg",
+   "ipad": "screens/shoot/25-select/ipad.jpg",
+   "desktop": "screens/shoot/25-select/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "26-select-picked",
+  "area": "shoot",
+  "title_ko": "사진 고르기 · 4장 고름",
+  "title_en": "Pick photos · four picked",
+  "description": "4장을 고른 상태 (번호 표시, 꾸미러 가기 버튼 활성).",
+  "files": {
+   "iphone": "screens/shoot/26-select-picked/iphone.jpg",
+   "ipad": "screens/shoot/26-select-picked/ipad.jpg",
+   "desktop": "screens/shoot/26-select-picked/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "30-edit-frame",
+  "area": "edit",
+  "title_ko": "꾸미기 · 프레임 탭",
+  "title_en": "Decorate · Frame tab",
+  "description": "사진 고르기 → 꾸미러 가기. 큰 미리보기 + 탭(프레임·배경·장식·글자·사진·스티커·낙서·만들기·내 프레임) + 저장 버튼들.",
+  "files": {
+   "iphone": "screens/edit/30-edit-frame/iphone.jpg",
+   "ipad": "screens/edit/30-edit-frame/ipad.jpg",
+   "desktop": "screens/edit/30-edit-frame/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "31-edit-bg",
+  "area": "edit",
+  "title_ko": "꾸미기 · 배경 탭",
+  "title_en": "Decorate · Background tab",
+  "description": "꾸미기 화면에서 \"배경\" 탭을 연 상태.",
+  "files": {
+   "iphone": "screens/edit/31-edit-bg/iphone.jpg",
+   "ipad": "screens/edit/31-edit-bg/ipad.jpg",
+   "desktop": "screens/edit/31-edit-bg/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "32-edit-deco",
+  "area": "edit",
+  "title_ko": "꾸미기 · 장식 탭",
+  "title_en": "Decorate · Decorations tab",
+  "description": "꾸미기 화면에서 \"장식\" 탭을 연 상태.",
+  "files": {
+   "iphone": "screens/edit/32-edit-deco/iphone.jpg",
+   "ipad": "screens/edit/32-edit-deco/ipad.jpg",
+   "desktop": "screens/edit/32-edit-deco/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "33-edit-text",
+  "area": "edit",
+  "title_ko": "꾸미기 · 글자 탭",
+  "title_en": "Decorate · Text tab",
+  "description": "꾸미기 화면에서 \"글자\" 탭을 연 상태.",
+  "files": {
+   "iphone": "screens/edit/33-edit-text/iphone.jpg",
+   "ipad": "screens/edit/33-edit-text/ipad.jpg",
+   "desktop": "screens/edit/33-edit-text/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "34-edit-photo",
+  "area": "edit",
+  "title_ko": "꾸미기 · 사진 탭",
+  "title_en": "Decorate · Photo tab",
+  "description": "꾸미기 화면에서 \"사진\" 탭을 연 상태.",
+  "files": {
+   "iphone": "screens/edit/34-edit-photo/iphone.jpg",
+   "ipad": "screens/edit/34-edit-photo/ipad.jpg",
+   "desktop": "screens/edit/34-edit-photo/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "35-edit-sticker",
+  "area": "edit",
+  "title_ko": "꾸미기 · 스티커 탭",
+  "title_en": "Decorate · Stickers tab",
+  "description": "꾸미기 화면에서 \"스티커\" 탭을 연 상태.",
+  "files": {
+   "iphone": "screens/edit/35-edit-sticker/iphone.jpg",
+   "ipad": "screens/edit/35-edit-sticker/ipad.jpg",
+   "desktop": "screens/edit/35-edit-sticker/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "35b-edit-sticker-placed",
+  "area": "edit",
+  "title_ko": "꾸미기 · 스티커를 붙인 상태",
+  "title_en": "Decorate · sticker placed",
+  "description": "스티커를 눌러 사진 위에 붙인 상태 (끌어서 옮기고 크기 조절).",
+  "files": {
+   "iphone": "screens/edit/35b-edit-sticker-placed/iphone.jpg",
+   "ipad": "screens/edit/35b-edit-sticker-placed/ipad.jpg",
+   "desktop": "screens/edit/35b-edit-sticker-placed/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "36-edit-doodle",
+  "area": "edit",
+  "title_ko": "꾸미기 · 낙서 탭",
+  "title_en": "Decorate · Doodle tab",
+  "description": "꾸미기 화면에서 \"낙서\" 탭을 연 상태.",
+  "files": {
+   "iphone": "screens/edit/36-edit-doodle/iphone.jpg",
+   "ipad": "screens/edit/36-edit-doodle/ipad.jpg",
+   "desktop": "screens/edit/36-edit-doodle/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "36b-edit-doodle-drawn",
+  "area": "edit",
+  "title_ko": "꾸미기 · 낙서한 상태",
+  "title_en": "Decorate · doodle drawn",
+  "description": "낙서 탭에서 펜으로 사진 위에 그린 상태.",
+  "files": {
+   "iphone": "screens/edit/36b-edit-doodle-drawn/iphone.jpg",
+   "ipad": "screens/edit/36b-edit-doodle-drawn/ipad.jpg",
+   "desktop": "screens/edit/36b-edit-doodle-drawn/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "37-edit-make",
+  "area": "edit",
+  "title_ko": "꾸미기 · 만들기 탭",
+  "title_en": "Decorate · 만들기 tab",
+  "description": "꾸미기 화면에서 \"만들기\" 탭을 연 상태.",
+  "files": {
+   "iphone": "screens/edit/37-edit-make/iphone.jpg",
+   "ipad": "screens/edit/37-edit-make/ipad.jpg",
+   "desktop": "screens/edit/37-edit-make/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "38-edit-mine",
+  "area": "edit",
+  "title_ko": "꾸미기 · 내 프레임 탭",
+  "title_en": "Decorate · My frames tab",
+  "description": "꾸미기 화면에서 \"내 프레임\" 탭을 연 상태.",
+  "files": {
+   "iphone": "screens/edit/38-edit-mine/iphone.jpg",
+   "ipad": "screens/edit/38-edit-mine/ipad.jpg",
+   "desktop": "screens/edit/38-edit-mine/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "39-edit-more",
+  "area": "edit",
+  "title_ko": "꾸미기 · 저장 더 보기",
+  "title_en": "Decorate · more save options",
+  "description": "좁은 화면에서 저장 버튼 옆 ⋯ 를 눌러 나머지 버튼(JPG, 복사, 인쇄 …)을 펼친 상태.",
+  "files": {
+   "iphone": "screens/edit/39-edit-more/iphone.jpg",
+   "ipad": null,
+   "desktop": null
+  },
+  "interactive": true
+ },
+ {
+  "id": "40-share-qr",
+  "area": "edit",
+  "title_ko": "QR로 핸드폰에 받기",
+  "title_en": "Get it on your phone (QR)",
+  "description": "꾸미기의 \"📱 QR로 핸드폰에 받기\". 다른 폰으로 QR을 찍어 사진·영상을 받아요.",
+  "files": {
+   "iphone": "screens/edit/40-share-qr/iphone.jpg",
+   "ipad": "screens/edit/40-share-qr/ipad.jpg",
+   "desktop": "screens/edit/40-share-qr/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "41-more-makers",
+  "area": "edit",
+  "title_ko": "✨ 더 만들기",
+  "title_en": "More things to make",
+  "description": "꾸미기의 \"✨ 더 만들기\" — GIF, 카드, 플립북, 3D 틸트, 코디 색 등 모음.",
+  "files": {
+   "iphone": "screens/edit/41-more-makers/iphone.jpg",
+   "ipad": "screens/edit/41-more-makers/ipad.jpg",
+   "desktop": "screens/edit/41-more-makers/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "42-motion-gif",
+  "area": "edit",
+  "title_ko": "움직이는 네컷 (GIF·영상)",
+  "title_en": "Moving 4-cut (GIF/video)",
+  "description": "\"🎞️ 움직이는 네컷\" — 찍는 동안 녹화한 짧은 클립으로 GIF/영상 만들기.",
+  "files": {
+   "iphone": "screens/edit/42-motion-gif/iphone.jpg",
+   "ipad": "screens/edit/42-motion-gif/ipad.jpg",
+   "desktop": "screens/edit/42-motion-gif/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "43-cards",
+  "area": "edit",
+  "title_ko": "카드 만들기",
+  "title_en": "Cards",
+  "description": "네컷으로 엽서·카드·PDF를 만드는 창.",
+  "files": {
+   "iphone": "screens/edit/43-cards/iphone.jpg",
+   "ipad": "screens/edit/43-cards/ipad.jpg",
+   "desktop": "screens/edit/43-cards/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "44-flipbook",
+  "area": "edit",
+  "title_ko": "플립북",
+  "title_en": "Flipbook",
+  "description": "찍은 8장으로 넘기는 플립북(영상·GIF) 만들기.",
+  "files": {
+   "iphone": "screens/edit/44-flipbook/iphone.jpg",
+   "ipad": "screens/edit/44-flipbook/ipad.jpg",
+   "desktop": "screens/edit/44-flipbook/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "45-message-voice",
+  "area": "edit",
+  "title_ko": "사진 속 메시지 · 음성",
+  "title_en": "Message in the photo · voice",
+  "description": "\"메시지 넣기\" — 음성 메시지를 녹음해 프레임 구석 QR로 넣기.",
+  "files": {
+   "iphone": "screens/edit/45-message-voice/iphone.jpg",
+   "ipad": "screens/edit/45-message-voice/ipad.jpg",
+   "desktop": "screens/edit/45-message-voice/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "46-message-video",
+  "area": "edit",
+  "title_ko": "사진 속 메시지 · 영상",
+  "title_en": "Message in the photo · video",
+  "description": "같은 창의 영상 메시지 녹화.",
+  "files": {
+   "iphone": "screens/edit/46-message-video/iphone.jpg",
+   "ipad": "screens/edit/46-message-video/ipad.jpg",
+   "desktop": "screens/edit/46-message-video/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "47-gift-make",
+  "area": "edit",
+  "title_ko": "선물 링크 만들기",
+  "title_en": "Gift link (scratch card)",
+  "description": "\"긁어서 여는 선물 링크 만들기\" — 받는 사람이 긁어서 여는 링크.",
+  "files": {
+   "iphone": "screens/edit/47-gift-make/iphone.jpg",
+   "ipad": "screens/edit/47-gift-make/ipad.jpg",
+   "desktop": "screens/edit/47-gift-make/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "48-capsule-make",
+  "area": "edit",
+  "title_ko": "타임캡슐 (1년 뒤에 다시 찍기)",
+  "title_en": "Time capsule",
+  "description": "\"⏳ 1년 뒤에 다시 찍기\" — 1년 뒤 알림과 함께 비교 촬영.",
+  "files": {
+   "iphone": "screens/edit/48-capsule-make/iphone.jpg",
+   "ipad": "screens/edit/48-capsule-make/ipad.jpg",
+   "desktop": "screens/edit/48-capsule-make/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "49-tilt",
+  "area": "edit",
+  "title_ko": "3D 틸트 사진",
+  "title_en": "3D tilt",
+  "description": "기울이면 움직이는 입체 네컷 만들기.",
+  "files": {
+   "iphone": "screens/edit/49-tilt/iphone.jpg",
+   "ipad": "screens/edit/49-tilt/ipad.jpg",
+   "desktop": "screens/edit/49-tilt/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "50-outfit",
+  "area": "edit",
+  "title_ko": "코디 색 추천",
+  "title_en": "Outfit colours",
+  "description": "옷 색을 읽어 프레임 색 조합을 추천해요.",
+  "files": {
+   "iphone": "screens/edit/50-outfit/iphone.jpg",
+   "ipad": "screens/edit/50-outfit/ipad.jpg",
+   "desktop": "screens/edit/50-outfit/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "51-stamp",
+  "area": "edit",
+  "title_ko": "날짜·날씨 도장",
+  "title_en": "Date & weather stamp",
+  "description": "사진에 찍히는 날짜·날씨 도장 설정.",
+  "files": {
+   "iphone": "screens/edit/51-stamp/iphone.jpg",
+   "ipad": "screens/edit/51-stamp/ipad.jpg",
+   "desktop": "screens/edit/51-stamp/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "52-pet",
+  "area": "edit",
+  "title_ko": "반려동물과 찍기",
+  "title_en": "Shoot with pets",
+  "description": "소리로 시선을 끄는 반려동물 모드.",
+  "files": {
+   "iphone": "screens/edit/52-pet/iphone.jpg",
+   "ipad": "screens/edit/52-pet/ipad.jpg",
+   "desktop": "screens/edit/52-pet/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "53-remote-host",
+  "area": "edit",
+  "title_ko": "폰으로 셔터 (호스트 QR)",
+  "title_en": "Phone as remote shutter (host)",
+  "description": "촬영 화면의 \"📱 폰으로 셔터\" — 다른 폰을 리모컨으로 연결하는 QR.",
+  "files": {
+   "iphone": "screens/edit/53-remote-host/iphone.jpg",
+   "ipad": "screens/edit/53-remote-host/ipad.jpg",
+   "desktop": "screens/edit/53-remote-host/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "54-paywall-watermark",
+  "area": "edit",
+  "title_ko": "워터마크 없애기 → 요금제",
+  "title_en": "Remove watermark → plans",
+  "description": "꾸미기의 \"워터마크 없애기\" (무료 사용자). 요금제 시트가 열려요.",
+  "files": {
+   "iphone": "screens/edit/54-paywall-watermark/iphone.jpg",
+   "ipad": "screens/edit/54-paywall-watermark/ipad.jpg",
+   "desktop": "screens/edit/54-paywall-watermark/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "55-edit-free",
+  "area": "edit",
+  "title_ko": "꾸미기 · 무료 사용자",
+  "title_en": "Decorate · free plan",
+  "description": "무료 사용자의 꾸미기 화면 (워터마크, 잠긴 프레임 표시).",
+  "files": {
+   "iphone": "screens/edit/55-edit-free/iphone.jpg",
+   "ipad": "screens/edit/55-edit-free/ipad.jpg",
+   "desktop": "screens/edit/55-edit-free/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "60-gallery-empty",
+  "area": "gallery",
+  "title_ko": "갤러리 · 비어 있음",
+  "title_en": "Gallery · empty",
+  "description": "아래 탭 \"갤러리\" — 아직 저장한 사진이 없을 때.",
+  "files": {
+   "iphone": "screens/gallery/60-gallery-empty/iphone.jpg",
+   "ipad": "screens/gallery/60-gallery-empty/ipad.jpg",
+   "desktop": "screens/gallery/60-gallery-empty/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "61-gallery",
+  "area": "gallery",
+  "title_ko": "갤러리 · 사진 있음",
+  "title_en": "Gallery · with photos",
+  "description": "저장한 네컷이 이 기기에 모인 갤러리 (계정별).",
+  "files": {
+   "iphone": "screens/gallery/61-gallery/iphone.jpg",
+   "ipad": "screens/gallery/61-gallery/ipad.jpg",
+   "desktop": "screens/gallery/61-gallery/desktop.jpg"
+  },
+  "interactive": true,
+  "full": {
+   "iphone": "screens/gallery/61-gallery/iphone-full.jpg"
+  }
+ },
+ {
+  "id": "62-gallery-viewer",
+  "area": "gallery",
+  "title_ko": "갤러리 · 사진 보기",
+  "title_en": "Gallery · photo viewer",
+  "description": "갤러리에서 사진을 누르면 열리는 크게 보기 (공유, 저장, 앨범에 넣기, 지우기 …).",
+  "files": {
+   "iphone": "screens/gallery/62-gallery-viewer/iphone.jpg",
+   "ipad": "screens/gallery/62-gallery-viewer/ipad.jpg",
+   "desktop": "screens/gallery/62-gallery-viewer/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "63-our-album",
+  "area": "gallery",
+  "title_ko": "우리 앨범",
+  "title_en": "Our album",
+  "description": "같은 친구·커플끼리 찍은 네컷을 묶어 책처럼 보는 우리 앨범 (함께 탭 카드 또는 갤러리).",
+  "files": {
+   "iphone": "screens/gallery/63-our-album/iphone.jpg",
+   "ipad": "screens/gallery/63-our-album/ipad.jpg",
+   "desktop": "screens/gallery/63-our-album/desktop.jpg"
+  },
+  "interactive": true,
+  "note": "어두운 배경은 지금 화면 그대로예요."
+ },
+ {
+  "id": "63b-our-album-book",
+  "area": "gallery",
+  "title_ko": "우리 앨범 · 책으로 보기",
+  "title_en": "Our album · book view",
+  "description": "우리 앨범에서 그룹을 열면 날짜순으로 넘겨 보는 책 화면.",
+  "files": {
+   "iphone": "screens/gallery/63b-our-album-book/iphone.jpg",
+   "ipad": "screens/gallery/63b-our-album-book/ipad.jpg",
+   "desktop": "screens/gallery/63b-our-album-book/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "64-album-tag",
+  "area": "gallery",
+  "title_ko": "앨범에 넣기",
+  "title_en": "Add to album",
+  "description": "사진 보기의 \"앨범에 넣기\" — 그룹을 고르거나 새로 만드는 창.",
+  "files": {
+   "iphone": "screens/gallery/64-album-tag/iphone.jpg",
+   "ipad": "screens/gallery/64-album-tag/ipad.jpg",
+   "desktop": "screens/gallery/64-album-tag/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "70-together",
+  "area": "together",
+  "title_ko": "함께 탭 · 프로",
+  "title_en": "Together tab · Pro",
+  "description": "아래 탭 \"함께\" — 친구와(같이 찍기·릴레이·리모컨), 행사(손님 폰·행사 모드·행사 맞춤), 더 즐기기.",
+  "files": {
+   "iphone": "screens/together/70-together/iphone.jpg",
+   "ipad": "screens/together/70-together/ipad.jpg",
+   "desktop": "screens/together/70-together/desktop.jpg"
+  },
+  "interactive": true,
+  "full": {
+   "iphone": "screens/together/70-together/iphone-full.jpg"
+  }
+ },
+ {
+  "id": "70b-together-free",
+  "area": "together",
+  "title_ko": "함께 탭 · 무료",
+  "title_en": "Together tab · free plan",
+  "description": "무료 사용자의 함께 탭 (친구와 기능은 프로에서만 보여요).",
+  "files": {
+   "iphone": "screens/together/70b-together-free/iphone.jpg",
+   "ipad": "screens/together/70b-together-free/ipad.jpg",
+   "desktop": "screens/together/70b-together-free/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "70c-together-signedout",
+  "area": "together",
+  "title_ko": "함께 탭 · 로그인 전",
+  "title_en": "Together tab · signed out",
+  "description": "로그인 전 함께 탭 (행사 모드는 로그인 뒤에 보여요).",
+  "files": {
+   "iphone": "screens/together/70c-together-signedout/iphone.jpg",
+   "ipad": "screens/together/70c-together-signedout/ipad.jpg",
+   "desktop": "screens/together/70c-together-signedout/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "71-duo",
+  "area": "together",
+  "title_ko": "멀리 있는 친구와 같이 찍기",
+  "title_en": "Shoot together remotely",
+  "description": "함께 > \"멀리 있는 친구와 같이 찍기\" — 코드 하나로 두 카메라를 한 프레임에.",
+  "files": {
+   "iphone": "screens/together/71-duo/iphone.jpg",
+   "ipad": "screens/together/71-duo/ipad.jpg",
+   "desktop": "screens/together/71-duo/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "71a-duo-host",
+  "area": "together",
+  "title_ko": "같이 찍기 · 방 만들기 (코드 대기)",
+  "title_en": "Shoot together · host waiting",
+  "description": "같이 찍기 > 방 만들기 — 친구에게 줄 코드와 QR을 보여주며 기다리는 상태.",
+  "files": {
+   "iphone": "screens/together/71a-duo-host/iphone.jpg",
+   "ipad": "screens/together/71a-duo-host/ipad.jpg",
+   "desktop": "screens/together/71a-duo-host/desktop.jpg"
+  },
+  "interactive": true,
+  "note": "친구가 들어오기 전, 기다리는 상태예요."
+ },
+ {
+  "id": "71b-duo-join",
+  "area": "together",
+  "title_ko": "같이 찍기 · 코드로 참여",
+  "title_en": "Shoot together · join with code",
+  "description": "같이 찍기 > 코드 입력 — 친구가 준 코드로 들어가는 화면.",
+  "files": {
+   "iphone": "screens/together/71b-duo-join/iphone.jpg",
+   "ipad": "screens/together/71b-duo-join/ipad.jpg",
+   "desktop": "screens/together/71b-duo-join/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "72-relay",
+  "area": "together",
+  "title_ko": "릴레이 네컷",
+  "title_en": "Relay 4-cut",
+  "description": "함께 > \"릴레이 네컷\" — 링크로 친구들이 한 컷씩 채우기.",
+  "files": {
+   "iphone": "screens/together/72-relay/iphone.jpg",
+   "ipad": "screens/together/72-relay/ipad.jpg",
+   "desktop": "screens/together/72-relay/desktop.jpg"
+  },
+  "interactive": true,
+  "full": {
+   "iphone": "screens/together/72-relay/iphone-full.jpg",
+   "desktop": "screens/together/72-relay/desktop-full.jpg"
+  }
+ },
+ {
+  "id": "73-remote",
+  "area": "together",
+  "title_ko": "폰을 리모컨으로",
+  "title_en": "Phone as remote",
+  "description": "함께 > \"폰을 리모컨으로\".",
+  "files": {
+   "iphone": "screens/together/73-remote/iphone.jpg",
+   "ipad": "screens/together/73-remote/ipad.jpg",
+   "desktop": "screens/together/73-remote/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "74-guest-phones",
+  "area": "together",
+  "title_ko": "손님 폰으로 찍기 (호스트)",
+  "title_en": "Guest phones (host)",
+  "description": "함께 > \"손님 폰으로 찍기\" — QR 하나로 손님 사진이 이 화면에 모여요.",
+  "files": {
+   "iphone": "screens/together/74-guest-phones/iphone.jpg",
+   "ipad": "screens/together/74-guest-phones/ipad.jpg",
+   "desktop": "screens/together/74-guest-phones/desktop.jpg"
+  },
+  "interactive": true,
+  "full": {
+   "iphone": "screens/together/74-guest-phones/iphone-full.jpg"
+  },
+  "note": "손님이 아직 없는 상태예요."
+ },
+ {
+  "id": "75-event-mode",
+  "area": "together",
+  "title_ko": "행사 모드 설정",
+  "title_en": "Event mode",
+  "description": "함께 > \"행사 모드\" — PIN으로 잠그고 손님을 차례로 맞는 키오스크 모드.",
+  "files": {
+   "iphone": "screens/together/75-event-mode/iphone.jpg",
+   "ipad": "screens/together/75-event-mode/ipad.jpg",
+   "desktop": "screens/together/75-event-mode/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "76-eventkit",
+  "area": "together",
+  "title_ko": "행사 맞춤 (행사 프레임 · 공유 앨범)",
+  "title_en": "Event kit",
+  "description": "함께 > \"행사 맞춤\" — 행사 종류·이름·날짜로 프레임과 공유 앨범 만들기.",
+  "files": {
+   "iphone": "screens/together/76-eventkit/iphone.jpg",
+   "ipad": "screens/together/76-eventkit/ipad.jpg",
+   "desktop": "screens/together/76-eventkit/desktop.jpg"
+  },
+  "interactive": true,
+  "full": {
+   "iphone": "screens/together/76-eventkit/iphone-full.jpg",
+   "ipad": "screens/together/76-eventkit/ipad-full.jpg",
+   "desktop": "screens/together/76-eventkit/desktop-full.jpg"
+  }
+ },
+ {
+  "id": "77-pose-mission",
+  "area": "together",
+  "title_ko": "포즈 미션 게임",
+  "title_en": "Pose mission game",
+  "description": "함께 > \"포즈 미션 게임\" — 컷마다 깜짝 미션.",
+  "files": {
+   "iphone": "screens/together/77-pose-mission/iphone.jpg",
+   "ipad": "screens/together/77-pose-mission/ipad.jpg",
+   "desktop": "screens/together/77-pose-mission/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "78-pet-mode",
+  "area": "together",
+  "title_ko": "반려동물과 찍기",
+  "title_en": "Shoot with pets",
+  "description": "함께 > \"반려동물과 찍기\".",
+  "files": {
+   "iphone": "screens/together/78-pet-mode/iphone.jpg",
+   "ipad": "screens/together/78-pet-mode/ipad.jpg",
+   "desktop": "screens/together/78-pet-mode/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "80-guest-get",
+  "area": "guest",
+  "title_ko": "QR로 받기 (받는 폰)",
+  "title_en": "Receive on phone",
+  "description": "다른 폰이 QR을 찍고 열리는 받기 화면 (?get=…). 보내는 기기 없이 열면 연결 대기/오류 상태.",
+  "files": {
+   "iphone": "screens/guest/80-guest-get/iphone.jpg",
+   "ipad": "screens/guest/80-guest-get/ipad.jpg",
+   "desktop": "screens/guest/80-guest-get/desktop.jpg"
+  },
+  "interactive": true,
+  "note": "보내는 기기가 없어서 \"연결하고 있어요\" 대기 상태로 찍혔어요."
+ },
+ {
+  "id": "81-guest-join",
+  "area": "guest",
+  "title_ko": "손님 폰 (행사 손님)",
+  "title_en": "Guest phone (event guest)",
+  "description": "손님이 행사 QR로 연 화면 (?join=…).",
+  "files": {
+   "iphone": "screens/guest/81-guest-join/iphone.jpg",
+   "ipad": "screens/guest/81-guest-join/ipad.jpg",
+   "desktop": "screens/guest/81-guest-join/desktop.jpg"
+  },
+  "interactive": true,
+  "note": "행사 호스트가 없어서 연결 대기 상태예요."
+ },
+ {
+  "id": "82-guest-remote",
+  "area": "guest",
+  "title_ko": "리모컨 폰",
+  "title_en": "Remote shutter phone",
+  "description": "폰을 리모컨으로 — 리모컨 쪽 폰 화면 (?remote=…).",
+  "files": {
+   "iphone": "screens/guest/82-guest-remote/iphone.jpg",
+   "ipad": "screens/guest/82-guest-remote/ipad.jpg",
+   "desktop": "screens/guest/82-guest-remote/desktop.jpg"
+  },
+  "interactive": true,
+  "note": "호스트가 없어서 \"연결이 끊겼어요\" 상태예요."
+ },
+ {
+  "id": "83-guest-duo",
+  "area": "guest",
+  "title_ko": "같이 찍기 · 손님",
+  "title_en": "Shoot together · guest",
+  "description": "같이 찍기 링크로 들어온 친구 화면 (?duo=…).",
+  "files": {
+   "iphone": "screens/guest/83-guest-duo/iphone.jpg",
+   "ipad": "screens/guest/83-guest-duo/ipad.jpg",
+   "desktop": "screens/guest/83-guest-duo/desktop.jpg"
+  },
+  "interactive": true,
+  "note": "코드 입력 창이 홈 위에 뜬 상태예요."
+ },
+ {
+  "id": "84-guest-relay",
+  "area": "guest",
+  "title_ko": "릴레이 · 친구가 연 링크",
+  "title_en": "Relay · friend link",
+  "description": "릴레이 링크를 연 친구 화면 (?relay=…). 없는 링크라 오류 상태.",
+  "files": {
+   "iphone": "screens/guest/84-guest-relay/iphone.jpg",
+   "ipad": "screens/guest/84-guest-relay/ipad.jpg",
+   "desktop": "screens/guest/84-guest-relay/desktop.jpg"
+  },
+  "interactive": true,
+  "note": "없는 링크라 오류 상태예요."
+ },
+ {
+  "id": "85-guest-gift",
+  "area": "guest",
+  "title_ko": "선물 링크 · 받는 사람",
+  "title_en": "Gift link · receiver",
+  "description": "선물 링크를 연 화면 (?gift=…). 없는 링크라 오류 상태.",
+  "files": {
+   "iphone": "screens/guest/85-guest-gift/iphone.jpg",
+   "ipad": "screens/guest/85-guest-gift/ipad.jpg",
+   "desktop": "screens/guest/85-guest-gift/desktop.jpg"
+  },
+  "interactive": true,
+  "note": "없는 링크라 \"선물을 찾지 못했어요\" 상태예요."
+ },
+ {
+  "id": "86-guest-msg",
+  "area": "guest",
+  "title_ko": "사진 속 메시지 · 재생",
+  "title_en": "Message playback",
+  "description": "QR로 연 메시지 재생 화면 (?msg=…). 없는 링크라 오류 상태.",
+  "files": {
+   "iphone": "screens/guest/86-guest-msg/iphone.jpg",
+   "ipad": "screens/guest/86-guest-msg/ipad.jpg",
+   "desktop": "screens/guest/86-guest-msg/desktop.jpg"
+  },
+  "interactive": true,
+  "note": "없는 링크라 오류 상태. 지금 이 오류 카드가 동그랗게 깨져 보여요 (현재 화면 그대로)."
+ },
+ {
+  "id": "90-frametab-empty",
+  "area": "frame",
+  "title_ko": "프레임 탭 · 내 프레임 없음",
+  "title_en": "Frames tab · none yet",
+  "description": "아래 탭 \"프레임\" — 아직 만든 프레임이 없을 때 (지금 테마로 / 빈 프레임에서 시작).",
+  "files": {
+   "iphone": "screens/frame/90-frametab-empty/iphone.jpg",
+   "ipad": "screens/frame/90-frametab-empty/ipad.jpg",
+   "desktop": "screens/frame/90-frametab-empty/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "91-frame-editor",
+  "area": "frame",
+  "title_ko": "프레임 만들기 · 편집기",
+  "title_en": "Frame studio · editor",
+  "description": "\"+ 지금 테마로 만들기\" — 큰 미리보기 + 도구 패널(배경, 글자, 스티커, 로고, 사진 칸 …).",
+  "files": {
+   "iphone": "screens/frame/91-frame-editor/iphone.jpg",
+   "ipad": "screens/frame/91-frame-editor/ipad.jpg",
+   "desktop": "screens/frame/91-frame-editor/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "91b-frame-editor-1",
+  "area": "frame",
+  "title_ko": "프레임 편집기 · 배경·색",
+  "title_en": "Frame studio · tool 2",
+  "description": "프레임 편집기의 \"배경·색\" 도구.",
+  "files": {
+   "iphone": "screens/frame/91b-frame-editor-1/iphone.jpg",
+   "ipad": "screens/frame/91b-frame-editor-1/ipad.jpg",
+   "desktop": "screens/frame/91b-frame-editor-1/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "91c-frame-editor-2",
+  "area": "frame",
+  "title_ko": "프레임 편집기 · 사진 칸",
+  "title_en": "Frame studio · tool 3",
+  "description": "프레임 편집기의 \"사진 칸\" 도구.",
+  "files": {
+   "iphone": "screens/frame/91c-frame-editor-2/iphone.jpg",
+   "ipad": "screens/frame/91c-frame-editor-2/ipad.jpg",
+   "desktop": "screens/frame/91c-frame-editor-2/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "91d-frame-editor-3",
+  "area": "frame",
+  "title_ko": "프레임 편집기 · 글자",
+  "title_en": "Frame studio · tool 4",
+  "description": "프레임 편집기의 \"글자\" 도구.",
+  "files": {
+   "iphone": "screens/frame/91d-frame-editor-3/iphone.jpg",
+   "ipad": "screens/frame/91d-frame-editor-3/ipad.jpg",
+   "desktop": "screens/frame/91d-frame-editor-3/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "91e-frame-editor-4",
+  "area": "frame",
+  "title_ko": "프레임 편집기 · 스티커",
+  "title_en": "Frame studio · tool 5",
+  "description": "프레임 편집기의 \"스티커\" 도구.",
+  "files": {
+   "iphone": "screens/frame/91e-frame-editor-4/iphone.jpg",
+   "ipad": "screens/frame/91e-frame-editor-4/ipad.jpg",
+   "desktop": "screens/frame/91e-frame-editor-4/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "91f-frame-editor-5",
+  "area": "frame",
+  "title_ko": "프레임 편집기 · 로고",
+  "title_en": "Frame studio · tool 6",
+  "description": "프레임 편집기의 \"로고\" 도구.",
+  "files": {
+   "iphone": "screens/frame/91f-frame-editor-5/iphone.jpg",
+   "ipad": "screens/frame/91f-frame-editor-5/ipad.jpg",
+   "desktop": "screens/frame/91f-frame-editor-5/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "91g-frame-editor-6",
+  "area": "frame",
+  "title_ko": "프레임 편집기 · 그림",
+  "title_en": "Frame studio · tool 7",
+  "description": "프레임 편집기의 \"그림\" 도구.",
+  "files": {
+   "iphone": "screens/frame/91g-frame-editor-6/iphone.jpg",
+   "ipad": "screens/frame/91g-frame-editor-6/ipad.jpg",
+   "desktop": "screens/frame/91g-frame-editor-6/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "92-frame-layers",
+  "area": "frame",
+  "title_ko": "프레임 편집기 · 레이어",
+  "title_en": "Frame studio · layers",
+  "description": "편집기의 레이어 목록 (순서 바꾸기, 숨기기, 잠그기).",
+  "files": {
+   "iphone": "screens/frame/92-frame-layers/iphone.jpg",
+   "ipad": null,
+   "desktop": null
+  },
+  "interactive": true
+ },
+ {
+  "id": "93-frame-blank",
+  "area": "frame",
+  "title_ko": "빈 프레임에서 시작",
+  "title_en": "Start from a blank frame",
+  "description": "\"□ 빈 프레임에서 시작\" — 장식 없이 처음부터.",
+  "files": {
+   "iphone": "screens/frame/93-frame-blank/iphone.jpg",
+   "ipad": "screens/frame/93-frame-blank/ipad.jpg",
+   "desktop": "screens/frame/93-frame-blank/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "94-frametab-mine",
+  "area": "frame",
+  "title_ko": "프레임 탭 · 내 프레임",
+  "title_en": "Frames tab · my frames",
+  "description": "만든 프레임이 있는 내 프레임 그리드 (4/6/9컷, 모양, 공유 코드).",
+  "files": {
+   "iphone": "screens/frame/94-frametab-mine/iphone.jpg",
+   "ipad": "screens/frame/94-frametab-mine/ipad.jpg",
+   "desktop": "screens/frame/94-frametab-mine/desktop.jpg"
+  },
+  "interactive": true,
+  "full": {
+   "iphone": "screens/frame/94-frametab-mine/iphone-full.jpg"
+  }
+ },
+ {
+  "id": "95-frame-menu",
+  "area": "frame",
+  "title_ko": "내 프레임 · 메뉴",
+  "title_en": "My frame · menu",
+  "description": "내 프레임 카드의 ⋯ 메뉴 (이름 바꾸기, 복제, PNG 내보내기, 지우기 …).",
+  "files": {
+   "iphone": "screens/frame/95-frame-menu/iphone.jpg",
+   "ipad": "screens/frame/95-frame-menu/ipad.jpg",
+   "desktop": "screens/frame/95-frame-menu/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "95b-frame-buy",
+  "area": "frame",
+  "title_ko": "내 프레임 저장 · 결제 시트",
+  "title_en": "Save my frame · purchase sheet",
+  "description": "직접 만든 프레임을 저장할 자리가 없을 때 뜨는 \"내 프레임 만들기\" 결제 시트 (프레임 하나 ₩4,900).",
+  "files": {
+   "iphone": "screens/frame/95b-frame-buy/iphone.jpg",
+   "ipad": "screens/frame/95b-frame-buy/ipad.jpg",
+   "desktop": "screens/frame/95b-frame-buy/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "96-share-code",
+  "area": "frame",
+  "title_ko": "공유 코드",
+  "title_en": "Share code",
+  "description": "\"공유 코드\" — 코드로 프레임 받기/보내기 (받은 프레임은 무료).",
+  "files": {
+   "iphone": "screens/frame/96-share-code/iphone.jpg",
+   "ipad": "screens/frame/96-share-code/ipad.jpg",
+   "desktop": "screens/frame/96-share-code/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "97-market",
+  "area": "frame",
+  "title_ko": "프레임 마켓",
+  "title_en": "Frame market",
+  "description": "프레임 탭 위 \"프레임 마켓\" — 공식 프레임(무료) + 사람들이 올린 프레임, 검색·정렬.",
+  "files": {
+   "iphone": "screens/frame/97-market/iphone.jpg",
+   "ipad": "screens/frame/97-market/ipad.jpg",
+   "desktop": "screens/frame/97-market/desktop.jpg"
+  },
+  "interactive": true,
+  "full": {
+   "iphone": "screens/frame/97-market/iphone-full.jpg",
+   "ipad": "screens/frame/97-market/ipad-full.jpg",
+   "desktop": "screens/frame/97-market/desktop-full.jpg"
+  }
+ },
+ {
+  "id": "98-market-item",
+  "area": "frame",
+  "title_ko": "마켓 · 프레임 자세히",
+  "title_en": "Market · frame detail",
+  "description": "마켓에서 프레임을 누르면 열리는 자세히 (미리보기, 가격 1 Moment, 리뷰, 받기/사기).",
+  "files": {
+   "iphone": "screens/frame/98-market-item/iphone.jpg",
+   "ipad": "screens/frame/98-market-item/ipad.jpg",
+   "desktop": "screens/frame/98-market-item/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "98b-market-official",
+  "area": "frame",
+  "title_ko": "마켓 · 공식 프레임 자세히",
+  "title_en": "Market · official frame",
+  "description": "공식 프레임(무료)의 자세히.",
+  "files": {
+   "iphone": "screens/frame/98b-market-official/iphone.jpg",
+   "ipad": "screens/frame/98b-market-official/ipad.jpg",
+   "desktop": "screens/frame/98b-market-official/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "99-market-buy",
+  "area": "frame",
+  "title_ko": "마켓 · 사기 확인",
+  "title_en": "Market · buy confirm",
+  "description": "자세히에서 사기를 누르면 뜨는 확인 시트 (Moments 잔액에서 1 Moment).",
+  "files": {
+   "iphone": "screens/frame/99-market-buy/iphone.jpg",
+   "ipad": "screens/frame/99-market-buy/ipad.jpg",
+   "desktop": "screens/frame/99-market-buy/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "100-market-upload",
+  "area": "frame",
+  "title_ko": "마켓 · 내 프레임 올리기",
+  "title_en": "Market · upload my frame",
+  "description": "\"＋ 내 프레임 올리기\" — 프레임·제목·설명·태그·가격을 정해 판매/나눔.",
+  "files": {
+   "iphone": "screens/frame/100-market-upload/iphone.jpg",
+   "ipad": "screens/frame/100-market-upload/ipad.jpg",
+   "desktop": "screens/frame/100-market-upload/desktop.jpg"
+  },
+  "interactive": true,
+  "full": {
+   "iphone": "screens/frame/100-market-upload/iphone-full.jpg",
+   "ipad": "screens/frame/100-market-upload/ipad-full.jpg",
+   "desktop": "screens/frame/100-market-upload/desktop-full.jpg"
+  }
+ },
+ {
+  "id": "101-market-owned",
+  "area": "frame",
+  "title_ko": "마켓 · 받은 프레임",
+  "title_en": "Market · my received frames",
+  "description": "마켓의 \"받은 프레임\" 정렬 탭.",
+  "files": {
+   "iphone": "screens/frame/101-market-owned/iphone.jpg",
+   "ipad": "screens/frame/101-market-owned/ipad.jpg",
+   "desktop": "screens/frame/101-market-owned/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "102-market-seller-terms",
+  "area": "frame",
+  "title_ko": "마켓 · 판매자 등록",
+  "title_en": "Market · become a seller",
+  "description": "처음 올릴 때: 판매자 이름과 판매자 약관 동의.",
+  "files": {
+   "iphone": "screens/frame/102-market-seller-terms/iphone.jpg",
+   "ipad": "screens/frame/102-market-seller-terms/ipad.jpg",
+   "desktop": "screens/frame/102-market-seller-terms/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "110-settings",
+  "area": "settings",
+  "title_ko": "설정",
+  "title_en": "Settings",
+  "description": "아래 탭 \"설정\" — 그룹으로 묶인 목록 (휴대폰: 목록 → 페이지, 넓은 화면: 왼쪽 목록 + 오른쪽 페이지).",
+  "files": {
+   "iphone": "screens/settings/110-settings/iphone.jpg",
+   "ipad": "screens/settings/110-settings/ipad.jpg",
+   "desktop": "screens/settings/110-settings/desktop.jpg"
+  },
+  "interactive": true,
+  "full": {
+   "iphone": "screens/settings/110-settings/iphone-full.jpg",
+   "desktop": "screens/settings/110-settings/desktop-full.jpg"
+  }
+ },
+ {
+  "id": "111-set-pricing",
+  "area": "settings",
+  "title_ko": "설정 · 요금제",
+  "title_en": "Settings · Plans",
+  "description": "설정 > 요금제 페이지.",
+  "files": {
+   "iphone": "screens/settings/111-set-pricing/iphone.jpg",
+   "ipad": "screens/settings/111-set-pricing/ipad.jpg",
+   "desktop": "screens/settings/111-set-pricing/desktop.jpg"
+  },
+  "interactive": true,
+  "full": {
+   "iphone": "screens/settings/111-set-pricing/iphone-full.jpg",
+   "ipad": "screens/settings/111-set-pricing/ipad-full.jpg",
+   "desktop": "screens/settings/111-set-pricing/desktop-full.jpg"
+  }
+ },
+ {
+  "id": "112-set-event",
+  "area": "settings",
+  "title_ko": "설정 · 행사 모드",
+  "title_en": "Settings · Event mode",
+  "description": "설정 > 행사 모드 페이지.",
+  "files": {
+   "iphone": "screens/settings/112-set-event/iphone.jpg",
+   "ipad": "screens/settings/112-set-event/ipad.jpg",
+   "desktop": "screens/settings/112-set-event/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "113-set-x10",
+  "area": "settings",
+  "title_ko": "설정 · 사진 속 메시지",
+  "title_en": "Settings · Message in photo",
+  "description": "설정 > 사진 속 메시지 페이지.",
+  "files": {
+   "iphone": "screens/settings/113-set-x10/iphone.jpg",
+   "ipad": "screens/settings/113-set-x10/ipad.jpg",
+   "desktop": "screens/settings/113-set-x10/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "114-set-x12",
+  "area": "settings",
+  "title_ko": "설정 · 선물 링크",
+  "title_en": "Settings · Gift link",
+  "description": "설정 > 선물 링크 페이지.",
+  "files": {
+   "iphone": "screens/settings/114-set-x12/iphone.jpg",
+   "ipad": "screens/settings/114-set-x12/ipad.jpg",
+   "desktop": "screens/settings/114-set-x12/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "115-set-x13",
+  "area": "settings",
+  "title_ko": "설정 · 타임캡슐",
+  "title_en": "Settings · Time capsule",
+  "description": "설정 > 타임캡슐 페이지.",
+  "files": {
+   "iphone": "screens/settings/115-set-x13/iphone.jpg",
+   "ipad": "screens/settings/115-set-x13/ipad.jpg",
+   "desktop": "screens/settings/115-set-x13/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "116-set-save",
+  "area": "settings",
+  "title_ko": "설정 · 저장",
+  "title_en": "Settings · Saving",
+  "description": "설정 > 저장 페이지.",
+  "files": {
+   "iphone": "screens/settings/116-set-save/iphone.jpg",
+   "ipad": "screens/settings/116-set-save/ipad.jpg",
+   "desktop": "screens/settings/116-set-save/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "117-set-sound",
+  "area": "settings",
+  "title_ko": "설정 · 소리",
+  "title_en": "Settings · Sound",
+  "description": "설정 > 소리 페이지.",
+  "files": {
+   "iphone": "screens/settings/117-set-sound/iphone.jpg",
+   "ipad": "screens/settings/117-set-sound/ipad.jpg",
+   "desktop": "screens/settings/117-set-sound/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "118-set-x11",
+  "area": "settings",
+  "title_ko": "설정 · 날짜·날씨 도장",
+  "title_en": "Settings · Date & weather stamp",
+  "description": "설정 > 날짜·날씨 도장 페이지.",
+  "files": {
+   "iphone": "screens/settings/118-set-x11/iphone.jpg",
+   "ipad": "screens/settings/118-set-x11/ipad.jpg",
+   "desktop": "screens/settings/118-set-x11/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "119-set-x9",
+  "area": "settings",
+  "title_ko": "설정 · 언어",
+  "title_en": "Settings · Language",
+  "description": "설정 > 언어 페이지.",
+  "files": {
+   "iphone": "screens/settings/119-set-x9/iphone.jpg",
+   "ipad": "screens/settings/119-set-x9/ipad.jpg",
+   "desktop": "screens/settings/119-set-x9/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "120-set-data",
+  "area": "settings",
+  "title_ko": "설정 · 데이터",
+  "title_en": "Settings · Data",
+  "description": "설정 > 데이터 페이지.",
+  "files": {
+   "iphone": "screens/settings/120-set-data/iphone.jpg",
+   "ipad": "screens/settings/120-set-data/ipad.jpg",
+   "desktop": "screens/settings/120-set-data/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "121-set-app",
+  "area": "settings",
+  "title_ko": "설정 · 앱",
+  "title_en": "Settings · App",
+  "description": "설정 > 앱 페이지.",
+  "files": {
+   "iphone": "screens/settings/121-set-app/iphone.jpg",
+   "ipad": "screens/settings/121-set-app/ipad.jpg",
+   "desktop": "screens/settings/121-set-app/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "122-set-info",
+  "area": "settings",
+  "title_ko": "설정 · 정보",
+  "title_en": "Settings · About",
+  "description": "설정 > 정보 페이지.",
+  "files": {
+   "iphone": "screens/settings/122-set-info/iphone.jpg",
+   "ipad": "screens/settings/122-set-info/ipad.jpg",
+   "desktop": "screens/settings/122-set-info/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "130-acct-profile",
+  "area": "account",
+  "title_ko": "계정 · 프로필 (등록 완료·잠김)",
+  "title_en": "Account · Profile (saved, locked)",
+  "description": "설정 > 계정 > 프로필. 이름·생일·이메일은 한 번 등록하면 잠겨서 읽기 전용, 전화번호와 수신 동의만 바꿀 수 있어요.",
+  "files": {
+   "iphone": "screens/account/130-acct-profile/iphone.jpg",
+   "ipad": "screens/account/130-acct-profile/ipad.jpg",
+   "desktop": "screens/account/130-acct-profile/desktop.jpg"
+  },
+  "interactive": true,
+  "full": {
+   "iphone": "screens/account/130-acct-profile/iphone-full.jpg",
+   "desktop": "screens/account/130-acct-profile/desktop-full.jpg"
+  }
+ },
+ {
+  "id": "131-acct-profile-empty",
+  "area": "account",
+  "title_ko": "계정 · 프로필 (처음)",
+  "title_en": "Account · profile (empty)",
+  "description": "처음 로그인한 사용자의 프로필 — 이름·생일·이메일·전화번호(모든 국가 번호) 입력.",
+  "files": {
+   "iphone": "screens/account/131-acct-profile-empty/iphone.jpg",
+   "ipad": "screens/account/131-acct-profile-empty/ipad.jpg",
+   "desktop": "screens/account/131-acct-profile-empty/desktop.jpg"
+  },
+  "interactive": true,
+  "full": {
+   "iphone": "screens/account/131-acct-profile-empty/iphone-full.jpg",
+   "desktop": "screens/account/131-acct-profile-empty/desktop-full.jpg"
+  }
+ },
+ {
+  "id": "132-lock-confirm",
+  "area": "account",
+  "title_ko": "한 번만 등록 확인 시트",
+  "title_en": "Save-once confirm sheet",
+  "description": "프로필 첫 저장 때 뜨는 확인 — 잠기는 값(이름·생일·이메일)을 보여줘요.",
+  "files": {
+   "iphone": "screens/account/132-lock-confirm/iphone.jpg",
+   "ipad": "screens/account/132-lock-confirm/ipad.jpg",
+   "desktop": "screens/account/132-lock-confirm/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "133-country-select",
+  "area": "account",
+  "title_ko": "전화번호 · 국가 번호 선택",
+  "title_en": "Phone · country code",
+  "description": "프로필의 국가 번호 선택 (모든 국가). 네이티브 select라 열린 목록은 OS가 그려요.",
+  "files": {
+   "iphone": "screens/account/133-country-select/iphone.jpg",
+   "ipad": "screens/account/133-country-select/ipad.jpg",
+   "desktop": "screens/account/133-country-select/desktop.jpg"
+  },
+  "interactive": true,
+  "note": "펼친 목록은 OS(iOS/브라우저)가 그려서 캡처에 안 나와요."
+ },
+ {
+  "id": "134-acct-wallet",
+  "area": "account",
+  "title_ko": "계정 · Moments",
+  "title_en": "Account · Moments",
+  "description": "설정 > 계정 > Moments — 잔액과 내역.",
+  "files": {
+   "iphone": "screens/account/134-acct-wallet/iphone.jpg",
+   "ipad": "screens/account/134-acct-wallet/ipad.jpg",
+   "desktop": "screens/account/134-acct-wallet/desktop.jpg"
+  },
+  "interactive": true,
+  "full": {
+   "iphone": "screens/account/134-acct-wallet/iphone-full.jpg",
+   "desktop": "screens/account/134-acct-wallet/desktop-full.jpg"
+  }
+ },
+ {
+  "id": "135-acct-perks",
+  "area": "account",
+  "title_ko": "계정 · 혜택 (프로모 코드 · 친구 초대)",
+  "title_en": "Account · Perks (promo · invite)",
+  "description": "설정 > 계정 > 혜택 — 프로모 코드 입력, 친구 초대 링크 (최대 5명).",
+  "files": {
+   "iphone": "screens/account/135-acct-perks/iphone.jpg",
+   "ipad": "screens/account/135-acct-perks/ipad.jpg",
+   "desktop": "screens/account/135-acct-perks/desktop.jpg"
+  },
+  "interactive": true,
+  "full": {
+   "iphone": "screens/account/135-acct-perks/iphone-full.jpg",
+   "desktop": "screens/account/135-acct-perks/desktop-full.jpg"
+  }
+ },
+ {
+  "id": "136-acct-owned",
+  "area": "account",
+  "title_ko": "계정 · 구매",
+  "title_en": "Account · Purchases",
+  "description": "설정 > 계정 > 구매 — 받은/산 프레임.",
+  "files": {
+   "iphone": "screens/account/136-acct-owned/iphone.jpg",
+   "ipad": "screens/account/136-acct-owned/ipad.jpg",
+   "desktop": "screens/account/136-acct-owned/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "137-acct-sales",
+  "area": "account",
+  "title_ko": "계정 · 판매",
+  "title_en": "Account · Sales",
+  "description": "설정 > 계정 > 판매 — 판매자 정보와 판매 내역.",
+  "files": {
+   "iphone": "screens/account/137-acct-sales/iphone.jpg",
+   "ipad": "screens/account/137-acct-sales/ipad.jpg",
+   "desktop": "screens/account/137-acct-sales/desktop.jpg"
+  },
+  "interactive": true,
+  "full": {
+   "iphone": "screens/account/137-acct-sales/iphone-full.jpg",
+   "desktop": "screens/account/137-acct-sales/desktop-full.jpg"
+  }
+ },
+ {
+  "id": "138-consent-sheet",
+  "area": "account",
+  "title_ko": "광고성 정보 수신 동의 시트",
+  "title_en": "Marketing consent sheet",
+  "description": "첫 로그인 뒤 한 번 뜨는 문자·이메일 수신 동의 시트 (둘 다 선택, 건너뛰기 가능).",
+  "files": {
+   "iphone": "screens/account/138-consent-sheet/iphone.jpg",
+   "ipad": "screens/account/138-consent-sheet/ipad.jpg",
+   "desktop": "screens/account/138-consent-sheet/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "139-login-sheet",
+  "area": "account",
+  "title_ko": "로그인 시트",
+  "title_en": "Sign-in sheet",
+  "description": "로그인 버튼을 누르면 뜨는 시트 (Google · Kakao · Apple).",
+  "files": {
+   "iphone": "screens/account/139-login-sheet/iphone.jpg",
+   "ipad": "screens/account/139-login-sheet/ipad.jpg",
+   "desktop": "screens/account/139-login-sheet/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "139b-set-account-signedout",
+  "area": "account",
+  "title_ko": "설정 · 계정 (로그인 전)",
+  "title_en": "Settings · account (signed out)",
+  "description": "로그인 전 설정 > 계정 페이지.",
+  "files": {
+   "iphone": "screens/account/139b-set-account-signedout/iphone.jpg",
+   "ipad": "screens/account/139b-set-account-signedout/ipad.jpg",
+   "desktop": "screens/account/139b-set-account-signedout/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "139c-auth-me",
+  "area": "account",
+  "title_ko": "내 계정 시트 (로그인 상태)",
+  "title_en": "Account sheet (signed in)",
+  "description": "로그인한 상태에서 계정 버튼/로그인 시트를 열면 보이는 내 계정 시트 (로그아웃, 계정 관리·삭제).",
+  "files": {
+   "iphone": "screens/account/139c-auth-me/iphone.jpg",
+   "ipad": "screens/account/139c-auth-me/ipad.jpg",
+   "desktop": "screens/account/139c-auth-me/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "143-delete-account",
+  "area": "account",
+  "title_ko": "계정 삭제 확인",
+  "title_en": "Delete account confirm",
+  "description": "설정 > 계정 > 계정 삭제를 누르면 뜨는 확인 창.",
+  "files": {
+   "iphone": "screens/account/143-delete-account/iphone.jpg",
+   "ipad": "screens/account/143-delete-account/ipad.jpg",
+   "desktop": "screens/account/143-delete-account/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "140-paywall",
+  "area": "plans",
+  "title_ko": "요금제 시트 (페이월)",
+  "title_en": "Paywall sheet",
+  "description": "잠긴 기능(예: 친구와 같이 찍기)을 누르면 뜨는 요금제 시트.",
+  "files": {
+   "iphone": "screens/plans/140-paywall/iphone.jpg",
+   "ipad": "screens/plans/140-paywall/ipad.jpg",
+   "desktop": "screens/plans/140-paywall/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "141-pricing-sheet",
+  "area": "plans",
+  "title_ko": "요금제 보기",
+  "title_en": "Plans",
+  "description": "\"요금제 보기\" — 베이직/행사/프로 비교와 가격.",
+  "files": {
+   "iphone": "screens/plans/141-pricing-sheet/iphone.jpg",
+   "ipad": "screens/plans/141-pricing-sheet/ipad.jpg",
+   "desktop": "screens/plans/141-pricing-sheet/desktop.jpg"
+  },
+  "interactive": true,
+  "full": {
+   "iphone": "screens/plans/141-pricing-sheet/iphone-full.jpg",
+   "ipad": "screens/plans/141-pricing-sheet/ipad-full.jpg",
+   "desktop": "screens/plans/141-pricing-sheet/desktop-full.jpg"
+  }
+ },
+ {
+  "id": "142-eu-waiver",
+  "area": "plans",
+  "title_ko": "청약 철회 안내 (EU)",
+  "title_en": "EU withdrawal waiver",
+  "description": "유럽 사용자가 결제 전에 보는 청약 철회권 동의 상자.",
+  "files": {
+   "iphone": "screens/plans/142-eu-waiver/iphone.jpg",
+   "ipad": "screens/plans/142-eu-waiver/ipad.jpg",
+   "desktop": "screens/plans/142-eu-waiver/desktop.jpg"
+  },
+  "interactive": true
+ },
+ {
+  "id": "144-set-pricing-free",
+  "area": "plans",
+  "title_ko": "설정 · 요금제 (무료 사용자)",
+  "title_en": "Settings · plans (free)",
+  "description": "무료 사용자가 보는 설정 > 요금제 페이지.",
+  "files": {
+   "iphone": "screens/plans/144-set-pricing-free/iphone.jpg",
+   "ipad": "screens/plans/144-set-pricing-free/ipad.jpg",
+   "desktop": "screens/plans/144-set-pricing-free/desktop.jpg"
+  },
+  "interactive": true,
+  "full": {
+   "iphone": "screens/plans/144-set-pricing-free/iphone-full.jpg",
+   "ipad": "screens/plans/144-set-pricing-free/ipad-full.jpg",
+   "desktop": "screens/plans/144-set-pricing-free/desktop-full.jpg"
+  }
+ },
+ {
+  "id": "150-page-about",
+  "area": "pages",
+  "title_ko": "소개 페이지",
+  "title_en": "About",
+  "description": "about.html — 앱 밖의 정적 페이지.",
+  "files": {
+   "iphone": "screens/pages/150-page-about/iphone.jpg",
+   "ipad": "screens/pages/150-page-about/ipad.jpg",
+   "desktop": "screens/pages/150-page-about/desktop.jpg"
+  },
+  "interactive": false,
+  "full": {
+   "iphone": "screens/pages/150-page-about/iphone-full.jpg",
+   "ipad": "screens/pages/150-page-about/ipad-full.jpg",
+   "desktop": "screens/pages/150-page-about/desktop-full.jpg"
+  }
+ },
+ {
+  "id": "151-page-photos",
+  "area": "pages",
+  "title_ko": "사진 갤러리 페이지",
+  "title_en": "Photos",
+  "description": "photos.html — 앱 밖의 정적 페이지.",
+  "files": {
+   "iphone": "screens/pages/151-page-photos/iphone.jpg",
+   "ipad": "screens/pages/151-page-photos/ipad.jpg",
+   "desktop": "screens/pages/151-page-photos/desktop.jpg"
+  },
+  "interactive": false
+ },
+ {
+  "id": "152-page-pricing",
+  "area": "pages",
+  "title_ko": "요금제 페이지",
+  "title_en": "Pricing",
+  "description": "pricing.html — 앱 밖의 정적 페이지.",
+  "files": {
+   "iphone": "screens/pages/152-page-pricing/iphone.jpg",
+   "ipad": "screens/pages/152-page-pricing/ipad.jpg",
+   "desktop": "screens/pages/152-page-pricing/desktop.jpg"
+  },
+  "interactive": false,
+  "full": {
+   "iphone": "screens/pages/152-page-pricing/iphone-full.jpg",
+   "ipad": "screens/pages/152-page-pricing/ipad-full.jpg",
+   "desktop": "screens/pages/152-page-pricing/desktop-full.jpg"
+  }
+ },
+ {
+  "id": "153-page-privacy",
+  "area": "pages",
+  "title_ko": "개인정보 처리방침",
+  "title_en": "Privacy policy",
+  "description": "privacy.html — 앱 밖의 정적 페이지.",
+  "files": {
+   "iphone": "screens/pages/153-page-privacy/iphone.jpg",
+   "ipad": "screens/pages/153-page-privacy/ipad.jpg",
+   "desktop": "screens/pages/153-page-privacy/desktop.jpg"
+  },
+  "interactive": false,
+  "full": {
+   "iphone": "screens/pages/153-page-privacy/iphone-full.jpg",
+   "ipad": "screens/pages/153-page-privacy/ipad-full.jpg",
+   "desktop": "screens/pages/153-page-privacy/desktop-full.jpg"
+  }
+ },
+ {
+  "id": "154-page-terms",
+  "area": "pages",
+  "title_ko": "이용약관",
+  "title_en": "Terms",
+  "description": "terms.html — 앱 밖의 정적 페이지.",
+  "files": {
+   "iphone": "screens/pages/154-page-terms/iphone.jpg",
+   "ipad": "screens/pages/154-page-terms/ipad.jpg",
+   "desktop": "screens/pages/154-page-terms/desktop.jpg"
+  },
+  "interactive": false,
+  "full": {
+   "iphone": "screens/pages/154-page-terms/iphone-full.jpg",
+   "ipad": "screens/pages/154-page-terms/ipad-full.jpg",
+   "desktop": "screens/pages/154-page-terms/desktop-full.jpg"
+  }
+ },
+ {
+  "id": "155-page-support",
+  "area": "pages",
+  "title_ko": "고객 지원",
+  "title_en": "Support",
+  "description": "support.html — 앱 밖의 정적 페이지.",
+  "files": {
+   "iphone": "screens/pages/155-page-support/iphone.jpg",
+   "ipad": "screens/pages/155-page-support/ipad.jpg",
+   "desktop": "screens/pages/155-page-support/desktop.jpg"
+  },
+  "interactive": false,
+  "full": {
+   "iphone": "screens/pages/155-page-support/iphone-full.jpg",
+   "ipad": "screens/pages/155-page-support/ipad-full.jpg",
+   "desktop": "screens/pages/155-page-support/desktop-full.jpg"
+  }
+ }
+]
