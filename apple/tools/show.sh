@@ -31,7 +31,7 @@ SWIFT
 else
   device=$(find_device)
   xcrun simctl bootstatus "$device" -b >/dev/null; echo "device ready after $SECONDS s"
-  xcrun simctl status_bar "$device" override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4 2>/dev/null
+  xcrun simctl status_bar "$device" override --time 9:41 --batteryState discharging --batteryLevel 100 --wifiBars 3 --cellularBars 4 2>/dev/null
   xcrun simctl ui "$device" content_size "$([ "$look" = large ] && echo accessibility-large || echo large)"
   xcrun simctl ui "$device" appearance "$([ "$look" = dark ] && echo dark || echo light)"
   bundle=$built/MomentCut.app

@@ -19,6 +19,8 @@ import Observation
     public private(set) var online = Online.loading
     public private(set) var gifts: [Gift] = []
     public private(set) var messages: [UploadedMessage] = []
+    /// Counts the people who signed in or out: a page that shows the list loads again when it changes.
+    public private(set) var person = 0
     /// The item that is being deleted.
     public private(set) var deleting: String?
     public let capsules: CapsulesModel
@@ -81,7 +83,7 @@ import Observation
     }
     private static func result<Value>(_ body: () async throws -> Value) async -> Result<Value, any Error> { do { return .success(try await body()) } catch { return .failure(error) } }
     /// Another person signed in or out.
-    public func userChanged() { visit += 1; gifts = []; messages = []; loaded = nil; online = .loading }
+    public func userChanged() { person += 1; visit += 1; gifts = []; messages = []; loaded = nil; online = .loading }
 
     public func copyLink(_ item: Item) { if let link = item.link { talk.say(system.copy(link.absoluteString) ? L("링크를 복사했어요") : L("링크를 복사하지 못했어요")) } }
     public func share(_ item: Item) async {

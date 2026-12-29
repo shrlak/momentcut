@@ -16,7 +16,7 @@ struct GiftsList: View {
                 }
             } else { list }
         }
-        .task { await model.load() }
+        .task(id: model.person) { await model.load() }
     }
 
     private var list: some View {

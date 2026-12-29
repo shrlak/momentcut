@@ -60,15 +60,17 @@ extension ShowRoom {
         app.show(.setting(.account))
     }
 
-    private static let lockedProfile = #"{"profile":{"name":"민지","photo":"","phone":"+821012345678","contactEmail":"test@example.com","birthday":"2004-05-14","sellerName":"민지네 사진관","sellerAgreedAt":null,"locked":{"name":true,"birthday":true,"contactEmail":true}},"login":{"provider":"google","email":"minji@example.com"},"wallet":{"balance":11,"earned":0}}"#
+    private static let lockedProfile = #"{"profile":{"name":"민지","photo":"","phone":"+821012345678","contactEmail":"test@example.com","birthday":"2004-05-14","sellerName":"민지네 사진관","sellerAgreedAt":null,"locked":{"name":true,"birthday":true,"contactEmail":true}},"login":{"provider":"google","email":"minji@example.com"},"wallet":{"balance":12,"earned":0}}"#
 
     private static var wallet: String {
         func line(_ id: Int, _ kind: String, _ amount: Int, _ memo: String, daysAgo: Double) -> String {
             let at = Int(Sample.now.addingTimeInterval(-daysAgo * 86_400).timeIntervalSince1970 * 1000)
             return #"{"id":"\#(id)","kind":"\#(kind)","bucket":"balance","amount":\#(amount),"balanceAfter":null,"test":false,"memo":"\#(memo)","at":\#(at)}"#
         }
-        let lines = [line(4, "purchase", -1, "벚꽃길", daysAgo: 5), line(3, "invite", 5, "invite", daysAgo: 18), line(2, "sale", 1, "봄 소풍", daysAgo: 27), line(1, "birthday", 6, "birthday", daysAgo: 229)]
-        return #"{"balance":11,"earned":0,"history":[\#(lines.joined(separator: ","))],"next":null,"mode":"live"}"#
+        let lines = [line(8, "purchase", -1, "벚꽃길", daysAgo: 5), line(7, "invite", 5, "invite", daysAgo: 18), line(6, "sale", 1, "봄 소풍", daysAgo: 27),
+                     line(5, "purchase", -1, "둘이서", daysAgo: 41), line(4, "invite", 5, "invite", daysAgo: 60), line(3, "purchase", -1, "와인", daysAgo: 88),
+                     line(2, "purchase", -1, "생일 케이크", daysAgo: 228), line(1, "birthday", 5, "birthday", daysAgo: 229)]
+        return #"{"balance":12,"earned":0,"history":[\#(lines.joined(separator: ","))],"next":null,"mode":"live"}"#
     }
 }
 #endif

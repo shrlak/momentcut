@@ -507,7 +507,7 @@ private func date(_ y: Int, _ m: Int, _ d: Int, _ h: Int = 12) -> Date { Day.cal
     @Test func oneListForEverything() async {
         let d = Desk(), g = GiftsModel(gifts: d.gifts, messages: d.messages, capsules: d.capsules, maker: d.maker, sharing: d.sharing, system: d.system, announcer: d.talk)
         await g.load(); #expect(g.isEmpty && d.server.calls("").isEmpty)
-        await d.signIn(); g.userChanged(); await d.capsules.maker(for: d.photo()).create()
+        await d.signIn(); let before = g.person; g.userChanged(); #expect(g.person != before && g.online == .loading); await d.capsules.maker(for: d.photo()).create()
         await g.load(); #expect(g.online == .failed("서버에 연결하지 못했어요.", offline: true) && g.items.count == 1)
         d.server.on("gift-mine", 200, #"{"gifts":[{"id":"\#(id22)","note":"","from":"","cover":"gold","w":1,"h":1,"createdAt":4000000000000,"expiresAt":4000000000000,"opened":true}]}"#)
         d.server.on("message-list", 200, #"{"messages":[{"id":"\#(other22)","kind":"voice","mime":"audio/mp4","size":1,"durationMs":12000,"createdAt":1000,"expiresAt":2000,"photo":false}],"limits":{"voiceSec":45}}"#)
