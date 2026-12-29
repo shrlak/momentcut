@@ -8,7 +8,7 @@ OWNER=shrlak
 REPO=momentcut
 TITLE="Moment Cut 재디자인"
 
-command -v gh >/dev/null || { echo "gh가 없어요: brew install gh"; exit 1; }
+command -v gh >/dev/null || { echo "gh가 없어요. 먼저 실행: brew install gh"; exit 1; }
 gh auth status >/dev/null 2>&1 || gh auth login
 gh auth refresh -h github.com -s project   # 프로젝트 권한 (브라우저에서 한 번 승인)
 
@@ -17,9 +17,8 @@ gh project link "$NUM" --owner "$OWNER" --repo "$OWNER/$REPO" >/dev/null
 PID=$(gh project view "$NUM" --owner "$OWNER" --format json --jq .id)
 gh project field-create "$NUM" --owner "$OWNER" --name "시작" --data-type DATE >/dev/null
 gh project field-create "$NUM" --owner "$OWNER" --name "마감" --data-type DATE >/dev/null
-FIELDS=$(gh project field-list "$NUM" --owner "$OWNER" --format json)
-F_START=$(echo "$FIELDS" | jq -r '.fields[] | select(.name=="시작") | .id')
-F_END=$(echo "$FIELDS" | jq -r '.fields[] | select(.name=="마감") | .id')
+F_START=$(gh project field-list "$NUM" --owner "$OWNER" --format json --jq '.fields[] | select(.name=="시작") | .id')
+F_END=$(gh project field-list "$NUM" --owner "$OWNER" --format json --jq '.fields[] | select(.name=="마감") | .id')
 
 # 이슈 번호  시작        마감
 while read -r N S E; do
