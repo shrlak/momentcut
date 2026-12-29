@@ -33,7 +33,7 @@ struct SharedAlbumView: View {
             content
         }
         .toolbar {
-            ToolbarItem(placement: .navigation) { Button(L("닫기"), systemImage: "xmark") { Task { await app.closeCover() } }.labelStyle(.iconOnly) }
+            BarStart { Button(L("닫기"), systemImage: "xmark") { Task { await app.closeCover() } }.labelStyle(.iconOnly) }
             BarEnd {
                 Menu(L("더 보기"), systemImage: "ellipsis") {
                     Button(L("모두 사진 앱에 저장"), systemImage: "square.and.arrow.down") { Task { await model.saveAllToPhotos() } }
@@ -129,7 +129,7 @@ private struct AlbumPhotoView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Tokens.Colors.paper)
             .animation(Tokens.Motion.fade, value: model.viewer.current)
-            .toolbar { ToolbarItem(placement: .navigation) { Button(L("앨범"), systemImage: "chevron.left") { model.viewer.close() }.labelStyle(.iconOnly) } }
+            .toolbar { BarStart { Button(L("앨범"), systemImage: "chevron.left") { model.viewer.close() }.labelStyle(.iconOnly) } }
         }
     }
 }

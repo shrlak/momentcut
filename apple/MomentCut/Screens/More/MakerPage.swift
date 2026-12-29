@@ -23,7 +23,7 @@ struct MakerView: View {
             }
         }
         .toolbar {
-            ToolbarItem(placement: .cancellationAction) {
+            BarStart {
                 Button(L("완성으로"), systemImage: "chevron.left") { finish.closeSheet() }.labelStyle(.iconOnly)
             }
         }

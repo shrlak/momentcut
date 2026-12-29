@@ -66,7 +66,7 @@ struct RelayHostView: View {
             ZStack { if let relay = model.content.value { page(relay) } }
                 .background(Tokens.Colors.paper)
                 .toolbar {
-                    ToolbarItem(placement: .cancellationAction) { Button(L("닫기"), systemImage: "chevron.left") { Task { await app.closeCover() } }.labelStyle(.iconOnly) }
+                    BarStart { Button(L("닫기"), systemImage: "chevron.left") { Task { await app.closeCover() } }.labelStyle(.iconOnly) }
                     BarEnd { Menu(L("더 보기"), systemImage: "ellipsis") { menu }.disabled(model.isWorking) }
                 }
         }

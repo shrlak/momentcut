@@ -309,7 +309,7 @@ extension DrawingRoom {
             walking[who] = now
             return now
         }
-        all.host.x = step(.host, all.host.x); all.guest.x = step(.guest, all.guest.x)
+        all.host = DuoPlace(x: step(.host, all.host.x), size: all.host.size); all.guest = DuoPlace(x: step(.guest, all.guest.x), size: all.guest.size)
         return all
     }
 

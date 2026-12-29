@@ -21,7 +21,7 @@ struct PhotoScreen: View {
     var body: some View {
         Group { if place == .phone { phone } else { wide } }
             .toolbar {
-                ToolbarItem(placement: .navigation) {
+                BarStart {
                     Button(L("갤러리"), systemImage: "chevron.left") { model.close() }.labelStyle(.iconOnly)
                 }
                 BarEnd {

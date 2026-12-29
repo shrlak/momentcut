@@ -19,7 +19,7 @@ struct CameraView: View {
         }
         .foregroundStyle(Tokens.Colors.filmInk)
         .toolbar {
-            ToolbarItem(placement: .cancellationAction) {
+            BarStart {
                 Button(L("닫기"), systemImage: "xmark") { Task { await app.goHome() } }.labelStyle(.iconOnly)
             }
             if !hasFailed {
@@ -42,7 +42,7 @@ struct CameraView: View {
 
     private var phone: some View {
         VStack(spacing: 0) {
-            countdown.frame(maxHeight: 190)
+            countdown.frame(maxHeight: 166)
             CameraPicture(camera: camera)
             ShotGrid(places: camera.places, columns: camera.places.count > 8 ? 6 : 4, space: 8).padding(.top, 20)
             Spacer(minLength: Tokens.Space.m)

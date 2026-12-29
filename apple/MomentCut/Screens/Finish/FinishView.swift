@@ -88,7 +88,7 @@ private struct FinishStart: View {
     var body: some View {
         Group { if place == .phone { phone } else { wide } }
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
+                BarStart {
                     Button(L("꾸미기로"), systemImage: "chevron.left") { model.backToEditing() }.labelStyle(.iconOnly)
                 }
                 BarEnd { Button(L("새로 찍기")) { model.startOver() }.disabled(model.isBusy) }

@@ -21,7 +21,7 @@ struct ReceivedPage<Middle: View, Note: View, Actions: View>: View {
     private var page: some View {
         Group { if place == .phone { phone } else { wide } }
             .toolbar {
-                ToolbarItem(placement: .navigation) {
+                BarStart {
                     Button(L("닫기"), systemImage: "xmark") { Task { if isInside { await app.goHome() } else { await app.closeCover() } } }.labelStyle(.iconOnly)
                 }
             }
@@ -70,7 +70,7 @@ struct ReceivedProblem: View {
             }
             .background(Tokens.Colors.paper)
             .toolbar {
-                ToolbarItem(placement: .navigation) { Button(L("닫기"), systemImage: "xmark") { Task { await app.closeCover() } }.labelStyle(.iconOnly) }
+                BarStart { Button(L("닫기"), systemImage: "xmark") { Task { await app.closeCover() } }.labelStyle(.iconOnly) }
             }
             .toolbarTitleDisplayMode(.inline)
         }

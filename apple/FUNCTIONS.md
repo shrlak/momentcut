@@ -939,7 +939,7 @@ Code: MomentFeatures/Shell, MomentFeatures/Keepsakes (gallery), MomentFeatures/A
 | shell-album-saved-bar | 저장 뒤 바로 공유하기 | message | `PhotoSaver.save` | tested |
 | shell-album-denied | 사진 권한이 꺼져 있을 때 안내 | message | `PhotoSaver.save`, `SystemDevice.openAppSettings` | tested |
 | shell-shot-haptic | 찍힐 때 진동 | 카메라 | `SystemDevice.tap`, `Preferences.values` | tested |
-| shell-permission-texts | 권한을 물을 때 이유 알리기 | system window |  | next (only a view). Texts are in the Info.plist. The text for the calendar is missing there. |
+| shell-permission-texts | 권한을 물을 때 이유 알리기 | system window |  | next (only a view). Texts are in the Info.plist. |
 | shell-login-callback | 로그인 뒤 앱으로 돌아오기 | link momentcut://auth | `AppLink.login`, `AppModel.open` | tested |
 | shell-link-routes | 받은 링크를 앱에서 바로 열기 | links, scanner | `AppLink.init`, `AppModel.open` | tested |
 | shell-guest-minimal | 손님에게는 필요한 화면만 보이기 | pages opened by a link | `AppLink.isForGuests`, `AppModel.isGuestPage` | tested |

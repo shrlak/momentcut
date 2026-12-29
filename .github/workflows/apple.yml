@@ -12,19 +12,23 @@ jobs:
       group: apple-${{ matrix.name }}-${{ github.ref }}
       cancel-in-progress: false
     runs-on: macos-26
-    timeout-minutes: 30
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         include:
-          - name: iPhone and iPad
+          - name: iPhone
             destination: generic/platform=iOS Simulator
             products: Debug-iphonesimulator
-            devices: iphone ipad
+            device: iphone
+          - name: iPad
+            destination: generic/platform=iOS Simulator
+            products: Debug-iphonesimulator
+            device: ipad
           - name: Mac
             destination: generic/platform=macOS
             products: Debug
-            devices: mac
+            device: mac
     name: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@v5
@@ -32,20 +36,21 @@ jobs:
         run: |
           sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
           xcodebuild -version
+      - name: Start the device while the app is built
+        if: matrix.device != 'mac'
+        run: apple/tools/show.sh ${{ matrix.device }} start
       - name: Build
         run: |
           set -o pipefail
-          xcodebuild build -project apple/MomentCut.xcodeproj -scheme MomentCut -destination '${{ matrix.destination }}' -derivedDataPath build ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO 2>&1 | tee build.log | grep -E "error:|warning: (var|unused)|BUILD|^\*\*" || true
+          xcodebuild build -project apple/MomentCut.xcodeproj -scheme MomentCut -destination '${{ matrix.destination }}' -derivedDataPath build -IDEBuildingContinueBuildingAfterErrors=YES ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO 2>&1 | tee build.log | grep -E "error:|warning: (var|unused)|BUILD|^\*\*" || true
           grep -E "(error|fatal error):" build.log | sort -u | head -9 | while IFS= read -r line; do echo "::error::${line#$PWD/}"; done || true
           grep -q "BUILD SUCCEEDED" build.log
       - name: Pictures of every screen
-        run: |
-          for device in ${{ matrix.devices }}; do apple/tools/show.sh $device "build/Build/Products/${{ matrix.products }}" "pictures/$device" || failed=1; done
-          exit ${failed:-0}
+        run: apple/tools/show.sh ${{ matrix.device }} "build/Build/Products/${{ matrix.products }}" "pictures/${{ matrix.device }}"
       - uses: actions/upload-artifact@v5
         if: always()
         with:
-          name: screens-${{ matrix.products }}
+          name: screens-${{ matrix.device }}
           path: pictures
           if-no-files-found: ignore
   functions:

@@ -16,7 +16,7 @@ struct PassAroundView: View {
             .navigationBarBackButtonHidden(model.wouldLoseCuts)
             .toolbar {
                 if model.wouldLoseCuts {
-                    ToolbarItem(placement: .cancellationAction) {
+                    BarStart {
                         Button(L("뒤로"), systemImage: "chevron.left") { Task { if await model.startOver() { app.back() } } }.labelStyle(.iconOnly)
                     }
                 }

@@ -6,17 +6,21 @@ import SwiftUI
 /// 촬영 옵션 over the camera. The same options, in the same order, as 설정 › 촬영.
 struct ShootingOptionsSheet: View {
     let model: ShootModel
+    @State private var height: CGFloat = 0
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         NavigationStack {
-            ScrollView { ShootingOptions(model: model).padding(Tokens.Space.xl) }
+            ScrollView {
+                ShootingOptions(model: model).padding(.horizontal, Tokens.Space.xl).padding(.vertical, Tokens.Space.m)
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
+            }
                 .scrollBounceBehavior(.basedOnSize)
                 .sheetBar(L("촬영 옵션")) { dismiss() }
         }
         .modifier(SheetSize(width: 520, height: 640))
         #if os(iOS)
-        .presentationDetents([.large])
+        .presentationDetents(height > 0 ? [.height(height + 72), .large] : [.large])
         #endif
     }
 }
@@ -75,10 +79,11 @@ struct ShootingOptions: View {
 struct OptionGroup<Lines: View>: View {
     let name: String
     let lines: Lines
+    @Environment(\.place) private var place
     init(_ name: String, @ViewBuilder lines: () -> Lines) { self.name = name; self.lines = lines() }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Tokens.Space.xs) {
+        VStack(alignment: .leading, spacing: place == .mac ? Tokens.Space.xs : Tokens.Space.s) {
             Text(name).type(.small).foregroundStyle(Tokens.Colors.ink2).accessibilityAddTraits(.isHeader)
             lines
         }

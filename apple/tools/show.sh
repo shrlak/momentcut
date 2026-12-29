@@ -1,8 +1,11 @@
 #!/bin/bash
 # Takes pictures of the app's screens: apple/tools/show.sh <iphone|ipad|mac> <folder of the built app> <folder for the pictures> [screens]
 # The app shows its screens one after the other (MomentCut/Show/ShowRoom.swift); this script waits for each and takes the picture.
+# "show.sh iphone start" only starts the device, so that it is ready later.
 set -u
-kind=$1 built=$2 out=$3 screens=${4:-all}
+kind=$1 built=$2 out=${3:-} screens=${4:-all}
+find_device() { xcrun simctl list devices available | grep "$([ "$kind" = ipad ] && echo "iPad Pro 11-inch" || echo "iPhone 17 Pro")" | grep -v Max | tail -1 | grep -oE "[0-9A-F-]{36}"; }
+if [ "$built" = start ]; then xcrun simctl boot "$(find_device)"; exit 0; fi
 mkdir -p "$out"; hand=$(mktemp -d)
 shot() { sips -s format jpeg -s formatOptions 80 "$1" --out "$out/$2.jpg" >/dev/null; rm -f "$1"; }
 if [ "$kind" = mac ]; then
@@ -19,23 +22,24 @@ if let mode = modes.first(where: { $0.width >= 1600 && $0.height >= 1000 }) ?? m
 SWIFT
   MC_SHOW=$screens MC_SHOW_DIR=$hand "$built/MomentCut.app/Contents/MacOS/MomentCut" >"$out/log.txt" 2>&1 & app=$!
 else
-  name=$([ "$kind" = ipad ] && echo "iPad Pro 11-inch" || echo "iPhone 17 Pro")
-  device=$(xcrun simctl list devices available | grep "$name" | grep -v Max | tail -1 | grep -oE "[0-9A-F-]{36}")
-  xcrun simctl bootstatus "$device" -b >/dev/null
+  device=$(find_device)
+  xcrun simctl bootstatus "$device" -b >/dev/null; echo "device ready after $SECONDS s"
   xcrun simctl status_bar "$device" override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4 2>/dev/null
   xcrun simctl install "$device" "$built/MomentCut.app"
   SIMCTL_CHILD_MC_SHOW=$screens SIMCTL_CHILD_MC_SHOW_DIR=$hand xcrun simctl launch --console "$device" com.shrlak.momentcut >"$out/log.txt" 2>&1 & app=$!
 fi
+# A picture that does not come must not stop the rest.
+wait_for() { for _ in $(seq $(($2 * 20))); do kill -0 $1 2>/dev/null || return 0; sleep 0.05; done; kill -9 $1 2>/dev/null; echo "no picture of $id"; }
 last=$SECONDS
 while kill -0 $app 2>/dev/null && [ $((SECONDS - last)) -lt 60 ]; do
   if [ ! -f "$hand/ready" ]; then sleep 0.05; continue; fi
   read -r id window <"$hand/ready" || true
   [ "$id" = end ] && break
-  if [ "$kind" = mac ]; then screencapture -x -o -l "$window" "$hand/a.png"; else xcrun simctl io "$device" screenshot --type=png "$hand/a.png" >/dev/null 2>&1; fi
+  if [ "$kind" = mac ]; then screencapture -x -o -l "$window" "$hand/a.png"; else xcrun simctl io "$device" screenshot --type=png "$hand/a.png" >/dev/null 2>&1 & wait_for $! 20; fi
   rm -f "$hand/ready"; last=$SECONDS
   [ -f "$hand/a.png" ] && shot "$hand/a.png" "$id"
 done
-[ "${id:-}" = end ] && echo "all pictures taken" || { echo "stopped after ${id:-nothing}"; tail -20 "$out/log.txt"; result=1; }
+[ "${id:-}" = end ] && echo "all pictures taken in $SECONDS s" || { echo "stopped after ${id:-nothing}"; tail -20 "$out/log.txt"; result=1; }
 kill $app 2>/dev/null
 [ "$kind" = mac ] || { [ -n "${result:-}" ] && ls -t ~/Library/Logs/DiagnosticReports 2>/dev/null | head -3; xcrun simctl shutdown "$device"; }
 ls "$out" | wc -l

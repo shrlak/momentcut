@@ -268,6 +268,23 @@ final class CameraStream: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate
         }
     }
 
+    /// Another recording needs the device's camera: it is free when this returns, everything stays connected.
+    func rest() async {
+        await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
+            queue.async {
+                if self.session.isRunning { self.rests = true; self.session.stopRunning() }
+                done.resume()
+            }
+        }
+    }
+    func goOn() {
+        queue.async {
+            guard self.rests else { return }
+            self.rests = false
+            self.session.startRunning()
+        }
+    }
+
     func captureOutput(_ output: AVCaptureOutput, didOutput sample: CMSampleBuffer, from connection: AVCaptureConnection) {
         guard let buffer = sample.imageBuffer else { return }
         picture(CIImage(cvPixelBuffer: buffer))

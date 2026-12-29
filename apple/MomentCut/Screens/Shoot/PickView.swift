@@ -11,7 +11,7 @@ struct PickView: View {
     var body: some View {
         Group { if place == .phone { phone } else { wide } }
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
+                BarStart {
                     Button(L("카메라로"), systemImage: "chevron.left") { Task { await model.backToCamera() } }.labelStyle(.iconOnly)
                 }
                 BarEnd {

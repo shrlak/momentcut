@@ -87,11 +87,11 @@ struct EditView: View {
     }
 
     @ToolbarContentBuilder private var bar: some ToolbarContent {
-        ToolbarItem(placement: leading) {
+        BarStart {
             Button(L("사진 고르기"), systemImage: "chevron.left") { model.chooseAgain() }.labelStyle(.iconOnly)
         }
         if #available(iOS 26.0, macOS 26.0, *) { ToolbarSpacer(.fixed, placement: leading) }
-        ToolbarItemGroup(placement: leading) {
+        BarStart {
             Button(L("되돌리기"), systemImage: "arrow.uturn.backward") { model.undo() }.labelStyle(.iconOnly).disabled(!model.canUndo)
             Button(L("다시 하기"), systemImage: "arrow.uturn.forward") { model.redo() }.labelStyle(.iconOnly).disabled(!model.canRedo)
         }

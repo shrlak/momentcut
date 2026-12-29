@@ -65,14 +65,10 @@ struct StudioView: View {
     // MARK: the bar
 
     @ToolbarContentBuilder private var bar: some ToolbarContent {
-        ToolbarItem(placement: .cancellationAction) {
+        BarStart {
             Button(L("닫기"), systemImage: "xmark") { Task { await app.closeCover() } }.labelStyle(.iconOnly)
         }
-        #if os(iOS)
-        ToolbarItemGroup(placement: .topBarLeading) { steps }
-        #else
-        ToolbarItemGroup(placement: .navigation) { steps }
-        #endif
+        BarStart { steps }
         BarEnd {
             Button(L("레이어"), systemImage: "square.3.layers.3d") { model.showsLayers = true }.labelStyle(.iconOnly)
             Menu(L("더 보기"), systemImage: "ellipsis") {

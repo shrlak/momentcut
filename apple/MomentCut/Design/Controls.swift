@@ -113,6 +113,9 @@ struct Segments<Value: Hashable>: View {
             ForEach(values, id: \.0) { Text($0.1).tag($0.0) }
         }
         .pickerStyle(.segmented)
+        #if os(iOS)
+        .controlSize(.large)
+        #endif
         .labelsHidden()
         .fixedSize(horizontal: !full, vertical: false)
     }

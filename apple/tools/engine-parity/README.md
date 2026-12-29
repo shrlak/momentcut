@@ -27,7 +27,7 @@ cd apple/tools/engine-parity
 node run.mjs --fn
 node run.mjs --only preset-,gap-
 node run.mjs --only layout-,official-,border-
-node run.mjs --only top-,corner-,bottom-,font-,colour-,stickers,studio-bg
+node run.mjs --only top-,corner-,bottom-,font-,colour-,stickers,studio-
 node run.mjs --only date-
 node run.mjs --footer --only preset-mc,layout-,official-,stickers
 ```
@@ -49,9 +49,11 @@ When the web app is repaired, remove the flag and `--footer`.
 
 | Run | Identical |
 | --- | --- |
-| helper cases | 554 of 554 |
-| compose cases | 375 of 375 (144 + 88 + 135 + 8) |
+| helper cases (core, backgrounds, official frames, music choice, makers, photo tools) | 673 of 673 |
+| compose cases, the studio's included | 442 of 442 (144 + 91 + 199 + 8) |
 | `--footer`, the line above | 106 of 106 |
+| `studio.mjs --files` | 4005 + 4005 checked frames, 1500 edits, 517 numbers, 6 files: all |
+| `phototools-sounds.mjs` | 5 sounds, difference −86 dB or less |
 
 `music.mjs` compares the music player; its own first lines explain it.
 

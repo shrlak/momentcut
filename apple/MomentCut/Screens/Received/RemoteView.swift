@@ -20,7 +20,7 @@ struct RemoteView: View {
             .foregroundStyle(Tokens.Colors.filmInk)
             .animation(Tokens.Motion.fade, value: model.state)
             .toolbar {
-                ToolbarItem(placement: .navigation) { Button(L("연결 끊기"), systemImage: "xmark") { Task { await app.closeCover() } }.labelStyle(.iconOnly) }
+                BarStart { Button(L("연결 끊기"), systemImage: "xmark") { Task { await app.closeCover() } }.labelStyle(.iconOnly) }
                 ToolbarItem(placement: .principal) { Text(model.state == .entry ? L("리모컨") : model.pill).type(.label).foregroundStyle(Tokens.Colors.filmInk) }
             }
             .toolbarTitleDisplayMode(.inline)

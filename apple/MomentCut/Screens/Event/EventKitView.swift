@@ -26,7 +26,7 @@ struct EventKitView: View {
         .navigationBarBackButtonHidden(model.hasInput)
         .toolbar {
             if model.hasInput {
-                ToolbarItem(placement: .cancellationAction) {
+                BarStart {
                     Button(L("뒤로"), systemImage: "chevron.left") { Task { if await model.leave() { app.back() } } }.labelStyle(.iconOnly)
                 }
             }

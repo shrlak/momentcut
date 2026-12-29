@@ -2,7 +2,8 @@ import MomentServices
 import SwiftUI
 
 // The bars of pages and sheets. iPhone and iPad use the system's bars. A Mac has one bar for the window, with the way back at its start
-// and the actions at its end, and a sheet there has a small bar of its own: name in the middle, × right.
+// and the actions at its end, and a sheet there has a small bar of its own: name in the middle, × right. On iPhone and iPad × is right too, and only
+// makes room when there is something to save.
 
 /// The action of a page, at the end of the bar.
 struct BarEnd<Content: View>: ToolbarContent {
@@ -11,9 +12,22 @@ struct BarEnd<Content: View>: ToolbarContent {
     var body: some ToolbarContent {
         #if os(macOS)
         if #available(macOS 26, *) { ToolbarSpacer(.flexible) } else { ToolbarItem { Spacer() } }
-        ToolbarItemGroup { content }
+        ToolbarItemGroup { content.tint(Tokens.Colors.ink) }
         #else
-        ToolbarItemGroup(placement: .primaryAction) { content }
+        ToolbarItemGroup(placement: .primaryAction) { content.tint(Tokens.Colors.ink) }
+        #endif
+    }
+}
+
+/// The way back or out, at the start of the bar.
+struct BarStart<Content: View>: ToolbarContent {
+    @ViewBuilder let content: Content
+
+    var body: some ToolbarContent {
+        #if os(macOS)
+        ToolbarItemGroup(placement: .navigation) { content.tint(Tokens.Colors.ink) }
+        #else
+        ToolbarItemGroup(placement: .topBarLeading) { content.tint(Tokens.Colors.ink) }
         #endif
     }
 }
@@ -52,9 +66,8 @@ private struct SheetBar<Lead: View, End: View>: ViewModifier {
         content
             .navigationTitle(title).toolbarTitleDisplayMode(.inline)
             .toolbar {
-                if Lead.self != EmptyView.self { ToolbarItem(placement: .principal) { lead } }
-                if End.self != EmptyView.self { ToolbarItem(placement: .primaryAction) { end } }
-                ToolbarItem(placement: .cancellationAction) { if back != nil { backButton } else { closeButton } }
+                if back != nil { BarStart { backButton } } else if Lead.self != EmptyView.self { ToolbarItem(placement: .topBarLeading) { lead } } else if End.self != EmptyView.self { BarStart { closeButton } }
+                BarEnd { if End.self != EmptyView.self { end } else if back == nil { closeButton } }
             }
         #endif
     }

@@ -61,11 +61,14 @@ struct RootView: View {
     private var tabs: some View {
         TabView(selection: Binding(get: { app.section }, set: { app.select($0) })) {
             ForEach(AppSection.allCases) { section in
-                Tab(section.title, systemImage: section.symbol, value: section) {
+                Tab(value: section) {
                     SectionView(section: section)
                         #if os(iOS)
                         .toolbarVisibility(showsBar ? .automatic : .hidden, for: .tabBar)
                         #endif
+                } label: {
+                    // Outlines, also for the chosen one: its colour is enough.
+                    Label { Text(section.title) } icon: { section.icon.environment(\.symbolVariants, .none) }
                 }
             }
         }
@@ -79,6 +82,7 @@ struct RootView: View {
 }
 
 extension AppSection {
+    @MainActor @ViewBuilder var icon: some View { if self == .frame { FilmStrip.icon } else { Image(systemName: symbol) } }
     var symbol: String {
         switch self {
         case .shoot: "camera"
