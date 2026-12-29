@@ -83,9 +83,9 @@ public struct Devices {
         self.stamp = stamp ?? { EditParts(devices: .preview).stamp($0) }
     }
     /// The real four. The devices are those that only 촬영, 꾸미기 and 완성 use; `usesTouch`: iPhone and iPad.
-    public init(camera: any CameraDevice, hand: any HandDevice, voice: any VoiceDevice, usesTouch: Bool, edit devices: EditDevices, clock: TogetherClock = .real) {
-        let parts = EditParts(devices: devices, clock: clock)
-        self.init(shooting: ShootModel.maker(camera: camera, hand: hand, voice: voice, usesTouch: usesTouch), edit: parts.edit, finish: parts.finish,
+    public init(camera: any CameraDevice, hand: any HandDevice, voice: any VoiceDevice, usesTouch: Bool, edit devices: EditDevices, clock: TogetherClock = .real, sleep: @escaping EventSleep = eventSleep) {
+        let parts = EditParts(devices: devices, clock: clock, sleep: sleep)
+        self.init(shooting: ShootModel.maker(camera: camera, hand: hand, voice: voice, usesTouch: usesTouch, sleep: sleep), edit: parts.edit, finish: parts.finish,
                   studio: StudioModel.maker(art: devices.stickers), stamp: parts.stamp)
     }
     /// Stand-ins for all four.

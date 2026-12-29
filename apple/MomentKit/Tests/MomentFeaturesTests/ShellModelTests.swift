@@ -245,8 +245,7 @@ import Testing
         #expect(app.cover?.id == ObjectIdentifier(work))
         work.canUndo = true
         #expect(app.press(.character("z"), command: true) && work.commands == [.undo])
-        app.perform(.save)
-        #expect(app.announcements.notice?.text.hasPrefix("프레임 만들기에서는") == true)
+        app.perform(.save); #expect(work.commands == [.undo, .save])
         work.closes = false; await app.closeCover()
         #expect(app.cover != nil)
         #expect(await !app.mayQuit())

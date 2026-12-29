@@ -15,14 +15,14 @@ struct CameraView: View {
     var body: some View {
         ZStack {
             Tokens.Colors.film.ignoresSafeArea()
-            if case .failed = camera.state { problem } else if place == .phone { phone } else { wide }
+            if hasFailed { problem } else if place == .phone { phone } else { wide }
         }
         .foregroundStyle(Tokens.Colors.filmInk)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
                 Button(L("닫기"), systemImage: "xmark") { Task { await app.goHome() } }.labelStyle(.iconOnly)
             }
-            if case .failed = camera.state {} else {
+            if !hasFailed {
                 ToolbarItem(placement: .primaryAction) {
                     Button(L("촬영 옵션"), systemImage: "slider.horizontal.3") { showsOptions = true }.labelStyle(.iconOnly).disabled(camera.isShooting)
                 }
@@ -37,6 +37,8 @@ struct CameraView: View {
         .onChange(of: showsOptions) { camera.isCovered = showsOptions }
         .task { if camera.state == .off { await camera.open() } }
     }
+
+    private var hasFailed: Bool { if case .failed = camera.state { true } else { false } }
 
     private var phone: some View {
         VStack(spacing: 0) {
@@ -99,7 +101,6 @@ struct CameraView: View {
                 .disabled(camera.isShooting)
                 .accessibilityLabel(L("타이머"))
                 .frame(maxWidth: .infinity)
-            if camera.retaking != nil || camera.canChoose { Color.clear.frame(width: 0, height: 0) }
             ShutterButton(camera: camera)
             Group {
                 if camera.canChoose {

@@ -386,7 +386,7 @@ import Testing
 
     @Test func stickers() async throws {
         let m = s.new()
-        #expect(m.drawnStickers.map(\.id) == ["b_cake", "b_hat", "b_gift"] && m.emojiStickers.count == 32)
+        #expect(m.drawnStickers.map(\.id).starts(with: ["b_cake", "b_cupcake", "b_balloons"]) && m.drawnStickers.count == 14 && m.emojiStickers.count == 32)
         m.add(emoji: "🎂")
         let pin = try #require(m.selectedSticker)
         #expect(pin.e == "🎂" && pin.s == 70 && (0.35...0.65).contains(pin.x) && (0.3...0.7).contains(pin.y) && m.tool == .sticker && m.part == .stickers)

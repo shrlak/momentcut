@@ -48,12 +48,12 @@ import Observation
         saved.picturesInUse = { [weak session] in memory.pictures.union(session?.frame.pictureIDs ?? []) }
     }
     /// For `Makers.shooting`. The three devices are only used by the camera.
-    public static func maker(camera: any CameraDevice, hand: any HandDevice, voice: any VoiceDevice, usesTouch: Bool) -> (AppModel) -> any ShootingPart {
+    public static func maker(camera: any CameraDevice, hand: any HandDevice, voice: any VoiceDevice, usesTouch: Bool, sleep: @escaping EventSleep = eventSleep) -> (AppModel) -> any ShootingPart {
         { app in
             let session = ShootSession(memory: FrameMemory(store: app.devices.store), preferences: app.preferences, images: app.devices.images)
             let model = ShootModel(session: session, preferences: app.preferences, store: app.devices.store, saved: app.frameStore, frames: { [unowned app] in app.frames }, plans: app.account.plans,
                                    announcer: app.announcements, images: app.devices.images, recovery: app.recovery, system: app.devices.system, sound: app.devices.sound, camera: camera, hand: hand,
-                                   voice: voice, usesTouch: usesTouch)
+                                   voice: voice, usesTouch: usesTouch, sleep: sleep)
             model.friend = { [unowned app] in app.duo }
             model.remote = { [unowned app] in app.remoteHost }
             model.event = { [unowned app] in app.eventMode }

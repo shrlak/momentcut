@@ -6,11 +6,11 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-concurrency:
-  group: apple-${{ github.ref }}
-  cancel-in-progress: false
 jobs:
   app:
+    concurrency:
+      group: apple-${{ matrix.name }}-${{ github.ref }}
+      cancel-in-progress: false
     runs-on: macos-26
     timeout-minutes: 30
     strategy:
@@ -50,6 +50,9 @@ jobs:
           if-no-files-found: ignore
   functions:
     name: Function code and drawing
+    concurrency:
+      group: apple-functions-${{ github.ref }}
+      cancel-in-progress: false
     runs-on: macos-26
     timeout-minutes: 30
     steps:
