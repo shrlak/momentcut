@@ -49,8 +49,8 @@ public final class APIClient: Sendable {
         self.transport = transport; self.session = session; self.base = base
     }
 
-    public func call<Answer: Decodable>(_ name: String, _ body: some Encodable, as type: Answer.Type = Answer.self) async throws -> Answer {
-        try decode(await send(name, JSONEncoder().encode(body), "application/json").0)
+    public func call<Answer: Decodable>(_ name: String, _ body: some Encodable, as type: Answer.Type = Answer.self, timeout: TimeInterval = AppConfig.requestTimeout) async throws -> Answer {
+        try decode(await send(name, JSONEncoder().encode(body), "application/json", timeout: timeout).0)
     }
     /// A call without a body.
     public func call<Answer: Decodable>(_ name: String, as type: Answer.Type = Answer.self) async throws -> Answer {
@@ -61,9 +61,9 @@ public final class APIClient: Sendable {
         let (data, _) = try await send(name, JSONSerialization.data(withJSONObject: body), "application/json")
         return (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] ?? [:]
     }
-    /// Sends raw bytes (a photo, a sound) and returns the raw answer.
+    /// Sends raw bytes (a photo, a sound) and returns the raw answer. They get more time than the usual calls.
     public func upload(_ name: String, _ bytes: Data, type: String, headers: [String: String] = [:]) async throws -> Data {
-        try await send(name, bytes, type, headers).0
+        try await send(name, bytes, type, headers, timeout: AppConfig.uploadTimeout).0
     }
 
     private func decode<Answer: Decodable>(_ data: Data) throws -> Answer {
@@ -71,19 +71,19 @@ public final class APIClient: Sendable {
     }
 
     /// One call. When the login has expired it is renewed once and the call is repeated once.
-    public func send(_ name: String, _ body: Data, _ type: String, _ headers: [String: String] = [:]) async throws -> (Data, HTTPURLResponse) {
+    public func send(_ name: String, _ body: Data, _ type: String, _ headers: [String: String] = [:], timeout: TimeInterval = AppConfig.requestTimeout) async throws -> (Data, HTTPURLResponse) {
         var token: String?
         do { token = try await session.token() } catch { if !Self.openCalls.contains(name) { throw error } }
-        do { return try await once(name, body, type, headers, token) } catch let error as APIError {
+        do { return try await once(name, body, type, headers, token, timeout) } catch let error as APIError {
             guard error.code == "auth", token != nil, name != "auth-redeem" else { throw error }
-            return try await once(name, body, type, headers, await session.renewedToken())
+            return try await once(name, body, type, headers, await session.renewedToken(), timeout)
         }
     }
 
-    private func once(_ name: String, _ body: Data, _ type: String, _ headers: [String: String], _ token: String?) async throws -> (Data, HTTPURLResponse) {
+    private func once(_ name: String, _ body: Data, _ type: String, _ headers: [String: String], _ token: String?, _ timeout: TimeInterval) async throws -> (Data, HTTPURLResponse) {
         // `name` may carry a query ("album-file?id=…"); it is not escaped again.
         guard let url = URL(string: base.absoluteString + "/v1/" + name) else { throw APIError("bad_request") }
-        var request = URLRequest(url: url, timeoutInterval: AppConfig.requestTimeout)
+        var request = URLRequest(url: url, timeoutInterval: timeout)
         request.httpMethod = "POST"
         request.httpBody = body
         request.setValue(type, forHTTPHeaderField: "Content-Type")

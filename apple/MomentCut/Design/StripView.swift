@@ -2,6 +2,9 @@ import MomentEngine
 import MomentPlatform
 import SwiftUI
 
+/// macOS has an old type with the same name.
+typealias Picture = MomentEngine.Picture
+
 /// A strip or an empty frame, drawn by the engine in the size it is shown. While a new version is drawn the last one stays.
 struct StripView: View {
     let frame: FrameConfig

@@ -10,6 +10,8 @@ public enum AppConfig {
     public static let callbackURL = "momentcut://auth/callback"
     public static let loginProviders: [LoginProvider] = [.google, .kakao]
     public static let requestTimeout: TimeInterval = 12
+    /// For photos and recordings on a slow connection.
+    public static let uploadTimeout: TimeInterval = 60
 
     /// Share of the frames and stickers that are free, rounded up.
     public static let freeShare = 0.5

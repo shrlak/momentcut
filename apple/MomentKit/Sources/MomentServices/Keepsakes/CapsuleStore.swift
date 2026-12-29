@@ -48,7 +48,7 @@ public struct CalendarEvent: Equatable, Sendable {
         url = KeepsakeLink.capsule(capsule.id).url
         uid = capsule.id + "@momentcut"
         title = L("Moment Cut 타임캡슐 · {0}", capsule.title)
-        notes = L("{0}에 찍은 네컷이 열렸어요. 같은 프레임으로 다시 찍어서 작년 사진과 나란히 보세요.", KeepsakeText.day(capsule.created)) + "\n" + url.absoluteString + "\n" + L("(이 기기의 Moment Cut에서 열려요)")
+        notes = L("{0}에 찍은 네컷이 열렸어요. 같은 프레임으로 다시 찍어서 작년 사진과 나란히 보세요.", AppText.day(capsule.created)) + "\n" + url.absoluteString + "\n" + L("(이 기기의 Moment Cut에서 열려요)")
         day = capsule.due
         alarmText = L("Moment Cut 타임캡슐이 열렸어요")
     }
@@ -60,7 +60,7 @@ public struct CalendarEvent: Equatable, Sendable {
     public func ics(now: Date) -> Data {
         func plain(_ d: Day) -> String { d.description.replacingOccurrences(of: "-", with: "") }
         var utc = Calendar(identifier: .gregorian); utc.timeZone = TimeZone(identifier: "UTC")!
-        let p = utc.dateComponents([.year, .month, .day, .hour, .minute, .second], from: now), pad = KeepsakeText.pad
+        let p = utc.dateComponents([.year, .month, .day, .hour, .minute, .second], from: now), pad = AppText.pad
         let stamp = "\(p.year!)\(pad(p.month!))\(pad(p.day!))T\(pad(p.hour!))\(pad(p.minute!))\(pad(p.second!))Z"
         let lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Moment Cut//Time Capsule//KO", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
                      "BEGIN:VEVENT", "UID:" + uid, "DTSTAMP:" + stamp, "DTSTART;VALUE=DATE:" + plain(day), "DTEND;VALUE=DATE:" + plain(day.next),
@@ -119,9 +119,9 @@ public struct CalendarEvent: Equatable, Sendable {
     @discardableResult public func create(photo: Data, thumbnail: Data, width: Int, height: Int, title: String, note: String, frame: FrameConfig, edition: String,
                                           pictures: [String: Data] = [:], galleryPhoto: String?, now: Date = Date()) throws -> Capsule {
         guard isReadable else { throw LibraryError.unreadable }
-        let id = KeepsakeText.newID("tc_", now: now), title = KeepsakeText.clean(title, max: Capsule.titleLength)
+        let id = AppText.newID("tc_", now: now), title = title.oneLine(Capsule.titleLength)
         let names = Dictionary(uniqueKeysWithValues: pictures.keys.sorted().enumerated().map { ($0.element, "capsules/\(id)-p\($0.offset)") })
-        let capsule = Capsule(id: id, created: now.millis, due: .nextYear(after: now), title: title.isEmpty ? L("우리 네컷") : title, note: KeepsakeText.clean(note, max: Capsule.noteLength),
+        let capsule = Capsule(id: id, created: now.millis, due: .nextYear(after: now), title: title.isEmpty ? L("우리 네컷") : title, note: note.oneLine(Capsule.noteLength),
                               cfg: frame, edition: edition, w: width, h: height, libId: galleryPhoto, pictures: names)
         do {
             try files.write(photo, capsule.fileName)

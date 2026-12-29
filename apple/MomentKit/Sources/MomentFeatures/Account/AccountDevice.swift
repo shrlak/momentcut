@@ -1,20 +1,14 @@
 import Foundation
 import MomentServices
 
-/// What the account area needs from the system. Implement it once in MomentPlatform.
-@MainActor public protocol AccountDevice: AnyObject {
+/// The login page of Google and Kakao. Implement it once in MomentPlatform.
+@MainActor public protocol LoginDevice: AnyObject {
     /// Shows a login page and returns the address it ends on.
     ///
     /// iPhone, iPad, Mac: `ASWebAuthenticationSession(url:callback: .customScheme(callbackScheme))`, `prefersEphemeralWebBrowserSession = false`
     /// (people are usually signed in to Google or Kakao already). Throw `CancellationError` for `ASWebAuthenticationSessionError.canceledLogin`
     /// (the person closed the page); pass on every other error.
     func login(at url: URL, callbackScheme: String) async throws -> URL
-    /// Puts text on the clipboard (`UIPasteboard.general.string`, `NSPasteboard.general`). false when it did not work.
-    func copy(_ text: String) -> Bool
-    /// Opens a web page: `SFSafariViewController` on iPhone and iPad, the browser on the Mac.
-    func open(_ url: URL)
-    /// The app's page in the system settings (`UIApplication.openSettingsURLString`); on the Mac "x-apple.systempreferences:com.apple.preference.security".
-    func openAppSettings()
 }
 
 /// A product as the App Store sells it here.
@@ -59,16 +53,11 @@ public enum StorePurchase: Equatable, Sendable {
 
 // MARK: Stand-ins
 
-@MainActor public final class PreviewAccountDevice: AccountDevice {
+@MainActor public final class PreviewLogin: LoginDevice {
     /// Answers the login page; the default closes it.
     public var onLogin: (URL) throws -> URL = { _ in throw CancellationError() }
-    public var copyWorks = true
-    public private(set) var copied: [String] = [], opened: [URL] = [], openedSettings = 0
     public init() {}
     public func login(at url: URL, callbackScheme: String) async throws -> URL { try onLogin(url) }
-    public func copy(_ text: String) -> Bool { if copyWorks { copied.append(text) }; return copyWorks }
-    public func open(_ url: URL) { opened.append(url) }
-    public func openAppSettings() { openedSettings += 1 }
 }
 
 @MainActor public final class PreviewStoreDevice: StoreDevice {

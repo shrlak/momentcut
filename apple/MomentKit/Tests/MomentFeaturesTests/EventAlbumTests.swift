@@ -82,6 +82,7 @@ import Testing
         #expect(world.say.said.last == "이제 찍는 네컷을 이 앨범에 모아요")
         let photos = try await world.addPhotos(3, to: event)
         #expect(album.photos == photos.reversed() && album.label(photos[2]) == "사진 1 크게 보기")
+        #expect(album.thumbnail(photos[2]) == world.store.thumbnailURL(photos[2], of: event))
     }
     @Test func pagesThroughPhotosAndDeletes() async throws {
         let event = world.addEvent(), album = world.album(event), photos = try await world.addPhotos(3, to: event)
@@ -99,14 +100,14 @@ import Testing
     @Test func savesOneAndAll() async throws {
         let event = world.addEvent("민지 준호"), album = world.album(event), photos = try await world.addPhotos(2, to: event)
         await album.save(photos[1])
-        #expect(world.device.offered.last?.name == "민지-준호-002.jpg" && world.device.offered.last?.data == eventJPEG)
+        #expect(world.offered?.name == "민지-준호-002.jpg" && world.offered?.data == eventJPEG)
         await album.saveZip()
-        let zip = try #require(world.device.offered.last)
+        let zip = try #require(world.offered)
         #expect(zip.name == "민지-준호-앨범-2장.zip" && world.say.said.last == "2장을 ZIP으로 묶었어요" && !album.isZipping)
         #expect(zip.data.range(of: Data("민지-준호-001.jpg".utf8)) != nil && zip.data.range(of: Data("민지-준호-002.jpg".utf8)) != nil)
-        world.device.fails = true
+        world.sharing.shareResult = .failed
         await album.save(photos[0]); await album.saveZip()
-        #expect(world.say.said.suffix(2) == ["저장하지 못했어요", "ZIP을 만들지 못했어요. 저장 공간을 확인해 주세요"])
+        #expect(world.say.said.suffix(2) == ["저장하지 못했어요", "저장하지 못했어요"])
     }
     @Test func slideshowShowsNewPhotosNext() async throws {
         let event = world.addEvent(), album = world.album(event)
@@ -114,7 +115,7 @@ import Testing
         #expect(album.slideshow.current == nil)
         let photos = try await world.addPhotos(2, to: event)
         album.slideshow.start()
-        #expect(album.slideshow.current == photos[1].id && world.device.awake && album.slideshow.position == 1 && album.slideshow.total == 2)
+        #expect(album.slideshow.current == photos[1].id && world.system.awake == ["slideshow"] && album.slideshow.position == 1 && album.slideshow.total == 2)
         let new = try await world.addPhotos(1, to: event)[0]
         await world.clock.pass(5)
         #expect(album.slideshow.current == new.id)
@@ -123,7 +124,7 @@ import Testing
         await world.clock.pass(5)
         #expect(album.slideshow.current == new.id)
         album.slideshow.stop()
-        #expect(album.slideshow.current == nil && !world.device.awake)
+        #expect(album.slideshow.current == nil && world.system.awake.isEmpty)
         await world.clock.pass(5)
         #expect(album.slideshow.current == nil)
     }
@@ -149,7 +150,7 @@ import Testing
         // The oldest photo went first.
         #expect(world.store.event(event)?.uploaded[world.store.photos(event).last!.id] == "photo00000000001")
         online.copyLink()
-        #expect(world.device.copied == [online.link] && world.say.said.last == "링크를 복사했어요")
+        #expect(world.system.copied == [online.link] && world.say.said.last == "링크를 복사했어요")
     }
     @Test func createErrorsStayUnderTheButton() async {
         let event = world.addEvent(), online = world.online(event)
@@ -167,7 +168,9 @@ import Testing
         world.uploader.photosChanged(event)
         await world.clock.pass(0.4)
         #expect(online.done == 1 && world.server.count("album-upload") == 1)
+        #expect(online.autoUpload && !online.isUploading)
         await online.setAutoUpload(false)
+        #expect(!online.autoUpload)
         try await world.addPhotos(1, to: event)
         world.store.removePhoto(photos[0].id, of: event)
         world.uploader.photosChanged(event); await world.clock.pass(0.4)
@@ -231,11 +234,11 @@ import Testing
 
 @MainActor @Suite struct EventSharedAlbumTests {
     let world = EventWorld()
-    private func make() -> SharedAlbumModel { SharedAlbumModel(id: eventAlbumID, service: world.service, cache: world.files, announcer: world.say, device: world.device, sleep: world.clock.sleep) }
+    private func make() -> SharedAlbumModel { SharedAlbumModel(id: eventAlbumID, service: world.service, cache: world.files, announcer: world.say, sharing: world.sharing, saver: world.saver, system: world.system, sleep: world.clock.sleep) }
 
     @Test func opensWithoutALogin() async {
         let model = make()
-        #expect(model.state == .loading && model.title == "공유 앨범")
+        #expect(model.state == .loading && model.title == "공유 앨범" && model.emptyText.hasPrefix("아직 올라온 사진이 없어요"))
         await model.load()
         #expect(model.state == .ready && model.title == "우리 파티" && model.line == "생일 파티 · 2026.12.25 · 문구 · 사진 2장")
         #expect(model.footer.hasSuffix("까지 볼 수 있어요. Moment Cut으로 만든 앨범이에요.") && model.label(model.photos[0]) == "사진 1 크게 보기")
@@ -275,18 +278,23 @@ import Testing
         let model = make()
         await model.load()
         await model.save(model.photos[0])
-        #expect(world.device.offered.last?.name == "우리-파티-002.jpg")
+        #expect(world.offered?.name == "우리-파티-002.jpg")
         await model.saveAllToPhotos()
-        #expect(world.device.photos == ["우리-파티-001.jpg", "우리-파티-002.jpg"] && world.say.said.last == "사진 2장을 저장했어요" && model.saving == nil)
+        #expect(world.photos.added.map { $0.files.map(\.name) } == [["우리-파티-001.jpg", "우리-파티-002.jpg"]] && world.say.said.last == "사진을 ‘Moment Cut’ 앨범에 저장했어요" && model.saving == nil)
         await model.saveZip()
-        #expect(world.device.offered.last?.name == "우리-파티-2장.zip")
+        #expect(world.offered?.name == "우리-파티-2장.zip")
+        // No permission: the way to the settings, and nothing else is said.
+        world.photos.access = .denied
+        let said = world.say.said.count
+        await model.saveAllToPhotos()
+        #expect(world.system.settingsOpened == 1 && world.say.said.count == said && model.saving == nil)
     }
     @Test func tellsWhatIsMissing() async throws {
         let model = make()
         await model.load()
         world.server.fail("/album/\(eventAlbumID)/\(world.server.photos[1])", 404)
         await model.saveZip()
-        #expect(world.device.offered.last?.name == "우리-파티-1장.zip" && world.say.said.last == "1장은 받지 못했어요")
+        #expect(world.offered?.name == "우리-파티-1장.zip" && world.say.said.last == "1장은 받지 못했어요")
         world.server.fail("/album/", 0)
         world.files.remove("shared")
         await model.saveZip()

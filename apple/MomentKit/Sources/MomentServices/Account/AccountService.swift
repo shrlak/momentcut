@@ -1,11 +1,5 @@
 import Foundation
 
-extension Date {
-    /// The server counts milliseconds since 1970.
-    init(milliseconds: Double) { self.init(timeIntervalSince1970: milliseconds / 1000) }
-    var milliseconds: Double { (timeIntervalSince1970 * 1000).rounded() }
-}
-
 /// 프로필 as the server keeps it. It is never stored on the device.
 public struct Profile: Codable, Equatable, Sendable {
     /// Name, birthday and contact e-mail are saved once and then locked.
@@ -61,7 +55,7 @@ public struct Consents: Codable, Equatable, Sendable {
     public struct Answer: Codable, Equatable, Sendable {
         public var on: Bool
         public var at: Double?
-        public var date: Date? { at.map(Date.init(milliseconds:)) }
+        public var date: Date? { at.map { Date(millis: Millis($0)) } }
     }
     public var sms, email: Answer
     /// false until the person has answered once, on any device

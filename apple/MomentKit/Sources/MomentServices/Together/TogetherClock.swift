@@ -61,11 +61,14 @@ public final class ManualClock: @unchecked Sendable {
         lock.withLock { time = end }
         await Self.settle()
     }
-    /// Lets every task that can run do its work, also when other tests keep the machine busy.
+    /// Lets every task that can run do its work. It counts steps, not time: each step waits its turn on the main actor and in the background, so
+    /// work that goes to and fro between the two gets on by one step each time, however long other tests hold the main actor.
     public static func settle() async {
-        for _ in 0..<4 {
-            for _ in 0..<25 { await Task.yield() }
-            try? await Task.sleep(nanoseconds: 1_000_000)
+        for i in 0..<60 {
+            await MainActor.run {}
+            await Task.detached {}.value
+            await Task.yield()
+            if i % 20 == 0 { try? await Task.sleep(nanoseconds: 500_000) }
         }
     }
 }

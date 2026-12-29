@@ -24,7 +24,7 @@ import Observation
 
     @ObservationIgnored private let rooms: RoomService
     @ObservationIgnored private let network: any PeerNetwork
-    @ObservationIgnored private let device: any TogetherDevice
+    @ObservationIgnored private let system: any SystemDevice
     /// Builds the files at the moment a phone connects, so the newest changes are in them: the strip as PNG, the film of the session,
     /// the moving strip as GIF.
     @ObservationIgnored private let files: @MainActor () async -> [SendFile]
@@ -39,14 +39,14 @@ import Observation
     @ObservationIgnored private var sending = 0
     @ObservationIgnored private var attempt = 0
 
-    public init(rooms: RoomService, network: any PeerNetwork, device: any TogetherDevice, edition: @escaping @MainActor () -> String, files: @escaping @MainActor () async -> [SendFile], clock: TogetherClock = .real) {
-        self.rooms = rooms; self.network = network; self.device = device; self.edition = edition; self.files = files; self.clock = clock
+    public init(rooms: RoomService, network: any PeerNetwork, system: any SystemDevice, edition: @escaping @MainActor () -> String, files: @escaping @MainActor () async -> [SendFile], clock: TogetherClock = .real) {
+        self.rooms = rooms; self.network = network; self.system = system; self.edition = edition; self.files = files; self.clock = clock
         timers = TogetherTimers(clock)
     }
 
     /// The sheet opened (again).
     public func open() async {
-        device.keepAwake(true, reason: "send")
+        system.keepAwake(true, reason: "send")
         if let host {
             if !isOnline { state = .preparing; host.reconnect() } else if sending == 0 { state = .ready }
             return
@@ -76,7 +76,7 @@ import Observation
         }
     }
     /// The sheet closed; running transfers and the code go on.
-    public func close() { if sending == 0 { device.keepAwake(false, reason: "send") } }
+    public func close() { if sending == 0 { system.keepAwake(false, reason: "send") } }
     public func appIsBack() { if !isOnline { host?.reconnect() } }
     /// The editing session is over: the code stops working.
     public func end() {
@@ -86,7 +86,7 @@ import Observation
         host?.onEvent = nil; host?.close()
         retired.forEach { $0.close() }
         phones = [:]; host = nil; retired = []; isOnline = false; link = nil; state = .off
-        device.keepAwake(false, reason: "send")
+        system.keepAwake(false, reason: "send")
     }
 
     /// Every phone gets its own transfer; several at the same time are fine.

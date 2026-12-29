@@ -81,6 +81,8 @@ public struct PlanState: Equatable, Sendable {
     public var subscriptions: [Subscription] = []
     /// Bought places for own frames
     public var frames = 0
+    /// A website subscription, of whatever plan, goes on charging until it is cancelled there.
+    public var websiteRenews = false
     /// The website has payment pages for this account.
     public var websitePayments = false
     public init() {}
@@ -100,13 +102,14 @@ public struct PlanState: Equatable, Sendable {
         guard let account else { return }
         lifetime = account.lifetime
         frames += account.answer.frames
+        websiteRenews = account.answer.subscription.map { $0.active && $0.renews } ?? false
         websitePayments = account.answer.portal || account.answer.subscription != nil
         for (word, end) in account.answer.tiers where end > 0 {
-            let date = Date(milliseconds: end)
+            let date = Date(millis: Millis(end))
             if word == "plus" { plusEnd = max(plusEnd ?? date, date) } else if let plan = Plan(rawValue: word), !(lifetime && plan == .pro) { extend(plan, date) }
         }
         if let web = account.answer.subscription, web.active, let plan = ProductID.subscriptions[web.productId] {
-            subscriptions.append(.init(plan: plan, until: Date(milliseconds: web.until), renews: web.renews, onWebsite: true))
+            subscriptions.append(.init(plan: plan, until: Date(millis: Millis(web.until)), renews: web.renews, onWebsite: true))
         }
     }
 

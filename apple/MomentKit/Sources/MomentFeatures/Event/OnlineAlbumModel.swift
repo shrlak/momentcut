@@ -13,12 +13,12 @@ import Observation
     public private(set) var mine: Loadable<[OnlineAlbumService.Album]>?
     private var isCreating = false
 
-    private let store: EventStore, service: OnlineAlbumService, uploader: EventUploader, plans: any PlanGate, announcer: any Announcer, device: any EventDevice
+    private let store: EventStore, service: OnlineAlbumService, uploader: EventUploader, plans: any PlanGate, announcer: any Announcer, system: any SystemDevice
     private let isSignedIn: () -> Bool, signIn: () async -> Bool, now: () -> Date
 
-    public init(event: String, store: EventStore, service: OnlineAlbumService, uploader: EventUploader, plans: any PlanGate, announcer: any Announcer, device: any EventDevice,
+    public init(event: String, store: EventStore, service: OnlineAlbumService, uploader: EventUploader, plans: any PlanGate, announcer: any Announcer, system: any SystemDevice,
                 isSignedIn: @escaping () -> Bool, signIn: @escaping () async -> Bool, now: @escaping () -> Date = Date.init) {
-        self.event = event; self.store = store; self.service = service; self.uploader = uploader; self.plans = plans; self.announcer = announcer; self.device = device
+        self.event = event; self.store = store; self.service = service; self.uploader = uploader; self.plans = plans; self.announcer = announcer; self.system = system
         self.isSignedIn = isSignedIn; self.signIn = signIn; self.now = now
     }
 
@@ -45,7 +45,7 @@ import Observation
     public var progressText: String {
         guard case .ready(let album) = state else { return "" }
         let up = L("{0}장 중 {1}장 올렸어요", total, done)
-        return album.expiresAt > 0 ? EventTexts.line([up, L("{0}까지 볼 수 있어요", EventTexts.day(Date(timeIntervalSince1970: album.expiresAt / 1000)))]) : up
+        return album.expiresAt > 0 ? EventTexts.line([up, L("{0}까지 볼 수 있어요", AppText.numbers(Date(timeIntervalSince1970: album.expiresAt / 1000)))]) : up
     }
 
     public func login() async { if await signIn() { await uploader.resume() } }
@@ -64,7 +64,7 @@ import Observation
         } catch { isCreating = false; createError = EventTexts.online(error) }
     }
     /// 링크 복사
-    public func copyLink() { announcer.say(device.copy(link) ? L("링크를 복사했어요") : L("복사하지 못했어요. 링크를 길게 눌러 복사해 주세요")) }
+    public func copyLink() { announcer.say(system.copy(link) ? L("링크를 복사했어요") : L("복사하지 못했어요. 링크를 길게 눌러 복사해 주세요")) }
     /// 새 사진 올리기
     public func upload() async { await uploader.upload(event) }
     /// 새 사진 자동으로 올리기

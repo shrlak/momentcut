@@ -82,7 +82,7 @@ import Observation
         let own = entry.memo.flatMap(memoName)
         let extra = entry.kind == "topup" || own != nil ? "" : entry.memo ?? ""
         return Line(id: entry.id, title: own ?? kindName(entry.kind), amount: (entry.amount > 0 ? "+" : "") + grouped(entry.amount), isIncome: entry.amount > 0,
-                    note: [fullDate(entry.date), extra].filter { !$0.isEmpty }.joined(separator: " · "), balance: entry.balanceAfter.map { L("잔액 {0}", grouped($0)) } ?? "",
+                    note: [AppText.numbers(entry.date), extra].filter { !$0.isEmpty }.joined(separator: " · "), balance: entry.balanceAfter.map { L("잔액 {0}", grouped($0)) } ?? "",
                     isEarning: entry.bucket == "earned", isTest: entry.test)
     }
     private static func memoName(_ memo: String) -> String? {

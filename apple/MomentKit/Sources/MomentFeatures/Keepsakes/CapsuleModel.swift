@@ -17,6 +17,7 @@ import Observation
     @ObservationIgnored let drawing: any KeepsakeDrawing
     @ObservationIgnored let device: any ReminderDevice
     @ObservationIgnored let sharing: any SharingDevice
+    @ObservationIgnored let system: any SystemDevice
     @ObservationIgnored let saver: PhotoSaver
     @ObservationIgnored let outbox: Outbox
     @ObservationIgnored let talk: any Announcer
@@ -25,9 +26,9 @@ import Observation
     @ObservationIgnored let clock: () -> Date
 
     /// `useFrame` makes this the current frame and opens 촬영.
-    public init(store: CapsuleStore, library: Library, keeper: GalleryKeeper, images: any ImageTools, drawing: any KeepsakeDrawing, device: any ReminderDevice, sharing: any SharingDevice,
+    public init(store: CapsuleStore, library: Library, keeper: GalleryKeeper, images: any ImageTools, drawing: any KeepsakeDrawing, device: any ReminderDevice, sharing: any SharingDevice, system: any SystemDevice,
                 saver: PhotoSaver, outbox: Outbox, announcer: any Announcer, isEvent: @escaping () -> Bool = { false }, clock: @escaping () -> Date = { Date() }, useFrame: @escaping (Frame) -> Void) {
-        self.store = store; self.library = library; self.keeper = keeper; self.images = images; self.drawing = drawing; self.device = device; self.sharing = sharing
+        self.store = store; self.library = library; self.keeper = keeper; self.images = images; self.drawing = drawing; self.device = device; self.sharing = sharing; self.system = system
         self.saver = saver; self.outbox = outbox; talk = announcer; self.isEvent = isEvent; self.clock = clock; self.useFrame = useFrame; now = clock()
     }
 
@@ -49,11 +50,11 @@ import Observation
         guard let first = open.first else { return nil }
         if open.count > 1 { return (L("타임캡슐 {0}개가 열렸어요", open.count), L("같은 프레임으로 다시 찍어 봐요")) }
         // Only on the day itself it is "one year ago today".
-        return (L("타임캡슐이 열렸어요"), first.daysLeft(now) == 0 ? L("1년 전 오늘 찍은 “{0}”, 같은 프레임으로 다시 찍어 봐요", first.title) : L("{0}에 찍은 “{1}”, 같은 프레임으로 다시 찍어 봐요", KeepsakeText.day(first.created), first.title))
+        return (L("타임캡슐이 열렸어요"), first.daysLeft(now) == 0 ? L("1년 전 오늘 찍은 “{0}”, 같은 프레임으로 다시 찍어 봐요", first.title) : L("{0}에 찍은 “{1}”, 같은 프레임으로 다시 찍어 봐요", AppText.day(first.created), first.title))
     }
     /// "D-120 · 2027년 12월 29일"
     public func line(_ capsule: Capsule) -> String {
-        capsule.state == .done ? L("다시 찍었어요") : capsule.isOpen(now) ? L("열렸어요. 다시 찍어 봐요") : "D-\(capsule.daysLeft(now)) · \(KeepsakeText.day(capsule.due.start))"
+        capsule.state == .done ? L("다시 찍었어요") : capsule.isOpen(now) ? L("열렸어요. 다시 찍어 봐요") : "D-\(capsule.daysLeft(now)) · \(AppText.day(capsule.due.start))"
     }
     /// The capsule that is being taken again; the finish screen then offers 작년과 나란히 보기 (12 hours).
     public var redoing: Capsule? { isEvent() ? nil : store.redoing(now) }
@@ -81,7 +82,7 @@ import Observation
         switch await device.addToCalendar(event) {
         case .added: talk.say(L("캘린더에 넣었어요"))
         case .cancelled: break
-        case .denied: if await talk.ask(Question(L("캘린더 접근이 꺼져 있어요"), message: L("설정 › Moment Cut에서 캘린더 권한을 켜 주세요."), action: L("설정 열기"), destructive: false)) { sharing.openAppSettings() }
+        case .denied: if await talk.ask(Question(L("캘린더 접근이 꺼져 있어요"), message: L("설정 › Moment Cut에서 캘린더 권한을 켜 주세요."), action: L("설정 열기"), destructive: false)) { system.openAppSettings() }
         case .failed: talk.say(L("캘린더에 넣지 못했어요. 다시 해 주세요"))
         }
     }
@@ -95,8 +96,8 @@ import Observation
 @MainActor @Observable public final class CapsuleMakerModel: Identifiable {
     public enum State: Equatable { case editing, saving, done(Capsule), failed(String) }
     public let photo: FinishedPhoto
-    public var title: String { didSet { let cut = KeepsakeText.limited(title, Capsule.titleLength); if cut != title { title = cut } } }
-    public var note = "" { didSet { let cut = KeepsakeText.limited(note, Capsule.noteLength); if cut != note { note = cut } } }
+    public var title: String { didSet { let cut = title.limited(Capsule.titleLength); if cut != title { title = cut } } }
+    public var note = "" { didSet { let cut = note.limited(Capsule.noteLength); if cut != note { note = cut } } }
     public private(set) var state = State.editing
     /// After `create()`: a notification will come on the day. When false, offer the calendar.
     public private(set) var willRemind = false
@@ -105,7 +106,7 @@ import Observation
 
     public var introText: String { L("이 네컷을 담아 두고, 1년 뒤 같은 날 같은 프레임으로 다시 찍어요. 그날 작년 사진과 나란히 볼 수 있어요.") }
     /// "2027년 12월 29일에 열려요"
-    public var dateText: String { L("{0}에 열려요", KeepsakeText.day(Day.nextYear(after: capsules.clock()).start)) }
+    public var dateText: String { L("{0}에 열려요", AppText.day(Day.nextYear(after: capsules.clock()).start)) }
     public var placeText: String { L("사진과 타임캡슐은 이 기기에만 보관돼요.") }
     public var doneText: String { willRemind ? L("타임캡슐에 담았어요. 그날 알림이 와요.") : L("타임캡슐에 담았어요. 캘린더에 넣어 두면 그날 알림이 와요.") }
 
@@ -146,18 +147,18 @@ import Observation
     public var stateText: String {
         guard let capsule else { return "" }
         switch state {
-        case .closed: return L("D-{0} · {1}에 열려요", capsule.daysLeft(capsules.now), KeepsakeText.day(capsule.due.start))
+        case .closed: return L("D-{0} · {1}에 열려요", capsule.daysLeft(capsules.now), AppText.day(capsule.due.start))
         case .open: return L("열렸어요")
         case .done: return L("다시 찍었어요")
         case .gone: return ""
         }
     }
-    public var keptText: String { guard let capsule else { return "" }; return state == .closed ? L("{0}에 담았어요. 그날까지는 흐리게 보여요.", KeepsakeText.day(capsule.created)) : L("{0}에 담았어요.", KeepsakeText.day(capsule.created)) }
+    public var keptText: String { guard let capsule else { return "" }; return state == .closed ? L("{0}에 담았어요. 그날까지는 흐리게 보여요.", AppText.day(capsule.created)) : L("{0}에 담았어요.", AppText.day(capsule.created)) }
     /// Secret until the day.
     public var note: String { state == .closed ? "" : capsule?.note ?? "" }
     /// A closed capsule only gives its small picture; the view blurs it.
     public var pictureURL: URL? { capsule.map { state == .closed ? capsules.store.thumbnailURL($0) : capsules.store.photoURL($0) } }
-    public var pictureLabel: String { state == .closed ? L("아직 열리지 않은 타임캡슐") : capsule.map { L("{0}에 찍은 네컷", KeepsakeText.day($0.created)) } ?? "" }
+    public var pictureLabel: String { state == .closed ? L("아직 열리지 않은 타임캡슐") : capsule.map { L("{0}에 찍은 네컷", AppText.day($0.created)) } ?? "" }
     public var redoText: String { state == .done ? L("한 번 더 찍기") : L("같은 프레임으로 다시 찍기") }
 
     /// Puts last year's frame on the home screen. For 12 hours the finish screen then offers the comparison.

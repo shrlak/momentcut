@@ -28,17 +28,10 @@ func grouped(_ count: Int) -> String {
     return (count < 0 ? "-" : "") + text
 }
 
-/// Calendar dates of the texts, always counted in the Gregorian calendar like the server.
-let gregorian = Calendar(identifier: .gregorian)
 /// "1월 26일"
 func monthDay(_ date: Date) -> String {
-    let part = gregorian.dateComponents([.month, .day], from: date)
+    let part = Day.calendar.dateComponents([.month, .day], from: date)
     return L("{0}월 {1}일", part.month!, part.day!)
-}
-/// "2026. 12. 27."
-func fullDate(_ date: Date) -> String {
-    let part = gregorian.dateComponents([.year, .month, .day], from: date)
-    return "\(part.year!). \(part.month!). \(part.day!)."
 }
 
 extension Plan {

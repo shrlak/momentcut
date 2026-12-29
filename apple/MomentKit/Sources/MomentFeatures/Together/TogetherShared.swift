@@ -42,11 +42,6 @@ enum TogetherText {
         }
     }
     static func spaced(_ code: String) -> String { code.count == 6 ? code.prefix(3) + " " + code.suffix(3) : code }
-    /// "YYYYMMDD-HHmmss" in local time, for file names.
-    static func stamp(_ date: Date) -> String {
-        let c = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second], from: date)
-        return String(format: "%04d%02d%02d-%02d%02d%02d", c.year!, c.month!, c.day!, c.hour!, c.minute!, c.second!)
-    }
 }
 
 extension PeerLink {

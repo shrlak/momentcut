@@ -68,10 +68,13 @@ final class EventClock: @unchecked Sendable {
 @MainActor final class EventWorld {
     let clock = EventClock(), server = EventServer(), values = MemoryStore(), secrets = MemoryStore()
     let files = FileStore(root: FileManager.default.temporaryDirectory.appendingPathComponent("event-\(UUID())"))
-    let say = PreviewAnnouncer(), plans = PreviewPlanGate(), device = PreviewEventDevice(), stage = PreviewEventStage(), shelf = PreviewFrameShelf(), tools = PreviewImageTools()
+    let say = PreviewAnnouncer(), plans = PreviewPlanGate(), kiosk = PreviewKiosk(), system = PreviewSystem(), sharing = PreviewSharing(), photos = PreviewPhotos(), printer = PreviewPrinter(), stage = PreviewEventStage(), shelf = PreviewFrameShelf(), tools = PreviewImageTools()
     var signedIn = true, loginWorks = true
     let store: EventStore, service: OnlineAlbumService, uploader: EventUploader, collector: EventCollector, recovery: RecoveryModel
     private(set) var mode: EventModeModel!
+    lazy var saver = PhotoSaver(photos: photos, system: system, announcer: say)
+    /// The file that was offered last.
+    var offered: (name: String, data: Data)? { sharing.shared.last?.files.first.map { ($0.name, sharing.contents[0]) } }
     init() {
         let clock = clock
         store = EventStore(store: values, secrets: secrets, files: files, now: { clock.now })
@@ -81,7 +84,7 @@ final class EventClock: @unchecked Sendable {
         collector = EventCollector(store: store, uploader: uploader, tools: tools, announcer: say, now: { clock.now }, sleep: clock.sleep)
         recovery = RecoveryModel(files: files, events: store, tools: tools, announcer: say, now: { clock.now }, sleep: clock.sleep)
         signed = { [unowned self] in signedIn }
-        mode = EventModeModel(store: store, plans: plans, announcer: say, device: device, stage: stage, collector: collector, recovery: recovery,
+        mode = EventModeModel(store: store, plans: plans, announcer: say, kiosk: kiosk, system: system, stage: stage, collector: collector, recovery: recovery,
                               isSignedIn: { [unowned self] in signedIn }, signIn: { [unowned self] in signedIn = loginWorks; return loginWorks }, now: { clock.now })
     }
     func addEvent(_ name: String = "파티", date: String = "", collect: Bool = true) -> String {
@@ -97,9 +100,9 @@ final class EventClock: @unchecked Sendable {
         for _ in 0..<count { all.append(try await store.addPhoto(data, thumbnail: nil, width: 1200, height: 3600, edition: "basic", via: .event, to: event)!) }
         return all
     }
-    func album(_ event: String) -> EventAlbumModel { EventAlbumModel(event: event, store: store, uploader: uploader, collector: collector, announcer: say, device: device, sleep: clock.sleep) }
+    func album(_ event: String) -> EventAlbumModel { EventAlbumModel(event: event, store: store, uploader: uploader, collector: collector, announcer: say, sharing: sharing, system: system, sleep: clock.sleep) }
     func online(_ event: String) -> OnlineAlbumModel {
-        OnlineAlbumModel(event: event, store: store, service: service, uploader: uploader, plans: plans, announcer: say, device: device, isSignedIn: { self.signedIn },
+        OnlineAlbumModel(event: event, store: store, service: service, uploader: uploader, plans: plans, announcer: say, system: system, isSignedIn: { self.signedIn },
                          signIn: { self.signedIn = self.loginWorks; return self.loginWorks }, now: { self.clock.now })
     }
     func kit() -> EventKitModel {

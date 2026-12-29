@@ -134,7 +134,7 @@ public struct CardDesign: Codable, Equatable, Sendable {
     public mutating func setOwn(_ field: CardField, _ text: String) {
         // Line breaks stay, other control characters go.
         let clean = String(String.UnicodeScalarView(text.unicodeScalars.filter { $0 == "\n" || ($0.value >= 32 && $0.value != 127) }))
-        f[kind.rawValue, default: [:]][field.rawValue] = KeepsakeText.limited(clean, field.length)
+        f[kind.rawValue, default: [:]][field.rawValue] = clean.limited(field.length)
     }
     /// What is printed: the own text, or the ready-made one while the field is empty.
     public func text(_ field: CardField) -> String { let own = own(field); return own.isEmpty ? template.text(field) : own }

@@ -131,14 +131,9 @@ enum EventTexts {
         default: L("잠시 뒤 다시 해 주세요.")
         }
     }
-    /// "2027. 3. 29.", in English "3/29/2027", as the website writes it.
-    static func day(_ date: Date) -> String {
-        let d = Calendar(identifier: .gregorian).dateComponents([.year, .month, .day], from: date)
-        return Localizer.shared.language == .en ? "\(d.month!)/\(d.day!)/\(d.year!)" : "\(d.year!). \(d.month!). \(d.day!)."
-    }
     /// "2026-12-25"
     static func isoDay(_ date: Date) -> String {
-        let d = Calendar(identifier: .gregorian).dateComponents([.year, .month, .day], from: date)
+        let d = Day.calendar.dateComponents([.year, .month, .day], from: date)
         return String(format: "%04d-%02d-%02d", d.year!, d.month!, d.day!)
     }
     static func line(_ parts: [String]) -> String { parts.filter { !$0.isEmpty }.joined(separator: " · ") }

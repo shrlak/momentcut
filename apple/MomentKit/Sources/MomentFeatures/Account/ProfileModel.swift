@@ -9,13 +9,13 @@ import Observation
 @MainActor @Observable public final class ProfileModel {
     public private(set) var state = Loadable<Profile>.loading
 
-    // What is typed. Fields that are locked show the saved value.
-    public var name = "" { didSet { if name.count > 30 { name = String(name.prefix(30)) } } }
+    // What is typed. Fields that are locked show the saved value. The lengths are the server's: it would cut a longer text and lock the rest.
+    public var name = "" { didSet { if name.utf16.count > 30 { name = name.limited(30) } } }
     /// nil until a day is chosen, so nobody locks today's date by accident.
     public var birthday: Date?
-    public var contactEmail = "" { didSet { if contactEmail.count > 120 { contactEmail = String(contactEmail.prefix(120)) } } }
+    public var contactEmail = "" { didSet { if contactEmail.utf16.count > 120 { contactEmail = contactEmail.limited(120) } } }
     public var phone: PhoneNumber
-    public var sellerName = "" { didSet { if sellerName.count > 20 { sellerName = String(sellerName.prefix(20)) } } }
+    public var sellerName = "" { didSet { if sellerName.utf16.count > 20 { sellerName = sellerName.limited(20) } } }
     /// Once saved it stays on; it cannot be taken back in the app.
     public var agreesToSellerTerms = false
 
@@ -32,15 +32,15 @@ import Observation
 
     @ObservationIgnored private let service: AccountService
     @ObservationIgnored private let images: any ImageTools
-    @ObservationIgnored private let device: any AccountDevice
+    @ObservationIgnored private let system: any SystemDevice
     @ObservationIgnored private let announcer: any Announcer
     @ObservationIgnored private let home: String
     @ObservationIgnored private let now: () -> Date
     @ObservationIgnored private var uid: String?
 
     /// `home`: the country the phone menu starts with, see `PhoneNumber.homeCountry`.
-    public init(service: AccountService, images: any ImageTools, device: any AccountDevice, announcer: any Announcer, home: String, now: @escaping () -> Date = { Date() }) {
-        self.service = service; self.images = images; self.device = device; self.announcer = announcer; self.home = home; self.now = now
+    public init(service: AccountService, images: any ImageTools, system: any SystemDevice, announcer: any Announcer, home: String, now: @escaping () -> Date = { Date() }) {
+        self.service = service; self.images = images; self.system = system; self.announcer = announcer; self.home = home; self.now = now
         phone = PhoneNumber(country: home)
     }
 
@@ -80,20 +80,20 @@ import Observation
     // MARK: Birthday
 
     /// Days that can be chosen: 1900 until today.
-    public var birthdays: ClosedRange<Date> { gregorian.date(from: DateComponents(year: 1900, month: 1, day: 1))!...now() }
+    public var birthdays: ClosedRange<Date> { Day.calendar.date(from: DateComponents(year: 1900, month: 1, day: 1))!...now() }
     static func day(_ text: String) -> Date? {
         let parts = text.split(separator: "-").compactMap { Int($0) }
-        return parts.count == 3 ? gregorian.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2])) : nil
+        return parts.count == 3 ? Day.calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2])) : nil
     }
     /// "2001-03-04": a calendar day without a time zone
     static func text(_ day: Date) -> String {
-        let part = gregorian.dateComponents([.year, .month, .day], from: day)
+        let part = Day.calendar.dateComponents([.year, .month, .day], from: day)
         func digits(_ value: Int, _ count: Int) -> String { String(repeating: "0", count: max(0, count - String(value).count)) + String(value) }
         return digits(part.year!, 4) + "-" + digits(part.month!, 2) + "-" + digits(part.day!, 2)
     }
     /// "2001년 3월 4일"
     public static func longText(_ day: Date) -> String {
-        let part = gregorian.dateComponents([.year, .month, .day], from: day)
+        let part = Day.calendar.dateComponents([.year, .month, .day], from: day)
         return L("{0}년 {1}월 {2}일", part.year!, part.month!, part.day!)
     }
 
@@ -106,12 +106,11 @@ import Observation
 
     // MARK: Saving
 
-    /// Name and e-mail as the server will keep them, so the question shows exactly what is locked.
-    private static func clean(_ text: String) -> String { text.split(whereSeparator: \.isWhitespace).joined(separator: " ") }
+    /// Texts are sent as the server will keep them, so the question shows exactly what is locked.
     private var changes: ProfileChanges {
         var all = ProfileChanges()
         guard let saved = state.value else { return all }
-        let name = Self.clean(name), mail = contactEmail.filter { !$0.isWhitespace }
+        let name = name.oneLine(30, keepsBrackets: true), mail = contactEmail.oneLine(120, keepsBrackets: true).filter { $0 != " " }
         if !saved.locked.name, !name.isEmpty, name != saved.name { all.name = name }
         if !saved.locked.birthday, let birthday { all.birthday = Self.text(birthday) }
         if !saved.locked.contactEmail, !mail.isEmpty, mail != saved.contactEmail { all.contactEmail = mail }
@@ -142,7 +141,7 @@ import Observation
     public func saveSeller() async {
         guard !isSaving, let saved = state.value else { return }
         var changes = ProfileChanges()
-        let name = Self.clean(sellerName)
+        let name = sellerName.oneLine(20, keepsBrackets: true)
         if name != saved.sellerName { changes.sellerName = name }
         if agreesToSellerTerms, saved.sellerAgreedAt == nil { changes.sellerAgree = true }
         guard !changes.isEmpty else { sellerMessage = L("바뀐 내용이 없어요."); return }
@@ -199,11 +198,11 @@ import Observation
     // MARK: Links
 
     /// 저장한 정보 바꾸기 문의, shown when `state.value?.hasLocked`
-    public func askForChange() { device.open(AppConfig.page("support.html")) }
+    public func askForChange() { system.open(AppConfig.page("support.html")) }
     /// 어떤 정보를 왜 저장하나요?
-    public func openPrivacy() { device.open(AppConfig.page("privacy.html#profile")) }
+    public func openPrivacy() { system.open(AppConfig.page("privacy.html#profile")) }
     /// 약관 보기 for sellers
-    public func openSellerTerms() { device.open(AppConfig.page("terms.html#market")) }
+    public func openSellerTerms() { system.open(AppConfig.page("terms.html#market")) }
     public var payoutText: String {
         L("판매 수익 출금(정산)은 아직 준비 중이에요. 판매 수익은 Moments 단위로 안전하게 쌓이고, 정산이 열리면 본인 확인과 계좌 정보를 받아요. 지금은 계좌·신분증 정보를 받지 않아요.")
     }

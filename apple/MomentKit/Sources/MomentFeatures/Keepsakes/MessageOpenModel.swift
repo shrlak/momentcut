@@ -28,7 +28,7 @@ import Observation
 
     public var titleText: String { message?.kind == .video ? L("영상 편지가 도착했어요") : L("목소리 메시지가 도착했어요") }
     public var hintText: String { message?.kind == .video ? L("버튼을 눌러 봐 주세요.") : L("버튼을 눌러 들어 주세요.") }
-    public var untilText: String { message.map { L("{0}에 남긴 메시지 · {1}까지 열 수 있어요", KeepsakeText.day($0.createdAt), KeepsakeText.day($0.expiresAt)) } ?? "" }
+    public var untilText: String { message.map { L("{0}에 남긴 메시지 · {1}까지 열 수 있어요", AppText.day($0.createdAt), AppText.day($0.expiresAt)) } ?? "" }
     /// The device cannot play it; offer the page of the website and the file.
     public var needsBrowser: Bool { playback.state == .unplayable }
     public var webPage: URL { KeepsakeLink.message(id).url }

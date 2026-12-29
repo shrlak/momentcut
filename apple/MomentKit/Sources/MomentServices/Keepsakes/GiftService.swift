@@ -27,8 +27,8 @@ public struct Gift: Codable, Identifiable, Equatable, Sendable {
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         id = try c.decode(String.self, forKey: .id)
-        note = KeepsakeText.clean((try? c.decode(String.self, forKey: .note)) ?? "", max: Self.noteLength)
-        from = KeepsakeText.clean((try? c.decode(String.self, forKey: .from)) ?? "", max: Self.fromLength)
+        note = ((try? c.decode(String.self, forKey: .note)) ?? "").oneLine(Self.noteLength)
+        from = ((try? c.decode(String.self, forKey: .from)) ?? "").oneLine(Self.fromLength)
         cover = (try? c.decode(GiftCover.self, forKey: .cover)) ?? .gold
         w = max(1, (try? c.decode(Int.self, forKey: .w)) ?? 600); h = max(1, (try? c.decode(Int.self, forKey: .h)) ?? 1800)
         createdAt = (try? c.decode(Millis.self, forKey: .createdAt)) ?? 0; expiresAt = (try? c.decode(Millis.self, forKey: .expiresAt)) ?? 0
@@ -46,8 +46,8 @@ public struct GiftService: Sendable {
     /// Uploads the photo and answers the link's id and how long it can be opened. Each call makes a new link.
     public func create(jpeg: Data, cover: GiftCover, note: String, from: String) async throws -> (id: String, expiresAt: Millis) {
         struct Answer: Decodable { var giftId: String; var expiresAt: Millis }
-        let note = KeepsakeText.clean(note, max: Gift.noteLength), from = KeepsakeText.clean(from, max: Gift.fromLength)
-        let query = "cover=" + cover.rawValue + (note.isEmpty ? "" : "&note=" + KeepsakeText.encoded(note)) + (from.isEmpty ? "" : "&from=" + KeepsakeText.encoded(from))
+        let note = note.oneLine(Gift.noteLength), from = from.oneLine(Gift.fromLength)
+        let query = "cover=" + cover.rawValue + (note.isEmpty ? "" : "&note=" + AppText.encoded(note)) + (from.isEmpty ? "" : "&from=" + AppText.encoded(from))
         let data = try await api.upload("gift-create?" + query, jpeg, type: "image/jpeg")
         guard let made = try? JSONDecoder().decode(Answer.self, from: data), KeepsakeLink.isServerID(made.giftId) else { throw APIError("server") }
         return (made.giftId, made.expiresAt)

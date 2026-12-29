@@ -62,9 +62,9 @@ public struct EventRecord: Codable, Equatable, Identifiable, Sendable {
     public init(_ spec: EventSpec, frameID: String, id: String? = nil, createdAt: Date = Date()) {
         self.id = id ?? EventText.newID()
         type = spec.kind
-        let clean = EventText.clean(spec.name, 22)
+        let clean = spec.name.oneLine(22)
         name = clean.isEmpty ? spec.kind.korean : clean
-        date = EventText.date(spec.date); phrase = EventText.clean(spec.phrase, 28); hashtag = EventText.hashtag(spec.hashtag); monogram = EventText.clean(spec.monogram, 7)
+        date = EventText.date(spec.date); phrase = spec.phrase.oneLine(28); hashtag = EventText.hashtag(spec.hashtag); monogram = spec.monogram.oneLine(7)
         bg = EventText.hex(spec.background, or: spec.kind.colors.background); accent = EventText.hex(spec.accent, or: spec.kind.colors.accent)
         frameId = frameID; self.createdAt = (createdAt.timeIntervalSince1970 * 1000).rounded()
     }

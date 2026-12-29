@@ -49,25 +49,25 @@ private func date(_ y: Int, _ m: Int, _ d: Int, _ h: Int = 12) -> Date { Day.cal
 
 /// Everything the models need, with stand-ins.
 @MainActor private final class Desk {
-    let server = Server(), talk = PreviewAnnouncer(), plan = PreviewPlanGate(), store = MemoryStore(), sharing = PreviewSharing(), photos = PreviewPhotos()
-    let recorder = PreviewRecorder(), player = PreviewPlayer(), reminders = PreviewReminders(), drawing = PreviewKeepsakeDrawing(), printer = PreviewCardPrinter(), chime = PreviewGiftSound()
+    let server = Server(), talk = PreviewAnnouncer(), plan = PreviewPlanGate(), store = MemoryStore(), sharing = PreviewSharing(), system = PreviewSystem(), photos = PreviewPhotos()
+    let recorder = PreviewRecorder(), player = PreviewPlayer(), reminders = PreviewReminders(), drawing = PreviewKeepsakeDrawing(), printer = PreviewPrinter(), chime = PreviewSound()
     let images = PreviewImageTools(), files: FileStore, api: APIClient, library: Library, albumStore: AlbumStore, outbox: Outbox
     var isEvent = false, now = date(2026, 12, 29), used: [CapsulesModel.Frame] = []
-    lazy var saver = PhotoSaver(photos: photos, sharing: sharing, announcer: talk)
+    lazy var saver = PhotoSaver(photos: photos, system: system, announcer: talk)
     lazy var keeper = GalleryKeeper(library: library, images: images, announcer: talk, isEvent: { [unowned self] in isEvent })
     lazy var gallery = GalleryModel(library: library, albums: albumStore, sharing: sharing, saver: saver, outbox: outbox, announcer: talk)
     lazy var albums = AlbumsModel(library: library, store: albumStore, plan: plan, announcer: talk)
     lazy var messages = MessageService(api: api)
     lazy var gifts = GiftService(api: api)
     lazy var maker = newMaker()
-    lazy var capsules = CapsulesModel(store: CapsuleStore(files: files), library: library, keeper: keeper, images: images, drawing: drawing, device: reminders, sharing: sharing, saver: saver, outbox: outbox,
+    lazy var capsules = CapsulesModel(store: CapsuleStore(files: files), library: library, keeper: keeper, images: images, drawing: drawing, device: reminders, sharing: sharing, system: system, saver: saver, outbox: outbox,
                                       announcer: talk, isEvent: { [unowned self] in isEvent }, clock: { [unowned self] in now }, useFrame: { [unowned self] in used.append($0) })
     init() {
         files = FileStore(root: FileManager.default.temporaryDirectory.appendingPathComponent("ks-" + UUID().uuidString))
         api = APIClient(transport: server, session: AuthSession(transport: server, secrets: MemoryStore()))
         library = Library(files: files); albumStore = AlbumStore(store: store, library: library); outbox = Outbox(files: files)
     }
-    func newMaker() -> MessageMakerModel { MessageMakerModel(messages: messages, recorder: recorder, player: player, sharing: sharing, images: images, store: store, files: files, announcer: talk, isEvent: { [unowned self] in isEvent }) }
+    func newMaker() -> MessageMakerModel { MessageMakerModel(messages: messages, recorder: recorder, player: player, sharing: sharing, system: system, images: images, store: store, files: files, announcer: talk, isEvent: { [unowned self] in isEvent }) }
     func photo(_ signature: String = "a") -> FinishedPhoto { FinishedPhoto(image: StubImage("strip " + signature, 1200, 3600), frame: FrameConfig(), layout: "strip", edition: "basic", pictures: ["own": Data("O".utf8)], signature: signature) }
     @discardableResult func add(_ n: Int = 1) -> [GalleryPhoto] { (0..<n).map { _ in try! library.add(Data("full".utf8), thumbnail: Data("small".utf8), width: 1200, height: 3600, layout: "strip", edition: "basic", via: "save") } }
     func signIn() async { _ = try? await api.session.token() }
@@ -126,7 +126,7 @@ private func date(_ y: Int, _ m: Int, _ d: Int, _ h: Int = 12) -> Date { Day.cal
         #expect(d.photos.added[1].album == nil && d.talk.said.last == "사진을 사진첩에 저장했어요")
         d.photos.access = .denied
         #expect(await d.saver.save([file]) == .denied)
-        #expect(d.sharing.settingsOpened == 1 && d.talk.asked.last?.action == "설정 열기")
+        #expect(d.system.settingsOpened == 1 && d.talk.asked.last?.action == "설정 열기")
         d.photos.access = .allowed; d.photos.fails = true
         #expect(await d.saver.save([file]) == .failed)
     }
@@ -137,7 +137,7 @@ private func date(_ y: Int, _ m: Int, _ d: Int, _ h: Int = 12) -> Date { Day.cal
         let d = Desk(), g = d.gallery
         #expect(g.state == .empty)
         d.add(3)
-        #expect(g.state == .ready && g.sections.flatMap(\.photos) == d.library.photos && g.sections[0].title == KeepsakeText.day(Date()) && g.countText == "3장")
+        #expect(g.state == .ready && g.sections.flatMap(\.photos) == d.library.photos && g.sections[0].title == AppText.day(Date()) && g.countText == "3장")
         #expect(g.accountText == "로그인하지 않고 찍은 사진이에요")
         g.userChanged(User(id: "9", isAnonymous: false, name: "지민"))
         #expect(g.state == .empty && g.accountText == "지민 계정의 사진이에요" && g.localPhotoCount == 3)
@@ -160,8 +160,8 @@ private func date(_ y: Int, _ m: Int, _ d: Int, _ h: Int = 12) -> Date { Day.cal
         d.talk.answer = true; await g.deleteSelected()
         #expect(g.photos.map(\.id) == [photos[2].id] && !g.isSelecting && d.talk.said == ["2장을 지웠어요"] && d.talk.asked[0].title == "사진 2장을 지울까요?")
         #expect(d.albumStore.photos(in: album.id).isEmpty)
-        await g.clear()
-        #expect(g.state == .empty && d.talk.said.last == "갤러리를 비웠어요")
+        try? g.clear()
+        #expect(g.state == .empty)
     }
     @Test func turnsInTheViewerAndDeletesOnward() async {
         let d = Desk(), g = d.gallery, photos = d.add(3)
@@ -248,18 +248,18 @@ private func date(_ y: Int, _ m: Int, _ d: Int, _ h: Int = 12) -> Date { Day.cal
 }
 
 @MainActor @Suite struct GiftModelTests {
-    private func model(_ d: Desk) -> GiftMakerModel { GiftMakerModel(photo: d.photo(), gifts: d.gifts, store: d.store, images: d.images, sharing: d.sharing, outbox: d.outbox, announcer: d.talk) }
+    private func model(_ d: Desk) -> GiftMakerModel { GiftMakerModel(photo: d.photo(), gifts: d.gifts, store: d.store, images: d.images, sharing: d.sharing, system: d.system, outbox: d.outbox, announcer: d.talk) }
     @Test func makesALinkAndSharesIt() async {
         let d = Desk(), m = model(d)
         d.server.on("gift-create", 200, #"{"giftId":"\#(id22)","expiresAt":1801094400000,"viewUrl":"x"}"#)
         m.from = "아주아주아주아주아주긴이름이에요정말"; #expect(m.from.count == 16)
         m.from = "지민"; m.cover = .rose; m.note = "또 찍자"
         await m.createLink()
-        #expect(m.link?.absoluteString == "https://shrlak.github.io/momentcut/?gift=" + id22)
+        #expect(m.link?.absoluteString == "https://shrlak.github.io/momentcut/?gift=" + id22 && m.infoText.hasPrefix("링크는 30일 동안 열려요"))
         await m.shareLink()
         #expect(d.sharing.shared[0].text == "지민님이 네컷 선물을 보냈어요. 긁어서 열어 보세요" && d.sharing.shared[0].url == m.link)
         d.sharing.shareResult = .failed; await m.shareLink()
-        #expect(d.sharing.copied == [m.link!.absoluteString] && d.talk.said == ["링크를 복사했어요"])
+        #expect(d.system.copied == [m.link!.absoluteString] && d.talk.said == ["링크를 복사했어요"])
         // The link shows the old note, so a changed note needs a new link.
         m.note = "다른 말"; #expect(m.state == .editing)
         let next = model(d); #expect(next.from == "지민" && next.cover == .rose && next.note.isEmpty)
@@ -296,13 +296,13 @@ private func date(_ y: Int, _ m: Int, _ d: Int, _ h: Int = 12) -> Date { Day.cal
         #expect(m.card.progress > 0.01 && m.card.progress < 0.1 && m.card.strokes.count == 1)
         var y = 0.0
         while m.state == .covered, y < 1 { m.rub(x: 0, y: y); m.rub(x: 1, y: y); m.lift(); y += 0.03 }
-        #expect(m.state == .revealed && m.card.progress >= 0.55 && y < 0.7 && m.note == "안녕" && m.signature == "— 지민" && d.chime.chimes == 1)
+        #expect(m.state == .revealed && m.card.progress >= 0.55 && y < 0.7 && m.note == "안녕" && m.signature == "— 지민" && d.chime.played == ["chime"])
         await d.waitFor { d.server.calls("gift-view").count == 2 }
         #expect(String(decoding: d.server.calls("gift-view").last!.httpBody!, as: UTF8.self).contains(#""opened":true"#))
         await m.savePhoto(); #expect(m.isSaved && d.photos.added[0].files[0].name == "momentcut-gift.jpg")
         m.sound = false
         let next = GiftOpenModel(id22, gifts: d.gifts, store: d.store, sound: d.chime, saver: d.saver, outbox: d.outbox)
-        await next.load(); next.reveal(); #expect(!next.sound && d.chime.chimes == 1 && next.state == .revealed)
+        await next.load(); next.reveal(); #expect(!next.sound && d.chime.played == ["chime"] && next.state == .revealed)
     }
     @Test func progressIsTheWebsites() {
         var card = ScratchCard(width: 600, height: 1800)
@@ -436,6 +436,33 @@ private func date(_ y: Int, _ m: Int, _ d: Int, _ h: Int = 12) -> Date { Day.cal
     }
 }
 
+/// What the lists and windows say; the wrong text here would be a wrong promise.
+@MainActor @Suite struct KeepsakeTextTests {
+    @Test func albumsAndGallery() async {
+        let d = Desk(), g = d.gallery, photos = d.add(2)
+        let album = d.albumStore.create(name: "여행", cover: "📚", photos: [photos[0].id])
+        #expect(d.albums.contains(photos[0].id, in: album.id) && !d.albums.contains(photos[1].id, in: album.id))
+        #expect(g.label(photos[0]) == AppText.dayAndTime(photos[0].date) + " 네컷 사진, 크게 보기" && g.thumbnailURL(photos[0]) == d.library.thumbnailURL(photos[0]))
+        #expect(g.storageText.contains(AppText.size(d.library.bytes)) && g.emptyText.hasPrefix("아직 담긴 사진이 없어요"))
+        // The editor deletes only after a yes, and closes then.
+        await d.albums.edit(album.id)
+        d.talk.answer = false; await d.albums.editor?.delete(); #expect(d.albumStore.albums.count == 1 && d.albums.editor != nil)
+        d.talk.answer = true; await d.albums.editor?.delete(); #expect(d.albumStore.albums.isEmpty && d.albums.editor == nil && d.library.photos.count == 2)
+    }
+    @Test func theLinkOfAMessage() async {
+        let d = Desk(), m = d.maker
+        #expect(m.introText.contains("QR") && m.privacyText.contains("365일 뒤 저절로 지워지고"))
+        m.copyLink(); await m.shareLink(); #expect(d.system.copied.isEmpty && d.sharing.shared.isEmpty, "there is no link yet")
+        await d.signIn(); d.server.on("message-list", 200, #"{"messages":[{"id":"\#(other22)","kind":"voice","mime":"audio/mp4","size":1,"durationMs":12000,"createdAt":1000,"expiresAt":4000000000000,"photo":false}],"limits":{}}"#)
+        d.server.on("gift-mine", 200, #"{"gifts":[]}"#)
+        let g = GiftsModel(gifts: d.gifts, messages: d.messages, capsules: d.capsules, maker: m, sharing: d.sharing, system: d.system, announcer: d.talk)
+        await g.load(); await g.use(g.messages[0])
+        m.copyLink(); #expect(d.system.copied.last?.hasSuffix("?msg=" + other22) == true && d.talk.said.last == "링크를 복사했어요")
+        d.sharing.shareResult = .failed; await m.shareLink(); #expect(d.sharing.shared.last?.url == m.link && d.system.copied.count == 2)
+        d.system.copies = false; m.copyLink(); #expect(d.talk.said.last == "링크를 복사하지 못했어요")
+    }
+}
+
 @MainActor @Suite struct CapsuleModelTests {
     @Test func aYearWithACapsule() async throws {
         let d = Desk(), c = d.capsules, maker = c.maker(for: d.photo())
@@ -448,6 +475,9 @@ private func date(_ y: Int, _ m: Int, _ d: Int, _ h: Int = 12) -> Date { Day.cal
         var one = try #require(c.model(capsule.id))
         #expect(one.state == .closed && one.note.isEmpty && c.line(capsule) == "D-365 · 2027년 12월 29일" && c.note == nil && one.pictureURL == c.store.thumbnailURL(capsule))
         one.redo(); #expect(d.used.isEmpty)
+        #expect(one.title == "우리 가족" && one.stateText == "D-365 · 2027년 12월 29일에 열려요" && one.keptText == "2026년 12월 29일에 담았어요. 그날까지는 흐리게 보여요.")
+        await one.addToCalendar(); await one.shareCalendarFile()
+        #expect(d.reminders.events.count == 2 && d.reminders.events[1] == d.reminders.events[0] && d.sharing.shared[0].files[0].name.hasSuffix(".ics"))
         d.now = date(2027, 12, 29, 0); c.refresh()
         #expect(c.note?.text == "1년 전 오늘 찍은 “우리 가족”, 같은 프레임으로 다시 찍어 봐요" && one.state == .open && one.note == "안녕")
         d.isEvent = true; #expect(c.note == nil); d.isEvent = false
@@ -471,11 +501,11 @@ private func date(_ y: Int, _ m: Int, _ d: Int, _ h: Int = 12) -> Date { Day.cal
         try d.files.write(JSONEncoder().encode((0..<600).map { _ in one }), "gallery/index.json"); d.library.reload()
         let maker = d.capsules.maker(for: d.photo()); await maker.create()
         #expect(d.capsules.store.capsules[0].libId == nil && !maker.willRemind && maker.doneText.contains("캘린더"))
-        await maker.addToCalendar(); #expect(d.sharing.settingsOpened == 1)
+        await maker.addToCalendar(); #expect(d.system.settingsOpened == 1)
         await maker.shareCalendarFile(); #expect(d.sharing.shared[0].files[0].name == "momentcut-타임캡슐.ics")
     }
     @Test func oneListForEverything() async {
-        let d = Desk(), g = GiftsModel(gifts: d.gifts, messages: d.messages, capsules: d.capsules, maker: d.maker, sharing: d.sharing, announcer: d.talk)
+        let d = Desk(), g = GiftsModel(gifts: d.gifts, messages: d.messages, capsules: d.capsules, maker: d.maker, sharing: d.sharing, system: d.system, announcer: d.talk)
         await g.load(); #expect(g.isEmpty && d.server.calls("").isEmpty)
         await d.signIn(); g.userChanged(); await d.capsules.maker(for: d.photo()).create()
         await g.load(); #expect(g.online == .failed("서버에 연결하지 못했어요.", offline: true) && g.items.count == 1)
@@ -484,7 +514,7 @@ private func date(_ y: Int, _ m: Int, _ d: Int, _ h: Int = 12) -> Date { Day.cal
         await g.load()
         #expect(g.items.map { g.title($0) } == ["메모 없는 선물", "우리 네컷", "목소리 메시지 · 0:12"] && g.detail(g.items[0]).contains(" · 열어 봤어요 · ") && d.maker.limitText(.voice) == "최대 45초")
         let calls = d.server.calls("gift-mine").count; await g.load(); #expect(d.server.calls("gift-mine").count == calls)
-        g.copyLink(g.items[0]); #expect(d.sharing.copied[0].hasSuffix("?gift=" + id22))
+        g.copyLink(g.items[0]); #expect(d.system.copied[0].hasSuffix("?gift=" + id22))
         await g.use(g.messages[0]); #expect(d.maker.attached?.status == .uploaded && d.maker.attached?.hasRecording == false)
         d.server.on("message-delete", 200, #"{"ok":true}"#); await g.delete(g.items[2]); #expect(g.messages.isEmpty && d.maker.attached == nil)
         await g.delete(g.items[0]); #expect(g.gifts.count == 1 && d.talk.said.last == GiftService.text(for: APIError("network")))
@@ -504,5 +534,17 @@ private func date(_ y: Int, _ m: Int, _ d: Int, _ h: Int = 12) -> Date { Day.cal
         d.sharing.savesWithDialog = true; await m.savePDF(); #expect(d.sharing.kept[0][0].name.hasSuffix(".pdf") && d.talk.said.last == "PDF를 저장했어요")
         let next = CardMakerModel(photo: d.photo(), drawing: d.drawing, images: d.images, sharing: d.sharing, printer: d.printer, store: d.store, outbox: d.outbox, announcer: d.talk)
         #expect(next.design.kind == .invite); next.choose(.postcard); #expect(next.text(.message) == "안녕")
+    }
+    @Test func templatesAndSides() {
+        let d = Desk(), m = CardMakerModel(photo: d.photo(), drawing: d.drawing, images: d.images, sharing: d.sharing, printer: d.printer, store: d.store, outbox: d.outbox, announcer: d.talk)
+        #expect(m.infoText.hasPrefix("300dpi로 만들어요") && m.kinds.count == CardKind.allCases.count && m.templates.contains(m.design.template) && m.templates.count > 1)
+        let other = m.templates.first { $0.id != m.design.tpl }!
+        m.choose(other)
+        #expect(m.design.tpl == other.id && m.placeholder(.title) == other.text(.title))
+        // A template of another kind of card is not taken.
+        m.choose(CardTemplate.all(.invite)[0]); #expect(m.design.tpl == other.id)
+        m.show(side: 1); #expect(m.side == 1 && m.page == .back)
+        m.show(side: 2); #expect(m.side == 1)
+        m.choose(.invite); m.show(side: 1); #expect(m.page == .inside)
     }
 }

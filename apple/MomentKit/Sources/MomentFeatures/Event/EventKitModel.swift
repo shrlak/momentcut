@@ -26,7 +26,7 @@ public struct EventForm: Equatable, Sendable {
     public var lock = false
     public init() {}
 
-    private static func cut(_ text: inout String, _ limit: Int) { if text.utf16.count > limit { text = EventText.cut(text, limit) } }
+    private static func cut(_ text: inout String, _ limit: Int) { if text.utf16.count > limit { text = text.limited(limit) } }
     public var hasMonogram: Bool { kind == .wedding }
     public var colors: EventKind.Colors {
         get { .init(background, accent) }
@@ -47,9 +47,9 @@ public struct EventForm: Equatable, Sendable {
         set { date = newValue.map(EventTexts.isoDay) ?? "" }
     }
     var spec: EventSpec {
-        var spec = EventSpec(kind: kind, name: EventText.clean(name, 22))
-        spec.date = EventText.date(date); spec.phrase = EventText.clean(phrase, 28); spec.hashtag = EventText.hashtag(hashtag)
-        spec.monogram = hasMonogram ? EventText.clean(monogram, 7) : ""
+        var spec = EventSpec(kind: kind, name: name.oneLine(22))
+        spec.date = EventText.date(date); spec.phrase = phrase.oneLine(28); spec.hashtag = EventText.hashtag(hashtag)
+        spec.monogram = hasMonogram ? monogram.oneLine(7) : ""
         spec.background = EventText.hex(background, or: kind.colors.background); spec.accent = EventText.hex(accent, or: kind.colors.accent)
         spec.logo = logo
         return spec

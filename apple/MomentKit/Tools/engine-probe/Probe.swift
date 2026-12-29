@@ -11,10 +11,10 @@ func probe(_ kind: String, fn: String?, canvas: Canvas2D, cfg: FrameConfig, phot
         draw(canvas)
         return true
     case "compose":
-        compose(canvas, cfg, photos, scale: scale, stickers: stickers)
+        compose(canvas, cfg, photos, scale: scale, stickers: stickers, layers: [StudioLayer()])
         return true
     default:
-        return false
+        return probeStudio(kind, canvas, cfg, photos: photos, scale: scale)
     }
 }
 

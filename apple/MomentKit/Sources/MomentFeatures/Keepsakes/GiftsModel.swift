@@ -26,12 +26,13 @@ import Observation
     @ObservationIgnored private let messageService: MessageService
     @ObservationIgnored private let maker: MessageMakerModel
     @ObservationIgnored private let sharing: any SharingDevice
+    @ObservationIgnored private let system: any SystemDevice
     @ObservationIgnored private let talk: any Announcer
     @ObservationIgnored private var loaded: Date?
     @ObservationIgnored private var visit = 0
 
-    public init(gifts: GiftService, messages: MessageService, capsules: CapsulesModel, maker: MessageMakerModel, sharing: any SharingDevice, announcer: any Announcer) {
-        giftService = gifts; messageService = messages; self.capsules = capsules; self.maker = maker; self.sharing = sharing; talk = announcer
+    public init(gifts: GiftService, messages: MessageService, capsules: CapsulesModel, maker: MessageMakerModel, sharing: any SharingDevice, system: any SystemDevice, announcer: any Announcer) {
+        giftService = gifts; messageService = messages; self.capsules = capsules; self.maker = maker; self.sharing = sharing; self.system = system; talk = announcer
     }
 
     /// Newest first.
@@ -42,14 +43,14 @@ import Observation
     public func title(_ item: Item) -> String {
         switch item {
         case .gift(let g): g.note.isEmpty ? L("메모 없는 선물") : g.note
-        case .message(let m): maker.name(m.kind) + " · " + KeepsakeText.clock(m.durationMs ?? 0)
+        case .message(let m): maker.name(m.kind) + " · " + AppText.clock(m.durationMs ?? 0)
         case .capsule(let c): c.title
         }
     }
     public func detail(_ item: Item) -> String {
         switch item {
-        case .gift(let g): KeepsakeText.day(g.createdAt) + " · " + (g.opened ? L("열어 봤어요") : L("아직 안 열었어요")) + " · " + L("{0}까지", KeepsakeText.day(g.expiresAt))
-        case .message(let m): KeepsakeText.day(m.createdAt) + " · " + L("{0}까지", KeepsakeText.day(m.expiresAt))
+        case .gift(let g): AppText.day(g.createdAt) + " · " + (g.opened ? L("열어 봤어요") : L("아직 안 열었어요")) + " · " + L("{0}까지", AppText.day(g.expiresAt))
+        case .message(let m): AppText.day(m.createdAt) + " · " + L("{0}까지", AppText.day(m.expiresAt))
         case .capsule(let c): capsules.line(c)
         }
     }
@@ -82,7 +83,7 @@ import Observation
     /// Another person signed in or out.
     public func userChanged() { visit += 1; gifts = []; messages = []; loaded = nil; online = .loading }
 
-    public func copyLink(_ item: Item) { if let link = item.link { talk.say(sharing.copy(link.absoluteString) ? L("링크를 복사했어요") : L("링크를 복사하지 못했어요")) } }
+    public func copyLink(_ item: Item) { if let link = item.link { talk.say(system.copy(link.absoluteString) ? L("링크를 복사했어요") : L("링크를 복사하지 못했어요")) } }
     public func share(_ item: Item) async {
         guard let link = item.link else { return }
         if await sharing.share(ShareContent(url: link)) == .failed { copyLink(item) }

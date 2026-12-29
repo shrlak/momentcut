@@ -66,6 +66,7 @@ await page.evaluate(async () => {
   };
   window.__web = (c) => {
     const MC = window.MC, out = document.createElement('canvas');
+    if (window.__draw && window.__draw[c.kind]) return window.__draw[c.kind](c);   // whole pictures of the frame studio
     if (c.kind === 'fn') { out.width = out.height = 600; (0, eval)('(' + c.js + ')')(out.getContext('2d'), window.__E); return out; }
     const keep = MC.hooks.compose, layer = MC.hooks.layer;
     if (!c.modules) { MC.hooks.compose = []; MC.hooks.layer = []; }

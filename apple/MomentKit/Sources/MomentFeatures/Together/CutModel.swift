@@ -25,6 +25,7 @@ import Observation
     public static let most = 3
 
     @ObservationIgnored private let camera: any CutCamera
+    @ObservationIgnored private let sound: any SoundDevice
     @ObservationIgnored private let images: any ImageTools
     @ObservationIgnored private let drawing: RelayDrawing
     @ObservationIgnored private let clock: TogetherClock
@@ -32,9 +33,9 @@ import Observation
     /// Takes the cut. nil: done, the sheet closes. A text: shown, and with `closes` the sheet goes away after 1.6 seconds.
     @ObservationIgnored private let use: @MainActor (any CanvasImage) async -> (text: String, closes: Bool)?
 
-    init(title: String, useText: String, busyText: String, camera: any CutCamera, images: any ImageTools, drawing: RelayDrawing, clock: TogetherClock,
+    init(title: String, useText: String, busyText: String, camera: any CutCamera, sound: any SoundDevice, images: any ImageTools, drawing: RelayDrawing, clock: TogetherClock,
          use: @escaping @MainActor (any CanvasImage) async -> (text: String, closes: Bool)?) {
-        self.title = title; self.useText = useText; self.busyText = busyText; self.camera = camera; self.images = images; self.drawing = drawing; self.clock = clock; self.use = use
+        self.title = title; self.useText = useText; self.busyText = busyText; self.camera = camera; self.sound = sound; self.images = images; self.drawing = drawing; self.clock = clock; self.use = use
     }
 
     public var hint: String { L("화면 가운데에 얼굴이 오게 찍어요. 4:3으로 잘려요.") }
@@ -66,7 +67,7 @@ import Observation
         isBusy = true; showsTry = false
         for n in [3, 2, 1] {
             count = n
-            camera.beep(last: n == 1)
+            sound.beep(last: n == 1)
             try? await clock.sleep(1)
             if isDone { return }
         }

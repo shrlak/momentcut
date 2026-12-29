@@ -53,13 +53,13 @@ import Observation
     /// Waits for a parent's or a bank's yes. The plan opens by itself when it comes.
     public private(set) var isWaitingForApproval = false
 
-    @ObservationIgnored private let device: any AccountDevice
+    @ObservationIgnored private let system: any SystemDevice
     @ObservationIgnored private let announcer: any Announcer
     @ObservationIgnored private let closeDelay: Duration
     private var products: [String: StoreProduct] = [:]
 
-    public init(plans: Plans, device: any AccountDevice, announcer: any Announcer, closeDelay: Duration = .milliseconds(700)) {
-        self.plans = plans; self.device = device; self.announcer = announcer; self.closeDelay = closeDelay
+    public init(plans: Plans, system: any SystemDevice, announcer: any Announcer, closeDelay: Duration = .milliseconds(700)) {
+        self.plans = plans; self.system = system; self.announcer = announcer; self.closeDelay = closeDelay
     }
 
     /// Asks the App Store for prices. Call it when the page or the sheet appears, and for 다시 시도.
@@ -227,6 +227,6 @@ import Observation
             _ = await announcer.ask(Question(L("웹사이트에서 시작한 구독이에요"), message: L("이 구독은 Moment Cut 웹사이트에 로그인해서 바꾸거나 해지할 수 있어요."), action: L("확인"), destructive: false))
         }
     }
-    public func openTerms() { device.open(AppConfig.page("terms.html")) }
-    public func openPrivacy() { device.open(AppConfig.page("privacy.html")) }
+    public func openTerms() { system.open(AppConfig.page("terms.html")) }
+    public func openPrivacy() { system.open(AppConfig.page("privacy.html")) }
 }

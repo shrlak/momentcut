@@ -172,7 +172,7 @@ public final class MarketService: Sendable {
 
     public func upload(_ upload: Upload) async throws -> MarketItem {
         struct Answer: Decodable { let item: MarketItem }
-        return try await api.call("market-upload", upload, as: Answer.self).item
+        return try await api.call("market-upload", upload, as: Answer.self, timeout: AppConfig.uploadTimeout).item
     }
     public func delete(_ id: String) async throws { let _: Nothing = try await api.call("market-delete", ID(id: id)) }
     public func sales() async throws -> Sales { try await api.call("market-sales") }

@@ -16,7 +16,7 @@ import Observation
     public private(set) var step = Step.start
     public private(set) var frame: FrameConfig
     /// The name of the person who has the phone, optional.
-    public var name = "" { didSet { if name.utf16.count > RelayService.nameLength { name = RelayService.clean(name, RelayService.nameLength) } } }
+    public var name = "" { didSet { if name.utf16.count > RelayService.nameLength { name = name.oneLine(RelayService.nameLength) } } }
     public private(set) var cut: CutModel?
     public private(set) var isSaving = false
     @ObservationIgnored private var cuts: [any CanvasImage] = []
@@ -25,15 +25,17 @@ import Observation
     @ObservationIgnored private var isKept = false
 
     @ObservationIgnored private let announcer: any Announcer
-    @ObservationIgnored private let device: any TogetherDevice
+    @ObservationIgnored private let saver: PhotoSaver
+    @ObservationIgnored private let outbox: Outbox
+    @ObservationIgnored private let sound: any SoundDevice
     @ObservationIgnored private let images: any ImageTools
     @ObservationIgnored private let exits: any TogetherExits
     @ObservationIgnored private let camera: any CutCamera
     @ObservationIgnored private let drawing: RelayDrawing
     @ObservationIgnored private let clock: TogetherClock
 
-    public init(announcer: any Announcer, device: any TogetherDevice, images: any ImageTools, exits: any TogetherExits, camera: any CutCamera, drawing: RelayDrawing, clock: TogetherClock = .real) {
-        self.announcer = announcer; self.device = device; self.images = images; self.exits = exits; self.camera = camera; self.drawing = drawing; self.clock = clock
+    public init(announcer: any Announcer, saver: PhotoSaver, outbox: Outbox, sound: any SoundDevice, images: any ImageTools, exits: any TogetherExits, camera: any CutCamera, drawing: RelayDrawing, clock: TogetherClock = .real) {
+        self.announcer = announcer; self.saver = saver; self.outbox = outbox; self.sound = sound; self.images = images; self.exits = exits; self.camera = camera; self.drawing = drawing; self.clock = clock
         frame = Self.usable(exits.frame)
     }
     /// The frame stays on this device, so it keeps its own pictures; only the shape must be known.
@@ -66,10 +68,10 @@ import Observation
     /// 카메라 켜기
     public func shoot() {
         guard case .turn(let n) = step, cut == nil else { return }
-        cut = CutModel(title: L("{0}번째 컷", n + 1), useText: L("이 컷으로 할게요"), busyText: L("담는 중이에요…"), camera: camera, images: images, drawing: drawing, clock: clock) { [weak self] picture in
+        cut = CutModel(title: L("{0}번째 컷", n + 1), useText: L("이 컷으로 할게요"), busyText: L("담는 중이에요…"), camera: camera, sound: sound, images: images, drawing: drawing, clock: clock) { [weak self] picture in
             guard let self else { return nil }
             cuts.append(picture)
-            names.append(RelayService.clean(name, RelayService.nameLength))
+            names.append(name.oneLine(RelayService.nameLength))
             name = ""
             step = n + 1 >= people ? .result : .handover(n)
             return nil
@@ -97,7 +99,9 @@ import Observation
         isSaving = true
         defer { isSaving = false }
         guard let picture = drawing.compose(frame, placed, 2), let jpeg = images.jpeg(picture, quality: 0.92) else { announcer.say(L("사진을 만들지 못했어요")); return }
-        if await device.save([SendFile(name: RelayText.fileName(clock.now()), type: "image/jpeg", data: jpeg)]) { isKept = true; announcer.say(L("사진을 저장했어요")) } else { announcer.say(L("사진을 저장하지 못했어요")) }
+        if let file = try? outbox.only(jpeg, name: RelayText.fileName(clock.now()), type: "image/jpeg") {
+            if case .saved = await saver.save([file]) { isKept = true }
+        } else { announcer.say(L("저장하지 못했어요")) }
         if !isInGallery { isInGallery = true; await exits.addToGallery(jpeg, frame: frame, via: "relay") }
     }
     /// 다시 하기, and leaving the page. Asks first when cuts would be lost. False: stay.

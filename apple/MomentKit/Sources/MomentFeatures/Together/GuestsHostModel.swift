@@ -37,7 +37,8 @@ public struct GuestPhoto: Codable, Equatable, Identifiable, Sendable {
     @ObservationIgnored private let network: any PeerNetwork
     @ObservationIgnored private let plans: any PlanGate
     @ObservationIgnored private let announcer: any Announcer
-    @ObservationIgnored private let device: any TogetherDevice
+    @ObservationIgnored private let system: any SystemDevice
+    @ObservationIgnored private let saver: PhotoSaver
     @ObservationIgnored private let images: any ImageTools
     @ObservationIgnored private let exits: any TogetherExits
     @ObservationIgnored private let files: FileStore
@@ -59,9 +60,9 @@ public struct GuestPhoto: Codable, Equatable, Identifiable, Sendable {
     private struct Index: Codable { var last: Int; var photos: [GuestPhoto] }
     static let slideTime = 5.0, newTime = 15.0, folder = "guests", index = "guests/index.json", backgroundSide = 1400
 
-    public init(rooms: RoomService, network: any PeerNetwork, plans: any PlanGate, announcer: any Announcer, device: any TogetherDevice, images: any ImageTools,
+    public init(rooms: RoomService, network: any PeerNetwork, plans: any PlanGate, announcer: any Announcer, system: any SystemDevice, saver: PhotoSaver, images: any ImageTools,
                 exits: any TogetherExits, files: FileStore, addToEvent: @escaping @MainActor (Data, GuestPhoto) async -> Bool = { _, _ in true }, clock: TogetherClock = .real) {
-        self.rooms = rooms; self.network = network; self.plans = plans; self.announcer = announcer; self.device = device; self.images = images
+        self.rooms = rooms; self.network = network; self.plans = plans; self.announcer = announcer; self.system = system; self.saver = saver; self.images = images
         self.exits = exits; self.files = files; self.addToEvent = addToEvent; self.clock = clock
         timers = TogetherTimers(clock)
         if let saved = files.read(Self.index).flatMap({ try? JSONDecoder().decode(Index.self, from: $0) }) {
@@ -88,8 +89,8 @@ public struct GuestPhoto: Codable, Equatable, Identifiable, Sendable {
         return true
     }
     /// The screen is visible: it stays on.
-    public func appeared() { device.keepAwake(true, reason: "guests") }
-    public func disappeared() { device.keepAwake(false, reason: "guests"); endSlideshow() }
+    public func appeared() { system.keepAwake(true, reason: "guests") }
+    public func disappeared() { system.keepAwake(false, reason: "guests"); endSlideshow() }
     public func appIsBack() { if isOpen { host?.reconnect() } }
 
     private func start() async {
@@ -164,7 +165,7 @@ public struct GuestPhoto: Codable, Equatable, Identifiable, Sendable {
     /// 링크 복사
     public func copyLink() {
         guard let link else { announcer.say(L("QR을 만드는 중이에요. 잠시만 기다려 주세요")); return }
-        announcer.say(device.copy(link.absoluteString) ? L("링크를 복사했어요") : L("링크를 복사하지 못했어요"))
+        announcer.say(system.copy(link.absoluteString) ? L("링크를 복사했어요") : L("링크를 복사하지 못했어요"))
     }
 
     /// 닫기: guests cannot send any more. The pictures stay on this device until they are deleted.
@@ -238,7 +239,7 @@ public struct GuestPhoto: Codable, Equatable, Identifiable, Sendable {
         guard images.decode(data) != nil else { return }
         let type = guests[key]?.type ?? "image/png", now = clock.now(), number = lastNumber + 1
         let ending = type == "image/jpeg" ? "jpg" : type == "image/webp" ? "webp" : "png"
-        let photo = GuestPhoto(id: number, name: "momentcut-guest-\(String(format: "%03d", number))-\(TogetherText.stamp(now)).\(ending)", type: type, arrived: now)
+        let photo = GuestPhoto(id: number, name: "momentcut-guest-\(String(format: "%03d", number))-\(AppText.stamp(now)).\(ending)", type: type, arrived: now)
         do {
             try files.write(data, Self.folder + "/" + photo.name)
             lastNumber = number
@@ -271,15 +272,15 @@ public struct GuestPhoto: Codable, Equatable, Identifiable, Sendable {
         self.viewed = photos[(i + by + photos.count) % photos.count]
     }
     /// 저장
-    public func save(_ photo: GuestPhoto) async { announcer.say(await device.save(at: [file(photo)]) ? L("사진을 저장했어요") : L("사진을 저장하지 못했어요")) }
+    public func save(_ photo: GuestPhoto) async { await saver.save([outgoing(photo)]) }
+    private func outgoing(_ photo: GuestPhoto) -> OutgoingFile { OutgoingFile(name: photo.name, type: photo.type, url: file(photo)) }
     /// 모두 저장, oldest first
     public func saveAll() async {
         guard !photos.isEmpty, !isSaving else { return }
         isSaving = true
         announcer.say(L("{0}장을 저장하고 있어요", photos.count))
-        let done = await device.save(at: photos.reversed().map(file))
+        await saver.save(photos.reversed().map(outgoing))
         isSaving = false
-        announcer.say(done ? L("모두 저장했어요") : L("사진을 저장하지 못했어요"))
     }
     /// 받은 사진 모두 지우기
     public func deleteAll() async {

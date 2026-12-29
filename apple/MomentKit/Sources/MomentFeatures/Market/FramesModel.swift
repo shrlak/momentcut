@@ -81,7 +81,9 @@ public enum FrameEdition: String, CaseIterable, Sendable {
     @ObservationIgnored private let places: FramePlaces
     @ObservationIgnored private let memory: MarketMemory
     @ObservationIgnored private let values: any KeyValueStore
-    @ObservationIgnored private let device: any FramesDevice
+    @ObservationIgnored private let sharing: any SharingDevice
+    @ObservationIgnored private let system: any SystemDevice
+    @ObservationIgnored private let outbox: Outbox
     @ObservationIgnored private let plan: any PlanGate
     @ObservationIgnored private let talk: any Announcer
     @ObservationIgnored private var previews: [String: any CanvasImage] = [:]
@@ -89,9 +91,9 @@ public enum FrameEdition: String, CaseIterable, Sendable {
     private static let viewKey = "momentcut:market:v1"
 
     public init(store: FrameStore, memory: MarketMemory, values: any KeyValueStore, drawing: FrameDrawing, images: any ImageTools, live: LiveFrame,
-                places: FramePlaces, device: any FramesDevice, plan: any PlanGate, talk: any Announcer) {
+                places: FramePlaces, sharing: any SharingDevice, system: any SystemDevice, outbox: Outbox, plan: any PlanGate, talk: any Announcer) {
         self.store = store; self.memory = memory; self.values = values; self.drawing = drawing; self.images = images; self.live = live
-        self.places = places; self.device = device; self.plan = plan; self.talk = talk
+        self.places = places; self.sharing = sharing; self.system = system; self.outbox = outbox; self.plan = plan; self.talk = talk
         section = values.value(View.self, Self.viewKey)?.open == true ? .market : .mine
     }
 
@@ -295,20 +297,11 @@ public enum FrameEdition: String, CaseIterable, Sendable {
               stored({ try store.delete([frame.id]) }) else { return }
         talk.say(L("지웠어요"))
     }
-    /// 설정 › 저장 공간. Names the frames that cost something.
-    public func deleteAll() async {
-        let frames = store.frames
-        guard !frames.isEmpty else { return }
-        let bought = Set(store.paidFrames.map(\.id)).union(memory.got.values.filter { ($0.price ?? 0) > 0 }.map(\.frame))
-        let names = frames.filter { bought.contains($0.id) }.map(\.name)
-        var message = L("내 프레임 목록과 프레임 그림을 지워요. 지금 쓰고 있는 프레임은 그대로예요.")
-        if !names.isEmpty { message += "\n" + L("구매한 프레임도 지워져요: {0}", names.joined(separator: ", ")) }
-        guard await talk.ask(Question(L("저장한 프레임 {0}개를 지울까요?", frames.count), message: message, action: L("지우기"))),
-              stored({ try store.delete(Set(frames.map(\.id))) }) else { return }
-        talk.say(L("저장한 프레임을 지웠어요"))
+    /// Names of the frames that cost something: `SettingsModel.clearFrames` tells them before it deletes everything.
+    public var paidNames: [String] {
+        let paid = Set(store.paidFrames.map(\.id)).union(memory.got.values.filter { ($0.price ?? 0) > 0 }.map(\.frame))
+        return store.frames.filter { paid.contains($0.id) }.map(\.name)
     }
-    /// For 설정 › 저장 공간.
-    public var savedCount: Int { store.frames.count }
 
     // MARK: using a frame
 
@@ -360,7 +353,10 @@ public enum FrameEdition: String, CaseIterable, Sendable {
         guard let json = try? file.json() else { return talk.say(L("저장하지 못했어요.")) }
         guard json.utf8.count <= FrameFile.maxBytes else { return talk.say(L("그림이 너무 커요. 프레임 그림이나 로고를 더 작은 이미지로 바꿔 주세요.")) }
         guard let picture = drawing.full(file.cfg, preview), let png = images.png(picture).flatMap({ FramePNG.embed(json, in: $0) }) else { return talk.say(L("PNG를 만들지 못했어요")) }
-        do { guard try await device.save(FrameDocument(name: FramePNG.fileName(name, preview: preview), data: png)) else { return } } catch { return talk.say(L("저장하지 못했어요.")) }
+        // The save dialog, not the share sheet: a PNG that Photos or a messenger encodes again loses the frame inside.
+        do {
+            guard try await sharing.keep([outbox.only(png, name: FramePNG.fileName(name, preview: preview), type: "image/png")]) else { return }
+        } catch { return talk.say(L("저장하지 못했어요.")) }
         talk.say(lost ? L("찾을 수 없는 프레임 그림은 빼고 저장했어요") : preview ? L("미리보기 PNG를 저장했어요")
             : L("PNG로 저장했어요 ({0}×{1}) · 이 파일을 다시 불러오면 고칠 수 있어요", Int(picture.pixelWidth), Int(picture.pixelHeight)))
     }
@@ -377,7 +373,7 @@ public enum FrameEdition: String, CaseIterable, Sendable {
     public func code(of frame: SavedFrame) -> String? { ShareCode.make(name: frame.name, cfg: drawing.sanitize(frame.cfg)) }
     @discardableResult public func copyCode(of frame: SavedFrame) -> String? {
         guard let code = code(of: frame) else { talk.say(L("코드를 만들지 못했어요")); return nil }
-        device.copy(code)
+        guard system.copy(code) else { talk.say(L("복사하지 못했어요")); return code }
         talk.say(frame.cfg.logo == nil && frame.cfg.overlay == nil ? L("공유 코드를 복사했어요") : L("공유 코드를 복사했어요 · 그림과 로고는 빠져요"))
         return code
     }

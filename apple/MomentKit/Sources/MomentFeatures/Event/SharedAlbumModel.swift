@@ -20,14 +20,14 @@ import Observation
     @ObservationIgnored public private(set) var viewer: AlbumViewer!
     @ObservationIgnored public private(set) var slideshow: AlbumSlideshow!
 
-    private let service: OnlineAlbumService, cache: FileStore, announcer: any Announcer, device: any EventDevice, sleep: EventSleep
+    private let service: OnlineAlbumService, cache: FileStore, announcer: any Announcer, sharing: any SharingDevice, saver: PhotoSaver, sleep: EventSleep
     private var fetching: [String: Task<URL, Error>] = [:]
 
     /// `cache`: a folder the system may empty.
-    public init(id: String, service: OnlineAlbumService, cache: FileStore, announcer: any Announcer, device: any EventDevice, sleep: @escaping EventSleep = eventSleep) {
-        self.id = id; self.service = service; self.cache = cache; self.announcer = announcer; self.device = device; self.sleep = sleep
+    public init(id: String, service: OnlineAlbumService, cache: FileStore, announcer: any Announcer, sharing: any SharingDevice, saver: PhotoSaver, system: any SystemDevice, sleep: @escaping EventSleep = eventSleep) {
+        self.id = id; self.service = service; self.cache = cache; self.announcer = announcer; self.sharing = sharing; self.saver = saver; self.sleep = sleep
         viewer = AlbumViewer { [weak self] in self?.photos.map(\.id) ?? [] }
-        slideshow = AlbumSlideshow({ [weak self] in self?.photos.map(\.id) ?? [] }, device: device, sleep: sleep)
+        slideshow = AlbumSlideshow({ [weak self] in self?.photos.map(\.id) ?? [] }, system: system, sleep: sleep)
     }
 
     /// At first, for "다시 시도" and for pull to refresh. A failed refresh keeps the photos that are there.
@@ -58,7 +58,7 @@ import Observation
     public var footer: String {
         guard let album else { return "" }
         let made = L("Moment Cut으로 만든 앨범이에요.")
-        return album.expiresAt.timeIntervalSince1970 > 0 ? L("{0}까지 볼 수 있어요.", EventTexts.day(album.expiresAt)) + " " + made : made
+        return album.expiresAt.timeIntervalSince1970 > 0 ? L("{0}까지 볼 수 있어요.", AppText.numbers(album.expiresAt)) + " " + made : made
     }
     public var emptyText: String { L("아직 올라온 사진이 없어요. 조금 뒤 다시 열어 주세요.") }
     /// For VoiceOver, numbered like the grid.
@@ -97,26 +97,33 @@ import Observation
         do {
             let (folder, files) = try AlbumFiles.named([entry(photo, file)])
             defer { try? FileManager.default.removeItem(at: folder) }
-            _ = try await device.offer(files[0])
+            if await sharing.deliver(files) == .failed { announcer.say(L("저장하지 못했어요")) }
         } catch { announcer.say(L("저장하지 못했어요")) }
     }
     /// 모두 사진 앱에 저장
     public func saveAllToPhotos() async {
-        await saveAll { [device] entries in
+        await saveAll { [saver] entries in
             let (folder, files) = try AlbumFiles.named(entries)
             defer { try? FileManager.default.removeItem(at: folder) }
-            return try await device.addToPhotos(files) ? L("사진 {0}장을 저장했어요", files.count) : L("설정에서 사진 저장을 허용해 주세요")
+            // It says itself how it went.
+            if case .saved = await saver.save(files) { return nil }
+            throw CancellationError()
         }
     }
     /// 모두 저장 (ZIP): "제목-12장.zip"
     public func saveZip() async {
         let name = EventText.fileName(title)
-        await saveAll { [device] entries in
+        await saveAll { [sharing] entries in
             let zip = try await AlbumFiles.zip(entries) { "\(name)-\($0)장.zip" }
             defer { try? FileManager.default.removeItem(at: zip.file.deletingLastPathComponent()) }
-            return try await device.offer(zip.file) ? L("{0}장을 ZIP으로 묶었어요", zip.count) : nil
+            switch await sharing.deliver([zip.outgoing]) {
+            case .shared: return L("{0}장을 ZIP으로 묶었어요", zip.count)
+            case .cancelled: throw CancellationError()
+            case .failed: throw CocoaError(.fileWriteUnknown)
+            }
         }
     }
+    /// `keep` answers what to say, or throws `CancellationError` when nothing more is to be said.
     private func saveAll(_ keep: ([AlbumFiles.Entry]) async throws -> String?) async {
         guard saving == nil, !photos.isEmpty else { return }
         let all = Array(photos.reversed())
@@ -134,6 +141,6 @@ import Observation
         do {
             let text = try await keep(entries), missing = all.count - entries.count
             if missing > 0 { announcer.say(L("{0}장은 받지 못했어요", missing)) } else if let text { announcer.say(text) }
-        } catch { announcer.say(L("저장하지 못했어요")) }
+        } catch { if !(error is CancellationError) { announcer.say(L("저장하지 못했어요")) } }
     }
 }

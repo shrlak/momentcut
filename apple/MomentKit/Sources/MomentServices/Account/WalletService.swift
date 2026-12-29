@@ -9,7 +9,7 @@ public struct WalletEntry: Decodable, Identifiable, Equatable, Sendable {
     public var test: Bool
     public var memo: String?
     public var at: Double
-    public var date: Date { Date(milliseconds: at) }
+    public var date: Date { Date(millis: Millis(at)) }
 }
 
 /// Answer of `wallet-get`. Top-up orders are left out: buying Moments is hidden.

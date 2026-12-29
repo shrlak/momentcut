@@ -68,18 +68,18 @@ public struct ScratchCard: Equatable, Sendable {
     public var sound: Bool { didSet { remember() } }
     @ObservationIgnored private let gifts: GiftService
     @ObservationIgnored private let store: any KeyValueStore
-    @ObservationIgnored private let device: any GiftSoundDevice
+    @ObservationIgnored private let device: any SoundDevice
     @ObservationIgnored private let saver: PhotoSaver
     @ObservationIgnored private let outbox: Outbox
 
-    public init(_ id: String, gifts: GiftService, store: any KeyValueStore, sound device: any GiftSoundDevice, saver: PhotoSaver, outbox: Outbox) {
+    public init(_ id: String, gifts: GiftService, store: any KeyValueStore, sound device: any SoundDevice, saver: PhotoSaver, outbox: Outbox) {
         self.id = id; self.gifts = gifts; self.store = store; self.device = device; self.saver = saver; self.outbox = outbox
         sound = GiftOptions(store).sound
     }
 
     public var titleText: String { L("선물이 도착했어요") }
     public var fromText: String { gift.map { $0.from.isEmpty ? L("누군가 네컷을 보냈어요") : L("{0}님이 보낸 네컷이에요", $0.from) } ?? "" }
-    public var untilText: String { gift.map { L("{0}까지 열 수 있어요. Moment Cut으로 만든 선물이에요.", KeepsakeText.day($0.expiresAt)) } ?? "" }
+    public var untilText: String { gift.map { L("{0}까지 열 수 있어요. Moment Cut으로 만든 선물이에요.", AppText.day($0.expiresAt)) } ?? "" }
     /// Empty until the card is open, so that VoiceOver does not tell the surprise.
     public var note: String { state == .revealed ? gift?.note ?? "" : "" }
     public var signature: String { state == .revealed && gift?.from.isEmpty == false ? "— " + gift!.from : "" }

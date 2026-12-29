@@ -45,7 +45,7 @@ import Observation
     public private(set) var countdown: Int?
     public private(set) var place = Place.start
 
-    private let store: EventStore, plans: any PlanGate, announcer: any Announcer, device: any EventDevice, stage: any EventStage
+    private let store: EventStore, plans: any PlanGate, announcer: any Announcer, kiosk: any KioskDevice, system: any SystemDevice, stage: any EventStage
     private let collector: EventCollector?, recovery: RecoveryModel?
     private let isSignedIn: () -> Bool, signIn: () async -> Bool, now: () -> Date
     private var lastInput: Date
@@ -56,9 +56,9 @@ import Observation
     private var answer: CheckedContinuation<Bool, Never>?
 
     /// `isSignedIn`: with a real account, not only the anonymous one. `signIn` shows the login and answers whether it worked.
-    public init(store: EventStore, plans: any PlanGate, announcer: any Announcer, device: any EventDevice, stage: any EventStage, collector: EventCollector? = nil,
+    public init(store: EventStore, plans: any PlanGate, announcer: any Announcer, kiosk: any KioskDevice, system: any SystemDevice, stage: any EventStage, collector: EventCollector? = nil,
                 recovery: RecoveryModel? = nil, isSignedIn: @escaping () -> Bool, signIn: @escaping () async -> Bool, now: @escaping () -> Date = Date.init) {
-        self.store = store; self.plans = plans; self.announcer = announcer; self.device = device; self.stage = stage; self.collector = collector; self.recovery = recovery
+        self.store = store; self.plans = plans; self.announcer = announcer; self.kiosk = kiosk; self.system = system; self.stage = stage; self.collector = collector; self.recovery = recovery
         self.isSignedIn = isSignedIn; self.signIn = signIn; self.now = now; lastInput = now()
     }
 
@@ -77,7 +77,7 @@ import Observation
     public var frameText: String { store.mode.lock ? L("고정해요") : L("손님이 골라요") }
     public var idleChoices: [Int] { EventMode.idleChoices }
     /// A hint for the host in the setup: only 사용법 유도 keeps guests inside the app.
-    public var suggestsGuidedAccess: Bool { !device.isGuidedAccessOn }
+    public var suggestsGuidedAccess: Bool { !kiosk.isGuidedAccessOn }
 
     // MARK: on and off
 
@@ -101,22 +101,23 @@ import Observation
         store.turnOn(pin: typed.pin, idle: typed.idle, edition: frame.edition, cfg: typed.lock ? frame.cfg : nil, background: typed.lock ? frame.background : nil)
         setup = nil
         announcer.say(store.mode.lock ? L("행사 모드를 켰어요. 시작하면 바로 촬영해요") : L("행사 모드를 켰어요"))
-        device.setKiosk(true)
+        lock(true)
         startOver()
     }
     /// Once at start: when the mode was on, it still is, with the same edition and frame. Before `RecoveryModel.check`.
     public func resumeAfterLaunch() {
         guard store.mode.on else { return }
-        device.setKiosk(true)
+        lock(true)
         lastInput = now()
         stage.startOver(startFrame)
     }
+    private func lock(_ on: Bool) { kiosk.setKiosk(on); system.keepAwake(on, reason: "event mode") }
     /// The badge "행사 모드".
     public func askToTurnOff() async {
         guard store.mode.on, await askPin(.turnOff) else { return }
         store.turnOff()
         endCountdown(); doneAt = nil; qrOpen = false; qrBusy = false
-        device.setKiosk(false)
+        lock(false)
         announcer.say(L("행사 모드를 껐어요"))
     }
     /// The logo: back to the start, with the PIN. Does nothing on the start screen.
@@ -150,7 +151,7 @@ import Observation
     }
     /// The way out for a forgotten PIN: Face ID or the passcode of this device.
     public func unlockAsOwner() async {
-        guard pinPrompt != nil, await device.unlockAsOwner(reason: L("행사 모드를 관리해요")), pinPrompt != nil else { return }
+        guard pinPrompt != nil, await kiosk.unlockAsOwner(reason: L("행사 모드를 관리해요")), pinPrompt != nil else { return }
         answerPin(true)
     }
     /// 취소, Esc, or a tap outside.

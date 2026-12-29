@@ -15,12 +15,12 @@ struct PartsOverview: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Tokens.Space.xl) {
-                Title(verbatim: "아이보리")
+                Title("아이보리")
                 HStack(alignment: .top, spacing: Tokens.Space.xl) {
                     StripView(frame: frames[0]).frame(height: 476).paper()
                     VStack(alignment: .leading, spacing: Tokens.Space.l) {
                         Segments("종류", [(0, "일반"), (1, "생일")], value: $edition)
-                        ValueMenu(text: Text(verbatim: "\(count)컷")) { ForEach([1, 4, 6, 8, 9], id: \.self) { n in Button("\(n)") { count = n } } }
+                        ValueMenu(text: "\(count)컷") { ForEach([1, 4, 6, 8, 9], id: \.self) { n in Button("\(n)") { count = n } } }
                         Button("전체 보기") {}.buttonStyle(.quiet)
                         Button("닫기", systemImage: "xmark") {}.labelStyle(.iconOnly).buttonStyle(.floating)
                     }

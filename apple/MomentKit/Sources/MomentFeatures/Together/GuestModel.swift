@@ -231,7 +231,7 @@ import Observation
             }
             guard mine == visit else { return }
             sending = .sending(0)
-            link.send(GalleryMessage.photo(name: "momentcut-\(TogetherText.stamp(clock.now())).png", size: png.count, type: "image/png").text)
+            link.send(GalleryMessage.photo(name: "momentcut-\(AppText.stamp(clock.now())).png", size: png.count, type: "image/png").text)
             if await link.push(png, clock, progress: { [weak self] in if self?.visit == mine { self?.sending = .sending($0) } }) {
                 sending = .confirming
                 let arrived: Bool = await withCheckedContinuation { wake in

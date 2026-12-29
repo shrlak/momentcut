@@ -37,9 +37,9 @@ public enum EventFrame {
         cfg.layout = layout; cfg.preset = ""
         cfg.bg = "studio"; cfg.bgFx = background(spec)
         cfg.borderColor = spec.accent
-        cfg.titleText = EventText.cut(spec.name, 22); cfg.titleFont = spec.kind.font
+        cfg.titleText = spec.name.limited(22); cfg.titleFont = spec.kind.font
         cfg.titleColor = text.title; cfg.textColor = text.text
-        cfg.message = EventText.cut(spec.phrase, 28); cfg.dateOn = false
+        cfg.message = spec.phrase.limited(28); cfg.dateOn = false
         cfg.brandText = line; cfg.brandOn = !line.isEmpty
         cfg.mood = spec.kind.mood
         switch spec.kind {
@@ -61,7 +61,7 @@ public enum EventFrame {
                 if !line.isEmpty {
                     let date = EventText.dotted(spec.date), tag = spec.hashtag.isEmpty ? "" : "#" + spec.hashtag
                     let tries = [[spec.phrase, date, tag], [spec.phrase, date], [spec.phrase, tag], [spec.phrase]].map(joined)
-                    cfg.message = EventText.cut(tries.first { $0.utf16.count <= 28 } ?? spec.phrase, 28)
+                    cfg.message = (tries.first { $0.utf16.count <= 28 } ?? spec.phrase).limited(28)
                 }
             }
         }
@@ -70,7 +70,7 @@ public enum EventFrame {
 
     /// "2026.12.25  ·  #우리의날", at most 30 long.
     static func brandLine(_ spec: EventSpec) -> String {
-        EventText.cut(joined([EventText.dotted(spec.date), spec.hashtag.isEmpty ? "" : "#" + spec.hashtag]), 30)
+        (joined([EventText.dotted(spec.date), spec.hashtag.isEmpty ? "" : "#" + spec.hashtag])).limited(30)
     }
     private static func joined(_ parts: [String]) -> String { parts.filter { !$0.isEmpty }.joined(separator: "  ·  ") }
 

@@ -36,7 +36,7 @@ public struct Album: Codable, Identifiable, Equatable, Sendable {
     public func contains(_ photo: String, in album: String) -> Bool { saved.tags[photo]?.contains(album) == true }
 
     @discardableResult public func create(name: String, cover: String, photos: Set<String> = []) -> Album {
-        let album = Album(id: KeepsakeText.newID("ga_", letters: 5), name: KeepsakeText.clean(name, max: Album.nameLength), emoji: Self.cover(cover), owner: library.owner, created: Date().millis)
+        let album = Album(id: AppText.newID("ga_", letters: 5), name: name.oneLine(Album.nameLength), emoji: Self.cover(cover), owner: library.owner, created: Date().millis)
         change { $0.groups.append(album) }
         set(photos, in: album.id)
         return album
@@ -44,7 +44,7 @@ public struct Album: Codable, Identifiable, Equatable, Sendable {
     public func change(_ id: String, name: String, cover: String, photos: Set<String>) {
         change { s in
             guard let i = s.groups.firstIndex(where: { $0.id == id }) else { return }
-            s.groups[i].name = KeepsakeText.clean(name, max: Album.nameLength); s.groups[i].emoji = Self.cover(cover)
+            s.groups[i].name = name.oneLine(Album.nameLength); s.groups[i].emoji = Self.cover(cover)
         }
         set(photos, in: id)
     }

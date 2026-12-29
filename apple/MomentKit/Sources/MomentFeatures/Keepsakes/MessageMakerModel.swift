@@ -16,7 +16,7 @@ import Observation
     public var isPlaying: Bool { state == .playing }
     public var buttonText: String { isPlaying ? L("일시 정지") : L("재생") }
     /// "0:03 / 0:12"
-    public var timeText: String { KeepsakeText.clock(position * 1000) + " / " + KeepsakeText.clock(duration * 1000) }
+    public var timeText: String { AppText.clock(position * 1000) + " / " + AppText.clock(duration * 1000) }
     public var progress: Double { duration > 0 ? min(1, position / duration) : 0 }
 
     func load(_ data: Data, mime: String, milliseconds: Double) async {
@@ -96,6 +96,7 @@ import Observation
     @ObservationIgnored private let messages: MessageService
     @ObservationIgnored private let recorder: any RecorderDevice
     @ObservationIgnored private let sharing: any SharingDevice
+    @ObservationIgnored private let system: any SystemDevice
     @ObservationIgnored private let images: any ImageTools
     @ObservationIgnored private let store: any KeyValueStore
     @ObservationIgnored private let files: FileStore
@@ -109,9 +110,9 @@ import Observation
     @ObservationIgnored private var recordingBegan = Date()
     @ObservationIgnored var now: () -> Date = { Date() }
 
-    public init(messages: MessageService, recorder: any RecorderDevice, player: any PlayerDevice, sharing: any SharingDevice, images: any ImageTools,
+    public init(messages: MessageService, recorder: any RecorderDevice, player: any PlayerDevice, sharing: any SharingDevice, system: any SystemDevice, images: any ImageTools,
                 store: any KeyValueStore, files: FileStore, announcer: any Announcer, isEvent: @escaping () -> Bool = { false }) {
-        self.messages = messages; self.recorder = recorder; self.sharing = sharing; self.images = images; self.store = store; self.files = files
+        self.messages = messages; self.recorder = recorder; self.sharing = sharing; self.system = system; self.images = images; self.store = store; self.files = files
         talk = announcer; self.isEvent = isEvent; outbox = Outbox(files: files); playback = MessagePlayback(player)
         options = store.value(Options.self, Self.key) ?? Options()
         // A recording survives closing the app; the upload that was cut off can be started again.
@@ -140,11 +141,11 @@ import Observation
         }
     }
     /// "0:07 / 1:00"
-    public var clockText: String { KeepsakeText.clock(elapsed * 1000) + " / " + KeepsakeText.clock(Double(limits.seconds(kind)) * 1000) }
+    public var clockText: String { AppText.clock(elapsed * 1000) + " / " + AppText.clock(Double(limits.seconds(kind)) * 1000) }
     /// "목소리 메시지 · 0:12": of the recording under review or of the message on the photo.
     public var summary: String {
-        if step == .review, let recording { return name(kind) + " · " + KeepsakeText.clock(Double(recording.milliseconds)) }
-        return attached.map { name($0.kind) + " · " + KeepsakeText.clock(Double($0.milliseconds)) } ?? ""
+        if step == .review, let recording { return name(kind) + " · " + AppText.clock(Double(recording.milliseconds)) }
+        return attached.map { name($0.kind) + " · " + AppText.clock(Double($0.milliseconds)) } ?? ""
     }
     /// One line about the message for the finish screen.
     public var statusText: String {
@@ -205,7 +206,7 @@ import Observation
     public func recordAgain() { if step == .review { forgetRecording() } }
     private func forgetRecording() { recording = nil; playback.unload(); step = .choosing; elapsed = 0 }
     private func discardQuestion() async -> Bool { await talk.ask(Question(L("녹음한 메시지를 버릴까요?"), action: L("버리기"))) }
-    public func openSettings() { sharing.openAppSettings() }
+    public func openSettings() { system.openAppSettings() }
 
     // MARK: On the photo
 
@@ -282,12 +283,12 @@ import Observation
     }
 
     public var link: URL? { attached?.id.map { KeepsakeLink.message($0).url } }
-    public func copyLink() { if let link { talk.say(sharing.copy(link.absoluteString) ? L("링크를 복사했어요") : L("링크를 복사하지 못했어요")) } }
+    public func copyLink() { if let link { talk.say(system.copy(link.absoluteString) ? L("링크를 복사했어요") : L("링크를 복사하지 못했어요")) } }
     public func shareLink() async { if let link, await sharing.share(ShareContent(url: link)) == .failed { copyLink() } }
     /// 파일로 저장, while the recording is on this device.
     public func saveFile() async {
         guard let attached, attached.hasRecording, let data = files.read(Self.file) else { return }
-        let name = "MomentCut-\(attached.kind.rawValue)-\(KeepsakeText.stamp(now())).\(MessageService.fileExtension(attached.mime))"
+        let name = "MomentCut-\(attached.kind.rawValue)-\(AppText.stamp(now())).\(MessageService.fileExtension(attached.mime))"
         guard let file = try? outbox.only(data, name: name, type: attached.mime), await sharing.deliver([file]) != .failed else { talk.say(L("저장하지 못했어요")); return }
     }
     /// 새로 녹음. The message on the photo stays until the new one is put in.

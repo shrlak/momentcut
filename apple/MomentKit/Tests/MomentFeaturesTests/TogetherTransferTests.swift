@@ -4,8 +4,8 @@ import MomentServices
 import Testing
 
 extension TogetherModelTests { @MainActor @Suite(.serialized) struct TogetherTransferTests {
-    private func sender(_ b: TogetherBench, _ files: @escaping @MainActor () async -> [SendFile]) -> QRSendModel { QRSendModel(rooms: b.rooms, network: b.network, device: b.device, edition: { "ny" }, files: files, clock: b.time.clock) }
-    private func receiver(_ b: TogetherBench) -> ReceiveModel { ReceiveModel(rooms: b.rooms, network: b.network, announcer: b.announcer, device: b.device, clock: b.time.clock) }
+    private func sender(_ b: TogetherBench, _ files: @escaping @MainActor () async -> [SendFile]) -> QRSendModel { QRSendModel(rooms: b.rooms, network: b.network, system: b.system, edition: { "ny" }, files: files, clock: b.time.clock) }
+    private func receiver(_ b: TogetherBench) -> ReceiveModel { ReceiveModel(rooms: b.rooms, network: b.network, announcer: b.announcer, system: b.system, sharing: b.sharing, saver: b.saver, outbox: b.outbox, clock: b.time.clock) }
 
     @Test func severalPhonesGetTheNewestFiles() async {
         let b = TogetherBench()
@@ -13,15 +13,15 @@ extension TogetherModelTests { @MainActor @Suite(.serialized) struct TogetherTra
         let film = SendFile(name: "momentcut-1.webm", type: "video/webm;codecs=vp9", data: Data(count: 70_000))
         let send = sender(b) { [SendFile(name: "momentcut-1.png", type: "image/png", data: Data(strip.utf8)), film] }
         await send.open(); await b.wait()
-        #expect(send.state == .ready && send.status == "QR을 찍어 주세요" && send.link?.absoluteString == "https://shrlak.github.io/momentcut/?get=random0&ed=ny" && b.device.awake == ["send"])
+        #expect(send.state == .ready && send.status == "QR을 찍어 주세요" && send.link?.absoluteString == "https://shrlak.github.io/momentcut/?get=random0&ed=ny" && b.system.awake == ["send"])
         let one = receiver(b), two = receiver(b)
         strip = "changed"
         #expect(one.open(send.link!.absoluteString)); #expect(two.open(send.link!.absoluteString)); await b.wait(1)
         for phone in [one, two] { #expect(phone.state == .done && phone.progress == 1 && phone.files.map(\.data) == [Data("changed".utf8), film.data] && phone.files[1].type == film.type) }
         #expect(send.state == .sent && b.network.links[0].sentBytes.map(\.count) == [7, 64_000, 6_000])
         #expect(b.network.links[0].sentTexts.count == 2 && b.network.links[0].sentTexts[1] == #"{"t":"done"}"#)
-        await one.save(one.files[0]); #expect(b.device.saved == [one.files[0]] && one.saved == ["momentcut-1.png"] && b.announcer.said.last == "사진을 저장했어요")
-        await one.save(one.files[1]); #expect(b.device.saved.count == 1 && b.announcer.said.last == "이 영상 형식은 사진 앱에 넣을 수 없어요. 파일로 저장해 주세요." && one.kind(one.files[1]) == .film)
+        await one.save(one.files[0]); #expect(b.saved == ["momentcut-1.png"] && one.saved == ["momentcut-1.png"] && b.announcer.said.last == "사진을 ‘Moment Cut’ 앨범에 저장했어요")
+        await one.save(one.files[1]); #expect(b.saved.count == 1 && b.sharing.shared[0].files[0].name == film.name && b.sharing.contents == [film.data] && one.saved.count == 2 && !one.note(one.files[1]).isEmpty && one.kind(one.files[1]) == .film)
         // Closing the sheet leaves the code alive.
         send.close(); #expect(!b.network.hosts[0].isClosed)
         await send.open(); #expect(send.state == .ready && b.network.hosts.count == 1)
@@ -57,11 +57,11 @@ extension TogetherModelTests { @MainActor @Suite(.serialized) struct TogetherTra
         link.deliver(.bytes(Data("aa".utf8))); link.deliver(.bytes(Data("bb".utf8)))
         #expect(phone.files.count == 1 && abs(phone.progress - 4.0 / 6) < 0.01 && phone.state == .receiving)
         link.deliver(.closed(nil))
-        #expect(phone.status == "연결이 끊겼어요. QR을 다시 찍어 주세요." && phone.files.count == 1 && b.device.awake.isEmpty)   // what has arrived stays
+        #expect(phone.status == "연결이 끊겼어요. QR을 다시 찍어 주세요." && phone.files.count == 1 && b.system.awake.isEmpty)   // what has arrived stays
     }
 
     @Test func theCardsOfTheSection() async {
-        let b = TogetherBench(), guests = GuestsHostModel(rooms: b.rooms, network: b.network, plans: b.plans, announcer: b.announcer, device: b.device, images: b.images, exits: b.exits, files: b.files, clock: b.time.clock)
+        let b = TogetherBench(), guests = GuestsHostModel(rooms: b.rooms, network: b.network, plans: b.plans, announcer: b.announcer, system: b.system, saver: b.saver, images: b.images, exits: b.exits, files: b.files, clock: b.time.clock)
         var isEvent = false
         let section = TogetherModel(plans: b.plans, guests: guests) { isEvent }
         #expect(section.cards(.friends) == [.duo, .relay, .remote] && section.cards(.event) == [.guests])

@@ -28,7 +28,7 @@ import Observation
     @ObservationIgnored private let network: any PeerNetwork
     @ObservationIgnored private let plans: any PlanGate
     @ObservationIgnored private let announcer: any Announcer
-    @ObservationIgnored private let device: any TogetherDevice
+    @ObservationIgnored private let system: any SystemDevice
     @ObservationIgnored private let clock: TogetherClock
     @ObservationIgnored private let timers: TogetherTimers
     @ObservationIgnored private var link: (any PeerLink)?
@@ -40,8 +40,8 @@ import Observation
 
     static let ping = 3.0, dead = 12.0, wait = 1.5, automaticTries = 3
 
-    public init(rooms: RoomService, network: any PeerNetwork, plans: any PlanGate, announcer: any Announcer, device: any TogetherDevice, clock: TogetherClock = .real) {
-        self.rooms = rooms; self.network = network; self.plans = plans; self.announcer = announcer; self.device = device; self.clock = clock
+    public init(rooms: RoomService, network: any PeerNetwork, plans: any PlanGate, announcer: any Announcer, system: any SystemDevice, clock: TogetherClock = .real) {
+        self.rooms = rooms; self.network = network; self.plans = plans; self.announcer = announcer; self.system = system; self.clock = clock
         timers = TogetherTimers(clock)
         pill = L("대기")
     }
@@ -103,7 +103,7 @@ import Observation
                 timers.stop("slow")
                 state = .connected
                 pill = L("연결됨")
-                device.keepAwake(true, reason: "remote")
+                system.keepAwake(true, reason: "remote")
                 send(.hello)
                 timers.every(Self.ping, "ping") { [weak self] in
                     guard let self else { return }
@@ -122,9 +122,9 @@ import Observation
     private func hear(_ event: RemoteEvent) {
         switch event {
         case .status(let new):
-            if new.count > 0, new.count != camera?.count { device.tap(.count) }
+            if new.count > 0, new.count != camera?.count { system.tap(.count) }
             camera = new
-        case .shot: device.tap(.shot); flashes += 1
+        case .shot: system.tap(.shot); flashes += 1
         case .say(let text): announcer.say(L(text))
         case .busy: lose(L("다른 폰이 이미 연결돼 있어요"), final: true)
         case .bye: lose(L("촬영 기기에서 연결을 끊었어요"), final: true)
@@ -145,7 +145,7 @@ import Observation
         link?.onEvent = nil
         link?.close()
         link = nil; camera = nil; isLookingUp = false
-        device.keepAwake(false, reason: "remote")
+        system.keepAwake(false, reason: "remote")
     }
 
     /// 다시 연결
@@ -162,7 +162,7 @@ import Observation
 
     private func send(_ command: RemoteCommand) { if let link, link.isOpen { link.send(command.text) } }
     /// 셔터
-    public func shoot() { guard canShoot else { return }; send(.shoot); device.tap(.press) }
+    public func shoot() { guard canShoot else { return }; send(.shoot); system.tap(.press) }
     /// 멈추기
     public func stop() { if canStop { send(.stop) } }
     /// 마지막 컷 다시

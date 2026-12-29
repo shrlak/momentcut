@@ -5,9 +5,9 @@ import Testing
 
 extension TogetherModelTests { @MainActor @Suite(.serialized) struct TogetherRemoteTests {
     private func host(_ b: TogetherBench, _ camera: PreviewRemoteBooth) -> RemoteHostModel {
-        RemoteHostModel(rooms: b.rooms, network: b.network, plans: b.plans, announcer: b.announcer, device: b.device, booth: camera, clock: b.time.clock)
+        RemoteHostModel(rooms: b.rooms, network: b.network, plans: b.plans, announcer: b.announcer, system: b.system, booth: camera, clock: b.time.clock)
     }
-    private func phone(_ b: TogetherBench) -> RemoteModel { RemoteModel(rooms: b.rooms, network: b.network, plans: b.plans, announcer: b.announcer, device: b.device, clock: b.time.clock) }
+    private func phone(_ b: TogetherBench) -> RemoteModel { RemoteModel(rooms: b.rooms, network: b.network, plans: b.plans, announcer: b.announcer, system: b.system, clock: b.time.clock) }
     private func ready(_ screen: RemoteStatus.Screen = .cam) -> RemoteStatus { var s = RemoteStatus(); s.screen = screen; s.canStart = screen == .cam; s.timer = 3; return s }
 
     @Test func aPhoneTakesTheShutter() async {
@@ -19,18 +19,18 @@ extension TogetherModelTests { @MainActor @Suite(.serialized) struct TogetherRem
         host.copyLink()
         #expect(b.announcer.said == ["링크를 복사했어요. 폰에서 열어 주세요"])
         phone.open(link: host.link!.absoluteString); await b.wait()
-        #expect(phone.state == .connected && phone.pill == "연결됨" && host.isConnected && !host.isShown && b.device.awake == ["remote"])
+        #expect(phone.state == .connected && phone.pill == "연결됨" && host.isConnected && !host.isShown && b.system.awake == ["remote"])
         #expect(phone.line == "준비되면 셔터를 눌러요" && phone.shutterText == "촬영 시작" && phone.canShoot && phone.timer == 3 && phone.total == 8)
         #expect(b.plans.required == [.remote])   // only the camera side
 
-        phone.shoot(); #expect(booth.log == ["press"] && b.device.taps == [.press])
+        phone.shoot(); #expect(booth.log == ["press"] && b.system.taps == [.press])
         booth.status.isShooting = true; booth.status.canStart = false; booth.status.count = 3; booth.status.label = "1 / 8"
         host.cameraChanged(); await b.wait(0.1)
         #expect(phone.count == 3 && phone.line == "1 / 8" && phone.shutterText == "카운트다운 중" && !phone.canShoot && phone.canStop && !phone.canSetTimer)
-        #expect(b.device.taps.last == .count)
+        #expect(b.system.taps.last == .count)
         booth.status.count = 0; booth.status.taken = 1
         host.tookShot(0); await b.wait(0.1)
-        #expect(phone.flashes == 1 && phone.taken == 1 && phone.shutterText == "찍는 중…" && b.device.taps.last == .shot)
+        #expect(phone.flashes == 1 && phone.taken == 1 && phone.shutterText == "찍는 중…" && b.system.taps.last == .shot)
         booth.status.isWaiting = true; host.cameraChanged(); await b.wait(0.1)
         #expect(phone.line == "1 / 8 · 셔터를 눌러 찍어요" && phone.shutterText == "찰칵" && phone.canShoot)
         phone.stop(); await b.wait(0.1)
@@ -42,7 +42,7 @@ extension TogetherModelTests { @MainActor @Suite(.serialized) struct TogetherRem
         #expect(phone.line == "3번 컷을 다시 찍어요" && phone.shutterText == "다시 찍기" && phone.timer == 10)
 
         host.disconnect(); await b.wait(1)
-        #expect(phone.state == .lost(retries: false) && phone.pill == "촬영 기기에서 연결을 끊었어요" && b.announcer.said.last == "폰 리모컨 연결을 끊었어요" && b.device.awake.isEmpty)
+        #expect(phone.state == .lost(retries: false) && phone.pill == "촬영 기기에서 연결을 끊었어요" && b.announcer.said.last == "폰 리모컨 연결을 끊었어요" && b.system.awake.isEmpty)
         #expect(b.network.hosts[0].isClosed && b.server.calls("room-create").last!.contains("close"))
     }
 

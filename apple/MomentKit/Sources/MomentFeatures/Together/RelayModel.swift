@@ -26,11 +26,11 @@ enum RelayText {
         }
     }
     static func day(_ date: Date) -> String {
-        let c = Calendar.current.dateComponents([.month, .day], from: date)
+        let c = Day.calendar.dateComponents([.month, .day], from: date)
         return L("{0}월 {1}일", c.month!, c.day!)
     }
     static func fileName(_ date: Date) -> String {
-        let c = Calendar.current.dateComponents([.year, .month, .day], from: date)
+        let c = Day.calendar.dateComponents([.year, .month, .day], from: date)
         return String(format: "momentcut-relay-%04d-%02d-%02d.jpg", c.year!, c.month!, c.day!)
     }
     static func title(_ title: String) -> String { title.isEmpty ? L(name) : title }
@@ -69,7 +69,7 @@ enum RelayText {
     public var chosenFrame = "now"
     public var shape = "strip"
     /// At most 30 characters.
-    public var title = "" { didSet { if title.utf16.count > RelayService.titleLength { title = RelayService.clean(title, RelayService.titleLength) } } }
+    public var title = "" { didSet { if title.utf16.count > RelayService.titleLength { title = title.oneLine(RelayService.titleLength) } } }
     /// 한 사람이 여러 칸을 채워도 돼요
     public var allowsMany = false
     public private(set) var isCreating = false
@@ -145,7 +145,7 @@ enum RelayText {
         guard !isCreating else { return nil }
         isCreating = true; problem = nil
         defer { isCreating = false }
-        let name = RelayService.clean(title, RelayService.titleLength)
+        let name = title.oneLine(RelayService.titleLength)
         do {
             let id = try await service.create(title: name, frame: frame, multi: allowsMany)
             var memory = RelayMemory.load(store)

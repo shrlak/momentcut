@@ -30,20 +30,7 @@ public struct OnlineAlbumService: Sendable {
     }
 
     private let api: APIClient
-    /// Pictures get more time than the usual calls.
-    private let slow: APIClient
-    public init(api: APIClient) {
-        self.api = api
-        slow = APIClient(transport: PatientTransport(inner: api.transport, seconds: 30), session: api.session, base: api.base)
-    }
-    private struct PatientTransport: HTTPTransport {
-        let inner: any HTTPTransport, seconds: TimeInterval
-        func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
-            var request = request
-            request.timeoutInterval = seconds
-            return try await inner.send(request)
-        }
-    }
+    public init(api: APIClient) { self.api = api }
 
     // MARK: ids and links
 
@@ -75,7 +62,7 @@ public struct OnlineAlbumService: Sendable {
     /// Sends one JPEG (at most `maxBytes`) and answers its id on the server.
     public func upload(_ jpeg: Data, to album: String) async throws -> String {
         struct Answer: Decodable { let photoId: String }
-        let data = try await slow.upload("album-upload?album=" + album, jpeg, type: "image/jpeg")
+        let data = try await api.upload("album-upload?album=" + album, jpeg, type: "image/jpeg")
         guard let id = (try? JSONDecoder().decode(Answer.self, from: data))?.photoId, Self.isPhotoID(id) else { throw APIError("server") }
         return id
     }
@@ -91,8 +78,15 @@ public struct OnlineAlbumService: Sendable {
     public func delete(album: String, photo: String? = nil) async throws {
         do { _ = try await api.callJSON("album-delete", ["albumId": album].merging(photo.map { ["photoId": $0] } ?? [:]) { $1 }) } catch let error as APIError {
             guard error.code == "not_found" else { throw error }
-            if let open = try? await view(album), photo == nil || open.photos.contains(where: { $0.id == photo }) { throw APIError("not_owner") }
+            // Only the server's own "not_found" proves it; without an answer nobody is told that the pictures are gone.
+            guard let open = try await found(album), photo == nil || open.contains(where: { $0.id == photo }) else { return }
+            throw APIError("not_owner")
         }
+    }
+
+    /// The photos of an album that can be opened, nil when there is none.
+    private func found(_ album: String) async throws -> [Photo]? {
+        do { return try await view(album).photos } catch let error as APIError where error.code == "not_found" { return nil }
     }
 
     // MARK: guests
@@ -127,8 +121,8 @@ public struct OnlineAlbumService: Sendable {
         let count: Int?
         let expiresAt: Double?
         var album: Album {
-            Album(id: id, title: EventText.clean(title ?? "", 40), kind: EventKind(rawValue: eventType ?? "") ?? .other, date: EventText.date(date ?? ""),
-                  phrase: EventText.clean(phrase ?? "", 60), count: count ?? 0, expiresAt: Date(timeIntervalSince1970: (expiresAt ?? 0) / 1000),
+            Album(id: id, title: (title ?? "").oneLine(40), kind: EventKind(rawValue: eventType ?? "") ?? .other, date: EventText.date(date ?? ""),
+                  phrase: (phrase ?? "").oneLine(60), count: count ?? 0, expiresAt: Date(timeIntervalSince1970: (expiresAt ?? 0) / 1000),
                   link: OnlineAlbumService.link(id, server: viewUrl))
         }
     }

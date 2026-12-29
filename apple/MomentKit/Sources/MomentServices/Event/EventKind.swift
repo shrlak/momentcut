@@ -85,26 +85,11 @@ public enum EventKind: String, Codable, CaseIterable, Identifiable, Sendable {
     }
 }
 
-/// Cleans what people type. Lengths count UTF-16 units like the website and the server do.
+/// The special fields of an event.
 public enum EventText {
-    /// Control characters and < > become a space, spaces are joined, the ends are trimmed, at most `limit` long. A character is never cut in half.
-    public static func clean(_ text: String, _ limit: Int) -> String {
-        let plain = String(String.UnicodeScalarView(text.unicodeScalars.map { $0.value < 32 || $0.value == 127 || $0 == "<" || $0 == ">" ? " " : $0 }))
-        return cut(plain.split(whereSeparator: \.isWhitespace).joined(separator: " "), limit)
-    }
-    /// The beginning of a text, at most `limit` long.
-    public static func cut(_ text: String, _ limit: Int) -> String {
-        var out = "", used = 0
-        for character in text {
-            used += character.utf16.count
-            if used > limit { break }
-            out.append(character)
-        }
-        return out
-    }
     /// Without the # in front and without spaces, at most 20 long.
     public static func hashtag(_ text: String) -> String {
-        cut(String(clean(text, 21).drop { $0 == "#" }).filter { !$0.isWhitespace }, 20)
+        String(text.oneLine(21).drop { $0 == "#" }).filter { !$0.isWhitespace }.limited(20)
     }
     /// "2026-12-25", or "" when it is not a date in this form.
     public static func date(_ text: String) -> String { text.wholeMatch(of: #/[0-9]{4}-[0-9]{2}-[0-9]{2}/#) == nil ? "" : text }
@@ -120,7 +105,7 @@ public enum EventText {
             if !character.isWhitespace { out.append(character) } else if !gap { out.append("-") }
             gap = character.isWhitespace
         }
-        let name = cut(out, 40)
+        let name = out.limited(40)
         return name.isEmpty ? "momentcut" : name
     }
     /// A new id: time and chance in base 36, the form the website uses ("mb2k9x1z4f7a0c").

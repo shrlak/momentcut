@@ -6,7 +6,7 @@ import Testing
 
 extension TogetherModelTests { @MainActor @Suite(.serialized) struct TogetherGuestTests {
     private func host(_ b: TogetherBench, album: @escaping @MainActor (Data, GuestPhoto) async -> Bool = { _, _ in true }) -> GuestsHostModel {
-        GuestsHostModel(rooms: b.rooms, network: b.network, plans: b.plans, announcer: b.announcer, device: b.device, images: b.images, exits: b.exits, files: b.files, addToEvent: album, clock: b.time.clock)
+        GuestsHostModel(rooms: b.rooms, network: b.network, plans: b.plans, announcer: b.announcer, system: b.system, saver: b.saver, images: b.images, exits: b.exits, files: b.files, addToEvent: album, clock: b.time.clock)
     }
     private final class Used { var frames: [(FrameConfig, Bool)] = [] }
     private func guest(_ b: TogetherBench, _ used: Used = Used()) -> GuestModel {
@@ -76,22 +76,22 @@ extension TogetherModelTests { @MainActor @Suite(.serialized) struct TogetherGue
         _ = await host.open(); await b.wait()
         let link = arrive(b)
         await host.saveAll(); host.startSlideshow()
-        #expect(b.device.savedURLs.isEmpty && host.slide == nil)
+        #expect(b.saved.isEmpty && host.slide == nil)
         for t in ["a", "b", "c"] { give(link, t) }
         host.view(host.photos[0])
         #expect(host.viewedCaption == "#3 · 3장 중")
         host.viewOlder(); #expect(host.viewed?.id == 2)
         host.viewNewer(); host.viewNewer(); #expect(host.viewed?.id == 1)
         await host.save(host.viewed!); host.closeViewer()
-        #expect(b.device.savedURLs.map(\.lastPathComponent) == [host.photos[2].name])
+        #expect(b.saved == [host.photos[2].name])
         host.startSlideshow(); #expect(host.slide?.id == 3 && host.slideCaption == "#3 · 받은 사진 3장 · 눌러서 닫기")
         await b.wait(5.1); #expect(host.slide?.id == 1)
         give(link, "d"); host.nextSlide(); #expect(host.slide?.id == 4)
         host.nextSlide(); #expect(host.slide?.id == 1)
         host.disappeared(); await b.wait(6); #expect(host.slide == nil)
         await host.saveAll()
-        #expect(b.device.savedURLs.count == 5 && b.announcer.said.suffix(2) == ["4장을 저장하고 있어요", "모두 저장했어요"])
-        host.appeared(); #expect(b.device.awake == ["guests"])
+        #expect(b.saved.count == 5 && b.announcer.said.suffix(2) == ["4장을 저장하고 있어요", "사진을 ‘Moment Cut’ 앨범에 저장했어요"])
+        host.appeared(); #expect(b.system.awake == ["guests"])
     }
 
     @Test func theEventAlbumGetsThemToo() async {

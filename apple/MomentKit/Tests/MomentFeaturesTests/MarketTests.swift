@@ -33,7 +33,7 @@ final class MarketServer: HTTPTransport, @unchecked Sendable {
 
 /// Everything the frame and market models need, with stand-ins.
 @MainActor final class MarketStage {
-    let server = MarketServer(), values = MemoryStore(), talk = PreviewAnnouncer(), device = PreviewFramesDevice()
+    let server = MarketServer(), values = MemoryStore(), talk = PreviewAnnouncer(), sharing = PreviewSharing(), system = PreviewSystem()
     var plan = PreviewPlanGate()
     var live = FrameConfig(), stickers = false
     var bought: Int?, buys = 0, boughtBySheet = 0
@@ -46,7 +46,7 @@ final class MarketServer: HTTPTransport, @unchecked Sendable {
         preview: { StubImage("preview:" + $0.layout, 600 * $1, 1800 * $1) }, full: { StubImage($1 ? "photos" : "empty:" + $0.layout, 1200, 3600) })
     lazy var frames = FramesModel(
         store: store, memory: memory, values: values, drawing: drawing, images: TestImages(), live: LiveFrame(config: { self.live }, use: { self.live = $0 }, hasStickers: { self.stickers }),
-        places: FramePlaces(bought: { self.bought }, buy: { self.buys += 1; self.bought! += self.boughtBySheet }, price: { "₩4,900" }), device: device, plan: plan, talk: talk)
+        places: FramePlaces(bought: { self.bought }, buy: { self.buys += 1; self.bought! += self.boughtBySheet }, price: { "₩4,900" }), sharing: sharing, system: system, outbox: Outbox(files: files), plan: plan, talk: talk)
     lazy var market = MarketModel(
         service: MarketService(api: APIClient(transport: server, session: AuthSession(transport: server, secrets: MemoryStore()))), memory: memory, frames: frames,
         account: MarketAccount(isSignedIn: { self.signedIn }, signIn: { self.asked.append($0); self.signedIn = self.signsIn; return self.signsIn }, balance: { self.balance },
@@ -218,11 +218,11 @@ struct TestImages: ImageTools {
         #expect(t.store.frames.map(\.name) == ["둘", "둘 (2)"] && t.lastSaid == "복제했어요")
         t.memory.remember("x", frame: a.id, price: 1)
         t.talk.answer = false
-        await m.delete(a); await m.deleteAll()
-        #expect(m.savedCount == 2 && t.talk.asked.last!.message.contains("구매한 프레임도 지워져요: 둘"))
+        await m.delete(a)
+        #expect(t.store.frames.count == 2 && m.paidNames == ["둘"])
         t.talk.answer = true
-        await m.deleteAll()
-        #expect(m.savedCount == 0 && t.lastSaid == "저장한 프레임을 지웠어요")
+        await m.delete(a)
+        #expect(t.store.frames.map(\.name) == ["둘 (2)"] && m.paidNames.isEmpty)
     }
 
     @Test func appliesAFrame() async throws {
@@ -240,7 +240,7 @@ struct TestImages: ImageTools {
     @Test func exportsAndBringsBack() async throws {
         let m = t.frames, a = try t.saveWithPicture("송년회")
         await m.exportPNG(a)
-        let file = try #require(t.device.saved.first)
+        let file = (name: try #require(t.sharing.kept.first?.first).name, data: t.sharing.contents[0])
         #expect(file.name == "송년회.momentcut.png" && t.lastSaid == "PNG로 저장했어요 (1200×3600) · 이 파일을 다시 불러오면 고칠 수 있어요")
         // The same frame is not added twice.
         await m.importFile(name: file.name, data: file.data)
@@ -251,7 +251,7 @@ struct TestImages: ImageTools {
         let back = t.store.frames[0]
         #expect(back.id != a.id && back.name == "송년회" && back.cfg.pictureIDs != a.cfg.pictureIDs && t.store.picture(back.cfg.pictureIDs[0]) != nil && m.studio == nil)
         #expect(t.lastSaid == "\"송년회\" 프레임을 불러왔어요")
-        t.device.saves = false
+        t.sharing.keeps = false
         let before = t.talk.said.count
         await m.exportPNG(a, preview: true)
         #expect(t.talk.said.count == before)
@@ -260,13 +260,13 @@ struct TestImages: ImageTools {
     @Test func aNewFrameIsSavedBeforeItsExport() async {
         t.bought = 0; t.boughtBySheet = 1; t.talk.answer = false
         await t.frames.exportPNG(FrameConfig(), name: "새것", id: nil)
-        #expect(t.device.saved.isEmpty && t.talk.asked.last?.title == "먼저 프레임을 저장해 주세요")
+        #expect(t.sharing.kept.isEmpty && t.talk.asked.last?.title == "먼저 프레임을 저장해 주세요")
         t.talk.answer = true
         await t.frames.exportPNG(FrameConfig(), name: "새것", id: nil)
-        #expect(t.device.saved.count == 1 && t.store.frames.count == 1)
+        #expect(t.sharing.kept.count == 1 && t.store.frames.count == 1)
         t.bought = 5
         await t.frames.exportCurrentPNG(name: "지금")
-        #expect(t.device.saved.last?.name == "지금.momentcut.png" && t.store.frames.count == 1)
+        #expect(t.sharing.kept.last?.first?.name == "지금.momentcut.png" && t.store.frames.count == 1)
     }
 
     @Test func importsOtherFiles() async throws {
@@ -295,11 +295,11 @@ struct TestImages: ImageTools {
     @Test func sharesACode() async throws {
         let m = t.frames, a = try t.saveWithPicture("송년회")
         let code = try #require(m.copyCode(of: a))
-        #expect(t.device.copied == [code] && t.lastSaid == "공유 코드를 복사했어요 · 그림과 로고는 빠져요")
+        #expect(t.system.copied == [code] && t.lastSaid == "공유 코드를 복사했어요 · 그림과 로고는 빠져요")
         #expect(await m.importCode(code)?.cfg.titleText == "송년회" && t.store.frames.count == 2 && m.highlighted == t.store.frames[0].id)
         #expect(await m.importCode(" ") == nil && t.lastSaid == "공유 코드를 붙여 넣어 주세요")
         #expect(await m.importCode("MC2.xx") == nil && t.lastSaid == "올바른 공유 코드가 아니에요")
         _ = m.copyCurrentCode(name: "")
-        #expect(ShareCode.read(t.device.copied.last!)?.name == "공유 프레임")
+        #expect(ShareCode.read(t.system.copied.last!)?.name == "공유 프레임")
     }
 }

@@ -58,7 +58,8 @@ import Observation
     @ObservationIgnored private let plans: any PlanGate
     @ObservationIgnored private let announcer: any Announcer
     @ObservationIgnored private let images: any ImageTools
-    @ObservationIgnored private let device: any TogetherDevice
+    @ObservationIgnored private let system: any SystemDevice
+    @ObservationIgnored private let sound: any SoundDevice
     @ObservationIgnored private let booth: any DuoBooth
     @ObservationIgnored private let painter: any DuoPainter
     @ObservationIgnored private let store: any KeyValueStore
@@ -89,9 +90,9 @@ import Observation
     static let ping = 3.0, dead = 20.0, slow = 20.0, watch = 0.7, largestSettings = 200_000
     private static let key = "momentcut:duo:stage"
 
-    public init(rooms: RoomService, network: any PeerNetwork, plans: any PlanGate, announcer: any Announcer, images: any ImageTools, device: any TogetherDevice,
+    public init(rooms: RoomService, network: any PeerNetwork, plans: any PlanGate, announcer: any Announcer, images: any ImageTools, system: any SystemDevice, sound: any SoundDevice,
                 booth: any DuoBooth, painter: any DuoPainter, store: any KeyValueStore, clock: TogetherClock = .real) {
-        self.rooms = rooms; self.network = network; self.plans = plans; self.announcer = announcer; self.images = images; self.device = device
+        self.rooms = rooms; self.network = network; self.plans = plans; self.announcer = announcer; self.images = images; self.system = system; self.sound = sound
         self.booth = booth; self.painter = painter; self.store = store; self.clock = clock
         timers = TogetherTimers(clock)
         arrangement = Self.saved(store)
@@ -124,7 +125,7 @@ import Observation
         case .connected: role == .host ? L("친구와 연결됐어요. 촬영 시작을 누르면 같이 찍혀요") : labelText
         }
     }
-    /// Friend's side: the line under the camera in the language of this device.
+    /// Friend's side: the line under the camera in the language of this system.
     public var labelText: String {
         if let receiving { return L("사진 받는 중… {0}/{1}", receiving.done, receiving.total) }
         if label.wholeMatch(of: #/\d+ / \d+/#) != nil { return label }
@@ -229,7 +230,7 @@ import Observation
     /// 링크 복사: text and link.
     public func copyInvite() {
         guard let inviteLink else { return }
-        announcer.say(device.copy(inviteText + "\n" + inviteLink.absoluteString) ? L("링크를 복사했어요") : L("코드 {0}를 친구에게 알려 주세요", code))
+        announcer.say(system.copy(inviteText + "\n" + inviteLink.absoluteString) ? L("링크를 복사했어요") : L("코드 {0}를 친구에게 알려 주세요", code))
     }
 
     private func accept(_ link: any PeerLink) {
@@ -392,7 +393,7 @@ import Observation
         case .count(let text, let manual):
             count = manual ? "" : text
             isManual = manual
-            if !manual, Int(text) != nil { booth.beep(last: text == "1") }
+            if !manual, Int(text) != nil { sound.beep(last: text == "1") }
         case .label(let text):
             label = text
             // "1 / 8": the host began a new session.

@@ -11,15 +11,15 @@ import Observation
     public private(set) var isWaiting: Bool
 
     @ObservationIgnored private let service: InviteService
-    @ObservationIgnored private let device: any AccountDevice
+    @ObservationIgnored private let system: any SystemDevice
     @ObservationIgnored private let announcer: any Announcer
     /// The balance changed.
     @ObservationIgnored var onReceived: () async -> Void = {}
     @ObservationIgnored private var uid: String?
     @ObservationIgnored private var claiming = false
 
-    public init(service: InviteService, device: any AccountDevice, announcer: any Announcer) {
-        self.service = service; self.device = device; self.announcer = announcer
+    public init(service: InviteService, system: any SystemDevice, announcer: any Announcer) {
+        self.service = service; self.system = system; self.announcer = announcer
         isWaiting = service.waiting != nil
     }
     func change(to uid: String?) {
@@ -56,7 +56,7 @@ import Observation
 
     public func copyLink() {
         guard let link else { return }
-        message = device.copy(link.absoluteString) ? L("링크를 복사했어요.") : L("복사하지 못했어요. 링크를 길게 눌러 복사해 주세요.")
+        message = system.copy(link.absoluteString) ? L("링크를 복사했어요.") : L("복사하지 못했어요. 링크를 길게 눌러 복사해 주세요.")
     }
     /// The text that goes with `link` into the share sheet.
     public var shareText: String { L("Moment Cut으로 같이 네컷 찍어요. 이 링크로 가입하면 {0}를 받아요.", momentsText(state.value?.perInvite ?? AppConfig.inviteMoments)) }

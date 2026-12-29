@@ -1,67 +1,8 @@
 import Foundation
 import MomentServices
 
-// What the gallery and the keepsakes need from the device. Implemented in MomentPlatform; the stand-ins at the end are for tests and previews.
-
-// MARK: Sharing
-
-public struct ShareContent: Equatable, Sendable {
-    public var files: [OutgoingFile] = []
-    public var title = "Moment Cut"
-    public var text = ""
-    public var url: URL?
-    public init(files: [OutgoingFile] = [], title: String = "Moment Cut", text: String = "", url: URL? = nil) { self.files = files; self.title = title; self.text = text; self.url = url }
-}
-public enum ShareResult: Equatable, Sendable { case shared, cancelled, failed }
-
-@MainActor public protocol SharingDevice: AnyObject {
-    /// How people save a file here: true on the Mac (a save dialog), false on iPhone and iPad (the share sheet, which also has "이미지 저장" and Files).
-    var savesWithDialog: Bool { get }
-    /// Shows one share sheet with everything in `content` and answers when it has closed: `UIActivityViewController` (from its
-    /// `completionWithItemsHandler`; `completed == false` without an error is `.cancelled`), `NSSharingServicePicker` on the Mac.
-    /// Files go in as file URLs so that their names are kept; `title` is the subject.
-    func share(_ content: ShareContent) async -> ShareResult
-    /// Puts text on the clipboard. false when it did not work.
-    func copy(_ text: String) -> Bool
-    /// Lets the person choose a place and writes the files there under their names: `UIDocumentPickerViewController(forExporting:asCopy: true)`;
-    /// on the Mac `NSSavePanel` for one file and a folder choice for several. true = written, false = closed without saving; throws when writing failed.
-    func keep(_ files: [OutgoingFile]) async throws -> Bool
-    /// The app's page in the system settings (`UIApplication.openSettingsURLString`); on the Mac Privacy & Security.
-    func openAppSettings()
-}
-
-extension SharingDevice {
-    /// Hands over files the person asked to save, in the way that is usual on the device.
-    func deliver(_ files: [OutgoingFile], title: String = "Moment Cut") async -> ShareResult {
-        guard savesWithDialog else { return await share(ShareContent(files: files, title: title)) }
-        do { return try await keep(files) ? .shared : .cancelled } catch { return .failed }
-    }
-}
-
-// MARK: Photos
-
-public enum PhotosAccess: Equatable, Sendable {
-    case notAsked
-    /// Everything may be read and written: new photos go into the album.
-    case allowed
-    /// Only adding is allowed, or only chosen photos can be seen. Photos are saved, but an album cannot be used.
-    case limited
-    /// Refused, or blocked by a profile or Screen Time.
-    case denied
-}
-
-@MainActor public protocol PhotosDevice: AnyObject {
-    /// `.readWrite` .authorized → `.allowed`; .limited → `.limited`; .denied or .restricted, but `.addOnly` authorized → `.limited`;
-    /// both refused → `.denied`; .notDetermined → `.notAsked`. Never asks.
-    var access: PhotosAccess { get }
-    /// Asks once, with `PHPhotoLibrary.requestAuthorization(for: .readWrite)` (the album needs it), and answers like `access`.
-    /// When the person refuses that, do not ask a second time.
-    func requestAccess() async -> PhotosAccess
-    /// Adds files in one `performChanges` with `PHAssetCreationRequest`: MIME type "image/…" as `.photo`, "video/…" as `.video`, with
-    /// `originalFilename` = the file's name. `album` is nil or the exact title of an album: use the first album with this title,
-    /// create it when there is none. If only the album part fails, save the files without it and answer false. Throws when nothing was saved.
-    func add(_ files: [OutgoingFile], album: String?) async throws -> Bool
-}
+// What only the keepsakes need from the device: microphone, player and reminders. Implemented in MomentPlatform; the stand-ins at the end are for
+// tests and previews.
 
 // MARK: Recording and playing
 
@@ -131,57 +72,7 @@ public struct Reminder: Equatable, Sendable {
     func addToCalendar(_ event: CalendarEvent) async -> CalendarResult
 }
 
-// MARK: Printing
-
-public struct PrintJob: Equatable, Sendable {
-    public var pdf: OutgoingFile
-    /// Size of the paper in inches; the pages fill it without margins.
-    public var width: Double
-    public var height: Double
-    /// Folded cards: two-sided, turned over the short edge, otherwise the inside stands on its head.
-    public var isTwoSided: Bool
-}
-
-@MainActor public protocol CardPrinterDevice: AnyObject {
-    /// The system's print dialog: `UIPrintInteractionController` (`duplex = .shortEdge` or `.none`, orientation landscape), `NSPrintOperation` on the Mac.
-    /// true = sent to a printer, false = closed; throws when printing failed.
-    func print(_ job: PrintJob) async throws -> Bool
-}
-
-// MARK: Gifts
-
-@MainActor public protocol GiftSoundDevice: AnyObject {
-    /// Four sine tones 1046.5, 1318.5, 1568 and 2093 Hz, each 0.09 s after the one before; each rises to 0.18 in 0.02 s and fades until 0.7 s.
-    /// Ambient audio session: silent when the phone is on silent, other music goes on.
-    func chime()
-}
-
 // MARK: Stand-ins
-
-@MainActor public final class PreviewSharing: SharingDevice {
-    public private(set) var shared: [ShareContent] = []
-    public private(set) var copied: [String] = []
-    public private(set) var kept: [[OutgoingFile]] = []
-    public private(set) var settingsOpened = 0
-    public var savesWithDialog = false
-    public var shareResult = ShareResult.shared, copies = true, keeps = true, keepFails = false
-    public init() {}
-    public func share(_ content: ShareContent) async -> ShareResult { shared.append(content); return shareResult }
-    public func copy(_ text: String) -> Bool { if copies { copied.append(text) }; return copies }
-    public func keep(_ files: [OutgoingFile]) async throws -> Bool { if keepFails { throw APIError("disk") }; if keeps { kept.append(files) }; return keeps }
-    public func openAppSettings() { settingsOpened += 1 }
-}
-
-@MainActor public final class PreviewPhotos: PhotosDevice {
-    public var access: PhotosAccess
-    /// What the person answers when asked.
-    public var answer = PhotosAccess.allowed
-    public var fails = false, albumWorks = true
-    public private(set) var added: [(files: [OutgoingFile], album: String?)] = []
-    public init(access: PhotosAccess = .allowed) { self.access = access }
-    public func requestAccess() async -> PhotosAccess { access = answer; return access }
-    public func add(_ files: [OutgoingFile], album: String?) async throws -> Bool { if fails { throw APIError("photos") }; added.append((files, album)); return album != nil && albumWorks }
-}
 
 @MainActor public final class PreviewRecorder: RecorderDevice {
     public var problem: RecorderProblem?
@@ -216,16 +107,4 @@ public struct PrintJob: Equatable, Sendable {
     public func allowNotifications() async -> Bool { allows }
     public func schedule(_ reminders: [Reminder]) async { scheduled = reminders }
     public func addToCalendar(_ event: CalendarEvent) async -> CalendarResult { events.append(event); return calendar }
-}
-
-@MainActor public final class PreviewCardPrinter: CardPrinterDevice {
-    public private(set) var jobs: [PrintJob] = []
-    public init() {}
-    public func print(_ job: PrintJob) async throws -> Bool { jobs.append(job); return true }
-}
-
-@MainActor public final class PreviewGiftSound: GiftSoundDevice {
-    public private(set) var chimes = 0
-    public init() {}
-    public func chime() { chimes += 1 }
 }

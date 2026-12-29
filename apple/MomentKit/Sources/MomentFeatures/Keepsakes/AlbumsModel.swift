@@ -66,7 +66,7 @@ import Observation
     public static var suggestions: [String] { [L("우리 가족"), L("커플"), L("친구들"), L("동아리"), L("교회"), L("여행")] }
     /// The album that is changed; nil for a new one.
     public let album: Album?
-    public var name: String { didSet { let cut = KeepsakeText.limited(name, Album.nameLength); if cut != name { name = cut }; if !name.isEmpty { nameProblem = nil } } }
+    public var name: String { didSet { let cut = name.limited(Album.nameLength); if cut != name { name = cut }; if !name.isEmpty { nameProblem = nil } } }
     public var cover: String
     public private(set) var chosen: Set<String>
     /// Under the name field: "앨범 이름을 적어 주세요".
@@ -92,7 +92,7 @@ import Observation
     public func toggle(_ photo: String) { if chosen.remove(photo) == nil { chosen.insert(photo) } }
 
     public func save() {
-        let clean = KeepsakeText.clean(name, max: Album.nameLength)
+        let clean = name.oneLine(Album.nameLength)
         guard !clean.isEmpty else { nameProblem = L("앨범 이름을 적어 주세요"); return }
         if let album {
             albums.store.change(album.id, name: clean, cover: cover, photos: chosen)
@@ -158,11 +158,11 @@ import Observation
     public func goToEnd() { go(to: pages.count - 1) }
 
     public var cover: AlbumCover {
-        let photos = photos, first = photos.first.map { KeepsakeText.month($0.date) } ?? "", last = photos.last.map { KeepsakeText.month($0.date) } ?? ""
+        let photos = photos, first = photos.first.map { AppText.month($0.date) } ?? "", last = photos.last.map { AppText.month($0.date) } ?? ""
         return AlbumCover(emoji: album?.emoji ?? Album.covers[0], name: album?.name ?? "", months: first == last ? first : first + " – " + last, count: L("네컷 {0}장", photos.count))
     }
     public var backText: String { L("다음 페이지는 또 함께 찍어요") }
-    public func date(_ photo: GalleryPhoto) -> String { KeepsakeText.day(photo.date) }
+    public func date(_ photo: GalleryPhoto) -> String { AppText.day(photo.date) }
     public func edit() async { await albums.edit(id) }
     public func delete() async -> Bool { await albums.delete(id) }
 

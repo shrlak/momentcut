@@ -31,8 +31,8 @@ public struct StripPrintJob: Equatable, Sendable {
 @MainActor @Observable public final class StripPrintModel {
     /// The button waits meanwhile, so that a second tap prints nothing twice.
     public private(set) var isPrinting = false
-    private let device: any EventDevice, store: EventStore, announcer: any Announcer
-    public init(device: any EventDevice, store: EventStore, announcer: any Announcer) { self.device = device; self.store = store; self.announcer = announcer }
+    private let printer: any PrinterDevice, store: EventStore, announcer: any Announcer
+    public init(printer: any PrinterDevice, store: EventStore, announcer: any Announcer) { self.printer = printer; self.store = store; self.announcer = announcer }
 
     /// Prints the finished strip (`picture`: the export at scale 2, with the watermark of the free plan). True when it was printed; the caller then keeps
     /// the strip in 갤러리 as for the other ways out, and calls `EventModeModel.finished()`.
@@ -43,13 +43,13 @@ public struct StripPrintJob: Equatable, Sendable {
         defer { isPrinting = false }
         guard let picture = picture() else { announcer.say(L("인쇄할 사진을 만들지 못했어요")); return false }
         let job = StripPrintJob(layout: layout, pictureWidth: picture.pixelWidth, pictureHeight: picture.pixelHeight)
-        do { return try await device.print(picture, job, printer: store.mode.on ? store.mode.printer : nil) } catch {
+        do { return try await printer.print(picture, job, printer: store.mode.on ? store.mode.printer : nil) } catch {
             announcer.say(L("인쇄를 시작하지 못했어요"))
             return false
         }
     }
     /// The host picks the printer guests use without a window. Closing the picker changes nothing.
-    public func pickPrinter() async { if let printer = await device.pickPrinter() { store.usePrinter(printer) } }
+    public func pickPrinter() async { if let picked = await printer.pickPrinter() { store.usePrinter(picked) } }
     public func forgetPrinter() { store.usePrinter(nil) }
     public var hasPrinter: Bool { store.mode.printer != nil }
 }

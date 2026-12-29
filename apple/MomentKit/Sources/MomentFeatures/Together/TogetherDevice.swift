@@ -101,8 +101,6 @@ public enum PeerHostEvent {
     func receive(_ shots: [Int: any CanvasImage], all: Bool)
     /// Host: stop the running sequence and throw its shots away.
     func cancelShooting()
-    /// Friend's side: the short sound of the countdown; `last` is the higher one.
-    func beep(last: Bool)
 }
 
 /// Draws the shared picture. The implementation finds the people (Vision person segmentation: balanced for the preview, accurate for
@@ -126,30 +124,9 @@ public enum PeerHostEvent {
     func retakeLast()
 }
 
-// MARK: small things
+// MARK: files, one cut, drawing
 
-/// Device functions that several parts of 함께 use.
-@MainActor public protocol TogetherDevice: AnyObject {
-    /// Puts a text on the clipboard; false when that did not work.
-    func copy(_ text: String) -> Bool
-    /// Keeps the screen on (true) until it is called with false. `reason` separates the callers.
-    func keepAwake(_ on: Bool, reason: String)
-    /// Puts pictures and films into Photos (add-only permission); on the Mac asks once for a folder. False: not saved.
-    func save(_ files: [SendFile]) async -> Bool
-    /// The same for files that are on this device already; their names are kept.
-    func save(at files: [URL]) async -> Bool
-    func tap(_ kind: TogetherTap)
-}
-public enum TogetherTap: Equatable, Sendable {
-    /// shutter pressed
-    case press
-    /// next number of the countdown
-    case count
-    /// a photo was taken
-    case shot
-}
-
-/// A finished file on its way to another device or to Photos.
+/// A finished file on its way to another device, or just arrived from one.
 public struct SendFile: Equatable, Sendable, Identifiable {
     public var name: String
     /// "image/png", "image/gif", "video/mp4" …
@@ -169,7 +146,6 @@ public enum CutCameraError: Error, Equatable, Sendable { case denied, missing, f
     func stop()
     /// The picture of this moment: 4:3 from the middle, at most 1600 wide, mirrored with the front camera. Port of `cropFrom` in js/relay.js.
     func take() -> (any CanvasImage)?
-    func beep(last: Bool)
 }
 
 /// Pictures that only the engine can make for a relay.
@@ -280,21 +256,6 @@ public struct RelayDrawing {
     public private(set) var links: [PreviewLink] = []
 }
 
-@MainActor public final class PreviewTogetherDevice: TogetherDevice {
-    public private(set) var copied: [String] = []
-    public private(set) var saved: [SendFile] = []
-    public private(set) var taps: [TogetherTap] = []
-    public private(set) var awake: Set<String> = []
-    public var works = true
-    public init() {}
-    public func copy(_ text: String) -> Bool { if works { copied.append(text) }; return works }
-    public func keepAwake(_ on: Bool, reason: String) { if on { awake.insert(reason) } else { awake.remove(reason) } }
-    public func save(_ files: [SendFile]) async -> Bool { if works { saved += files }; return works }
-    public private(set) var savedURLs: [URL] = []
-    public func save(at files: [URL]) async -> Bool { if works { savedURLs += files }; return works }
-    public func tap(_ kind: TogetherTap) { taps.append(kind) }
-}
-
 @MainActor public final class PreviewDuoBooth: DuoBooth {
     public var camera: (any VideoFeed)?
     public var cameraWorks = true
@@ -314,7 +275,6 @@ public struct RelayDrawing {
     public func beginFriendsSession() { shots = [:]; log.append("session") }
     public func receive(_ shots: [Int: any CanvasImage], all: Bool) { if all { self.shots = shots } else { self.shots.merge(shots) { $1 } }; log.append(all ? "all" : "some") }
     public func cancelShooting() { isShooting = false; log.append("cancel") }
-    public func beep(last: Bool) { log.append(last ? "beep high" : "beep") }
 }
 
 @MainActor public final class PreviewDuoPainter: DuoPainter {
@@ -345,7 +305,6 @@ public struct RelayDrawing {
     public func start(front: Bool) async throws { if let error { feed = nil; throw error }; feed = PreviewFeed(); log.append(front ? "front" : "back") }
     public func stop() { feed = nil; log.append("stop") }
     public func take() -> (any CanvasImage)? { count += 1; return feed == nil ? nil : StubImage("cut\(count)", 1280, 960) }
-    public func beep(last: Bool) { log.append(last ? "beep high" : "beep") }
 }
 
 @MainActor public final class PreviewTogetherExits: TogetherExits {

@@ -1,16 +1,52 @@
+import MomentFeatures
 import MomentPlatform
+import MomentServices
 import SwiftUI
 
 @main
 struct MomentCutApp: App {
+    @State private var app: AppModel
+
     init() {
         AppFonts.register()
         DrawingRoom.prepare()
+        _app = State(initialValue: AppModel(devices: .live, makers: .live))
     }
 
     var body: some Scene {
         WindowGroup {
-            PartsOverview().modifier(PlaceReader())
+            RootView(app: app)
         }
+        .commands { AppCommands(app: app) }
+        #if os(macOS)
+        .defaultSize(width: 1280, height: 832)
+        .windowToolbarStyle(.unified(showsTitle: false))
+        #endif
+    }
+}
+
+/// The menu bar of a Mac and of an iPad with a keyboard. What a key does is decided by the app model, the menus only show it.
+struct AppCommands: Commands {
+    let app: AppModel
+
+    var body: some Commands {
+        CommandGroup(replacing: .newItem) {}
+        CommandGroup(replacing: .appSettings) { key(L("설정"), ",", .settings) }
+        CommandGroup(replacing: .undoRedo) {
+            key(L("되돌리기"), "z", .undo)
+            Button(L("다시 하기")) { app.perform(.redo) }.keyboardShortcut("z", modifiers: [.command, .shift]).disabled(!app.keys.allows(.redo))
+        }
+        CommandGroup(replacing: .saveItem) { key(L("저장"), "s", .save) }
+        CommandGroup(replacing: .printItem) { key(L("인쇄"), "p", .print) }
+        CommandGroup(before: .toolbar) {
+            ForEach(Array(AppSection.allCases.enumerated()), id: \.element) { index, section in
+                key(section.title, KeyEquivalent(Character("\(index + 1)")), .section(section))
+            }
+            Divider()
+        }
+    }
+
+    private func key(_ name: String, _ key: KeyEquivalent, _ command: KeyCommand) -> some View {
+        Button(name) { app.perform(command) }.keyboardShortcut(key, modifiers: .command).disabled(!app.keys.allows(command))
     }
 }

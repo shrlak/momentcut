@@ -29,7 +29,7 @@ import Testing
         mode.setup?.again = "1234"
         world.stage.frame = EventStageFrame(edition: "bday", cfg: FrameConfig(), background: Data([1]))
         mode.turnOn()
-        #expect(mode.isOn && mode.isFrameLocked && mode.setup == nil && world.device.kiosk && world.say.said == ["행사 모드를 켰어요. 시작하면 바로 촬영해요"])
+        #expect(mode.isOn && mode.isFrameLocked && mode.setup == nil && world.kiosk.isKiosk && world.say.said == ["행사 모드를 켰어요. 시작하면 바로 촬영해요"])
         #expect(world.stage.startedOver == [EventStageFrame(edition: "bday", cfg: FrameConfig(), background: Data([1]))])
         #expect(mode.statusText == "켜져 있어요" && mode.frameText == "고정해요" && mode.idleText == "60초")
         await mode.open()
@@ -50,7 +50,7 @@ import Testing
         await world.clock.pass(31)
         mode.pinPrompt?.pin = "1234"; mode.confirmPin()
         await asking.value
-        #expect(!mode.isOn && mode.pinPrompt == nil && !world.device.kiosk && world.say.said.last == "행사 모드를 껐어요")
+        #expect(!mode.isOn && mode.pinPrompt == nil && !world.kiosk.isKiosk && world.say.said.last == "행사 모드를 껐어요")
     }
     @Test func forgottenPinAndQuitting() async {
         #expect(await mode.askToQuit())
@@ -64,7 +64,7 @@ import Testing
         #expect(await first.value == false)
         let second = Task { await mode.askToQuit() }
         await eventSettle()
-        world.device.isOwner = true
+        world.kiosk.isOwner = true
         await mode.unlockAsOwner()
         #expect(await second.value)
     }
@@ -144,11 +144,11 @@ import Testing
     }
     @Test func survivesARestart() async {
         await world.turnOn(lock: true)
-        let store = EventStore(store: world.values, secrets: world.secrets, files: world.files), stage = PreviewEventStage(), device = PreviewEventDevice()
-        let again = EventModeModel(store: store, plans: world.plans, announcer: world.say, device: device, stage: stage, isSignedIn: { false }, signIn: { false })
+        let store = EventStore(store: world.values, secrets: world.secrets, files: world.files), stage = PreviewEventStage(), kiosk = PreviewKiosk(), system = PreviewSystem()
+        let again = EventModeModel(store: store, plans: world.plans, announcer: world.say, kiosk: kiosk, system: system, stage: stage, isSignedIn: { false }, signIn: { false })
         #expect(again.entry == .on)
         again.resumeAfterLaunch()
-        #expect(device.kiosk && stage.startedOver == [EventStageFrame(edition: "basic", cfg: FrameConfig())])
+        #expect(kiosk.isKiosk && system.awake == ["event mode"] && stage.startedOver == [EventStageFrame(edition: "basic", cfg: FrameConfig())])
         again.blockedBack()
         #expect(world.say.said.last == "행사 모드에서는 뒤로 갈 수 없어요")
     }
@@ -238,16 +238,16 @@ import Testing
         #expect(jobs.allSatisfy { job in job.copies.allSatisfy { $0.x >= 0 && $0.y >= 0 && $0.x + $0.width <= job.width + 1e-9 && $0.y + $0.height <= job.height + 1e-9 } })
     }
     @Test func printsAndTellsWhatWentWrong() async {
-        let model = StripPrintModel(device: world.device, store: world.store, announcer: world.say)
-        world.device.printer = "ipp://x"
+        let model = StripPrintModel(printer: world.printer, store: world.store, announcer: world.say)
+        world.printer.printer = "ipp://x"
         await model.pickPrinter()
-        #expect(await model.print(layout: "strip") { StubImage("s", 1200, 3600) } && world.device.printed.last?.printer == nil)
+        #expect(await model.print(layout: "strip") { StubImage("s", 1200, 3600) } && world.printer.strips.last?.printer == nil)
         await world.turnOn()
-        #expect(await model.print(layout: "strip") { StubImage("s", 1200, 3600) } && world.device.printed.last?.printer == "ipp://x" && !model.isPrinting)
+        #expect(await model.print(layout: "strip") { StubImage("s", 1200, 3600) } && world.printer.strips.last?.printer == "ipp://x" && !model.isPrinting)
         #expect(await !model.print(layout: "strip") { nil } && world.say.said.last == "인쇄할 사진을 만들지 못했어요")
-        world.device.accepts = false
+        world.printer.prints = false
         #expect(await !model.print(layout: "strip") { StubImage("s", 1, 1) })
-        world.device.fails = true
+        world.printer.fails = true
         #expect(await !model.print(layout: "strip") { StubImage("s", 1, 1) } && world.say.said.last == "인쇄를 시작하지 못했어요")
         model.forgetPrinter()
         #expect(!model.hasPrinter)

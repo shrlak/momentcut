@@ -12,7 +12,7 @@ extension TogetherModelTests { @MainActor @Suite(.serialized) struct TogetherRel
         return #"{"relay":{"id":"\#(id)","title":"우리","cfg":{"layout":"strip","edition":"xmas"},"slots":\#(slots),"multi":\#(multi),"count":\#(cuts.count),"expiresAt":1798761600000,"closed":\#(closed),"done":\#(done),"finished":\#(done || closed)},"cuts":[\#(list)],"host":\#(host)}"#
     }
     private func page(_ b: TogetherBench, _ camera: PreviewCutCamera? = nil, isNew: Bool = false, id: String? = nil) -> RelayPageModel {
-        RelayPageModel(id: id ?? self.id, isNew: isNew, service: RelayService(api: b.api), announcer: b.announcer, device: b.device, images: b.images, exits: b.exits, camera: camera ?? PreviewCutCamera(), store: b.store, drawing: .preview, clock: b.time.clock)
+        RelayPageModel(id: id ?? self.id, isNew: isNew, service: RelayService(api: b.api), announcer: b.announcer, system: b.system, saver: b.saver, outbox: b.outbox, sound: b.sound, images: b.images, exits: b.exits, camera: camera ?? PreviewCutCamera(), store: b.store, drawing: .preview, clock: b.time.clock)
     }
     private func hub(_ b: TogetherBench) -> RelayModel { RelayModel(service: RelayService(api: b.api), plans: b.plans, images: b.images, exits: b.exits, store: b.store, drawing: .preview, clock: b.time.clock) }
 
@@ -69,6 +69,7 @@ extension TogetherModelTests { @MainActor @Suite(.serialized) struct TogetherRel
         #expect(page.title == "우리" && page.subtitle.hasPrefix("4칸 중 1칸 채웠어요 · ") && page.progress == 0.25 && page.canTakePart && page.isHost)
         #expect(page.slots.map(\.title) == ["1번 칸", "2번 · 하늘", "3번 칸", "4번 칸"] && page.slots[1].detail == "채웠어요" && page.slots[1].canRemove && page.slots[0].detail == "여기에 찍기")
         #expect((page.picture(1) as? StubImage)?.name == "sky" && page.picture(0) == nil)
+        #expect(page.shareTitle == "Moment Cut 릴레이 네컷" && page.strip()!.pixelWidth < page.strip(large: true)!.pixelWidth)
         page.name = "지민이이이이이이이이이이이이"
         #expect(page.name.count == 12)
         page.name = "지민"
@@ -83,7 +84,7 @@ extension TogetherModelTests { @MainActor @Suite(.serialized) struct TogetherRel
             await b.wait(2); await shooting.value
             #expect(cut.tries.count == n && cut.chosen == n - 1 && cut.showsTry && cut.flashes == n)
         }
-        #expect(cut.shootText == "3번 다 찍었어요" && !cut.canShoot && camera.log.suffix(3) == ["beep", "beep", "beep high"] && cut.message == "가장 마음에 드는 컷을 골라 올려 주세요.")
+        #expect(cut.shootText == "3번 다 찍었어요" && !cut.canShoot && b.sound.played.suffix(3) == ["beep", "beep", "beep high"] && cut.message == "가장 마음에 드는 컷을 골라 올려 주세요.")
         cut.pick(Data("album".utf8)); #expect(cut.tries.count == 3 && (cut.tries[2] as? StubImage)?.name == "album" && (cut.tries[0] as? StubImage)?.name == "cut2")
         cut.pick(Data()); #expect(cut.message == "이 사진은 열 수 없어요.")
         cut.choose(0)
@@ -143,7 +144,7 @@ extension TogetherModelTests { @MainActor @Suite(.serialized) struct TogetherRel
         let b = TogetherBench(), page = page(b)
         b.server.on("relay-view", 200, view(cuts: [(0, "지민", true), (1, "하늘", false)])); b.server.on("relay-manage", 200, #"{"ok":true}"#); await page.reload()
         #expect(page.canClose && !page.canReopen && page.reminder == "아직 2칸 남았어요. 시간 날 때 한 컷 채워 줘요" && page.link.absoluteString.hasSuffix("?relay=" + id))
-        page.copyLink(); #expect(b.device.copied == ["우리, 링크를 열고 한 컷 채워 줘요 https://shrlak.github.io/momentcut/?relay=" + id])
+        page.copyLink(); #expect(b.system.copied == ["우리, 링크를 열고 한 컷 채워 줘요 https://shrlak.github.io/momentcut/?relay=" + id])
         b.announcer.answer = false
         await page.close(); await page.remove(0); #expect(await page.delete() == false && b.server.calls("relay-manage").isEmpty)
         b.announcer.answer = true
@@ -163,7 +164,7 @@ extension TogetherModelTests { @MainActor @Suite(.serialized) struct TogetherRel
         b.server.on("relay-view", 200, view(closed: true, cuts: [(1, "", false)])); b.server.on("picture", 200, "sky"); await page.reload()
         #expect(page.credits == "1명이 함께 만든 사진이에요 (3칸은 비어 있어요)")
         await page.save(); await page.save()
-        #expect(b.device.saved.count == 2 && b.device.saved[0].name.wholeMatch(of: #/momentcut-relay-\d{4}-\d\d-\d\d\.jpg/#) != nil && b.exits.added.count == 1 && b.exits.added[0].via == "relay")
+        #expect(b.saved.count == 2 && b.saved[0].wholeMatch(of: #/momentcut-relay-\d{4}-\d\d-\d\d\.jpg/#) != nil && b.exits.added.count == 1 && b.exits.added[0].via == "relay")
         #expect(page.decorate() && b.exits.decorated!.shots.map { ($0 as? StubImage)?.name } == ["empty", "sky", "empty", "empty"] && b.exits.decorated!.frame.edition == "xmas")
         b.exits.opens = false; #expect(!page.decorate() && b.announcer.said.last == "편집기를 열지 못했어요")
     }
@@ -203,7 +204,7 @@ extension TogetherModelTests { @MainActor @Suite(.serialized) struct TogetherRel
     @Test func passingOnePhoneAround() async {
         let b = TogetherBench(), camera = PreviewCutCamera()
         b.exits.frame.layout = "square"
-        let game = PassAroundModel(announcer: b.announcer, device: b.device, images: b.images, exits: b.exits, camera: camera, drawing: .preview, clock: b.time.clock)
+        let game = PassAroundModel(announcer: b.announcer, saver: b.saver, outbox: b.outbox, sound: b.sound, images: b.images, exits: b.exits, camera: camera, drawing: .preview, clock: b.time.clock)
         func turn(_ name: String) async { game.name = name; game.shoot(); game.cut!.pick(Data(("cut " + name).utf8)); await game.cut!.useChosen(); game.cutClosed() }
         #expect(game.people == 4 && game.text.contains("4명이"))
         game.start(); #expect(game.step == .turn(0) && !game.canEndEarly && game.title == "1번째 사람 차례예요")
@@ -215,7 +216,7 @@ extension TogetherModelTests { @MainActor @Suite(.serialized) struct TogetherRel
         game.endEarly()
         #expect(game.step == .result && game.text == "지민 함께 찍었어요")
         #expect(game.decorate() && b.exits.decorated!.shots.count == 4 && !game.wouldLoseCuts)
-        await game.save(); #expect(b.device.saved.count == 1 && b.announcer.said == ["사진을 저장했어요"] && b.exits.added.count == 1)
+        await game.save(); #expect(b.saved.count == 1 && b.announcer.said == ["사진을 ‘Moment Cut’ 앨범에 저장했어요"] && b.exits.added.count == 1)
         #expect(await game.startOver() && game.step == .start && b.server.calls("relay-create").isEmpty)
         game.start(); for n in 0..<4 { await turn("\(n)"); game.next() }
         #expect(game.step == .result)

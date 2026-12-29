@@ -45,6 +45,25 @@ final class FakeServer: HTTPTransport, @unchecked Sendable {
         #expect(try await api.callJSON("wallet-get")["balance"] as? Int == 3)
     }
 
+    /// A login that ran out: only when Firebase says that the account is gone does the app start over; a server that is down changes nothing.
+    @Test func losesTheLoginOnlyWhenTheAccountIsGone() async throws {
+        let person = User(id: "p1", isAnonymous: false, provider: .google, name: "민지")
+        func session(_ status: Int, _ json: String) -> (APIClient, FakeServer) {
+            let server = FakeServer(), secrets = MemoryStore()
+            secrets.setSecret(try! JSONEncoder().encode(AuthSession.Tokens(id: "old", refresh: "R", expires: Date(timeIntervalSince1970: 0), user: person)), for: "momentcut:firebase")
+            server.on("securetoken", status, json)
+            server.on("accounts:signUp", 200, #"{"idToken":"T1","refreshToken":"R1","expiresIn":"3600","localId":"u1"}"#)
+            server.on("/v1/wallet-get", 200, #"{"balance":3}"#)
+            return (APIClient(transport: server, session: AuthSession(transport: server, secrets: secrets)), server)
+        }
+        let (down, downServer) = session(503, "")
+        await #expect { try await down.callJSON("wallet-get") } throws: { ($0 as? APIError)?.code == "server" }
+        #expect(await down.session.user == person && downServer.count("wallet-get") == 0)
+        let (gone, _) = session(400, #"{"error":{"message":"USER_NOT_FOUND"}}"#)
+        #expect(try await gone.callJSON("wallet-get")["balance"] as? Int == 3)
+        #expect(await gone.session.user == User(id: "u1", isAnonymous: true))
+    }
+
     @Test func readsServerErrors() async {
         let server = FakeServer()
         server.on("accounts:signUp", 200, #"{"idToken":"T1","refreshToken":"R1","expiresIn":"3600","localId":"u1"}"#)
@@ -55,17 +74,19 @@ final class FakeServer: HTTPTransport, @unchecked Sendable {
     }
 
     @Test func keepsPreferencesAndUnknownValuesFallBack() {
-        let store = MemoryStore()
-        let first = Preferences(store: store, deviceLanguage: "ko-KR")
+        // A localizer of its own: other tests read the shared one at the same time.
+        let store = MemoryStore(), texts = Localizer()
+        let first = Preferences(store: store, deviceLanguage: "ko-KR", localizer: texts)
         first.values.timer = 10
         first.values.shapes[4] = "wide"
         first.language = .en
-        let second = Preferences(store: store, deviceLanguage: "ko-KR")
+        let second = Preferences(store: store, deviceLanguage: "ko-KR", localizer: texts)
         #expect(second.values == first.values && second.language == .en)
         store.set(Data(#"{"timer":3,"pose":"dance"}"#.utf8), for: "momentcut:preferences")
-        #expect(Preferences(store: store).values.timer == 3 && Preferences(store: store).values.pose == .off)
-        #expect(L("사진 {0}장", 3) == "3 photos" || !Localizer.shared.hasEnglish("사진 {0}장"))
+        let third = Preferences(store: store, localizer: texts)
+        #expect(third.values.timer == 3 && third.values.pose == .off)
+        #expect(texts.text("언어", []) == "Language" && texts.text("{0}월 {1}일", ["1", "2"]).contains("1"))
         first.language = .ko
-        #expect(L("언어") == "언어")
+        #expect(texts.text("언어", []) == "언어" && L("언어") == "언어")
     }
 }

@@ -4,7 +4,7 @@ import Foundation
 public enum GiftFile {
     /// The file. `english` is the sender's language; width and height are those of the JPEG.
     public static func html(jpeg: Data, width: Int, height: Int, cover: GiftCover, note: String, from: String, english: Bool) -> Data {
-        let from = KeepsakeText.clean(from, max: Gift.fromLength), note = KeepsakeText.clean(note, max: Gift.noteLength)
+        let from = from.oneLine(Gift.fromLength), note = note.oneLine(Gift.noteLength)
         func x(_ ko: String, _ en: String) -> String { english ? en : ko }
         let values = [
             "LANG": x("ko", "en"),

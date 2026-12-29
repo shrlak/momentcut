@@ -64,7 +64,7 @@ public struct RelayService: Sendable {
 
     /// Makes a relay and returns its id.
     public func create(title: String, frame: FrameConfig, multi: Bool) async throws -> String {
-        let body = Data(Wire.text(Self.createBody(Self.clean(title, Self.titleLength), frame, multi)).utf8)
+        let body = Data(Wire.text(Self.createBody(title.oneLine(Self.titleLength), frame, multi)).utf8)
         let (data, _) = try await api.send("relay-create", body, "application/json")
         guard let id = (try? JSONDecoder().decode(Created.self, from: data))?.relayId, TogetherLink.isRelayID(id) else { throw APIError("server", message: "bad relay id") }
         return id
@@ -85,7 +85,7 @@ public struct RelayService: Sendable {
     }
     /// Puts a JPEG of at most 400 KB into a slot (0-based).
     public func upload(_ jpeg: Data, relay: String, slot: Int, name: String) async throws -> RelayUpload {
-        let name = Self.clean(name, Self.nameLength)
+        let name = name.oneLine(Self.nameLength)
         let data = try await api.upload("relay-cut?relay=\(TogetherLink.escaped(relay))&slot=\(slot)" + (name.isEmpty ? "" : "&name=" + TogetherLink.escaped(name)), jpeg, type: "image/jpeg")
         do { return try JSONDecoder().decode(RelayUpload.self, from: data) } catch { throw APIError("server", message: "\(error)") }
     }
@@ -104,12 +104,5 @@ public struct RelayService: Sendable {
         if slots[frame.layout] == nil { frame.layout = "strip" }
         if frame.edition.isEmpty { frame.edition = "xmas" }
         return frame
-    }
-    /// Names and titles as the server stores them: one line, no angle brackets, at most `length` UTF-16 characters.
-    public static func clean(_ text: String, _ length: Int) -> String {
-        let plain = String(String.UnicodeScalarView(text.unicodeScalars.map { $0.value < 0x20 || $0.value == 0x7f || $0 == "<" || $0 == ">" ? " " : $0 }))
-        var result = plain.split(whereSeparator: \.isWhitespace).joined(separator: " ")
-        while result.utf16.count > length { result.removeLast() }
-        return result
     }
 }

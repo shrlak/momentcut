@@ -19,19 +19,19 @@ import Observation
     @ObservationIgnored public var onPersonChange: (User?) -> Void = { _ in }
     @ObservationIgnored private(set) var greeting: Task<Void, Never>?
 
-    public init(api: APIClient, store: any KeyValueStore, secrets: any SecretStore, appStore: any StoreDevice, device: any AccountDevice, images: any ImageTools, announcer: any Announcer,
+    public init(api: APIClient, store: any KeyValueStore, secrets: any SecretStore, appStore: any StoreDevice, loginPage: any LoginDevice, system: any SystemDevice, images: any ImageTools, announcer: any Announcer,
                 language: AppLanguage, platform: String = "ios", closeDelay: Duration = .milliseconds(700), now: @escaping @Sendable () -> Date = { Date() }) {
         let service = AccountService(api: api, store: store, secrets: secrets, now: now)
-        account = AccountModel(service: service, device: device, announcer: announcer)
-        profile = ProfileModel(service: service, images: images, device: device, announcer: announcer, home: PhoneNumber.homeCountry(language: language), now: now)
+        account = AccountModel(service: service, loginPage: loginPage, system: system, announcer: announcer)
+        profile = ProfileModel(service: service, images: images, system: system, announcer: announcer, home: PhoneNumber.homeCountry(language: language), now: now)
         news = NewsModel(service: service, announcer: announcer)
         moments = MomentsModel(wallet: WalletService(api: api), account: service, announcer: announcer)
-        invites = InviteModel(service: InviteService(api: api, store: store, now: now), device: device, announcer: announcer)
+        invites = InviteModel(service: InviteService(api: api, store: store, now: now), system: system, announcer: announcer)
         plans = Plans(service: BillingService(api: api, store: store, platform: platform), store: appStore, session: api.session, now: now)
-        offers = PlansModel(plans: plans, device: device, announcer: announcer, closeDelay: closeDelay)
+        offers = PlansModel(plans: plans, system: system, announcer: announcer, closeDelay: closeDelay)
 
         account.wealth = { [moments] in moments.state.value.map { ($0.balance, $0.earned) } }
-        account.hasWebsiteSubscription = { [plans] in plans.state.websiteSubscription(at: plans.now()) != nil }
+        account.hasWebsiteSubscription = { [plans] in plans.state.websiteRenews }
         account.onChange = { [weak self] user in self?.change(to: user) }
         invites.onReceived = { [moments] in await moments.load() }
     }

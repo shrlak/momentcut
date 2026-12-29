@@ -42,7 +42,7 @@ extension TogetherModelTests { @MainActor @Suite(.serialized) struct TogetherDuo
 
         // The countdown, the line and the flash
         host.showLabel("1 / 8"); host.showCount("2"); host.showCount("1")
-        #expect(guest.count == "1" && guest.labelText == "1 / 8" && booth.log.suffix(3) == ["session", "beep", "beep high"])
+        #expect(guest.count == "1" && guest.labelText == "1 / 8" && booth.log.last == "session" && b.sound.played == ["beep", "beep high"])
         host.showCount("", manual: true)
         #expect(guest.countText == "친구가 화면을 누르면 찍혀요")
         host.showCount(""); host.tookShot(0); host.tookShot(1)
@@ -189,8 +189,8 @@ extension TogetherModelTests { @MainActor @Suite(.serialized) struct TogetherDuo
         await host.create(); await b.wait()
         #expect(host.state == .waiting && host.showsCode && host.spacedCode == "000 001" && host.inviteLink?.absoluteString.hasSuffix("?duo=000001") == true)
         host.copyInvite()
-        #expect(b.device.copied == ["같이 네컷 찍어요. 코드 000001\nhttps://shrlak.github.io/momentcut/?duo=000001"] && b.announcer.said == ["링크를 복사했어요"])
-        b.device.works = false; host.copyInvite()
+        #expect(b.system.copied == ["같이 네컷 찍어요. 코드 000001\nhttps://shrlak.github.io/momentcut/?duo=000001"] && b.announcer.said == ["링크를 복사했어요"])
+        b.system.copies = false; host.copyInvite()
         #expect(b.announcer.said.last == "코드 000001를 친구에게 알려 주세요")
         b.network.hosts[0].deliver(.lost); await b.wait(1.6)
         #expect(b.network.hosts[0].reconnects == 1)

@@ -48,13 +48,14 @@ public actor AuthSession {
     /// A valid token. Starts an anonymous account when there is none.
     public func token() async throws -> String {
         guard let tokens else { return try await anonymous().id }
-        return tokens.expires > Date().addingTimeInterval(60) ? tokens.id : try await renew().id
+        return tokens.expires > Date().addingTimeInterval(60) ? tokens.id : try await renewedToken()
     }
 
-    /// A new token after the server refused the old one. If the account is gone, a new anonymous one starts.
+    /// A new token in place of one that ran out or was refused. If the account is gone (deleted on another device), a new anonymous one starts;
+    /// a server that does not answer now changes nothing.
     public func renewedToken() async throws -> String {
         do { return try await renew().id } catch let error as APIError {
-            guard !error.isOffline else { throw error }
+            guard error.code == "auth" else { throw error }
             save(nil)
             return try await anonymous().id
         }
@@ -95,7 +96,8 @@ public actor AuthSession {
     /// Deletes the login itself. The server has removed the account's data before.
     public func deleteLogin() async throws {
         guard let tokens else { return }
-        _ = try await identity("accounts:delete", ["idToken": tokens.id])
+        let id = tokens.expires > Date().addingTimeInterval(60) ? tokens.id : try await renew().id
+        _ = try await identity("accounts:delete", ["idToken": id])
         save(nil)
     }
 

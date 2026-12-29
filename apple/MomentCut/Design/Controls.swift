@@ -1,6 +1,7 @@
+import MomentServices
 import SwiftUI
 
-// The shared controls. A screen is built from these and from the system's own parts (List, Toggle, Picker, Menu, sheet, toolbar).
+// The shared controls. Their texts arrive translated: L("…"). A screen is built from these and from the system's own parts (List, Toggle, Picker, Menu, sheet, toolbar).
 // They are the same parts as in design/source/kit.mjs, where the designer's files come from.
 
 /// The one main button of a screen. `.plain` stands beside it, `.risk` deletes something.
@@ -98,12 +99,12 @@ extension ButtonStyle where Self == FloatingButton {
 
 /// Two to four values side by side, one is on. The system's segmented control, as wide as its words unless `full`.
 struct Segments<Value: Hashable>: View {
-    let name: LocalizedStringKey
-    let values: [(Value, LocalizedStringKey)]
+    let name: String
+    let values: [(Value, String)]
     @Binding var value: Value
     var full = false
 
-    init(_ name: LocalizedStringKey, _ values: [(Value, LocalizedStringKey)], value: Binding<Value>, full: Bool = false) {
+    init(_ name: String, _ values: [(Value, String)], value: Binding<Value>, full: Bool = false) {
         self.name = name; self.values = values; _value = value; self.full = full
     }
 
@@ -119,14 +120,14 @@ struct Segments<Value: Hashable>: View {
 
 /// A value that opens a list of values: "4컷 ⌄".
 struct ValueMenu<Content: View>: View {
-    let text: Text
+    let text: String
     @ViewBuilder let content: Content
     @Environment(\.place) private var place
 
     var body: some View {
         Menu { content } label: {
             HStack(spacing: Tokens.Space.xs) {
-                text
+                Text(text)
                 Image(systemName: "chevron.down").imageScale(.small).foregroundStyle(Tokens.Colors.ink2)
             }
             .type(.label)
@@ -141,8 +142,8 @@ struct ValueMenu<Content: View>: View {
 
 /// The name of a control at the left, the control at the right.
 struct Line<Control: View>: View {
-    let name: LocalizedStringKey
-    var note: LocalizedStringKey?
+    let name: String
+    var note: String?
     @ViewBuilder let control: Control
     @Environment(\.place) private var place
 
@@ -162,7 +163,7 @@ struct Line<Control: View>: View {
 
 /// A value you set by sliding. `editing` is true while the finger is down, so that one drag is one step to undo.
 struct ValueSlider: View {
-    let name: LocalizedStringKey
+    let name: String
     @Binding var value: Double
     var range: ClosedRange<Double> = 0...1
     var editing: (Bool) -> Void = { _ in }
@@ -197,11 +198,11 @@ struct Colours: View {
                         .frame(minWidth: 44, minHeight: 44)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(Text("색 \(index + 1)"))
+                .accessibilityLabel(L("색 {0}", index + 1))
                 .accessibilityAddTraits(chosen == hex ? .isSelected : [])
                 if index < colours.count - 1 || own != nil { Spacer(minLength: 0) }
             }
-            if let own { ColorPicker("다른 색", selection: own, supportsOpacity: false).labelsHidden().frame(minWidth: 44, minHeight: 44) }
+            if let own { ColorPicker(L("다른 색"), selection: own, supportsOpacity: false).labelsHidden().frame(minWidth: 44, minHeight: 44) }
         }
     }
 }
@@ -216,25 +217,24 @@ extension Color {
 
 /// The title of a screen.
 struct Title: View {
-    let text: Text
-    init(_ text: LocalizedStringKey) { self.text = Text(text) }
-    init(verbatim: String) { text = Text(verbatim: verbatim) }
+    let text: String
+    init(_ text: String) { self.text = text }
 
     var body: some View {
-        text.type(.title).tracking(-1).lineLimit(1).minimumScaleFactor(0.6).accessibilityAddTraits(.isHeader).contentTransition(.opacity)
+        Text(text).type(.title).tracking(-1).lineLimit(1).minimumScaleFactor(0.6).accessibilityAddTraits(.isHeader).contentTransition(.opacity)
     }
 }
 
 /// Nothing here yet, or something went wrong: one sentence and one thing to do.
 struct Nothing<Action: View>: View {
-    let head: LocalizedStringKey
-    var text: Text?
+    let head: String
+    var text: String?
     @ViewBuilder var action: Action
 
     var body: some View {
         VStack(spacing: 6) {
             Text(head).type(.headline).accessibilityAddTraits(.isHeader)
-            text?.type(.body).foregroundStyle(Tokens.Colors.ink2).frame(maxWidth: 300)
+            if let text { Text(text).type(.body).foregroundStyle(Tokens.Colors.ink2).frame(maxWidth: 300) }
             action.fixedSize().padding(.top, 18)
         }
         .multilineTextAlignment(.center)

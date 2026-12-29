@@ -39,12 +39,12 @@ private let noConsent = #"{"sms":{"on":false,"at":null},"email":{"on":false,"at"
 private let noPlans = #"{"tiers":{"basic":0,"event":0,"pro":0,"plus":0},"frames":0,"subscription":null,"portal":false}"#
 
 @MainActor private final class World {
-    let server = AccountServer(), store = MemoryStore(), clock = TestClock(), device = PreviewAccountDevice(), shop = PreviewStoreDevice(), talk = PreviewAnnouncer()
+    let server = AccountServer(), store = MemoryStore(), clock = TestClock(), login = PreviewLogin(), system = PreviewSystem(), shop = PreviewStoreDevice(), talk = PreviewAnnouncer()
     let parts: AccountParts
     init(images: any ImageTools = PreviewImageTools()) {
         Localizer.shared.language = .ko
         let clock = clock
-        parts = AccountParts(api: APIClient(transport: server, session: AuthSession(transport: server, secrets: store)), store: store, secrets: store, appStore: shop, device: device, images: images,
+        parts = AccountParts(api: APIClient(transport: server, session: AuthSession(transport: server, secrets: store)), store: store, secrets: store, appStore: shop, loginPage: login, system: system, images: images,
                              announcer: talk, language: .ko, closeDelay: .zero, now: { clock.now })
         server["accounts:signUp"] = #"{"idToken":"T0","refreshToken":"R0","expiresIn":"3600","localId":"guest"}"#
         server["auth-redeem"] = #"{"provider":"google","idToken":"G"}"#
@@ -56,7 +56,7 @@ private let noPlans = #"{"tiers":{"basic":0,"event":0,"pro":0,"plus":0},"frames"
         server["wallet-get"] = wallet(3)
         server["consent-get"] = noConsent
         server["birthday-check"] = #"{"birthday":{"credits":5,"granted":null,"justGranted":false}}"#
-        device.onLogin = { _ in URL(string: "momentcut://auth/callback?ticket=" + Self.ticket())! }
+        login.onLogin = { _ in URL(string: "momentcut://auth/callback?ticket=" + Self.ticket())! }
     }
     static func ticket() -> String { String((UUID().uuidString + UUID().uuidString).replacingOccurrences(of: "-", with: "").prefix(43)) }
     func login(_ uid: String) {
@@ -95,13 +95,13 @@ private extension Date { static let start = Date(timeIntervalSince1970: 1_798_50
         let w = World(), account = w.parts.account
         account.openLogin()
         #expect(account.loginReason == "로그인하면 구독과 이용권을 다른 기기에서도 쓸 수 있어요.")
-        w.device.onLogin = { _ in throw CancellationError() }
+        w.login.onLogin = { _ in throw CancellationError() }
         await account.signIn(.kakao)
         #expect(account.loginError == nil && account.signingIn == nil && account.showsLogin)
-        w.device.onLogin = { _ in URL(string: "momentcut://auth/callback?error=cancelled")! }
+        w.login.onLogin = { _ in URL(string: "momentcut://auth/callback?error=cancelled")! }
         await account.signIn(.google)
         #expect(account.loginError == "로그인을 취소했어요.")
-        w.device.onLogin = { _ in URL(string: "momentcut://auth/callback?ticket=" + World.ticket())! }
+        w.login.onLogin = { _ in URL(string: "momentcut://auth/callback?ticket=" + World.ticket())! }
         for (status, code, text) in [(429, "rate_limited", "요청이 너무 많아요. 잠시 뒤 다시 해 주세요."), (503, "provider_disabled", "이 로그인 방법은 아직 준비 중이에요."), (404, "not_found", "로그인하지 못했어요. 잠시 뒤 다시 시도해 주세요.")] {
             w.server.fail("auth-redeem", status, code)
             await account.signIn(.google)
@@ -158,11 +158,11 @@ private extension Date { static let start = Date(timeIntervalSince1970: 1_798_50
         account.startDeletion()
         await account.confirmDeletion()
         #expect(account.deletion == .confirmIdentity(.google) && w.server.count("delete-account") == 0)
-        let login = w.device.onLogin
-        w.device.onLogin = { _ in throw CancellationError() }
+        let login = w.login.onLogin
+        w.login.onLogin = { _ in throw CancellationError() }
         await account.confirmIdentity()
         #expect(account.deletionError == "확인을 취소했어요. 아무것도 지우지 않았어요." && account.deletion == .confirmIdentity(.google))
-        w.device.onLogin = login
+        w.login.onLogin = login
         await account.confirmIdentity()
         #expect(account.deletion == .done(complete: true) && w.server.count("accounts:delete") == 0)
     }
@@ -185,6 +185,13 @@ private extension Date { static let start = Date(timeIntervalSince1970: 1_798_50
         account.startDeletion()
         await account.confirmDeletion()
         #expect(account.deletion == .endSubscriptionFirst && account.isSignedIn)
+        // The old 플러스 counts as well; one that is already cancelled is no reason to wait.
+        w.server["entitlements"] = #"{"tiers":{"plus":\#(until)},"frames":0,"subscription":{"productId":"plus_monthly","active":true,"until":\#(until),"renews":true},"portal":true}"#
+        await w.parts.plans.refresh(force: true)
+        #expect(w.parts.plans.state.websiteRenews)
+        w.server["entitlements"] = #"{"tiers":{"pro":\#(until)},"frames":0,"subscription":{"productId":"pro_monthly","active":true,"until":\#(until),"renews":false},"portal":true}"#
+        await w.parts.plans.refresh(force: true)
+        #expect(!w.parts.plans.state.websiteRenews && w.parts.plans.plan == .pro)
         // Without a subscription the login can go; the text says what is left.
         w.server["entitlements"] = noPlans
         await w.parts.plans.refresh(force: true)
@@ -256,6 +263,11 @@ private extension Date { static let start = Date(timeIntervalSince1970: 1_798_50
         #expect(page.phone.number == "01012345678" && !page.hasChanges)
         page.name = String(repeating: "가", count: 40)
         #expect(page.name.count == 30)
+        // The server counts an emoji as two or more; a longer name would be cut there and then locked.
+        page.name = String(repeating: "👑", count: 40)
+        #expect(page.name.count == 15 && page.hasChanges)
+        page.name = " 민지\n <3  "; await page.save()
+        #expect(w.server.body("profile-update") == ["name": "민지 <3"])
     }
     @Test func sellerNameAndTerms() async {
         let w = World(), page = w.parts.profile
@@ -265,7 +277,7 @@ private extension Date { static let start = Date(timeIntervalSince1970: 1_798_50
         await page.saveSeller()
         #expect(page.sellerMessage == "판매자 이름은 2글자 이상이에요." && w.server.body("profile-update") == ["sellerName": "겨울빛 스튜디오", "sellerAgree": true])
         page.openSellerTerms(); page.askForChange(); page.openPrivacy()
-        #expect(w.device.opened.map(\.absoluteString) == ["terms.html#market", "support.html", "privacy.html#profile"].map { "https://shrlak.github.io/momentcut/" + $0 })
+        #expect(w.system.opened.map(\.absoluteString) == ["terms.html#market", "support.html", "privacy.html#profile"].map { "https://shrlak.github.io/momentcut/" + $0 })
     }
     @Test func offlineProfileCanBeRetried() async {
         let w = World(), page = w.parts.profile
@@ -323,7 +335,7 @@ private extension Date { static let start = Date(timeIntervalSince1970: 1_798_50
         #expect(!news.isAsking && !news.isOn(.sms) && news.note(.sms) == "")
         w.server["consent-set"] = #"{"sms":{"on":true,"at":1798500000000},"email":{"on":false,"at":null},"asked":true}"#
         await news.set(.sms, true)
-        let day = fullDate(.start)
+        let day = AppText.numbers(.start)
         #expect(w.server.body("consent-set") == ["sms": true] && news.message == "\(day) 문자 수신 동의 · 이메일 수신 거부로 저장했어요." && news.note(.sms) == "동의 · \(day)")
         w.server.offline = true
         await news.set(.email, true)
@@ -370,7 +382,7 @@ private extension Date { static let start = Date(timeIntervalSince1970: 1_798_50
         }
         w.server["wallet-get"] = wallet(1234, [row("1", "adjust", 5, "invite", "balance"), row("2", "purchase", -1, "눈꽃", "balance"), row("3", "sale", 1, "눈꽃", "earned")].joined(separator: ","), next: "99")
         await w.signIn()
-        let day = fullDate(.start)
+        let day = AppText.numbers(.start)
         #expect(moments.balanceText == "1,234 Moments" && moments.earnedText == "2 Moments" && moments.isTest && moments.hasMore)
         #expect(moments.lines.map(\.title) == ["친구 초대", "프레임 구매", "판매 수익"] && moments.lines.map(\.amount) == ["+5", "-1", "+1"])
         #expect(moments.lines[0].note == day && moments.lines[1].note == day + " · 눈꽃" && moments.lines[1].balance == "잔액 1,234" && moments.lines[2].isEarning && !moments.lines[1].isIncome)
@@ -397,8 +409,8 @@ private extension Date { static let start = Date(timeIntervalSince1970: 1_798_50
         await invites.load()
         #expect(invites.progress == "2/5명 초대함" && invites.received == "받은 10 Moments" && invites.link != nil && invites.explanation.contains("5 Moments"))
         invites.copyLink()
-        #expect(w.device.copied == ["https://shrlak.github.io/momentcut/?invite=ABCD2345"] && invites.message == "링크를 복사했어요.")
-        w.device.copyWorks = false
+        #expect(w.system.copied == ["https://shrlak.github.io/momentcut/?invite=ABCD2345"] && invites.message == "링크를 복사했어요.")
+        w.system.copies = false
         invites.copyLink()
         #expect(invites.message == "복사하지 못했어요. 링크를 길게 눌러 복사해 주세요.")
         w.server["invite-get"] = #"{"enabled":true,"max":5,"perInvite":5,"code":"ABCD2345","invited":5,"earned":25}"#
@@ -559,7 +571,7 @@ private extension Date { static let start = Date(timeIntervalSince1970: 1_798_50
         return SettingsModel(preferences: Preferences(store: w.store, deviceLanguage: "ko-KR"), account: w.parts,
                              storage: LocalStorage(photoCount: { shelf.photos }, bytes: { shelf.photos * 1_000_000 }, frameCount: { shelf.frames }, boughtFrames: { shelf.bought },
                                                    clearGallery: { if shelf.fails { throw Broken() }; shelf.photos = 0 }, clearFrames: { shelf.frames = 0; shelf.bought = [] }),
-                             device: w.device, announcer: w.talk, version: "1.0.0 (1)", canVibrate: canVibrate)
+                             system: w.system, announcer: w.talk, version: "1.0.0 (1)", canVibrate: canVibrate)
     }
     @Test func settingsRows() {
         let w = World(), model = settings(w, Shelf())
@@ -593,10 +605,10 @@ private extension Date { static let start = Date(timeIntervalSince1970: 1_798_50
         #expect(w.talk.asked.last!.title == "저장한 프레임 2개를 지울까요?" && w.talk.asked.last!.message.contains("눈꽃") && model.frameCount == 0 && w.talk.said.last == "저장한 프레임을 지웠어요")
     }
     @Test func sizesAndLinks() {
-        #expect([0, 1, 1_499, 999_499, 1_600_000, 1_250_000_000].map(SettingsModel.sizeText) == ["0KB", "1KB", "1KB", "999KB", "2MB", "1.3GB"])
+        #expect([0, 1, 1_499, 999_499, 1_600_000, 1_250_000_000].map(AppText.size) == ["0KB", "1KB", "1KB", "999KB", "2MB", "1.3GB"])
         let w = World(), model = settings(w, Shelf())
         SettingsModel.InfoLink.allCases.forEach(model.open)
-        #expect(w.device.opened.map(\.lastPathComponent) == ["support.html", "about.html", "privacy.html", "terms.html"] && w.device.openedSettings == 1)
+        #expect(w.system.opened.map(\.lastPathComponent) == ["support.html", "about.html", "privacy.html", "terms.html"] && w.system.settingsOpened == 1)
     }
     @Test func startFollowsTheStore() async {
         let w = World()

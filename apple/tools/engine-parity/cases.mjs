@@ -1,7 +1,9 @@
 // Test cases for run.mjs.
+import { loadStudio, studioCases } from './studio-cases.mjs';
 /** Whole strips: every frame in the vertical layout with and without photos, a few frames in every layout, every decoration once. */
 export async function composeCases(page) {
-  return page.evaluate(() => {
+  await loadStudio(page);
+  const strips = await page.evaluate(() => {
     const MC = window.MC, E = window.__E, out = [], LAY = MC.LAYOUTS.map((l) => l.id), fix = (c) => JSON.parse(JSON.stringify(c));
     const add = (name, cfg, o = {}) => out.push({ name, kind: 'compose', cfg: fix(cfg), photos: 4, scale: 1, ...o });
     const cfgOf = (p, ed, layout) => ({ ...E.cfgFromPreset(p.id, ed), layout });
@@ -26,6 +28,7 @@ export async function composeCases(page) {
     for (const g of [[0, 0], [40, 0], [20, 30], [10, -30]]) add(`gap-${g.join('_')}`, { ...base('basic'), slotGap: g[0], slotMargin: g[1] });
     return out;
   });
+  return [...strips, ...(await studioCases(page))];
 }
 /** Single drawing helpers: name must be registered in Tools/engine-probe/Helpers*.swift with the same call. `js` is (ctx, E) => … */
 import { readdirSync } from 'node:fs';

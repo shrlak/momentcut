@@ -229,14 +229,3 @@ public enum ShareCode {
         return (raw["n"] as? String ?? "", cfg)
     }
 }
-
-extension String {
-    /// At most `n` JavaScript characters, so that a length is the same limit here, on the website and on the server.
-    public func limited(_ n: Int) -> String {
-        guard utf16.count > n else { return self }
-        var cut = self
-        while cut.utf16.count > n { cut.removeLast() }
-        return cut
-    }
-    public var trimmed: String { trimmingCharacters(in: .whitespacesAndNewlines) }
-}

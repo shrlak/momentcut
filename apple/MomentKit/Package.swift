@@ -14,10 +14,11 @@ let package = Package(
         .library(name: "MomentPlatform", targets: ["MomentPlatform"]),
     ],
     targets: [
-        .target(name: "MomentEngine"),
+        .target(name: "MomentEngine", exclude: ["README.md"]),
         .target(name: "MomentServices", dependencies: ["MomentEngine"], resources: [.process("Resources")]),
         .target(name: "MomentFeatures", dependencies: ["MomentServices"]),
         .target(name: "MomentPlatform", dependencies: ["MomentFeatures"]),
+        .testTarget(name: "MomentEngineTests", dependencies: ["MomentServices"]),
         .testTarget(name: "MomentServicesTests", dependencies: ["MomentServices"]),
         .testTarget(name: "MomentFeaturesTests", dependencies: ["MomentFeatures"]),
         .executableTarget(name: "engine-probe", dependencies: ["MomentEngine"], path: "Tools/engine-probe"),

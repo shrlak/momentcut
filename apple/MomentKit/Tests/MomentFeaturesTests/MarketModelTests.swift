@@ -422,7 +422,7 @@ import Testing
         t.server.on("profile-get", "", 0)
         let m = await open()
         guard case .failed(_, true) = m.state else { Issue.record("not failed"); return }
-        #expect(m.isEmpty)
+        #expect(m.isEmpty && m.emptyText == "올릴 내 프레임이 없어요. 내 프레임에서 먼저 만들어 주세요.")
         await m.makeFrame()
         #expect(t.market.upload == nil && t.market.frames.studio != nil && t.market.frames.section == .mine)
         t.signedIn = false; t.signsIn = false

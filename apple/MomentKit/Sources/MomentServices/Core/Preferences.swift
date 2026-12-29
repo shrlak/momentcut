@@ -53,15 +53,20 @@ import Observation
     public static let timers = [0, 3, 5, 10]
 
     public var values: Values { didSet { if values != oldValue { store.store(values, Self.key) } } }
-    public var language: AppLanguage { didSet { store.store(language, Self.languageKey); Localizer.shared.language = language; Engine.language = language.rawValue } }
+    public var language: AppLanguage { didSet { store.store(language, Self.languageKey); apply() } }
     @ObservationIgnored private let store: any KeyValueStore
+    @ObservationIgnored private let localizer: Localizer
     private static let key = "momentcut:preferences", languageKey = "momentcut:lang"
 
-    public init(store: any KeyValueStore, deviceLanguage: String = Locale.preferredLanguages.first ?? "ko") {
-        self.store = store
+    public init(store: any KeyValueStore, deviceLanguage: String = Locale.preferredLanguages.first ?? "ko", localizer: Localizer = .shared) {
+        self.store = store; self.localizer = localizer
         values = store.value(Values.self, Self.key) ?? Values()
         language = store.value(AppLanguage.self, Self.languageKey) ?? (deviceLanguage.hasPrefix("ko") ? .ko : .en)
-        Localizer.shared.language = language
-        Engine.language = language.rawValue
+        apply()
+    }
+    /// The engine writes default texts into photos in the app's language; a localizer of its own (tests) leaves it alone.
+    private func apply() {
+        localizer.language = language
+        if localizer === Localizer.shared { Engine.language = language.rawValue }
     }
 }

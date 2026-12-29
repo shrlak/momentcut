@@ -51,7 +51,7 @@ public enum AlbumLayout {
     public static func fileName(_ name: String) -> String {
         var out = "", gap = false
         for c in name { if "\\/:*?\"<>|".contains(c) || c.isWhitespace { if !gap { out += "-" }; gap = true } else { out.append(c); gap = false } }
-        let cut = KeepsakeText.limited(out, 30)
+        let cut = out.limited(30)
         return cut.isEmpty ? L("앨범") : cut
     }
 }

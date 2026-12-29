@@ -47,7 +47,7 @@ import Observation
     /// "동의 · 2026. 12. 27."; "" before the first answer
     public func note(_ channel: Channel) -> String {
         guard let answer = answer(channel), let date = answer.date else { return "" }
-        return (answer.on ? L("동의") : L("거부")) + " · " + fullDate(date)
+        return (answer.on ? L("동의") : L("거부")) + " · " + AppText.numbers(date)
     }
     public var hint: String { L("문자는 프로필의 전화번호로, 이메일은 연락용 이메일(없으면 로그인 이메일)로 보내요. 체크를 풀면 바로 그만 받아요.") }
 
@@ -71,7 +71,7 @@ import Observation
     static func result(_ all: Consents) -> String {
         let date = [all.sms.date, all.email.date].compactMap { $0 }.max() ?? Date()
         let word = { (on: Bool) in on ? L("동의") : L("거부") }
-        return L("{0} 문자 수신 {1} · 이메일 수신 {2}로 저장했어요.", fullDate(date), word(all.sms.on), word(all.email.on))
+        return L("{0} 문자 수신 {1} · 이메일 수신 {2}로 저장했어요.", AppText.numbers(date), word(all.sms.on), word(all.email.on))
     }
 
     // MARK: The sheet after the first login

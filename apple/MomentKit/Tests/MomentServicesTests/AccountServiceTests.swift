@@ -232,7 +232,7 @@ private let ticket = String(repeating: "t", count: 43)
             StoreTransaction(id: "4", productID: "custom_frame", purchasedAt: start, revokedAt: start),
             StoreTransaction(id: "5", productID: "pro_monthly", purchasedAt: start),
         ]
-        let account = AccountPlans(uid: "u1", answer: .init(tiers: ["basic": (start + 40 * day).milliseconds, "pro": 0], frames: 1), lifetime: false)
+        let account = AccountPlans(uid: "u1", answer: .init(tiers: ["basic": Double((start + 40 * day).millis), "pro": 0], frames: 1), lifetime: false)
         let state = PlanState(store: store, account: account)
         #expect(state.plan(at: start) == .event && state.plan(at: start + 7 * day) == .basic && state.plan(at: start + 41 * day) == .free)
         #expect(state.ends[.basic] == start + 40 * day && state.frames == 3 && state.subscription(at: start) == nil && state.subscription(at: start + 8 * day)?.renews == true)
@@ -241,7 +241,7 @@ private let ticket = String(repeating: "t", count: 43)
     @Test func lifetimeAndPlus() {
         let plus = PlanState(store: [StoreTransaction(id: "1", productID: "plus_monthly", purchasedAt: start, expiresAt: start + day)], account: nil)
         #expect(plus.hasPlus(at: start) && !plus.hasPlus(at: start + 2 * day) && plus.plan(at: start) == .free)
-        let life = PlanState(store: [], account: AccountPlans(uid: "u", answer: .init(tiers: ["pro": (start + day).milliseconds]), lifetime: true))
+        let life = PlanState(store: [], account: AccountPlans(uid: "u", answer: .init(tiers: ["pro": Double((start + day).millis)]), lifetime: true))
         #expect(life.plan(at: start + 400 * day) == .pro && life.ends[.pro] == nil)
     }
     @Test func loadsAndKeepsThePlans() async throws {

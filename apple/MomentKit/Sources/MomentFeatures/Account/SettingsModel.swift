@@ -115,18 +115,18 @@ public struct LocalStorage {
     @ObservationIgnored private let account: AccountParts
     @ObservationIgnored private let storage: LocalStorage
     @ObservationIgnored private let announcer: any Announcer
-    @ObservationIgnored private let device: any AccountDevice
+    @ObservationIgnored private let system: any SystemDevice
     @ObservationIgnored private let canVibrate: Bool
 
     /// `canVibrate`: true on iPhone only; elsewhere 찍힐 때 진동 is not offered.
-    public init(preferences: Preferences, account: AccountParts, storage: LocalStorage, device: any AccountDevice, announcer: any Announcer, version: String, canVibrate: Bool) {
-        self.preferences = preferences; self.account = account; self.storage = storage; self.device = device; self.announcer = announcer; self.version = version; self.canVibrate = canVibrate
+    public init(preferences: Preferences, account: AccountParts, storage: LocalStorage, system: any SystemDevice, announcer: any Announcer, version: String, canVibrate: Bool) {
+        self.preferences = preferences; self.account = account; self.storage = storage; self.system = system; self.announcer = announcer; self.version = version; self.canVibrate = canVibrate
         refresh()
     }
     /// Counts again. Call it whenever 설정 or 저장 공간 appears.
     public func refresh() {
         photoCount = storage.photoCount(); frameCount = storage.frameCount()
-        usedSpace = Self.sizeText(storage.bytes())
+        usedSpace = AppText.size(storage.bytes())
     }
 
     // MARK: The list
@@ -184,11 +184,6 @@ public struct LocalStorage {
         do { try work(); announcer.say(done) } catch { announcer.say(L("지우지 못했어요. 잠시 뒤 다시 해 주세요.")) }
         refresh()
     }
-    /// The website's rule: GB with one decimal, MB whole, KB at least 1.
-    static func sizeText(_ bytes: Int) -> String {
-        if bytes >= 1_000_000_000 { let tenths = (Double(bytes) / 1e8).rounded(); return "\(Int(tenths) / 10).\(Int(tenths) % 10)GB" }
-        return bytes >= 1_000_000 ? "\(Int((Double(bytes) / 1e6).rounded()))MB" : "\(bytes == 0 ? 0 : max(1, Int((Double(bytes) / 1e3).rounded())))KB"
-    }
 
     // MARK: 정보
 
@@ -206,11 +201,11 @@ public struct LocalStorage {
     }
     public func open(_ link: InfoLink) {
         switch link {
-        case .support: device.open(AppConfig.page("support.html"))
-        case .permissions: device.openAppSettings()
-        case .about: device.open(AppConfig.page("about.html"))
-        case .privacy: device.open(AppConfig.page("privacy.html"))
-        case .terms: device.open(AppConfig.page("terms.html"))
+        case .support: system.open(AppConfig.page("support.html"))
+        case .permissions: system.openAppSettings()
+        case .about: system.open(AppConfig.page("about.html"))
+        case .privacy: system.open(AppConfig.page("privacy.html"))
+        case .terms: system.open(AppConfig.page("terms.html"))
         }
     }
 }

@@ -40,12 +40,13 @@ import Observation
     @ObservationIgnored public var keepPhotos: (_ uid: String) async -> Void = { _ in }
 
     @ObservationIgnored private let service: AccountService
-    @ObservationIgnored private let device: any AccountDevice
+    @ObservationIgnored private let loginPage: any LoginDevice
+    @ObservationIgnored private let system: any SystemDevice
     @ObservationIgnored private let announcer: any Announcer
     @ObservationIgnored private var waiting: [CheckedContinuation<Bool, Never>] = []
 
-    public init(service: AccountService, device: any AccountDevice, announcer: any Announcer) {
-        self.service = service; self.device = device; self.announcer = announcer
+    public init(service: AccountService, loginPage: any LoginDevice, system: any SystemDevice, announcer: any Announcer) {
+        self.service = service; self.loginPage = loginPage; self.system = system; self.announcer = announcer
     }
 
     /// Reads who is signed in and follows every later change. Runs until the task ends; call it once from the app.
@@ -102,7 +103,7 @@ import Observation
         signingIn = provider; loginError = nil
         defer { signingIn = nil }
         do {
-            let back = try await device.login(at: service.startLogin(provider), callbackScheme: AppConfig.callbackScheme)
+            let back = try await loginPage.login(at: service.startLogin(provider), callbackScheme: AppConfig.callbackScheme)
             await finish(back)
         } catch {
             service.forgetLogin()
@@ -144,8 +145,8 @@ import Observation
             return L("로그인하지 못했어요. 잠시 뒤 다시 시도해 주세요.")
         }
     }
-    public func openTerms() { device.open(AppConfig.page("terms.html")) }
-    public func openPrivacy() { device.open(AppConfig.page("privacy.html")) }
+    public func openTerms() { system.open(AppConfig.page("terms.html")) }
+    public func openPrivacy() { system.open(AppConfig.page("privacy.html")) }
 
     /// The next server call starts a new account without a name; purchases of this Apple ID stay open on the device.
     public func signOut() async {
@@ -181,7 +182,7 @@ import Observation
         guard let user, case .confirmIdentity(let provider) = deletion, !isDeleting else { return }
         isDeleting = true; deletionError = nil
         do {
-            let back = try await device.login(at: service.startLogin(provider), callbackScheme: AppConfig.callbackScheme)
+            let back = try await loginPage.login(at: service.startLogin(provider), callbackScheme: AppConfig.callbackScheme)
             switch AccountService.loginReturn(back) {
             case .ticket(let ticket): _ = try await service.finishLogin(ticket: ticket)
             case .failed("cancelled"): throw CancellationError()
@@ -233,5 +234,5 @@ import Observation
         complete ? L("로그인 정보와 서버에 있던 프로필·구독·이용권·Moments 기록을 지웠어요. 기기에 저장한 사진은 그대로 남아요.")
             : L("로그인 계정과 이 기기의 로그인 정보를 지웠어요. 기기에 저장한 사진은 그대로 남아요.") + "\n" + L("서버에 있던 프로필·Moments·마켓 기록은 아직 자동으로 지우지 못했어요. 더는 이 계정으로 열 수 없고, 지우기를 원하면 고객지원으로 알려 주세요. 바로 정리해 드려요.")
     }
-    public func openSupport() { device.open(AppConfig.page("support.html")) }
+    public func openSupport() { system.open(AppConfig.page("support.html")) }
 }

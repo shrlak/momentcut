@@ -40,18 +40,22 @@ final class TogetherServer: HTTPTransport, @unchecked Sendable {
 
 /// Everything a model of 함께 needs, all stand-ins.
 @MainActor final class TogetherBench {
-    let server = TogetherServer(), time = ManualClock(), plans = PreviewPlanGate(), announcer = PreviewAnnouncer(), device = PreviewTogetherDevice(), store = MemoryStore()
+    let server = TogetherServer(), time = ManualClock(), plans = PreviewPlanGate(), announcer = PreviewAnnouncer(), system = PreviewSystem(), sharing = PreviewSharing(), photos = PreviewPhotos(), sound = PreviewSound(), store = MemoryStore()
     let network = PreviewNetwork(isAutomatic: true), images = PreviewImageTools(), exits = PreviewTogetherExits()
     let booth = PreviewDuoBooth(), painter = PreviewDuoPainter()
     lazy var api = APIClient(transport: server, session: AuthSession(transport: server, secrets: MemoryStore()))
     lazy var rooms = RoomService(api: api, clock: time.clock)
     nonisolated let folder = FileManager.default.temporaryDirectory.appendingPathComponent("together-\(UUID().uuidString)")
     lazy var files = FileStore(root: folder)
+    lazy var outbox = Outbox(files: files)
+    lazy var saver = PhotoSaver(photos: photos, system: system, announcer: announcer)
+    /// Names of the files that went to Photos.
+    var saved: [String] { photos.added.flatMap { $0.files.map(\.name) } }
     init() { Localizer.shared.language = .ko }
     func wait(_ seconds: Double = 0) async { await time.advance(seconds) }
 
     func duo(network: PreviewNetwork? = nil, booth: PreviewDuoBooth? = nil, store: MemoryStore? = nil) -> DuoModel {
-        DuoModel(rooms: rooms, network: network ?? self.network, plans: plans, announcer: announcer, images: images, device: device, booth: booth ?? self.booth, painter: painter, store: store ?? self.store, clock: time.clock)
+        DuoModel(rooms: rooms, network: network ?? self.network, plans: plans, announcer: announcer, images: images, system: system, sound: sound, booth: booth ?? self.booth, painter: painter, store: store ?? self.store, clock: time.clock)
     }
 }
 

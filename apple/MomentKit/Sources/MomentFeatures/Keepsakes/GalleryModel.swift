@@ -46,19 +46,19 @@ import Observation
             let day = Day(photo.date).description
             if out.last?.day == day { out[out.count - 1].photos.append(photo) } else { out.append((day, [photo])) }
         }
-        return out.map { Section(id: $0.day, title: KeepsakeText.day($0.photos[0].date), photos: $0.photos) }
+        return out.map { Section(id: $0.day, title: AppText.day($0.photos[0].date), photos: $0.photos) }
     }
     public func reload() { library.reload() }
     public func thumbnailURL(_ photo: GalleryPhoto) -> URL { library.thumbnailURL(photo) }
     public func imageURL(_ photo: GalleryPhoto) -> URL { library.url(photo) }
     /// What VoiceOver reads for a photo of the grid.
-    public func label(_ photo: GalleryPhoto) -> String { L("{0} 네컷 사진, 크게 보기", KeepsakeText.dayAndTime(photo.date)) }
+    public func label(_ photo: GalleryPhoto) -> String { L("{0} 네컷 사진, 크게 보기", AppText.dayAndTime(photo.date)) }
 
     /// Whose photos these are.
     public var accountText: String {
         library.owner == Library.local ? L("로그인하지 않고 찍은 사진이에요") : userName.isEmpty ? L("내 계정의 사진이에요") : L("{0} 계정의 사진이에요", userName)
     }
-    public var storageText: String { L("이 기기에만 저장돼요. 앱을 지우면 사라지니 사진첩에도 저장하세요. ({0})", KeepsakeText.size(library.bytes)) }
+    public var storageText: String { L("이 기기에만 저장돼요. 앱을 지우면 사라지니 사진첩에도 저장하세요. ({0})", AppText.size(library.bytes)) }
     public var emptyText: String { L("아직 담긴 사진이 없어요. 네컷을 저장하거나 QR로 받으면 여기에 모여요.") }
 
     // MARK: Accounts
@@ -111,13 +111,11 @@ import Observation
         endSelecting()
         talk.say(L("{0}장을 지웠어요", gone))
     }
-    /// 설정 › 저장 공간 › 갤러리 비우기: every photo on this device, of all accounts.
-    public func clear() async {
-        let count = library.all.count
-        guard count > 0, await talk.ask(Question(L("갤러리 사진 {0}장을 모두 지울까요?", count), message: L("이 기기에 보관된 모든 계정의 갤러리 사진을 지워요. 되돌릴 수 없어요. 사진첩에 저장한 사진은 그대로 남아요."), action: L("모두 지우기"))) else { return }
-        guard remove(library.all.map(\.id)) != nil else { return }
+    /// Every photo on this device, of all accounts. `SettingsModel.clearGallery` asks first.
+    public func clear() throws {
+        try library.removeAll()
+        albums.forgetDeletedPhotos()
         endSelecting(); close()
-        talk.say(L("갤러리를 비웠어요"))
     }
 
     // MARK: One photo large
@@ -127,7 +125,7 @@ import Observation
     /// "2026년 12월 29일 오후 3:05 · 2 / 14"
     public var caption: String {
         guard let i = openIndex else { return "" }
-        return "\(KeepsakeText.dayAndTime(photos[i].date)) · \(i + 1) / \(photos.count)"
+        return "\(AppText.dayAndTime(photos[i].date)) · \(i + 1) / \(photos.count)"
     }
     public var hasNeighbours: Bool { photos.count > 1 }
     /// While choosing several, a tap chooses the photo instead.
@@ -184,7 +182,7 @@ import Observation
         outbox.empty()
         var files: [OutgoingFile] = [], used: Set<String> = []
         for photo in photos {
-            let base = "momentcut-" + KeepsakeText.stamp(photo.date), end = photo.type == "image/png" ? ".png" : ".jpg"
+            let base = "momentcut-" + AppText.stamp(photo.date), end = photo.type == "image/png" ? ".png" : ".jpg"
             var name = base + end, n = 2
             while !used.insert(name).inserted { name = "\(base)-\(n)\(end)"; n += 1 }
             guard let data = library.data(photo), let file = try? outbox.put(data, name: name, type: photo.type) else { continue }

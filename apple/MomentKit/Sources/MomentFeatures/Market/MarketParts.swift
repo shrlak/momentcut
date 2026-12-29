@@ -2,34 +2,7 @@ import Foundation
 import MomentEngine
 import MomentServices
 
-// What the frame and market models need from outside: the device, the drawing code, and values that other parts of the app own.
-
-/// A file for the person: a frame PNG with its name.
-public struct FrameDocument: Equatable, Sendable {
-    public var name: String
-    public var data: Data
-}
-
-/// Files and clipboard of the device.
-@MainActor public protocol FramesDevice: AnyObject {
-    /// Offers to keep the file: the system's save dialog (`fileExporter`; on iPhone and iPad it opens Files), type `UTType.png`, with the name
-    /// as given ("이름.momentcut.png"). Write exactly these bytes: a PNG that is encoded again, or kept in Photos, loses the frame data inside.
-    /// Answers true when it was written, false when the person closed the dialog, and throws when writing failed.
-    func save(_ document: FrameDocument) async throws -> Bool
-    /// Puts text on the clipboard.
-    func copy(_ text: String)
-}
-
-/// Remembers what was saved and copied.
-@MainActor public final class PreviewFramesDevice: FramesDevice {
-    public private(set) var saved: [FrameDocument] = []
-    public private(set) var copied: [String] = []
-    /// The answer to the save dialog.
-    public var saves = true
-    public init() {}
-    public func save(_ document: FrameDocument) async throws -> Bool { if saves { saved.append(document) }; return saves }
-    public func copy(_ text: String) { copied.append(text) }
-}
+// What the frame and market models need from outside: the drawing code, and values that other parts of the app own.
 
 /// The drawing code of MomentEngine that frames need. Names in quotes are the JavaScript ones.
 public struct FrameDrawing {
@@ -44,7 +17,9 @@ public struct FrameDrawing {
     public var preview: (FrameConfig, _ scale: Double) -> (any CanvasImage)?
     /// The frame at twice the layout units for a file: "frameCanvas" (js/studio.js), with see-through photo windows, or with sample photos.
     public var full: (FrameConfig, _ withPhotos: Bool) -> (any CanvasImage)?
-    public init(sanitize: @escaping (FrameConfig) -> FrameConfig, start: @escaping (String) -> FrameConfig, mood: @escaping (FrameConfig) -> String,
+    /// The first three are the engine's own; tests may put something simpler in their place.
+    public init(sanitize: @escaping (FrameConfig) -> FrameConfig = { $0.sanitized() }, start: @escaping (String) -> FrameConfig = { cfgFromPreset(edition($0).first, $0) },
+                mood: @escaping (FrameConfig) -> String = { songForCfg($0).mood },
                 preview: @escaping (FrameConfig, Double) -> (any CanvasImage)?, full: @escaping (FrameConfig, Bool) -> (any CanvasImage)?) {
         self.sanitize = sanitize; self.start = start; self.mood = mood; self.preview = preview; self.full = full
     }

@@ -18,13 +18,13 @@ import Observation
     @ObservationIgnored private let drawing: any KeepsakeDrawing
     @ObservationIgnored private let images: any ImageTools
     @ObservationIgnored private let sharing: any SharingDevice
-    @ObservationIgnored private let printer: any CardPrinterDevice
+    @ObservationIgnored private let printer: any PrinterDevice
     @ObservationIgnored private let store: any KeyValueStore
     @ObservationIgnored private let outbox: Outbox
     @ObservationIgnored private let talk: any Announcer
     @ObservationIgnored private var redraw: Task<Void, Never>?
 
-    public init(photo: FinishedPhoto, drawing: any KeepsakeDrawing, images: any ImageTools, sharing: any SharingDevice, printer: any CardPrinterDevice, store: any KeyValueStore, outbox: Outbox, announcer: any Announcer) {
+    public init(photo: FinishedPhoto, drawing: any KeepsakeDrawing, images: any ImageTools, sharing: any SharingDevice, printer: any PrinterDevice, store: any KeyValueStore, outbox: Outbox, announcer: any Announcer) {
         self.photo = photo; self.drawing = drawing; self.images = images; self.sharing = sharing; self.printer = printer; self.store = store; self.outbox = outbox; talk = announcer
         // The last card wins; before that the one that fits the frame's edition.
         design = store.value(CardDesign.self, Self.key) ?? CardDesign(edition: photo.edition)
@@ -66,7 +66,7 @@ import Observation
     /// Each side as its own PNG.
     public func savePNG() async {
         guard begin() else { return }
-        let stamp = KeepsakeText.stamp(Date()), design = design
+        let stamp = AppText.stamp(Date()), design = design
         var files: [OutgoingFile] = []
         for page in design.kind.sides {
             await Task.yield()
@@ -97,7 +97,7 @@ import Observation
             guard let data = images.jpeg(drawing.card(design, page: page, photo: photo.image), quality: 0.92) else { work = .failed(L("PDF를 만들지 못했어요")); return nil }
             pages.append(.init(jpeg: data, pixels: size, points: (Double(size.width) * 72 / 300, Double(size.height) * 72 / 300)))
         }
-        guard let file = try? outbox.put(JPEGPDF.make(pages, title: design.text(.title)), name: "momentcut-\(design.kind.rawValue)-\(KeepsakeText.stamp(Date())).pdf", type: "application/pdf") else { work = .failed(L("PDF를 만들지 못했어요")); return nil }
+        guard let file = try? outbox.put(JPEGPDF.make(pages, title: design.text(.title)), name: "momentcut-\(design.kind.rawValue)-\(AppText.stamp(Date())).pdf", type: "application/pdf") else { work = .failed(L("PDF를 만들지 못했어요")); return nil }
         return file
     }
     private func deliver(_ files: [OutgoingFile], _ done: String) async {

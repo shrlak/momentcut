@@ -9,12 +9,12 @@ import Observation
     @ObservationIgnored public private(set) var viewer: AlbumViewer!
     @ObservationIgnored public private(set) var slideshow: AlbumSlideshow!
 
-    private let store: EventStore, uploader: EventUploader, collector: EventCollector?, announcer: any Announcer, device: any EventDevice
+    private let store: EventStore, uploader: EventUploader, collector: EventCollector?, announcer: any Announcer, sharing: any SharingDevice
 
-    public init(event: String, store: EventStore, uploader: EventUploader, collector: EventCollector? = nil, announcer: any Announcer, device: any EventDevice, sleep: @escaping EventSleep = eventSleep) {
-        self.event = event; self.store = store; self.uploader = uploader; self.collector = collector; self.announcer = announcer; self.device = device
+    public init(event: String, store: EventStore, uploader: EventUploader, collector: EventCollector? = nil, announcer: any Announcer, sharing: any SharingDevice, system: any SystemDevice, sleep: @escaping EventSleep = eventSleep) {
+        self.event = event; self.store = store; self.uploader = uploader; self.collector = collector; self.announcer = announcer; self.sharing = sharing
         let ids: () -> [String] = { store.photos(event).map(\.id) }
-        viewer = AlbumViewer(ids); slideshow = AlbumSlideshow(ids, device: device, sleep: sleep)
+        viewer = AlbumViewer(ids); slideshow = AlbumSlideshow(ids, system: system, sleep: sleep)
     }
 
     /// nil after the event was deleted: close the screen.
@@ -55,7 +55,7 @@ import Observation
         do {
             let (folder, files) = try AlbumFiles.named([entry(photo)])
             defer { try? FileManager.default.removeItem(at: folder) }
-            _ = try await device.offer(files[0])
+            if await sharing.deliver(files) == .failed { announcer.say(L("저장하지 못했어요")) }
         } catch { announcer.say(L("저장하지 못했어요")) }
     }
     /// 지우기, here and in the online album.
@@ -76,7 +76,11 @@ import Observation
         do {
             let name = EventText.fileName(record?.name ?? ""), zip = try await AlbumFiles.zip(photos.reversed().map(entry)) { "\(name)-앨범-\($0)장.zip" }
             defer { try? FileManager.default.removeItem(at: zip.file.deletingLastPathComponent()) }
-            if try await device.offer(zip.file) { announcer.say(L("{0}장을 ZIP으로 묶었어요", zip.count)) }
+            switch await sharing.deliver([zip.outgoing]) {
+            case .shared: announcer.say(L("{0}장을 ZIP으로 묶었어요", zip.count))
+            case .cancelled: break
+            case .failed: announcer.say(L("저장하지 못했어요"))
+            }
         } catch { announcer.say(L("ZIP을 만들지 못했어요. 저장 공간을 확인해 주세요")) }
     }
 }

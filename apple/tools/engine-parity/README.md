@@ -54,3 +54,5 @@ When the web app is repaired, remove the flag and `--footer`.
 | `--footer`, the line above | 106 of 106 |
 
 `music.mjs` compares the music player; its own first lines explain it.
+
+`studio.mjs` compares the frame studio: checking of frames from outside, editing, sizes, and with `--files` the frame files in both directions (website, app, website). Its pictures are the `studio-` cases of `run.mjs`.

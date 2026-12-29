@@ -26,13 +26,16 @@ import Observation
     public var showsShare: Bool
     /// The camera sheet, while it is open.
     public private(set) var cut: CutModel?
-    /// My name, remembered on this device.
-    public var name: String { didSet { if name.utf16.count > RelayService.nameLength { name = RelayService.clean(name, RelayService.nameLength) } } }
+    /// My name, remembered on this system.
+    public var name: String { didSet { if name.utf16.count > RelayService.nameLength { name = name.oneLine(RelayService.nameLength) } } }
     public private(set) var isWorking = false
 
     @ObservationIgnored private let service: RelayService
     @ObservationIgnored private let announcer: any Announcer
-    @ObservationIgnored private let device: any TogetherDevice
+    @ObservationIgnored private let system: any SystemDevice
+    @ObservationIgnored private let saver: PhotoSaver
+    @ObservationIgnored private let outbox: Outbox
+    @ObservationIgnored private let sound: any SoundDevice
     @ObservationIgnored private let images: any ImageTools
     @ObservationIgnored private let exits: any TogetherExits
     @ObservationIgnored private let camera: any CutCamera
@@ -44,10 +47,10 @@ import Observation
     static let every = 20.0
 
     /// `isNew`: just made, so the share card is open.
-    public init(id: String, isNew: Bool = false, service: RelayService, announcer: any Announcer, device: any TogetherDevice, images: any ImageTools, exits: any TogetherExits,
-                camera: any CutCamera, store: any KeyValueStore, drawing: RelayDrawing, clock: TogetherClock = .real) {
+    public init(id: String, isNew: Bool = false, service: RelayService, announcer: any Announcer, system: any SystemDevice, saver: PhotoSaver, outbox: Outbox, sound: any SoundDevice,
+                images: any ImageTools, exits: any TogetherExits, camera: any CutCamera, store: any KeyValueStore, drawing: RelayDrawing, clock: TogetherClock = .real) {
         self.id = id; showsShare = isNew
-        self.service = service; self.announcer = announcer; self.device = device; self.images = images; self.exits = exits; self.camera = camera
+        self.service = service; self.announcer = announcer; self.system = system; self.saver = saver; self.outbox = outbox; self.sound = sound; self.images = images; self.exits = exits; self.camera = camera
         self.store = store; self.drawing = drawing; self.clock = clock
         timers = TogetherTimers(clock)
         name = RelayMemory.load(store).name
@@ -142,15 +145,15 @@ import Observation
     /// 다시 알리기: only another share sheet; nobody gets a push message.
     public var reminder: String { L("아직 {0}칸 남았어요. 시간 날 때 한 컷 채워 줘요", openSlots) }
     /// 링크 복사
-    public func copyLink() { announcer.say(device.copy(shareText + " " + link.absoluteString) ? L("링크를 복사했어요") : L("링크를 복사하지 못했어요")) }
+    public func copyLink() { announcer.say(system.copy(shareText + " " + link.absoluteString) ? L("링크를 복사했어요") : L("링크를 복사하지 못했어요")) }
 
     // MARK: taking a cut
 
     /// 여기에 찍기: opens the camera sheet for this place.
     public func shoot(_ slot: Int) {
         guard cut == nil, slots.first(where: { $0.id == slot })?.canShoot == true else { return }
-        name = RelayService.clean(name, RelayService.nameLength)
-        cut = CutModel(title: L("{0}번 칸 찍기", slot + 1), useText: L("이 컷으로 올리기"), busyText: L("올리는 중이에요…"), camera: camera, images: images, drawing: drawing, clock: clock) { [weak self] picture in
+        name = name.oneLine(RelayService.nameLength)
+        cut = CutModel(title: L("{0}번 칸 찍기", slot + 1), useText: L("이 컷으로 올리기"), busyText: L("올리는 중이에요…"), camera: camera, sound: sound, images: images, drawing: drawing, clock: clock) { [weak self] picture in
             await self?.upload(picture, slot)
         }
     }
@@ -223,7 +226,7 @@ import Observation
         isWorking = true
         defer { isWorking = false }
         guard let picture = drawing.compose(frame, placed, 2), let jpeg = images.jpeg(picture, quality: 0.92) else { announcer.say(L("사진을 만들지 못했어요")); return }
-        if await device.save([SendFile(name: RelayText.fileName(clock.now()), type: "image/jpeg", data: jpeg)]) { announcer.say(L("사진을 저장했어요")) } else { announcer.say(L("사진을 저장하지 못했어요")) }
+        if let file = try? outbox.only(jpeg, name: RelayText.fileName(clock.now()), type: "image/jpeg") { await saver.save([file]) } else { announcer.say(L("저장하지 못했어요")) }
         if !isInGallery { isInGallery = true; await exits.addToGallery(jpeg, frame: frame, via: "relay") }
     }
     /// 꾸미기: the cuts become shots of the editor. True: the editor is open.

@@ -81,7 +81,7 @@ public enum LibraryError: Error, Equatable {
         guard all.count < AppConfig.maxGalleryPhotos else { throw LibraryError.full }
         // Two photos kept in the same millisecond still have an order.
         lastTime = max(now().millis, lastTime + 1)
-        let photo = GalleryPhoto(id: KeepsakeText.newID("p_", now: Date(millis: lastTime)), owner: owner ?? self.owner, ts: lastTime, w: width, h: height, type: type, size: data.count, layout: layout, edition: edition, via: via)
+        let photo = GalleryPhoto(id: AppText.newID("p_", now: Date(millis: lastTime)), owner: owner ?? self.owner, ts: lastTime, w: width, h: height, type: type, size: data.count, layout: layout, edition: edition, via: via)
         do {
             try files.write(data, photo.fileName)
             try files.write(thumbnail, photo.thumbName)

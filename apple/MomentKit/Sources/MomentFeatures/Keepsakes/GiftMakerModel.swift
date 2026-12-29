@@ -22,19 +22,20 @@ struct GiftOptions: Codable {
     }
 
     public let photo: FinishedPhoto
-    public var from: String { didSet { let cut = KeepsakeText.limited(from, Gift.fromLength); if cut != from { from = cut }; changed(from != oldValue) } }
-    public var note = "" { didSet { let cut = KeepsakeText.limited(note, Gift.noteLength); if cut != note { note = cut }; changed(note != oldValue) } }
+    public var from: String { didSet { let cut = from.limited(Gift.fromLength); if cut != from { from = cut }; changed(from != oldValue) } }
+    public var note = "" { didSet { let cut = note.limited(Gift.noteLength); if cut != note { note = cut }; changed(note != oldValue) } }
     public var cover: GiftCover { didSet { changed(cover != oldValue) } }
     public private(set) var state = State.editing
     @ObservationIgnored private let gifts: GiftService
     @ObservationIgnored private let store: any KeyValueStore
     @ObservationIgnored private let images: any ImageTools
     @ObservationIgnored private let sharing: any SharingDevice
+    @ObservationIgnored private let system: any SystemDevice
     @ObservationIgnored private let outbox: Outbox
     @ObservationIgnored private let talk: any Announcer
 
-    public init(photo: FinishedPhoto, gifts: GiftService, store: any KeyValueStore, images: any ImageTools, sharing: any SharingDevice, outbox: Outbox, announcer: any Announcer) {
-        self.photo = photo; self.gifts = gifts; self.store = store; self.images = images; self.sharing = sharing; self.outbox = outbox; talk = announcer
+    public init(photo: FinishedPhoto, gifts: GiftService, store: any KeyValueStore, images: any ImageTools, sharing: any SharingDevice, system: any SystemDevice, outbox: Outbox, announcer: any Announcer) {
+        self.photo = photo; self.gifts = gifts; self.store = store; self.images = images; self.sharing = sharing; self.system = system; self.outbox = outbox; talk = announcer
         let options = GiftOptions(store)
         from = options.from; cover = options.cover
     }
@@ -48,7 +49,7 @@ struct GiftOptions: Codable {
     private func changed(_ really: Bool) {
         guard really else { return }
         var options = GiftOptions(store)
-        options.from = KeepsakeText.clean(from, max: Gift.fromLength); options.cover = cover
+        options.from = from.oneLine(Gift.fromLength); options.cover = cover
         options.save(store)
         // The link on the screen would show the old text.
         if !isBusy { state = .editing }
@@ -61,16 +62,16 @@ struct GiftOptions: Codable {
         guard let small = images.giftJPEG(photo.image, maxBytes: GiftService.maxBytes, width: 1600) else { state = .failed(L("사진이 너무 커요.")); return }
         do {
             let made = try await gifts.create(jpeg: small.data, cover: cover, note: note, from: from)
-            state = .ready(id: made.id, url: KeepsakeLink.gift(made.id).url, until: L("{0}까지 열 수 있어요.", KeepsakeText.day(made.expiresAt)))
+            state = .ready(id: made.id, url: KeepsakeLink.gift(made.id).url, until: L("{0}까지 열 수 있어요.", AppText.day(made.expiresAt)))
         } catch { state = .failed(GiftService.text(for: error)) }
     }
     public func shareLink() async {
         guard let link else { return }
-        let name = KeepsakeText.clean(from, max: Gift.fromLength)
+        let name = from.oneLine(Gift.fromLength)
         let text = name.isEmpty ? L("네컷 선물을 보냈어요. 긁어서 열어 보세요") : L("{0}님이 네컷 선물을 보냈어요. 긁어서 열어 보세요", name)
         if await sharing.share(ShareContent(title: L("Moment Cut 선물"), text: text, url: link)) == .failed { copyLink() }
     }
-    public func copyLink() { if let link { talk.say(sharing.copy(link.absoluteString) ? L("링크를 복사했어요") : L("링크를 복사하지 못했어요")) } }
+    public func copyLink() { if let link { talk.say(system.copy(link.absoluteString) ? L("링크를 복사했어요") : L("링크를 복사하지 못했어요")) } }
 
     /// 파일로 보내기: one HTML file that opens without the internet. Nothing is uploaded.
     public func sendFile() async {

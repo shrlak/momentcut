@@ -26,19 +26,19 @@ private func server(login: Bool = true) async throws -> (FakeServer, APIClient) 
 
 @Suite struct KeepsakeFormatTests {
     @Test func cleansTextLikeTheWebsite() {
-        #expect(KeepsakeText.clean("  a <b>  c\n\td ", max: 20) == "a b c d")
-        #expect(KeepsakeText.clean("가\u{3000}나\u{a0}다", max: 10) == "가 나 다")
-        #expect(KeepsakeText.clean("1234567 9", max: 8) == "1234567")
+        #expect(("  a <b>  c\n\td ").oneLine(20) == "a b c d")
+        #expect(("가\u{3000}나\u{a0}다").oneLine(10) == "가 나 다")
+        #expect(("1234567 9").oneLine(8) == "1234567")
         // The website would keep 2 of 3 characters here as well.
-        #expect(KeepsakeText.clean("𠮷𠮷𠮷", max: 4) == "𠮷𠮷")
+        #expect(("𠮷𠮷𠮷").oneLine(4) == "𠮷𠮷")
         // An emoji that no longer fits goes as a whole; the website leaves half of it.
-        #expect(KeepsakeText.clean("abc💛", max: 4) == "abc")
+        #expect(("abc💛").oneLine(4) == "abc")
     }
     @Test func writesDatesInTheLanguageOfTheApp() {
         let d = date(2026, 12, 29, 15)
-        #expect(KeepsakeText.day(d, language: .ko) == "2026년 12월 29일" && KeepsakeText.day(d, language: .en) == "Dec 29, 2026")
-        #expect(KeepsakeText.stamp(d) == "20261229-150000" && KeepsakeText.clock(7400) == "0:07" && KeepsakeText.clock(59600) == "1:00")
-        #expect(KeepsakeText.size(1_234_000_000) == "1.2GB" && KeepsakeText.size(34_400_000) == "34MB" && KeepsakeText.size(3) == "1KB")
+        #expect(AppText.day(d, language: .ko) == "2026년 12월 29일" && AppText.day(d, language: .en) == "Dec 29, 2026")
+        #expect(AppText.stamp(d) == "20261229-150000" && AppText.clock(7400) == "0:07" && AppText.clock(59600) == "1:00")
+        #expect(AppText.size(1_234_000_000) == "1.2GB" && AppText.size(34_400_000) == "34MB" && AppText.size(3) == "1KB")
     }
     @Test func linksAreTheWebsitesAndComeBack() {
         #expect(KeepsakeLink.message(id22).url.absoluteString == "https://shrlak.github.io/momentcut/?msg=" + id22)
@@ -201,6 +201,16 @@ private func server(login: Bool = true) async throws -> (FakeServer, APIClient) 
 @MainActor @Suite struct KeepsakeStoreTests {
     @discardableResult func add(_ library: Library, _ via: String = "save", owner: String? = nil) throws -> GalleryPhoto {
         try library.add(Data("photo".utf8), thumbnail: Data("t".utf8), width: 1200, height: 3600, layout: "strip", edition: "basic", via: via, owner: owner)
+    }
+    /// The names of received files come from another device.
+    @Test func outgoingFilesNeverLeaveTheirFolder() throws {
+        let files = folder(), outbox = Outbox(files: files)
+        for (name, safe) in [("../../etc/x.png", "_.._etc_x.png"), ("..", "momentcut"), ("", "momentcut"), ("a/b\\c:d.jpg", "a_b_c_d.jpg"), ("우리 앨범.pdf", "우리 앨범.pdf"), (".hidden", "hidden")] {
+            let file = try outbox.put(Data("x".utf8), name: name, type: "image/png")
+            #expect(file.name == safe && files.names(in: "outbox").contains(safe) && file.url.deletingLastPathComponent().lastPathComponent == "outbox")
+        }
+        let long = try outbox.only(Data("x".utf8), name: String(repeating: "가", count: 300) + ".png", type: "image/png")
+        #expect(long.name.utf8.count <= 200 && long.name.hasSuffix("가.png") && files.names(in: "outbox") == [long.name])
     }
     @Test func keepsPhotosAcrossARestart() throws {
         let files = folder(), library = Library(files: files)

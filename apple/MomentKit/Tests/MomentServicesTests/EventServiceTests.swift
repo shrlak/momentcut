@@ -35,7 +35,7 @@ private func folder() -> FileStore { FileStore(root: FileManager.default.tempora
         server.on("/v1/album-upload", 200, #"{"photoId":"\#(photoID)","w":1,"h":1,"count":1}"#)
         #expect(try await service.upload(Data([0xff, 0xd8, 0xff]), to: albumID) == photoID)
         let sent = server.requests.last
-        #expect(sent?.url?.absoluteString.hasSuffix("/v1/album-upload?album=" + albumID) == true && sent?.timeoutInterval == 30)
+        #expect(sent?.url?.absoluteString.hasSuffix("/v1/album-upload?album=" + albumID) == true && sent?.timeoutInterval == 60)
         #expect(sent?.value(forHTTPHeaderField: "Content-Type") == "image/jpeg" && sent?.httpBody == Data([0xff, 0xd8, 0xff]))
     }
 
@@ -61,6 +61,14 @@ private func folder() -> FileStore { FileStore(root: FileManager.default.tempora
         #expect(body(server.requests.last) == ["albumId": albumID])
         try await service.delete(album: albumID, photo: photoID)
         #expect(body(server.requests.last) == ["albumId": albumID, "photoId": photoID])
+    }
+
+    /// Nobody is told that a public album is gone when that is not certain.
+    @Test(arguments: [(200, "not_owner"), (500, "server"), (404, "")]) func notFoundIsCheckedBeforeAnAlbumCountsAsDeleted(_ status: Int, _ code: String) async throws {
+        let (server, service) = try await setUp()
+        server.on("/v1/album-delete", 404, #"{"error":"not_found"}"#)
+        server.on("/v1/album-view", status, status == 200 ? #"{"album":{"id":"\#(albumID)"},"photos":[]}"# : "{}")
+        do { try await service.delete(album: albumID); #expect(code.isEmpty) } catch { #expect((error as? APIError)?.code == code) }
     }
 
     @Test func listsTheAccountsAlbums() async throws {
@@ -98,6 +106,7 @@ private func folder() -> FileStore { FileStore(root: FileManager.default.tempora
     }
 }
 
+extension FrameTextTests {
 @Suite struct EventFrameTests {
     private struct Case: Decodable {
         struct Spec: Decodable { let type, name, date, phrase, hashtag, monogram, bg, accent: String; let logo: String? }
@@ -118,12 +127,13 @@ private func folder() -> FileStore { FileStore(root: FileManager.default.tempora
         for edition in ["bday", "val", "grad", "xmas"] { #expect(EventFrame.config(EventSpec(kind: .club, name: "가"), edition: edition, layout: "wide").edition == "basic") }
     }
     @Test func cleansTextsLikeTheWebsite() {
-        #expect(EventText.clean("  <b>가  나</b>\n", 22) == "b 가 나 /b" && EventText.clean(String(repeating: "x", count: 40), 28).count == 28)
+        #expect(("  <b>가  나</b>\n").oneLine(22) == "b 가 나 /b" && String(repeating: "x", count: 40).oneLine(28).count == 28)
         #expect(EventText.hashtag("##우리 의날") == "우리의날")
         #expect(EventText.date("2026-1-2").isEmpty && EventText.dotted("2026-12-25") == "2026.12.25")
         #expect(EventText.hex("#ABCDEF", or: "#000000") == "#abcdef" && EventText.hex("red", or: "#000000") == "#000000")
         #expect(EventText.fileName("민지 / 준호: 1") == "민지-준호-1" && EventText.fileName("??") == "momentcut")
     }
+}
 }
 
 @Suite struct EventZipTests {

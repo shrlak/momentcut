@@ -29,7 +29,7 @@ import Observation
     @ObservationIgnored private let network: any PeerNetwork
     @ObservationIgnored private let plans: any PlanGate
     @ObservationIgnored private let announcer: any Announcer
-    @ObservationIgnored private let device: any TogetherDevice
+    @ObservationIgnored private let system: any SystemDevice
     @ObservationIgnored private let booth: any RemoteBooth
     @ObservationIgnored private let clock: TogetherClock
     @ObservationIgnored private let timers: TogetherTimers
@@ -42,8 +42,8 @@ import Observation
 
     static let beat = 3.0, dead = 15.0, idle = 20.0 * 60
 
-    public init(rooms: RoomService, network: any PeerNetwork, plans: any PlanGate, announcer: any Announcer, device: any TogetherDevice, booth: any RemoteBooth, clock: TogetherClock = .real) {
-        self.rooms = rooms; self.network = network; self.plans = plans; self.announcer = announcer; self.device = device; self.booth = booth; self.clock = clock
+    public init(rooms: RoomService, network: any PeerNetwork, plans: any PlanGate, announcer: any Announcer, system: any SystemDevice, booth: any RemoteBooth, clock: TogetherClock = .real) {
+        self.rooms = rooms; self.network = network; self.plans = plans; self.announcer = announcer; self.system = system; self.booth = booth; self.clock = clock
         timers = TogetherTimers(clock)
     }
 
@@ -89,7 +89,7 @@ import Observation
     /// 링크 복사
     public func copyLink() {
         guard let link else { return }
-        announcer.say(device.copy(link.absoluteString) ? L("링크를 복사했어요. 폰에서 열어 주세요") : L("복사하지 못했어요. QR을 찍어 주세요"))
+        announcer.say(system.copy(link.absoluteString) ? L("링크를 복사했어요. 폰에서 열어 주세요") : L("복사하지 못했어요. QR을 찍어 주세요"))
     }
     /// 연결 끊기
     public func disconnect() {
