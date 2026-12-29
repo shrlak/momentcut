@@ -26,8 +26,8 @@ struct RootView: View {
         }
         .overlay { EventCountdownView(model: app.eventMode) }
         .animation(Tokens.Motion.spring, value: app.cover?.id)
-        .modifier(PlaceReader())
         .modifier(Windows(app: app))
+        .modifier(PlaceReader())
         .modifier(Keys(app: app))
         .environment(app)
         .environment(\.tabRoom, room)

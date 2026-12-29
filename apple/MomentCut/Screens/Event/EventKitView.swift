@@ -44,7 +44,7 @@ struct EventKitView: View {
                     Button(L("날짜 넣기")) { model.form.day = Date() }.buttonStyle(.quiet)
                 } else {
                     DatePicker(L("날짜"), selection: Binding(get: { model.form.day ?? Date() }, set: { model.form.day = $0 }), displayedComponents: .date).labelsHidden()
-                    Button(L("날짜 빼기"), systemImage: "xmark.circle.fill") { model.form.day = nil }.labelStyle(.iconOnly).buttonStyle(.quiet).foregroundStyle(Tokens.Colors.ink2)
+                    Button(L("날짜 빼기"), systemImage: "xmark.circle.fill") { model.form.day = nil }.buttonStyle(.quietIcon).foregroundStyle(Tokens.Colors.ink2)
                 }
             }
             Line(name: L("행사 앨범에 모으기")) { Toggle(L("행사 앨범에 모으기"), isOn: Bindable(model).form.collect).labelsHidden().toggleStyle(.switch) }

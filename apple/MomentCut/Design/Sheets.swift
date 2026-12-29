@@ -38,7 +38,7 @@ struct SheetSize: ViewModifier {
     /// A sheet without a bar has no name and no × above its content.
     var hasBar = true
     @State private var fit = SheetFit()
-    @Environment(\.place) private var place
+    @Environment(\.screen) private var screen
     @Environment(\.isUpright) private var isUpright
 
     private var needed: CGFloat? { fit.content > 0 ? (fit.content + fit.foot + (hasBar ? Self.bar : 0)).rounded(.up) : nil }
@@ -54,7 +54,7 @@ struct SheetSize: ViewModifier {
     #else
     private static let bar: CGFloat = 72
     @ViewBuilder func body(content: Content) -> some View {
-        if place == .phone {
+        if screen == .phone {
             content.environment(\.sheetFit, fit)
                 .presentationDetents(needed.map { [.height($0), .large] } ?? phone)
                 .presentationDragIndicator(.visible)
@@ -63,7 +63,7 @@ struct SheetSize: ViewModifier {
         } else {
             // The sheet gets the size, not its content: what is in it always begins at the top.
             let size = CGSize(width: isUpright ? min(width, 640) : width, height: min(needed ?? height, 760))
-            content.environment(\.sheetFit, fit)
+            content.environment(\.sheetFit, fit).environment(\.place, screen)
                 .background(SheetPanel(size: size))
                 .presentationSizing(SheetExtent(width: size.width, height: size.height))
                 .presentationBackground(Tokens.Colors.raised)

@@ -256,17 +256,12 @@ private struct StudioMenu: View {
     }
 }
 
-/// Asked before unsaved work is left: from below on iPhone, in the middle elsewhere.
+/// Asked before unsaved work is left.
 private struct StudioLeaving: ViewModifier {
     let model: StudioModel
-    @Environment(\.place) private var place
 
     func body(content: Content) -> some View {
-        if place == .phone {
-            content.confirmationDialog(title, isPresented: isAsking, titleVisibility: .visible, presenting: model.leaving) { answers($0) } message: { message($0) }
-        } else {
-            content.alert(title, isPresented: isAsking, presenting: model.leaving) { answers($0) } message: { message($0) }
-        }
+        content.alert(title, isPresented: isAsking, presenting: model.leaving) { answers($0) } message: { message($0) }
     }
 
     private var title: String { model.leaving?.title ?? "" }

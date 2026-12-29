@@ -158,7 +158,6 @@ private struct ProfileBirthday: View {
             Button(L("선택")) { model.birthday = day; isOpen = false }.buttonStyle(.main)
         }
         .padding(Tokens.Space.l)
-        .modifier(PlaceReader())
     }
 
     private var picker: some View {

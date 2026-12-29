@@ -5,11 +5,12 @@ import SwiftUI
 /// Notices, questions and windows of the app, in one place and on every screen the same.
 struct Windows: ViewModifier {
     let app: AppModel
+    @Environment(\.place) private var place
 
     func body(content: Content) -> some View {
         let news = app.announcements
         content
-            .overlay(alignment: .top) { NoticeView(notice: news.notice) { news.hideNotice() } }
+            .overlay(alignment: place == .wide ? .bottom : .top) { NoticeView(notice: news.notice) { news.hideNotice() } }
             .alert(news.question?.title ?? "", isPresented: Binding(get: { news.question != nil }, set: { if !$0 { news.answer(false) } }), presenting: news.question) { question in
                 Button(question.action, role: question.destructive ? .destructive : nil) { news.answer(true) }
                 Button(Announcements.cancel, role: .cancel) { news.answer(false) }
@@ -21,28 +22,22 @@ struct Windows: ViewModifier {
                 Button(L("새로 시작"), role: .cancel) { app.recovery.discard() }
             } message: { Text($0.detail) }
             .sheet(item: Binding(get: { app.sheet }, set: { if $0 == nil { app.closeSheet() } })) { sheet in
-                Group {
-                    switch sheet {
-                    case .duo: DuoSheet(model: app.duo)
-                    case .remoteHost: RemoteHostSheet(model: app.remoteHost)
-                    case .scanner: ScannerSheet()
-                    }
+                switch sheet {
+                case .duo: DuoSheet(model: app.duo)
+                case .remoteHost: RemoteHostSheet(model: app.remoteHost)
+                case .scanner: ScannerSheet()
                 }
-                .modifier(PlaceReader())
             }
             .sheet(item: Binding(get: { window }, set: { if $0 == nil { close() } })) { prompt in
-                Group {
-                    switch prompt {
-                    case .eventPin: EventPinView(model: app.eventMode)
-                    case .login: LoginView(model: app.account.account)
-                    case .accountDeletion: AccountDeletionView(model: app.account.account)
-                    case .plans: PlansSheet(model: app.account.offers)
-                    case .eventSetup: EventSetupView(model: app.eventMode)
-                    case .news: NewsSheet(model: app.account.news)
-                    case .recovery: EmptyView()
-                    }
+                switch prompt {
+                case .eventPin: EventPinView(model: app.eventMode)
+                case .login: LoginView(model: app.account.account)
+                case .accountDeletion: AccountDeletionView(model: app.account.account)
+                case .plans: PlansSheet(model: app.account.offers)
+                case .eventSetup: EventSetupView(model: app.eventMode)
+                case .news: NewsSheet(model: app.account.news)
+                case .recovery: EmptyView()
                 }
-                .modifier(PlaceReader())
             }
     }
 
@@ -66,6 +61,7 @@ struct Windows: ViewModifier {
 struct NoticeView: View {
     let notice: Announcements.Notice?
     let hide: () -> Void
+    @Environment(\.place) private var place
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -79,11 +75,11 @@ struct NoticeView: View {
                     .frame(maxWidth: 440)
                     .padding(.horizontal, 20)
                     .onTapGesture(perform: hide)
-                    .transition(reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity))
+                    .transition(reduceMotion ? .opacity : .move(edge: place == .wide ? .bottom : .top).combined(with: .opacity))
                     .id(notice.id)
             }
         }
-        .padding(.top, 8)
+        .padding(place == .wide ? .bottom : .top, 8)
         .animation(Tokens.Motion.spring, value: notice)
         .onChange(of: notice) { if let text = notice?.text { AccessibilityNotification.Announcement(text).post() } }
     }

@@ -61,7 +61,7 @@ struct ShootingOptions: View {
                 ValueMenu(text: PetModel.name(model.pets.sound)) {
                     ForEach(PetSound.allCases, id: \.self) { sound in Button(PetModel.name(sound)) { model.pets.choose(sound) } }
                 }
-                Button(L("들어 보기"), systemImage: "speaker.wave.2") { model.pets.test() }.labelStyle(.iconOnly).buttonStyle(.quiet)
+                Button(L("들어 보기"), systemImage: "speaker.wave.2") { model.pets.test() }.buttonStyle(.quietIcon)
             }
         }
     }

@@ -20,18 +20,15 @@ struct FinishView: View {
             }
         }
         .animation(Tokens.Motion.fade, value: pageID)
-        .sheet(isPresented: $showsMore, onDismiss: goOn) { FinishMoreSheet(model: model) { next = $0 }.modifier(PlaceReader()) }
+        .sheet(isPresented: $showsMore, onDismiss: goOn) { FinishMoreSheet(model: model) { next = $0 } }
         .sheet(item: window, onDismiss: goOn) { sheet in
-            Group {
-                switch sheet {
-                case .save: FinishSaveSheet(model: model) { next = $0 }
-                case .qr(let send): FinishQRSheet(model: send)
-                default: EmptyView()
-                }
+            switch sheet {
+            case .save: FinishSaveSheet(model: model) { next = $0 }
+            case .qr(let send): FinishQRSheet(model: send)
+            default: EmptyView()
             }
-            .modifier(PlaceReader())
         }
-        .confirmationDialog(L("저장하지 않은 사진이에요"), isPresented: asksToStartOver, titleVisibility: .visible) {
+        .alert(L("저장하지 않은 사진이에요"), isPresented: asksToStartOver) {
             Button(L("저장하고 새로 찍기")) { Task { await model.saveAndStartOver() } }
             Button(L("저장하지 않고 새로 찍기"), role: .destructive) { model.startOverWithoutSaving() }
             Button(L("취소"), role: .cancel) {}

@@ -41,7 +41,7 @@ struct StudioLayersSheet: View {
     }
 
     /// The rows can be sorted, so this is a list of the system, and those do not say how high they are.
-    private var height: CGFloat { min(620, CGFloat(model.layers.count) * (place == .mac ? 44 : 58) + 92) }
+    private var height: CGFloat { min(620, CGFloat(model.layers.count) * (place == .mac ? 44 : 51) + 92) }
 
     /// Where the title and the other sheets have their edge.
     private var edge: CGFloat { place == .phone ? place.margin : 24 }

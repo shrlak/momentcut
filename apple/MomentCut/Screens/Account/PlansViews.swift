@@ -201,7 +201,7 @@ private struct PlanCard: View {
     private var row: some View {
         HStack(alignment: .top, spacing: 14) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(offer.short).type(.headline)
+                Text(offer.short.keepingCounts).type(.headline)
                 Text(offer.points.joined(separator: " · ")).type(.small).foregroundStyle(Tokens.Colors.ink2)
             }
             Spacer(minLength: 0)
@@ -217,7 +217,7 @@ private struct PlanCard: View {
 
     private var column: some View {
         VStack(alignment: .leading, spacing: Tokens.Space.xs) {
-            Text(offer.short).type(.headline)
+            Text(offer.short.keepingCounts).type(.headline)
             price.type(.title).tracking(-1).minimumScaleFactor(0.5)
             Text(offer.terms).type(.small).foregroundStyle(Tokens.Colors.ink2)
             VStack(alignment: .leading, spacing: Tokens.Space.s) {

@@ -133,8 +133,9 @@ private struct AlbumEditorSheet: View {
         }
         .modifier(SheetSize(width: 560, height: 640))
         .interactiveDismissDisabled(editor.hasChanges)
-        .confirmationDialog(L("저장하지 않고 닫을까요?"), isPresented: $asksToClose, titleVisibility: .visible) {
+        .alert(L("저장하지 않고 닫을까요?"), isPresented: $asksToClose) {
             Button(L("닫기"), role: .destructive) { albums.editor = nil }
+            Button(L("취소"), role: .cancel) {}
         } message: { Text(L("바꾼 내용이 사라져요.")) }
     }
 

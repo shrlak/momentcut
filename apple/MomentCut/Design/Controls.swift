@@ -58,12 +58,13 @@ extension ButtonStyle where Self == MainButton {
 
 /// A button without a shape: words, or a symbol and words.
 struct QuietButton: ButtonStyle {
+    /// Only its symbol; the words are for VoiceOver.
+    var isIcon = false
     @Environment(\.place) private var place
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .labelStyle(QuietLabel())
+        Group { if isIcon { configuration.label.labelStyle(.iconOnly) } else { configuration.label.labelStyle(QuietLabel()) } }
             .type(.label)
             .lineLimit(1)
             .frame(minWidth: place.control, minHeight: place.control)
@@ -81,6 +82,7 @@ struct QuietButton: ButtonStyle {
 
 extension ButtonStyle where Self == QuietButton {
     static var quiet: QuietButton { QuietButton() }
+    static var quietIcon: QuietButton { QuietButton(isIcon: true) }
 }
 
 /// A button that floats over a picture or beside the shutter. Buttons in a toolbar get this look from the system.
