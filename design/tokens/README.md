@@ -1,5 +1,7 @@
 # Moment Cut design tokens (Figma ⇄ code)
 
+> For the React website in `app/` only. The new app for iPhone, iPad and Mac reads `design/tokens.json`.
+
 `tokens.json` in this folder is the **one source** of the app's colours, type, spacing, radii and shadows.
 `app/src/styles/tokens.css` is generated from it (`app/tools/tokens-to-css.mjs`), and every React component reads those
 `--mc-*` CSS variables. The site deploy (`.github/workflows/pages.yml`) regenerates `tokens.css` before every build, so a
