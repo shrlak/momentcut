@@ -6,17 +6,17 @@
 
 | 파일 | 내용 |
 |---|---|
-| [01-shoot.fig](https://github.com/shrlak/momentcut/raw/main/design/figma/01-shoot.fig) | 촬영: 홈, 전체 프레임, 카메라, 고르기 |
-| [02-edit.fig](https://github.com/shrlak/momentcut/raw/main/design/figma/02-edit.fig) | 꾸미기 다섯 도구, 완성 |
-| [03-more.fig](https://github.com/shrlak/momentcut/raw/main/design/figma/03-more.fig) | 움직이는 네컷, 플립북, 카드, 메시지, 선물 링크, 타임캡슐 |
-| [04-frames.fig](https://github.com/shrlak/momentcut/raw/main/design/figma/04-frames.fig) | 내 프레임, 스튜디오, 마켓 |
-| [05-gallery.fig](https://github.com/shrlak/momentcut/raw/main/design/figma/05-gallery.fig) | 사진, 앨범, 선물 |
-| [06-together.fig](https://github.com/shrlak/momentcut/raw/main/design/figma/06-together.fig) | 멀리 있는 친구와 찍기, 릴레이, 리모컨, 행사 |
-| [07-received.fig](https://github.com/shrlak/momentcut/raw/main/design/figma/07-received.fig) | 링크나 QR로 여는 화면 |
-| [08-settings.fig](https://github.com/shrlak/momentcut/raw/main/design/figma/08-settings.fig) | 설정 |
-| [09-account.fig](https://github.com/shrlak/momentcut/raw/main/design/figma/09-account.fig) | 로그인, 계정, 요금제 |
+| [01-shoot.fig](figma/01-shoot.fig) | 촬영: 홈, 전체 프레임, 카메라, 고르기 |
+| [02-edit.fig](figma/02-edit.fig) | 꾸미기 다섯 도구, 완성 |
+| [03-more.fig](figma/03-more.fig) | 움직이는 네컷, 플립북, 카드, 메시지, 선물 링크, 타임캡슐 |
+| [04-frames.fig](figma/04-frames.fig) | 내 프레임, 스튜디오, 마켓 |
+| [05-gallery.fig](figma/05-gallery.fig) | 사진, 앨범, 선물 |
+| [06-together.fig](figma/06-together.fig) | 멀리 있는 친구와 찍기, 릴레이, 리모컨, 행사 |
+| [07-received.fig](figma/07-received.fig) | 링크나 QR로 여는 화면 |
+| [08-settings.fig](figma/08-settings.fig) | 설정 |
+| [09-account.fig](figma/09-account.fig) | 로그인, 계정, 요금제 |
 
-1. 위의 파일 이름을 눌러 받아요.
+1. 위의 파일 이름을 누르고, 열린 화면 오른쪽의 **Download raw file**(아래 화살표)로 받아요.
 2. Figma의 **파일 목록 화면**(캔버스가 아니라)에서 **Import**를 누르고 받은 파일을 골라요. 파일 목록 위로 끌어다 놓아도 돼요.
 3. 파일마다 페이지가 셋이에요: iPhone, iPad, Mac. 프레임 이름이 화면 이름이에요.
 
@@ -25,7 +25,7 @@
 ## 고친 디자인 돌려주기
 
 1. Figma에서 **File › Save local copy…**로 `.fig` 파일을 저장해요. 이름은 받을 때와 같게 해 주세요 (예: `04-frames.fig`).
-2. GitHub의 [`design/figma`](https://github.com/shrlak/momentcut/tree/main/design/figma) 폴더에서 **Add file › Upload files**로 올려요.
+2. GitHub의 [`design/figma`](figma) 폴더에서 **Add file › Upload files**로 올려요.
 3. **Create a new branch … and start a pull request**를 고르고, 무엇을 바꿨는지 한두 줄 적어요. Figma 링크가 있으면 같이 붙여 주세요.
 4. 앱에 옮기는 일은 코드 쪽에서 해요. Figma에서 고친 것이 앱에 저절로 들어가지는 않아요.
 
