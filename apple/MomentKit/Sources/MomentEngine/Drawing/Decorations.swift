@@ -369,11 +369,13 @@ func drawMcBrand(_ ctx: Canvas2D, _ L: StripLayout, _ cfg: FrameConfig) {
     let wide = f.h < L.H * 0.11
 
     var fs = min(34 * k, f.h * (wide ? 0.34 : 0.24))
+    func font(_ s: Double) -> String { "italic 700 \(js(s))px 'Playfair Display', 'Song Myung', serif" }
+    if !Engine.webFooterBug { ctx.font = font(fs) }
     var tw = ctx.measureText("Moment Cut")
     let maxW = L.W * 0.7
     if tw + fs * 1.3 > maxW {
         fs *= maxW / (tw + fs * 1.3)
-        ctx.font = "italic 700 \(js(fs))px 'Playfair Display', 'Song Myung', serif"
+        ctx.font = font(fs)
         tw = ctx.measureText("Moment Cut")
     }
     let mh = fs * 1.35

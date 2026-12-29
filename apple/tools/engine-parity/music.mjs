@@ -1,8 +1,9 @@
 // Compares the Swift music player with the web app: sound of every song, change of song, beeps and shutter, and the choice of songs
 // and page colours. Needs Node, Playwright (Chromium) and Swift; works on Linux and macOS.
-//   node music.mjs [--package <MomentKit folder>] [--keep <folder>] [--only <text>] [--colours]
+//   node music.mjs [--package <MomentKit folder>] [--scratch <build folder>] [--keep <folder>] [--only <text>[,<text>…]] [--raw] [--colours]
 // The web side is the live code itself on an OfflineAudioContext. Both sides use the same seeded random numbers for the noise, so the
-// samples can be subtracted from each other. --colours prints the table for Sources/MomentEngine/Model/BackgroundColors.swift.
+// samples can be subtracted from each other. Summed-up note times that should be a whole sample can miss it by 1e-11 on the web, and the
+// browser then starts the note one sample (0.02 ms) late. The page rounds these times first; --raw leaves them. --colours prints the table for Sources/MomentEngine/Model/BackgroundColors.swift.
 import { createServer } from 'node:http';
 import { readFile, writeFile, mkdir, rm } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
@@ -14,7 +15,7 @@ const { chromium } = createRequire('/')('playwright');
 
 const HERE = fileURLToPath(new URL('.', import.meta.url)), ROOT = normalize(join(HERE, '../../..'));
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i < 0 ? d : (process.argv[i + 1] || true); };
-const ONLY = arg('only', ''), PKG = resolve(arg('package', join(ROOT, 'apple/MomentKit'))), KEEP = arg('keep', '');
+const ONLY = arg('only', ''), PKG = resolve(arg('package', join(ROOT, 'apple/MomentKit'))), KEEP = arg('keep', ''), SCRATCH = resolve(arg('scratch', join(PKG, '.build/music')));
 const OUT = KEEP ? resolve(KEEP) : join(tmpdir(), 'music-parity-' + process.pid);
 await rm(OUT, { recursive: true, force: true }); await mkdir(OUT, { recursive: true });
 const RATE = 44100, BLOCK = 1024;   // BLOCK: a change of song starts at a block of MusicSynth
@@ -40,6 +41,12 @@ await page.goto(`http://127.0.0.1:${server.address().port}/index.html`, { waitUn
 await page.waitForFunction(() => window.MC && window.MC._ready, null, { timeout: 60000 });
 await page.addScriptTag({ type: 'module', content: "import '/app/src/engine/legacy/__music.js'; window.__ok = true;" });
 await page.waitForFunction(() => window.__ok);
+if (!process.argv.includes('--raw')) await page.evaluate((RATE) => {
+  const clean = (t) => { const n = Math.round(t * RATE); if (!(Math.abs(t * RATE - n) < 1 / 2048)) return t; let r = n / RATE; while (r * RATE > n) r -= 1e-15 * n; return r; };
+  const wrap = (proto, name, i) => { const f = proto[name]; proto[name] = function (...a) { if (a.length > i) a[i] = clean(a[i]); return f.apply(this, a); }; };
+  for (const n of ['setValueAtTime', 'linearRampToValueAtTime', 'exponentialRampToValueAtTime']) wrap(AudioParam.prototype, n, 1);
+  for (const n of ['start', 'stop']) { wrap(AudioScheduledSourceNode.prototype, n, 0); if (Object.hasOwn(AudioBufferSourceNode.prototype, n)) wrap(AudioBufferSourceNode.prototype, n, 0); }
+}, RATE);
 if (process.argv.includes('--colours')) {
   console.log(await page.evaluate(() => { const M = window.__M; return M.BGS.map((b) => [b.id, M.bgSourceColors(b).map((c) => '#' + c.map((v) => v.toString(16).padStart(2, '0')).join(''))]).filter((x) => x[1].length).map(([k, v]) => `    "${k}": [${v.map((c) => `"${c}"`).join(', ')}],`).join('\n'); }));
   await browser.close(); server.close(); process.exit(0);
@@ -55,7 +62,7 @@ const sounds = [
   { name: 'beep-880', seed: 1, frames: RATE / 2, events: [{ at: 0, beep: 880 }] },
   { name: 'beep-1320', seed: 1, frames: RATE / 2, events: [{ at: 0, beep: 1320 }] },
   { name: 'shutter', seed: 3, frames: RATE / 2, events: [{ at: 0, shutter: true }] },
-].filter((s) => !ONLY || s.name.includes(ONLY));
+].filter((s) => !ONLY || ONLY.split(',').some((t) => s.name.includes(t)));
 
 const web = {};
 for (const s of sounds) {
@@ -64,17 +71,18 @@ for (const s of sounds) {
     Object.defineProperty(off, 'resume', { value: () => {} });   // the live code calls resume() on a waiting context
     const random = Math.random, later = window.setTimeout, waiting = [];
     let a = s.seed | 0;
-    Math.random = () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    const seeded = () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
     window.setTimeout = (f, ms) => { waiting.push([f, ms]); return 0; };
     try {
       M.use(off); M.state.sound = true;
       const run = (e) => {
-        waiting.length = 0;
+        waiting.length = 0; Math.random = seeded;   // only here: the falling snow of the page asks for random numbers too
         if (e.songs) { M.playList(e.songs.map(M.songById), e.fade);
           // the timer for the next song: due 1.5 seconds before the end of this one
           for (let i = 0; i < waiting.length && i < 8; i++) if (/nextSong/.test(waiting[i][0]) && waiting[i][1] / 1000 < s.frames / RATE) waiting[i][0](); }
         if (e.beep) M.beep(e.beep);
         if (e.shutter) M.shutter();
+        Math.random = random;
       };
       for (const e of s.events) if (e.at) off.suspend(e.at / RATE).then(() => { run(e); go(); });
       s.events.filter((e) => !e.at).forEach(run);
@@ -116,7 +124,7 @@ await browser.close(); server.close();
 // ---------- Swift side ----------
 await writeFile(join(OUT, 'jobs.json'), JSON.stringify({ sounds, frames, pixels }));
 await writeFile(join(OUT, 'cases.json'), JSON.stringify([{ name: 'music', kind: 'fn', fn: 'music' }])); await writeFile(join(OUT, 'widths.json'), '{}');
-const flags = ['-c', 'release', '-Xswiftc', '-enable-testing', '--scratch-path', join(PKG, '.build/music')];
+const flags = ['-c', 'release', '-Xswiftc', '-enable-testing', '--scratch-path', SCRATCH];
 execFileSync('swift', ['build', '--product', 'engine-probe', ...flags], { cwd: PKG, stdio: ['ignore', 'ignore', 'inherit'] });
 const bin = join(execFileSync('swift', ['build', '--show-bin-path', ...flags], { cwd: PKG }).toString().trim(), 'engine-probe');
 const log = execFileSync(bin, [join(OUT, 'cases.json'), join(OUT, 'widths.json'), OUT], { env: { ...process.env, MUSIC_JOBS: OUT } }).toString();

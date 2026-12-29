@@ -35,7 +35,7 @@ public func resetPlaceholders() {
 }
 
 /// Stands in for a photo that is not there yet: a figure on a pastel ground.
-func placeholder(_ i: Int) -> any CanvasImage {
+public func placeholder(_ i: Int) -> any CanvasImage {
     phLock.lock()
     defer { phLock.unlock() }
     if let done = phCache[i] { return done }

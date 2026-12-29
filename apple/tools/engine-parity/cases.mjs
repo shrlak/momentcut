@@ -4,11 +4,11 @@ export async function composeCases(page) {
   return page.evaluate(() => {
     const MC = window.MC, E = window.__E, out = [], LAY = MC.LAYOUTS.map((l) => l.id), fix = (c) => JSON.parse(JSON.stringify(c));
     const add = (name, cfg, o = {}) => out.push({ name, kind: 'compose', cfg: fix(cfg), photos: 4, scale: 1, ...o });
-    const cfgOf = (p, ed, layout) => ({ ...MC.cfgFromPreset(p.id, ed), layout });
-    for (const p of MC.PRESETS) { const ed = p.ed || 'basic'; add(`preset-${p.id}-strip`, cfgOf(p, ed, 'strip')); add(`preset-${p.id}-square`, cfgOf(p, ed, 'square'), { photos: 0 }); }
-    for (const ed of MC.EDS || Object.keys(MC.ED)) for (const lay of LAY) { const p = MC.PRESETS.find((x) => x.id === MC.ED[ed].first); add(`layout-${ed}-${lay}`, cfgOf(p, ed, lay), { photos: MC.layInfo(lay).n, scale: 0.7 }); }
-    const base = (ed) => ({ ...MC.cfgFromPreset(MC.ED[ed].first, ed) });
-    for (const ed of Object.keys(MC.ED)) {
+    const cfgOf = (p, ed, layout) => ({ ...E.cfgFromPreset(p.id, ed), layout });
+    for (const p of E.PRESETS) { const ed = p.ed || 'basic'; add(`preset-${p.id}-strip`, cfgOf(p, ed, 'strip')); add(`preset-${p.id}-square`, cfgOf(p, ed, 'square'), { photos: 0 }); }
+    for (const ed of E.EDS) for (const lay of LAY) { const p = E.PRESETS.find((x) => x.id === E.ED[ed].first); add(`layout-${ed}-${lay}`, cfgOf(p, ed, lay), { photos: MC.layInfo(lay).n, scale: 0.7 }); }
+    const base = (ed) => ({ ...E.cfgFromPreset(E.ED[ed].first, ed) });
+    for (const ed of Object.keys(E.ED)) {
       for (const t of E.TOPS.filter((x) => (x.ed || 'basic') === ed)) add(`top-${t.id}`, { ...base(ed), top: [t.id], corner: 'none', bottom: 'none' });
       for (const t of E.CORNERS.filter((x) => (x.ed || 'basic') === ed)) add(`corner-${t.id}`, { ...base(ed), top: [], corner: t.id, bottom: 'none' });
       for (const t of E.BOTTOMS.filter((x) => (x.ed || 'basic') === ed)) add(`bottom-${t.id}`, { ...base(ed), top: [], corner: 'none', bottom: t.id });
