@@ -20,15 +20,13 @@ struct RemoteView: View {
             .foregroundStyle(Tokens.Colors.filmInk)
             .animation(Tokens.Motion.fade, value: model.state)
             .toolbar {
-                BarStart { Button(L("연결 끊기"), systemImage: "xmark") { Task { await app.closeCover() } }.labelStyle(.iconOnly) }
-                ToolbarItem(placement: .principal) { BarName(model.state == .entry ? L("리모컨") : model.pill).foregroundStyle(Tokens.Colors.filmInk) }
+                FilmBarButton(title: L("연결 끊기"), symbol: "xmark") { Task { await app.closeCover() } }
+                FilmBarName(model.state == .entry ? L("리모컨") : model.pill)
             }
             .toolbarTitleDisplayMode(.inline)
             #if os(iOS)
             .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
             .toolbarColorScheme(.dark, for: .navigationBar)
-            #else
-            .background(DarkWindow())
             #endif
         }
         .environment(\.colorScheme, .dark)

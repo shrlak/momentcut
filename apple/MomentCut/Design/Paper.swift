@@ -68,3 +68,8 @@ struct Arranged<Tall: View, Wide: View>: View {
         } else { wide }
     }
 }
+
+extension String {
+    /// "4장" stays together at the end of a line.
+    var keepingCounts: String { replacing(#/(\d)(\p{Hangul})/#) { "\($0.output.1)\u{2060}\($0.output.2)" } }
+}

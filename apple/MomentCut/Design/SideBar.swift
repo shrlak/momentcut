@@ -61,21 +61,4 @@ extension AppModel {
         return showsTabs || showsTools
     }
 }
-
-/// While this is in the window, the window is dark: its buttons stand on the black of the camera. Sheets keep their own look.
-struct DarkWindow: NSViewRepresentable {
-    final class Watch: NSView {
-        private weak var darkened: NSWindow?
-        override func viewDidMoveToWindow() {
-            super.viewDidMoveToWindow()
-            if window == nil { darkened?.appearance = nil } else { window?.appearance = NSAppearance(named: .darkAqua) }
-            darkened = window
-        }
-        /// The next page is there already when this one goes.
-        func leave() { darkened?.appearance = nil; darkened = nil }
-    }
-    func makeNSView(context: Context) -> Watch { Watch() }
-    func updateNSView(_ view: Watch, context: Context) {}
-    static func dismantleNSView(_ view: Watch, coordinator: ()) { view.leave() }
-}
 #endif

@@ -19,20 +19,12 @@ struct CameraView: View {
         }
         .foregroundStyle(Tokens.Colors.filmInk)
         .toolbar {
-            BarStart {
-                Button(L("닫기"), systemImage: "xmark") { Task { await app.goHome() } }.labelStyle(.iconOnly)
-            }
-            if !hasFailed {
-                BarEnd {
-                    Button(L("촬영 옵션"), systemImage: "slider.horizontal.3") { showsOptions = true }.labelStyle(.iconOnly).disabled(camera.isShooting)
-                }
-            }
+            FilmBarButton(title: L("닫기"), symbol: "xmark") { Task { await app.goHome() } }
+            if !hasFailed { FilmBarButton(title: L("촬영 옵션"), symbol: "slider.horizontal.3", isAtEnd: true, isEnabled: !camera.isShooting) { showsOptions = true } }
         }
         #if os(iOS)
         .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
         .statusBarHidden(camera.isShooting)
-        #else
-        .background(DarkWindow())
         #endif
         .environment(\.colorScheme, .dark)
         .sheet(isPresented: $showsOptions) { ShootingOptionsSheet(model: model).environment(app) }
@@ -81,7 +73,7 @@ struct CameraView: View {
                     .contentTransition(.numericText(countsDown: true))
                     .transition(.opacity)
             } else {
-                Text(camera.isShooting ? camera.label : camera.taken == 0 && camera.retaking == nil ? camera.hint : camera.label)
+                Text((camera.isShooting ? camera.label : camera.taken == 0 && camera.retaking == nil ? camera.hint : camera.label).keepingCounts)
                     .type(.body).foregroundStyle(Tokens.Colors.filmInk2).multilineTextAlignment(.center).padding(.horizontal, place == .phone ? Tokens.Space.l : 0)
             }
         }

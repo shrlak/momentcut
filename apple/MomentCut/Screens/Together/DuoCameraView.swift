@@ -14,7 +14,7 @@ struct DuoCameraView: View {
 
     var body: some View {
         Arranged(width: nil) { phone } wide: { wide }
-            .toolbar { ToolbarItem(placement: .principal) { BarName(heading) } }
+            .toolbar { FilmBarName(heading) }
             .alert(L("친구와 연결이 끊겼어요"), isPresented: Binding(get: { model.lostAs != nil }, set: { if !$0 { model.forgetLoss() } }), presenting: model.lostAs) { role in
                 Button(L("다시 연결하기")) { connectAgain(as: role) }
                 if camera.canChoose {

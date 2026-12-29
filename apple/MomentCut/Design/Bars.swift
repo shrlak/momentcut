@@ -79,6 +79,50 @@ struct BarName: View {
     }
 }
 
+/// A button in the bar above the black of a camera.
+struct FilmBarButton: ToolbarContent {
+    let title: String, symbol: String
+    var isAtEnd = false, isEnabled = true
+    let action: () -> Void
+
+    var body: some ToolbarContent {
+        #if os(macOS)
+        // The bar of a Mac window keeps the look of the window, light on a light Mac. So the button brings its own dark circle.
+        if isAtEnd { if #available(macOS 26, *) { ToolbarSpacer(.flexible) } else { ToolbarItem { Spacer() } } }
+        if #available(macOS 26, *) { ToolbarItem(placement: isAtEnd ? .automatic : .navigation) { round }.sharedBackgroundVisibility(.hidden) } else {
+            ToolbarItem(placement: isAtEnd ? .automatic : .navigation) { round }
+        }
+        #else
+        if isAtEnd { BarEnd { plain } } else { BarStart { plain } }
+        #endif
+    }
+    #if os(macOS)
+    private var round: some View {
+        Button(action: action) {
+            Image(systemName: symbol).font(.system(size: 13, weight: .semibold)).foregroundStyle(Tokens.Colors.filmInk.opacity(isEnabled ? 1 : 0.35))
+                .frame(width: 34, height: 34).background(Tokens.Colors.filmCell, in: Circle()).contentShape(Circle())
+        }
+        .buttonStyle(.plain).disabled(!isEnabled).help(title).accessibilityLabel(title)
+    }
+    #else
+    private var plain: some View { Button(title, systemImage: symbol, action: action).labelStyle(.iconOnly).disabled(!isEnabled) }
+    #endif
+}
+
+/// The line in the middle of that bar.
+struct FilmBarName: ToolbarContent {
+    let text: String
+    init(_ text: String) { self.text = text }
+    var body: some ToolbarContent {
+        #if os(macOS)
+        if #available(macOS 26, *) { ToolbarItem(placement: .principal) { name }.sharedBackgroundVisibility(.hidden) } else { ToolbarItem(placement: .principal) { name } }
+        #else
+        ToolbarItem(placement: .principal) { name }
+        #endif
+    }
+    private var name: some View { BarName(text).foregroundStyle(Tokens.Colors.filmInk) }
+}
+
 extension View {
     /// The bar of a sheet. `lead` stands where the name would be, for a sheet that begins with a choice.
     /// `back`: the step before, in place of ×.

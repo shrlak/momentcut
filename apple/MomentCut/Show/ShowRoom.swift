@@ -35,7 +35,7 @@ struct ShowRoom: View {
         ZStack {
             if let now {
                 #if os(macOS)
-                // For the whole app, as the system does it: a page that darkens its window (the camera) still can.
+                // For the whole app, as the system does it.
                 RootView(app: now.app).id(now.scene.id).onChange(of: isDark, initial: true) { NSApp.appearance = NSAppearance(named: isDark ? .darkAqua : .aqua) }
                 #else
                 RootView(app: now.app).id(now.scene.id).preferredColorScheme(isDark ? .dark : .light)
