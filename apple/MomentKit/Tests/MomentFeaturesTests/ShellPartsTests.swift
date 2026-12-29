@@ -106,6 +106,18 @@ final class Gate: @unchecked Sendable {
         #expect(KeyCommand.from(.character(","), command: true, in: state { $0.isKiosk = true }) == nil)
         #expect(KeyCommand.from(.character("1"), command: true, in: state { $0.isShooting = true }) == nil)
     }
+    @Test func keysOfTheStudio() {
+        let studio = state { $0.section = .frame; $0.isStudio = true; $0.isTyping = true }, chosen = state { $0.section = .frame; $0.isStudio = true; $0.hasSelection = true }
+        // Zooming goes on while a name is typed.
+        for (key, command) in [("+", KeyCommand.zoomIn), ("=", .zoomIn), ("-", .zoomOut), ("0", .zoomToFit)] {
+            #expect(KeyCommand.from(.character(Character(key)), command: true, in: studio) == command)
+            #expect(KeyCommand.from(.character(Character(key)), command: true, in: state()) == nil)
+            #expect(KeyCommand.from(.character(Character(key)), in: studio) == nil)
+        }
+        #expect(KeyCommand.from(.up, option: true, in: chosen) == .layerUp && KeyCommand.from(.down, option: true, in: chosen) == .layerDown)
+        #expect(KeyCommand.from(.up, in: chosen) == .move(.up, far: false))
+        #expect(KeyCommand.from(.up, option: true, in: studio) == nil)
+    }
 }
 
 /// The same numbers every time.

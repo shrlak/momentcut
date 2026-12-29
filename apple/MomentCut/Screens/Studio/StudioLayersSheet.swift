@@ -65,8 +65,8 @@ struct StudioLayersSheet: View {
 
     private func menu(_ layer: StudioModel.Layer) -> some View {
         Menu {
-            Button(L("앞으로"), systemImage: "chevron.up") { model.moveUp(layer.id) }.disabled(!layer.row.up)
-            Button(L("뒤로"), systemImage: "chevron.down") { model.moveDown(layer.id) }.disabled(!layer.row.down)
+            Button(L("한 층 앞으로"), systemImage: "chevron.up") { model.moveUp(layer.id) }.disabled(!layer.row.up)
+            Button(L("한 층 뒤로"), systemImage: "chevron.down") { model.moveDown(layer.id) }.disabled(!layer.row.down)
             if layer.row.canLock { Button(layer.row.locked ? L("잠금 풀기") : L("잠그기"), systemImage: layer.row.locked ? "lock.open" : "lock") { model.lock(layer.id) } }
             if layer.canRename { Button(L("이름 바꾸기"), systemImage: "character.cursor.ibeam") { newName = layer.name; renaming = layer } }
             if layer.row.canDup { Button(L("복제"), systemImage: "plus.square.on.square") { model.duplicate(layer.id) } }

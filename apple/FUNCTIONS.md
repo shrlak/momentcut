@@ -304,8 +304,8 @@ Code: MomentFeatures/Market, MomentFeatures/Studio, MomentServices/Market, drawi
 | frames-buy-place | 프레임 자리 구매 | plan window | `FramePlaces.buy`, `Plans.requireFramePlace`, `PlansModel.isFrameSale` | tested |
 | frames-preview-shape | 미리보기 사진 수와 모양 | 프레임 스튜디오 | `StudioModel.show/shape` | tested |
 | frames-preview-photos | 샘플 / 내 사진으로 보기 | 프레임 스튜디오 | `StudioModel.photos/hasOwnPhotos` | tested |
-| frames-zoom-buttons | 확대·축소 | 프레임 스튜디오 | `StudioModel.zoomIn/zoomOut/zoomText` | tested |
-| frames-zoom-fit | 화면에 맞추기 | 프레임 스튜디오 | `StudioModel.zoomToFit` | tested |
+| frames-zoom-buttons | 확대·축소 | 프레임 스튜디오, ⌘+ and ⌘− | `StudioModel.zoomIn/zoomOut/zoomText` | tested |
+| frames-zoom-fit | 화면에 맞추기 | 프레임 스튜디오, ⌘0 | `StudioModel.zoomToFit` | tested |
 | frames-zoom-real | 실제 크기로 보기 | 프레임 스튜디오 | `StudioModel.zoomToReal` | tested |
 | frames-zoom-pinch | 두 손가락으로 확대 | 프레임 스튜디오 | `StudioModel.pinch/pinchEnded` | tested |
 | frames-zoom-wheel | Ctrl + 휠로 확대 | 프레임 스튜디오 | `StudioModel.wheel` | tested |
@@ -356,7 +356,7 @@ Code: MomentFeatures/Market, MomentFeatures/Studio, MomentServices/Market, drawi
 | frames-layer-lock | 레이어 잠그기 | 프레임 스튜디오 | `StudioModel.lock` | tested |
 | frames-layer-order | 레이어 순서 바꾸기 | 프레임 스튜디오 | `StudioModel.moveUp/moveDown` | tested |
 | frames-layer-drag | 레이어 끌어서 순서 바꾸기 | 프레임 스튜디오 | `StudioModel.moveLayer` | tested |
-| frames-layer-order-keys | 레이어 순서 단축키 | 프레임 스튜디오 | `StudioModel.moveUp/moveDown` | tested. The keys (Option and arrows) belong to the view. |
+| frames-layer-order-keys | 레이어 순서 단축키 | 프레임 스튜디오 | `KeyCommand.layerUp/layerDown`, `StudioModel.perform` | tested |
 | frames-layer-rename | 레이어 이름 바꾸기 | 프레임 스튜디오 | `StudioModel.rename` | tested |
 | frames-layer-duplicate | 레이어 복제 | 프레임 스튜디오 | `StudioModel.duplicate` | tested |
 | frames-layer-delete | 레이어 지우기 | 프레임 스튜디오 | `StudioModel.delete` | tested |

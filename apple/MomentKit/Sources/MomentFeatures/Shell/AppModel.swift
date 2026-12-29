@@ -501,8 +501,8 @@ extension AppModel {
         return state
     }
     /// A key was pressed. False: hand it on to the system.
-    @discardableResult public func press(_ key: KeyCommand.Key, command: Bool = false, shift: Bool = false) -> Bool {
-        guard let found = KeyCommand.from(key, command: command, shift: shift, in: keys) else { return false }
+    @discardableResult public func press(_ key: KeyCommand.Key, command: Bool = false, shift: Bool = false, option: Bool = false) -> Bool {
+        guard let found = KeyCommand.from(key, command: command, shift: shift, option: option, in: keys) else { return false }
         perform(found)
         return true
     }

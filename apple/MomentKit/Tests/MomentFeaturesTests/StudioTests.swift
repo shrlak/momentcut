@@ -300,6 +300,17 @@ import Testing
         m.select("t_" + m.texts[0].id); m.perform(.delete); #expect(m.texts.isEmpty)
         m.perform(.undo); #expect(m.texts.count == 1)
     }
+    @Test func zoomsAndMovesLayersWithTheKeys() throws {
+        let m = s.new(); m.addText(); m.addText()
+        m.perform(.zoomIn); #expect(m.zoom > 1)
+        m.perform(.zoomOut); m.perform(.zoomOut); #expect(m.zoom < 1)
+        m.perform(.zoomToFit); #expect(m.zoom == 1)
+        let front = try #require(m.layers.first?.id)
+        m.select(front); m.perform(.layerDown); #expect(m.layers[1].id == front)
+        m.perform(.layerUp); #expect(m.layers[0].id == front)
+        m.perform(.layerUp); #expect(m.layers[0].id == front)
+        m.select(nil); m.perform(.layerDown); #expect(m.layers[0].id == front)
+    }
 
     @Test func remembersTheTool() {
         let m = s.new(); #expect(m.tool == .background && m.part == .colour)

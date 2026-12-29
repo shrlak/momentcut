@@ -436,6 +436,11 @@ import Observation
         case .move(let direction, let far): nudge(direction, far: far)
         case .delete: if let selection { delete(selection) }
         case .cancel: select(nil)
+        case .zoomIn: zoomIn()
+        case .zoomOut: zoomOut()
+        case .zoomToFit: zoomToFit()
+        case .layerUp: if let selection { moveUp(selection) }
+        case .layerDown: if let selection { moveDown(selection) }
         // The studio stays open: ⌘S is pressed in the middle of the work.
         case .save: if isChanged || id == nil { Task { _ = await store() } }
         default: break

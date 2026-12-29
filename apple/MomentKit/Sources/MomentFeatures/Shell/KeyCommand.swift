@@ -23,6 +23,10 @@ public enum KeyCommand: Hashable, Sendable {
     case move(Direction, far: Bool)
     /// Delete
     case delete
+    /// ⌘+, ⌘− and ⌘0 in 프레임 스튜디오
+    case zoomIn, zoomOut, zoomToFit
+    /// Option with ↑ and ↓ in 프레임 스튜디오: the chosen layer goes over or under its neighbour
+    case layerUp, layerDown
     /// Esc: lets go of what is chosen, or closes the picture or window in front
     case cancel
 
@@ -45,7 +49,7 @@ public enum KeyCommand: Hashable, Sendable {
     public enum Key: Hashable, Sendable { case space, escape, enter, delete, left, right, up, down, character(Character) }
 
     /// What a key does in this state; nil: the key belongs to the system or to the text field.
-    public static func from(_ key: Key, command: Bool = false, shift: Bool = false, in state: KeyState) -> KeyCommand? {
+    public static func from(_ key: Key, command: Bool = false, shift: Bool = false, option: Bool = false, in state: KeyState) -> KeyCommand? {
         let arrows: [Key: Direction] = [.left: .left, .right: .right, .up: .up, .down: .down]
         var wanted: [KeyCommand] = []
         if command {
@@ -55,6 +59,10 @@ public enum KeyCommand: Hashable, Sendable {
             case "s": wanted = [.save]
             case "p": wanted = [.print]
             case ",": wanted = [.settings]
+            case "0": wanted = [.zoomToFit]
+            // "=" is the key of "+" without Shift.
+            case "+", "=": wanted = [.zoomIn]
+            case "-": wanted = [.zoomOut]
             default: if let number = Int(String(letter)), AppSection.allCases.indices.contains(number - 1) { wanted = [.section(AppSection.allCases[number - 1])] }
             }
         } else {
@@ -65,7 +73,7 @@ public enum KeyCommand: Hashable, Sendable {
             case .delete: wanted = [.delete]
             case .left: wanted = [.move(.left, far: shift), .previous]
             case .right: wanted = [.move(.right, far: shift), .following]
-            case .up, .down: wanted = [.move(arrows[key]!, far: shift)]
+            case .up, .down: wanted = option ? [key == .up ? .layerUp : .layerDown] : [.move(arrows[key]!, far: shift)]
             case .character: return nil
             }
         }
@@ -110,6 +118,9 @@ public struct KeyState: Equatable, Sendable {
         case .undo: return canUndo && !isTyping && !isCovered
         case .redo: return canRedo && !isTyping && !isCovered
         case .save: return isStudio ? !isCovered : shoot && isFinished && !isTyping
+        // Also while a name is typed: with ⌘ these are not typing work.
+        case .zoomIn, .zoomOut, .zoomToFit: return isStudio && !isCovered
+        case .layerUp, .layerDown: return isStudio && hasSelection && !isTyping && !isCovered
         case .print: return shoot && isFinished && !isTyping
         case .move, .delete: return hasSelection && !isTyping && !isCovered
         case .cancel: return hasSelection || hasOpenPhoto

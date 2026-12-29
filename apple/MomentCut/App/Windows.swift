@@ -111,7 +111,7 @@ struct Keys: ViewModifier {
                 case .downArrow: .down
                 default: .delete
                 }
-                return app.press(key, shift: press.modifiers.contains(.shift)) ? .handled : .ignored
+                return app.press(key, shift: press.modifiers.contains(.shift), option: press.modifiers.contains(.option)) ? .handled : .ignored
             }
     }
 }

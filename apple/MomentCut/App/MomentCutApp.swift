@@ -72,7 +72,17 @@ struct AppCommands: Commands {
                 key(section.title, KeyEquivalent(Character("\(index + 1)")), .section(section))
             }
             Divider()
+            key(L("확대"), "+", .zoomIn)
+            key(L("축소"), "-", .zoomOut)
+            key(L("화면에 맞추기"), "0", .zoomToFit)
+            Divider()
+            layer(L("한 층 앞으로"), .upArrow, .layerUp)
+            layer(L("한 층 뒤로"), .downArrow, .layerDown)
+            Divider()
         }
+    }
+    private func layer(_ name: String, _ key: KeyEquivalent, _ command: KeyCommand) -> some View {
+        Button(name) { app.perform(command) }.keyboardShortcut(key, modifiers: .option).disabled(!app.keys.allows(command))
     }
 
     private func key(_ name: String, _ key: KeyEquivalent, _ command: KeyCommand) -> some View {
