@@ -62,7 +62,7 @@ private struct SavingPage: View {
             OptionGroup(L("저장 형식")) {
                 SettingsRows {
                     ForEach(Preferences.SaveFormat.allCases, id: \.self) { format in
-                        SettingsChoice(name: format == .png ? "PNG" : "JPG", note: SettingsModel.note(format), isChosen: model.preferences.values.saveFormat == format) {
+                        SettingsChoice(name: SettingsModel.note(format), note: format == .png ? "PNG" : "JPG", isChosen: model.preferences.values.saveFormat == format) {
                             model.preferences.values.saveFormat = format
                         }
                     }

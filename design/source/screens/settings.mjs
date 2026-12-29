@@ -17,7 +17,7 @@ const shoot = `<div class="groups">
 
 const g = (...x) => `<div class="groups">${x.join('')}</div>`;
 const check = icon('check');
-const saving = g(group('저장 형식', [li('PNG', { sub: '선명하게', control: check }), li('JPG', { sub: '용량이 작게' })]), group('', [li('완성하면 사진첩에 바로 저장', { control: toggle(false) }), li('날짜·날씨 도장', { value: '끔', arrow: true })]));
+const saving = g(group('저장 형식', [li('선명하게', { sub: 'PNG', control: check }), li('용량이 작게', { sub: 'JPG' })]), group('', [li('완성하면 사진첩에 바로 저장', { control: toggle(false) }), li('날짜·날씨 도장', { value: '끔', arrow: true })]));
 const stamp = (dev) => `<div class="row" style="gap:${dev === 'iphone' ? 0 : 48}px;align-items:flex-start;flex-direction:${dev === 'iphone' ? 'column' : 'row'}"><div class="grow" style="width:100%">${g(group('', [li('날짜·날씨 도장', { control: toggle(true) }), li('모양', { control: seg(['필름', '우표', '손글씨'], 0) }), li('날짜', { value: '2026.12.29', arrow: true })]), group('날씨', [li('날씨도 찍기', { control: toggle(true) }), li('도시', { value: '서울', arrow: true }), li('온도', { control: seg(['섭씨', '화씨'], 0) })]))}</div></div>`;
 const sound = (dev) => g(group('', [li('카운트다운 소리', { control: toggle(true) }), li('배경 음악', { sub: '프레임에 어울리는 음악이 나와요', control: toggle(true) }), ...(dev === 'iphone' ? [li('찍힐 때 진동', { control: toggle(true) })] : [])]));
 const language = g(group('', [li('한국어', { control: check }), li('English')]) + '<p class="t-small second">사진에 직접 적은 글자는 바뀌지 않아요.</p>');

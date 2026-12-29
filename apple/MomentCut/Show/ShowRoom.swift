@@ -52,6 +52,8 @@ struct ShowRoom: View {
             let names = Self.wanted?.split(separator: ",").map(String.init) ?? []
             for scene in Self.scenes where names == ["all"] || names.contains(scene.id) {
                 Show.current = scene.id
+                // Warnings of the system in the log then belong to a screen.
+                FileHandle.standardError.write(Data("screen: \(scene.id)\n".utf8))
                 Self.closeWindows()
                 PreviewServer.changed = [:]
                 let app = AppModel(devices: .show(scene), makers: .show)

@@ -26,7 +26,7 @@ iPad and Mac: list left, page right, 계정 open first. Mac also ⌘, .
 - 화면: 거울처럼 보기 (on; also in the saved photo) · 얼굴 안내선 (off; "사진에는 나오지 않아요")
 - 더 재미있게: 포즈 (끄기 · 따라 하기 · 미션, default 끄기) · 움직이는 네컷 (on, as today; "컷마다 2초 영상을 함께 찍어요") · 반려동물 시선 끌기 (off; opens its sound and timing)
 **사진과 저장**
-- 저장 형식: PNG "선명하게" (default) · JPG "용량이 작게"
+- 저장 형식: "선명하게" PNG (default) · "용량이 작게" JPG, in the same words as the save sheet
 - 완성하면 사진첩에 바로 저장 (NEW, off)
 - 날짜·날씨 도장 (off; opens style, city, weather)
 **소리와 진동**: 카운트다운 소리 (on) · 배경 음악 (NEW switch, on as today) · 찍힐 때 진동 (NEW switch, on as today; iPhone only)

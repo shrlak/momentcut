@@ -26,7 +26,7 @@ extension ShowRoom {
                 if let birthday = model.home.mine.first(where: { $0.name == "지우 생일" }) { await model.choose(birthday) }
             },
             Scene("edit-photo") { open($0, .photo)?.photoPart = .filter },
-            Scene("edit-photo-light") { app in
+            Scene("edit-photo-light", rest: 4) { app in
                 guard let model = open(app, .photo) else { return }
                 model.photoPart = .adjust
                 model.skin = 40; model.brightness = 4; model.endStep()
