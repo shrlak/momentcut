@@ -28,3 +28,12 @@
 .hint{margin:0;font-size:var(--mc-fs-xs);color:var(--mc-muted)}
 .sel{min-height:44px;border-radius:var(--mc-r-sm);border:1px solid var(--mc-border-strong);background:var(--mc-field);padding:0 10px}
 @keyframes pop{from{transform:scale(1.4);opacity:0}}
+.slot{display:contents}
+/* wide, short windows (iPad landscape, laptops): the picture on the left sized by the window height, the panel beside it,
+   so the shutter is always on screen without scrolling (live js/compact.js fits the camera in one screen) */
+@media (min-width:700px) and (min-aspect-ratio:5/4){
+  .wrap{display:grid;grid-template-columns:auto minmax(300px,360px);grid-template-rows:auto auto 1fr;column-gap:var(--mc-s4);row-gap:10px;align-items:start;justify-content:center}
+  .stage{grid-column:1;grid-row:1;width:auto;height:min(calc(100dvh - 190px),calc((min(100vw,1240px) - 32px - 376px) * .75))}
+  .thumbs{grid-column:1;grid-row:2}
+  .panel{grid-column:2;grid-row:1 / span 3}
+}

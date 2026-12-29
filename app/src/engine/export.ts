@@ -6,6 +6,7 @@ import { state } from './store';
 import { images } from './index';
 import { t } from './i18n';
 import { loadLib } from './services';
+import { isNative, nativeSave } from './native';
 
 const W = window as any;
 
@@ -18,7 +19,9 @@ export function download(blob: Blob, name: string) {
   const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = name;
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
+/** Live index.html saveBlob(); inside the iOS app (js/native.js port) it saves into the "Moment Cut" album instead. */
 export async function saveBlob(blob: Blob, name: string): Promise<boolean> {
+  if (isNative()) return nativeSave(blob, name);
   if (core.IS_TOUCH && (navigator as any).canShare) {
     try { const f = new File([blob], name, { type: blob.type }); if ((navigator as any).canShare({ files: [f] })) { await navigator.share({ files: [f] }); return true; } }
     catch (e: any) { if (e && e.name === 'AbortError') return false; }

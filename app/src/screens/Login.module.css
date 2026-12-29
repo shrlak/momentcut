@@ -1,6 +1,16 @@
-.calm{margin:0;color:var(--mc-muted)}
-.small{margin:0;font-size:var(--mc-fs-xs);color:var(--mc-faint);text-align:center}
-.ic{display:inline-flex;width:20px;height:20px}
+/* #/login (the same content as js/auth.js's login sheet) */
+.card{position:relative;background:var(--mc-elevated);background-image:var(--mc-grain);border:1px solid var(--mc-border);border-radius:var(--mc-r-xl);padding:30px 30px 26px;text-align:center;box-shadow:var(--mc-shadow-2);margin-top:12px}
+.card h1{font-family:var(--mc-font-display);margin:2px 0 6px;font-weight:normal;font-size:25px;line-height:1.3}
+.lead{margin:0 0 18px;color:var(--mc-muted);font-size:var(--mc-fs-sm);line-height:1.6}
+.btns{display:flex;flex-direction:column;gap:10px}
+.btn{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px;padding:0 18px;border-radius:var(--mc-r-btn);border:1px solid var(--mc-border-strong);
+  background:var(--mc-surface);color:var(--mc-text);font:inherit;font-size:16px;font-weight:600;cursor:pointer}
+.btn:focus-visible{outline:2px solid var(--mc-focus);outline-offset:2px}
+.ic{position:absolute;left:18px;top:50%;transform:translateY(-50%);width:20px;height:20px;display:flex}
 .ic svg{width:20px;height:20px}
-.google{background:#fff}
-.kakao{background:#fee500;border-color:#fee500;color:#191600}
+/* provider brand colours */
+.p_apple{background:#000;color:#fff;border-color:rgba(255,255,255,.28)}
+.p_google{background:#fff;color:#1f1f1f;border-color:#dadce0}
+.p_kakao{background:#FEE500;color:rgba(0,0,0,.85);border-color:transparent}
+.legal{margin:14px 0 0;font-size:var(--mc-fs-xs);color:var(--mc-faint);line-height:1.6}
+@media (max-width:420px){.card{padding:26px 18px 20px}}

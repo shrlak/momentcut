@@ -1,0 +1,57 @@
+/* 내 프레임 grid (js/frametab.js .ft-grid*) */
+.loading{color:var(--mc-muted);font-size:var(--mc-fs-sm)}
+.gridv{padding:4px 0 8px}
+.ghead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:16px}
+.gtitle h2{font-family:var(--mc-font-display);font-size:var(--mc-fs-2xl);margin:0}
+.gtitle p{margin:4px 0 0;color:var(--mc-muted);font-size:var(--mc-fs-sm)}
+.pricehint{}
+.gact{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.draft{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px;margin-bottom:14px;border:1px solid var(--mc-gold);border-radius:var(--mc-r-md);background:var(--mc-sel-bg);font-size:var(--mc-fs-sm)}
+.draft span{flex:1 1 220px}
+.cards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.newCol{display:flex;flex-direction:column;gap:10px}
+.newbtn{flex:1;display:flex;flex-direction:column;justify-content:center;gap:4px;min-height:110px;padding:14px;text-align:left;border-radius:var(--mc-r-lg);border:1.5px dashed var(--mc-border-strong);background:var(--mc-surface);color:var(--mc-text);font:inherit;cursor:pointer}
+.newbtn b{font-size:var(--mc-fs-md)}
+.newbtn small{color:var(--mc-muted);font-size:var(--mc-fs-xs)}
+.newbtn:hover{background:var(--mc-surface-hover);border-color:var(--mc-gold)}
+.alt{border-style:solid}
+.card{position:relative;display:flex;flex-direction:column;border:1px solid var(--mc-border);border-radius:var(--mc-r-lg);background:var(--mc-surface);box-shadow:var(--mc-shadow-1);overflow:visible}
+.on{border-color:var(--mc-gold);box-shadow:0 0 0 1px var(--mc-gold),var(--mc-shadow-1)}
+.flash{animation:ftFlash 1.4s var(--mc-ease)}
+@keyframes ftFlash{0%{box-shadow:0 0 0 4px var(--mc-gold)}100%{box-shadow:0 0 0 0 transparent}}
+.thumb{display:flex;align-items:center;justify-content:center;height:200px;padding:12px;margin:0;border:0;border-radius:var(--mc-r-lg) var(--mc-r-lg) 0 0;background:var(--mc-sunken);cursor:pointer}
+.thumb canvas{max-width:100%;max-height:100%;width:auto;height:auto;border-radius:4px;box-shadow:var(--mc-shadow-photo)}
+.meta{padding:10px 12px 0;min-width:0}
+.meta b{display:block;font-weight:600;font-size:var(--mc-fs-md);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta small{display:block;color:var(--mc-muted);font-size:var(--mc-fs-xs);margin-top:2px}
+.badge{display:inline-block;margin-top:6px;font-size:11px;padding:2px 8px;border-radius:var(--mc-r-pill);background:var(--mc-gold);color:var(--mc-on-gold)}
+.acts{display:grid;grid-template-columns:1fr 44px;gap:6px;padding:10px 12px 12px;position:relative}
+.shoot{grid-column:1/-1;grid-row:1}
+.acts .shoot{white-space:normal;text-align:center}
+.moreBox{grid-column:2;grid-row:2;position:static}
+.more{width:44px;min-height:44px;border-radius:var(--mc-r-sm);border:1px solid var(--mc-border);background:var(--mc-surface-2);color:var(--mc-text);font-size:20px;cursor:pointer}
+.menu{right:12px;bottom:58px;top:auto}
+.empty{margin-top:12px}
+@media (prefers-reduced-motion: reduce){ .flash{animation:none;outline:2px solid var(--mc-gold)} }
+@media (max-width:699px){
+  .cards{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  .thumb{height:170px}
+  .gact > div:first-child{flex:0 0 auto}
+}
+/* live js/compact.js (프레임 tab list view): one line of text, the two "new" buttons side by side, smaller cards */
+.ghead{margin-bottom:10px;gap:8px}
+.cards{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.thumb{height:150px;padding:8px}
+.newbtn{min-height:64px;padding:10px 12px}
+.meta{padding:8px 10px 0}
+.acts{padding:8px 10px 10px}
+@media (max-width:700px) and (orientation:portrait), (max-width:479px){
+  .gtitle h2{font-size:22px}
+  .gtitle p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:var(--mc-fs-xs)}
+  .gact{width:100%}
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .newCol{grid-column:1/-1;flex-direction:row;gap:8px}
+  .newbtn{min-height:52px}
+  .newbtn small{display:none}
+  .thumb{height:130px}
+}

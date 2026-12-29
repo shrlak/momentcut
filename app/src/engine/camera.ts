@@ -5,7 +5,7 @@ import { bump, state } from './store';
 import { t } from './i18n';
 
 /** What the camera screen shows: countdown text, the line under it, flash pulses. */
-export const live = { count: '', countSmall: false, label: '', flash: 0, video: null as HTMLVideoElement | null, error: '' };
+export const live = { count: '', countSmall: false, label: '', flash: 0, video: null as HTMLVideoElement | null, error: '', shotNo: 1 };
 const rec: { mr: MediaRecorder | null; chunks: Blob[]; raf: number; flash: number; mime: string } = { mr: null, chunks: [], raf: 0, flash: 0, mime: '' };
 
 export function demoStream(): MediaStream {
@@ -87,14 +87,14 @@ export async function shootAll(): Promise<boolean> {
   state.shooting = true; resetShots(); state.shooting = true; startRec(); live.label = t('촬영 중…'); bump();
   const NS = core.shotCount();
   for (let i = 0; i < NS; i++) {
-    live.label = `${i + 1} / ${NS}`; bump(); await countdown(); if (!state.shooting) return false;
+    live.shotNo = i + 1; live.label = `${i + 1} / ${NS}`; bump(); await countdown(); if (!state.shooting) return false;
     flash(); state.shots.push(capture()); core.runHooks('afterShot', state.shots.length - 1, state.shots[state.shots.length - 1]); bump();
     await core.sleep(state.timer === 0 ? 250 : 700); if (!state.shooting) return false;
   }
   state.shooting = false; live.label = t('촬영 끝!'); bump(); await core.sleep(500); await stopRec(true); return true;
 }
 async function shootOne(i: number): Promise<boolean> {
-  state.shooting = true; live.label = t('{0}번 컷', { 0: i + 1 }); bump();
+  state.shooting = true; live.shotNo = i + 1; live.label = t('{0}번 컷', { 0: i + 1 }); bump();
   await countdown(); if (!state.shooting) return false; flash(); state.shots[i] = capture(); core.runHooks('afterShot', i, state.shots[i]); core.clearCacheFor(i); bump();
   await core.sleep(500); state.shooting = false; state.retake = -1; bump(); return true;
 }
@@ -102,6 +102,17 @@ export function cancelShooting() {
   if (state.shooting && state.retake < 0) stopRec(false);
   state.shooting = false; if (state.manualResolve) state.manualResolve(); live.count = ''; live.countSmall = false; bump();
 }
+/** The shutter button (live #shootBtn click): starts the session, or the one retake; then the select screen.
+ *  Used by the camera screen, 동작 셔터 (js/gesture.js) and remote shutters (MC.camPress). */
+export async function pressShutter(): Promise<boolean> {
+  if (state.shooting || live.error) return false;
+  const done = await shootAll();
+  if (done) nav('/select'); else idleLabel();
+  bump(); return done;
+}
+export const canPress = () => !state.shooting && !live.error;
+let nav: (to: string) => void = () => {};
+export function setCamNavigator(n: (to: string) => void) { nav = n; }
 /** Tap on the stage / Space in manual mode. */
 export function manualShot() { if (state.manualResolve) { state.manualResolve(); return true; } return false; }
 

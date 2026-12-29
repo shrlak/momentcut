@@ -1,0 +1,74 @@
+# Deploys the React app (app/) as the live site https://shrlak.github.io/momentcut/.
+# Repo setting needed once: Settings → Pages → Build and deployment → Source: "GitHub Actions".
+#
+# What it does on every push to main:
+#   1. app/tools/tokens-to-css.mjs regenerates app/src/styles/tokens.css from design/tokens/tokens.json, so a Tokens Studio
+#      (Figma) push of tokens.json restyles the site with no other step. It stops the build if tokens.css was edited by hand.
+#   2. npm run build:root — type-check + Vite build with base /momentcut/ (dist/ + dist/sw.js).
+#   3. app/tools/assemble-site.mjs — dist + the static files that stay (about/photos/pricing/privacy/terms/support pages,
+#      lib/ incl. MediaPipe, frames/, icons/, site/, the js/ files those pages load, robots, sitemap, og-image, manifest)
+#      into _site/, and the service worker's precache list + version. The same script builds the local test site.
+#   4. Uploads _site as the Pages artifact and deploys it.
+name: Deploy site to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'server/**'
+      - 'mobile/**'
+      - 'store/**'
+      - 'firebase/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Install
+        working-directory: app
+        run: npm ci --no-audit --no-fund
+
+      - name: Design tokens (design/tokens/tokens.json → app/src/styles/tokens.css)
+        working-directory: app
+        run: node tools/tokens-to-css.mjs
+
+      - name: Build (base /momentcut/)
+        working-directory: app
+        run: npm run build:root
+
+      - name: Assemble the site
+        run: node app/tools/assemble-site.mjs --dist app/dist --out _site
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

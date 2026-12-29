@@ -1,0 +1,16 @@
+/* 날짜·날씨 도장 controls (live .mcst-*) */
+.box{display:grid;gap:12px;text-align:left}
+.prev{display:flex;justify-content:center}
+.prev canvas{width:120px;height:120px}
+.inputs{display:flex;gap:8px;flex-wrap:wrap}
+.inputs label{display:flex;flex-direction:column;gap:4px;font-size:var(--mc-fs-sm);color:var(--mc-muted);flex:1 1 140px}
+.inputs input{min-height:44px;border-radius:var(--mc-r-sm);border:1px solid var(--mc-border-strong);background:var(--mc-field);color:var(--mc-text);padding:8px 12px}
+.wx{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.wx button{min-height:44px;border-radius:var(--mc-r-sm);border:1px solid var(--mc-border);background:var(--mc-surface);color:var(--mc-text);font-size:var(--mc-fs-sm);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px}
+.wx button[aria-pressed="true"]{border-color:var(--mc-gold);background:var(--mc-sel-bg)}
+.wx canvas{width:22px;height:22px}
+.st{font-size:var(--mc-fs-sm);color:var(--mc-muted);min-height:1.3em}
+.err{color:var(--mc-danger)}
+.note{font-size:var(--mc-fs-xs);color:var(--mc-faint);line-height:1.55}
+.shows{display:flex;gap:14px;flex-wrap:wrap}
+.done{display:flex;justify-content:center;margin-top:14px}

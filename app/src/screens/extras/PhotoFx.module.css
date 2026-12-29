@@ -1,0 +1,26 @@
+/* 보정 · 배경 바꾸기 (live js/photofx.js CSS). */
+.sec{display:flex;flex-direction:column;gap:8px}
+.sec h3{font-family:var(--mc-font-ui);font-size:var(--mc-fs-xs);font-weight:600;color:var(--mc-gold);letter-spacing:.02em}
+.range{display:grid;grid-template-columns:5.5em 1fr 2.6em;align-items:center;gap:10px;min-height:44px;font-size:var(--mc-fs-sm);color:var(--mc-text)}
+.range input{width:100%;min-height:44px;margin:0;accent-color:var(--mc-claret)}
+.range output{font-variant-numeric:tabular-nums;color:var(--mc-muted);text-align:right}
+.row{display:flex;gap:8px;margin:6px 0 4px}
+.btn{min-height:44px;flex:1 1 auto;border-radius:var(--mc-r-btn);border:1px solid var(--mc-border-strong);background:var(--mc-surface);cursor:pointer;font-size:var(--mc-fs-sm)}
+.small{font-size:var(--mc-fs-xs);color:var(--mc-muted);margin:0;line-height:1.5}
+.pick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:8px 0 10px}
+.pick button{position:relative;min-height:44px;padding:0;border:2px solid transparent;border-radius:var(--mc-r-sm);overflow:hidden;background:var(--mc-sunken);color:var(--mc-text);font-size:var(--mc-fs-sm);cursor:pointer}
+.pick button canvas{display:block;width:100%;height:auto;aspect-ratio:4/3}
+.pick button span{position:absolute;left:3px;top:3px;min-width:20px;height:20px;border-radius:10px;background:color-mix(in srgb,var(--mc-noir) 70%,transparent);color:var(--mc-on-noir);font-size:12px;display:flex;align-items:center;justify-content:center}
+.pick button.on{border-color:var(--mc-gold);background:var(--mc-sel-bg)}
+.pick button.on span{background:var(--mc-gold);color:var(--mc-on-gold)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.tiles button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px;border-radius:var(--mc-r-md);border:1px solid var(--mc-border);background:var(--mc-surface-2);cursor:pointer;font-size:11px;color:var(--mc-muted);min-height:44px}
+.tiles button.on{border-color:var(--mc-gold);background:var(--mc-sel-bg);color:var(--mc-text)}
+.tthumb{display:block;width:100%}
+.tthumb canvas{display:block;width:100%;height:auto;aspect-ratio:4/3;border-radius:var(--mc-r-sm)}
+.file{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.st{min-height:1.5em;margin:8px 0 0}
+.busy::before{content:'';display:inline-block;width:.9em;height:.9em;margin-right:6px;vertical-align:-1px;border-radius:50%;border:2px solid var(--mc-gold);border-right-color:transparent;animation:spin .8s linear infinite}
+.err{color:var(--mc-danger)}
+.note{color:var(--mc-faint)}
+@keyframes spin{to{transform:rotate(360deg)}}

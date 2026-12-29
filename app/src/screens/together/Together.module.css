@@ -1,0 +1,29 @@
+/* 함께 tab (live js/shell.js .mcs-tgroup / .mcs-hcard + js/compact.js) */
+.page{gap:var(--mc-s4)}
+.head h2{font-family:var(--mc-font-display);font-weight:500;font-size:var(--mc-fs-2xl);margin:var(--mc-s2) 0 var(--mc-s1)}
+.head p{margin:0;color:var(--mc-muted);font-size:var(--mc-fs-sm)}
+.group{margin:0}
+.group > h3{display:flex;align-items:center;gap:10px;margin:0 0 var(--mc-s1);font-size:11.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--mc-gold)}
+.group > h3::after{content:"";flex:1 1 auto;height:1px;background:var(--mc-rule);opacity:.6}
+.group > p{margin:0 0 10px;color:var(--mc-muted);font-size:var(--mc-fs-sm);line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--mc-s3)}
+@media (min-width:1100px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.card{display:grid;grid-template-columns:44px minmax(0,1fr) 18px;align-items:center;column-gap:14px;width:100%;min-height:64px;margin:0;padding:10px 14px;
+  text-align:left;background:var(--mc-surface);border:1px solid var(--mc-border);border-radius:var(--mc-r-lg);box-shadow:var(--mc-shadow-1);
+  color:var(--mc-text);font:inherit;font-size:var(--mc-fs-md);font-weight:600;line-height:1.35;cursor:pointer;transition:transform .18s var(--mc-ease),border-color .18s}
+.card:hover{transform:translateY(-2px);border-color:var(--mc-rule);box-shadow:var(--mc-shadow-2)}
+.card:focus-visible{outline:2px solid var(--mc-focus);outline-offset:2px}
+.ico{width:44px;height:44px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid var(--mc-rule);color:var(--mc-text);font-size:20px}
+.tx{min-width:0}
+.tt{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.badge{display:inline-block;padding:1px 7px;border-radius:3px;background:var(--mc-claret);color:#fff;font-size:10.5px;font-weight:600;letter-spacing:.05em;line-height:1.6}
+.desc{display:block;margin-top:3px;font-size:var(--mc-fs-sm);font-weight:400;line-height:1.45;color:var(--mc-muted)}
+.chev{display:flex;color:var(--mc-faint)}
+@media (max-width:700px){
+  .grid{grid-template-columns:1fr;gap:var(--mc-s2)}
+  .head h2{font-size:22px;margin-top:0}
+  .head p,.group > p{display:none}
+  .card{grid-template-columns:36px minmax(0,1fr) 16px;column-gap:10px;min-height:58px}
+  .ico{width:36px;height:36px}
+  .desc{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+}

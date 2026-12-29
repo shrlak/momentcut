@@ -1,0 +1,40 @@
+/* Editor 만들기 / 내 프레임 tabs (js/studio.js .st-*) */
+.tab{display:flex;flex-direction:column;gap:4px;text-align:left}
+.btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0}
+.btns > *{flex:1 1 auto}
+.small{font-size:var(--mc-fs-xs);color:var(--mc-muted);line-height:1.45;margin:4px 0}
+.sub{font-size:var(--mc-fs-xs);color:var(--mc-muted);margin:12px 0 6px}
+.range{display:flex;align-items:center;gap:10px;font-size:var(--mc-fs-sm);color:var(--mc-muted);margin-top:10px}
+.range span{width:74px;flex:none}
+.range input{flex:1;min-width:0;accent-color:var(--mc-gold)}
+.range b{width:40px;flex:none;text-align:right;font-weight:normal;font-size:var(--mc-fs-xs)}
+.det{border:1px solid var(--mc-border);border-radius:var(--mc-r-md);background:var(--mc-surface-2);margin:0 0 10px;padding:0 12px}
+.det > summary{cursor:pointer;list-style:none;padding:12px 0;font-size:var(--mc-fs-md);color:var(--mc-text);display:flex;align-items:center;justify-content:space-between;gap:8px;font-family:var(--mc-font-ui)}
+.det > summary::-webkit-details-marker{display:none}
+.det > summary::after{content:'';width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);opacity:.55;transition:transform .2s;margin-right:4px}
+.det[open] > summary::after{transform:rotate(225deg)}
+.det > summary small{color:var(--mc-muted);font-size:var(--mc-fs-xs);margin-left:auto}
+.in{padding:0 0 12px}
+.colors{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}
+.colors label{display:flex;align-items:center;gap:6px;font-size:var(--mc-fs-sm);color:var(--mc-muted)}
+.colors input[type=color]{width:38px;height:30px;border:1px solid var(--mc-border);border-radius:8px;background:none;padding:0;cursor:pointer}
+.txtlist{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.txtlist button{max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.txted{border-top:1px dashed var(--mc-border);margin-top:10px;padding-top:6px}
+.ftlink{display:flex;flex-direction:column;gap:4px;margin:0 0 12px}
+.ftlink > button{align-self:flex-start}
+.sec{margin-bottom:14px}
+.sec h3{font-size:var(--mc-fs-md);margin:6px 0 8px}
+.save{display:flex;gap:8px;margin-bottom:6px}
+.save input{flex:1;min-width:0}
+.save button{flex:none;padding:9px 16px}
+.row{display:flex;align-items:center;gap:10px;padding:8px;border:1px solid var(--mc-border);border-radius:var(--mc-r-md);background:var(--mc-surface-2);margin-top:8px}
+.rowOn{border-color:var(--mc-gold);background:var(--mc-sel-bg)}
+.row canvas{height:64px;width:auto;max-width:96px;border-radius:4px;flex:none}
+.nm{flex:1;min-width:0;font-size:var(--mc-fs-sm);line-height:1.35;overflow:hidden}
+.nm b{display:block;font-weight:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nm small{color:var(--mc-muted);font-size:var(--mc-fs-xs)}
+.bt{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:180px}
+.bt button{min-height:36px;padding:4px 9px;font-size:var(--mc-fs-xs)}
+.empty{font-size:var(--mc-fs-sm);color:var(--mc-muted);padding:10px 2px}
+.code{width:100%;min-height:62px;box-sizing:border-box;font:12px/1.4 ui-monospace,Menlo,monospace;color:var(--mc-text);background:var(--mc-sunken);border:1px solid var(--mc-border);border-radius:var(--mc-r-md);padding:8px;resize:vertical;word-break:break-all}

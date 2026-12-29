@@ -33,7 +33,7 @@ export function PresetGrid() {
         return (
           <button key={P.id} type="button" className={st.cfg.preset === P.id ? s.on : ''} aria-pressed={st.cfg.preset === P.id}
             aria-label={t(P.name) + (locked ? ' (' + t('구독 필요') + ')' : '')}
-            onClick={() => { if (locked) { E.MC.requirePro('frames'); return; } E.applyPreset(P.id); }}>
+            onClick={() => { if (locked) { Promise.resolve(E.MC.requirePro('frames')).then((ok: boolean) => { if (ok) E.applyPreset(P.id); }).catch(() => {}); return; } E.applyPreset(P.id); }}>
             <StripCanvas cfg={{ ...E.cfgFromPreset(P.id), layout: lay, message: '', dateOn: false, brandOn: false }} scale={sc} deps={[lay, st.edition]} />
             <span>{t(P.name)}</span>{locked && <i className={s.lock} aria-hidden="true">🔒</i>}
           </button>

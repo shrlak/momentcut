@@ -1,0 +1,18 @@
+/* 행사 모드 dialogs (live js/event.js .mcev-*) */
+.form{display:flex;flex-direction:column;gap:var(--mc-s2)}
+.form > p{margin:0;color:var(--mc-muted);font-size:var(--mc-fs-sm);line-height:1.6}
+.seg{display:flex;gap:4px;padding:4px;border-radius:var(--mc-r-lg);background:var(--mc-sunken);border:1px solid var(--mc-border)}
+.seg button{flex:1 1 0;min-height:44px;border:0;border-radius:var(--mc-r-md);background:transparent;color:var(--mc-muted);font:inherit;font-size:var(--mc-fs-sm);cursor:pointer}
+.seg button.on{background:var(--mc-noir);color:var(--mc-on-noir);font-weight:600}
+.over{position:fixed;inset:0;z-index:80;background:var(--mc-scrim);display:flex;align-items:center;justify-content:center;padding:var(--mc-s4)}
+.box{background:var(--mc-surface);border-radius:var(--mc-r-xl);padding:var(--mc-s5);max-width:420px;width:100%;text-align:center;box-shadow:var(--mc-shadow-3);display:flex;flex-direction:column;gap:var(--mc-s3);align-items:center}
+.box h2{margin:0;font-size:var(--mc-fs-xl);font-family:var(--mc-font-display);font-weight:500}
+.num{font-family:var(--mc-font-brand);font-size:72px;line-height:1;color:var(--mc-claret)}
+.badge{position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:45;min-height:40px;padding:6px 14px;border-radius:var(--mc-r-pill);border:1px solid var(--mc-gold);background:var(--mc-surface);color:var(--mc-gold-lo);font:inherit;font-size:var(--mc-fs-sm);font-weight:600;cursor:pointer;box-shadow:var(--mc-shadow-1)}
+.kv{display:flex;justify-content:space-between;gap:var(--mc-s3);padding:var(--mc-s2) 0;border-top:1px solid var(--mc-border);font-size:var(--mc-fs-sm)}
+.onTxt{color:var(--mc-accent-2);font-weight:600}
+/* in 행사 모드 the app chrome stays hidden: header buttons (except the logo) and the tab bar (live: body.mc-event …) */
+:global(body.mc-event) :global(.app) > header > div{display:none!important}
+:global(body.mc-event) :global(.app) > nav{display:none!important}
+:global(body.mcr-remote) :global(.app) > nav,:global(body.mcr-guest) :global(.app) > nav,:global(body.mcek-guest) :global(.app) > nav{display:none!important}
+:global(body.mcr-remote) :global(.app) > header > div{display:none!important}

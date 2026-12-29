@@ -1,0 +1,33 @@
+/* 포즈 가이드 card on the camera preview + 미션 box + option grids (live .mcp-*) */
+.card{position:absolute;top:12px;right:12px;z-index:2;width:clamp(92px,25%,184px);padding:8px 8px 10px;border-radius:var(--mc-r-xl);
+  background:color-mix(in srgb,var(--mc-noir) 62%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid color-mix(in srgb,var(--mc-on-noir) 18%,transparent);
+  color:var(--mc-on-noir);text-align:center;pointer-events:none;box-shadow:var(--mc-shadow-2);font-family:var(--mc-font-ui)}
+.demo{top:48px}
+.ic{display:block}
+.ic :global(svg){display:block;width:100%;height:auto;max-height:110px;margin:2px auto 4px}
+.ic :global(.mcp-emo){display:block;font-size:clamp(34px,7vw,58px);line-height:1.15;margin:4px 0 2px}
+.n{display:block;font-size:11px;font-weight:600;letter-spacing:.06em;color:var(--mc-champagne)}
+.card b{display:block;font-size:15px;font-weight:600;line-height:1.3;word-break:keep-all}
+.card small{display:block;margin-top:2px;font-size:12px;line-height:1.35;color:color-mix(in srgb,var(--mc-on-noir) 82%,transparent);word-break:keep-all}
+.in{animation:in .35s var(--mc-ease)}
+@keyframes in{from{opacity:0;transform:translateY(-6px) scale(.96)}to{opacity:1;transform:none}}
+.mission{border-color:color-mix(in srgb,var(--mc-champagne) 55%,transparent)}
+@media (max-width:560px){.card small{display:none}.card{padding:6px 6px 8px}.card b{font-size:13px}}
+.mbox{display:flex;flex-direction:column;gap:10px;padding:12px 14px;border:1px solid var(--mc-border);border-radius:var(--mc-r-md);background:var(--mc-surface);text-align:left;grid-column:1/-1}
+.badge{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.badge b{font-size:var(--mc-fs-lg);font-weight:700;color:var(--mc-gold)}
+.badge span{font-size:var(--mc-fs-sm);color:var(--mc-muted)}
+.all b{animation:pop .5s var(--mc-ease)}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.12)}100%{transform:scale(1)}}
+.mlist{display:flex;flex-wrap:wrap;gap:6px}
+.mchip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 12px 6px 6px;border-radius:var(--mc-r-pill);border:1px solid var(--mc-border);background:var(--mc-sunken);color:var(--mc-text);font-size:var(--mc-fs-sm);cursor:pointer;word-break:keep-all}
+.k{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--mc-surface-2);font-size:12px;font-weight:600}
+.sel{border-color:var(--mc-border-strong)}
+.on{border-color:var(--mc-gold);background:var(--mc-sel-bg);color:var(--mc-gold)}
+.on .k{background:var(--mc-gold);color:var(--mc-on-gold)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px;margin:4px 0;padding:0;list-style:none}
+.grid li{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px 8px;border-radius:var(--mc-r-lg);background:var(--mc-noir-2);border:1px solid var(--mc-border);font-size:12px;line-height:1.3;text-align:center;word-break:keep-all;color:var(--mc-on-noir)}
+.grid li :global(svg){width:56px;height:56px}
+.grid li.ed,.mgrid li.ed{border-color:var(--mc-champagne)}
+.mgrid{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0;padding:0;list-style:none}
+.mgrid li{padding:4px 10px;border-radius:var(--mc-r-pill);background:var(--mc-sunken);border:1px solid var(--mc-border);font-size:12px;color:var(--mc-text)}

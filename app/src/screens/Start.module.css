@@ -5,3 +5,5 @@
 .wide{width:clamp(90px,27vw,190px)}
 .ed{margin:0;color:var(--mc-muted);font-size:var(--mc-fs-sm)}
 .ed button{border:0;background:none;color:var(--mc-claret);font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:4px}
+.slot{display:flex;flex-direction:column;gap:var(--mc-s2);width:100%;max-width:460px}
+.slot:empty{display:none}

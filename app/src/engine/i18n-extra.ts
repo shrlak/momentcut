@@ -7,7 +7,7 @@ export const EXTRA_EN: Record<string, string> = {
   '기본 · 화이트': 'Basic · White', '기본 · 블랙': 'Basic · Black', '기본 · 블러시': 'Basic · Blush', '기본 · 버터': 'Basic · Butter',
   '거울 모드 (좌우 반전)': 'Mirror (flip left–right)', '얼굴 위치 가이드': 'Face position guide', '완성된 네컷': 'Finished 4-cut',
   'QR로 핸드폰에 받기': 'Get it on your phone (QR)', '사진 저장하기 (PNG)': 'Save photo (PNG)', '사진 복사': 'Copy photo', '인쇄': 'Print',
-  '처음 상태로': 'Reset', '사진 다시 고르기': 'Pick photos again',
+  '처음 상태로': 'Reset', '사진 저장하기 (JPG)': 'Save photo (JPG)', '{0} 고치기': 'Edit {0}', '사진 다시 고르기': 'Pick photos again',
   '핸드폰 카메라로 QR을 찍으면 사진과 촬영 영상이 핸드폰으로 바로 와요. 서버에 남지 않아요.': 'Scan the QR with your phone camera and the photo and video go straight to the phone. Nothing stays on a server.',
   '로그인하면 요금제와 Moments를 여러 기기에서 써요.': 'Sign in to use your plan and Moments on all your devices.',
   '로그인하면 요금제와 Moments, 프로필을 여러 기기에서 써요.': 'Sign in to use your plan, Moments and profile on all your devices.',

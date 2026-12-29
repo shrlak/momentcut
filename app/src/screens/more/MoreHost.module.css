@@ -1,0 +1,9 @@
+/* confirm box (live js/shell.js confirmBox, .mcs-confirm) */
+.confirm{width:min(400px,100%);text-align:center}
+.confirm h2{margin-right:0}
+.text{margin:0 0 14px;color:var(--mc-muted);line-height:1.6}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+.row button{flex:1 1 auto;min-width:120px;min-height:44px;border-radius:var(--mc-r-btn);font:inherit;cursor:pointer;padding:0 16px}
+.pri{background:var(--mc-noir);color:var(--mc-on-noir);border:1px solid var(--mc-noir);font-weight:600}
+.danger{background:var(--mc-danger);border-color:var(--mc-danger);color:var(--mc-on-accent)}
+.sec{background:transparent;color:var(--mc-text);border:1px solid var(--mc-border-strong)}

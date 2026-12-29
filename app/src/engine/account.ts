@@ -140,3 +140,87 @@ export function composePhone(iso: string, nat: string) {
 }
 export const PHONE_HINT: Record<string, string> = { KR: '10-1234-5678', US: '412-555-0123', CA: '416-555-0123' };
 export const bdayText = (v: string) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || ''); if (!m) return v || ''; return uiLang() === 'en' ? new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }) : `${+m[1]}년 ${+m[2]}월 ${+m[3]}일`; };
+
+/* ---------- 내역 labels (js/wallet.js KIND / MEMO) ---------- */
+const KIND: Record<string, string> = { topup: '충전', purchase: '프레임 구매', sale: '판매 수익', commission: '수수료', refund: '환불', clawback: '환불 회수', adjust: '조정' };
+// ledger memos written by the server that have a name of their own (server/src/promo.js, server/src/birthday.js)
+const MEMO = (): Record<string, string> => ({ invite: '친구 초대', invite_welcome: '초대 선물', birthday: '생일 축하 ' + CREDIT() + ' 🎂' });
+export const kindOf = (x: any) => (x.kind === 'adjust' && MEMO()[x.memo]) || KIND[x.kind] || x.kind;
+export const memoShown = (x: any) => (x.memo && x.kind !== 'topup' && !MEMO()[x.memo] ? x.memo : '');
+export const ledgerDay = (t: number) => { try { const d = new Date(t); return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`; } catch (e) { return ''; } };
+/** Refundable top-ups (wallet.js ordersList): paid, not from the App Store, within refundDays. */
+export function refundable(s: any): any[] {
+  const native = !!(MC().wallet && MC().wallet.native && MC().wallet.native());
+  if (native || !s) return [];
+  return (s.orders || []).filter((o: any) => o.status === 'paid' && o.provider !== 'revenuecat' && Date.now() - (o.paidAt || 0) < (s.refundDays || 7) * 86400000);
+}
+export const ymdDots = (t: number) => { const d = new Date(t); return `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}.`; };
+/** "2026. 12. 27. 문자 수신 동의 · 이메일 수신 거부로 저장했어요." (정보통신망법 제50조: the result with its date) */
+export function consentResult(c: any) {
+  const at = Math.max(Number(c.sms && c.sms.at) || 0, Number(c.email && c.email.at) || 0) || Date.now();
+  return t('{0} 문자 수신 {1} · 이메일 수신 {2}로 저장했어요.', { 0: ymdDots(at), 1: t(c.sms.on ? '동의' : '거부'), 2: t(c.email.on ? '동의' : '거부') });
+}
+export const consentHint = (c: { on: boolean; at: number }) => (c.at ? `${t(c.on ? '동의' : '거부')} · ${ymdDots(c.at)}` : '');
+export const perksOn = () => { let nat = false; try { nat = !!((window as any).Capacitor && (window as any).Capacitor.isNativePlatform && (window as any).Capacitor.isNativePlatform()); } catch (e) { /* */ } return !nat && !!B(); };
+
+/* ---------- ?invite=<code>: keep it, claim after the first real sign-in (js/account.js) ---------- */
+const INV = () => ((window as any).MC_CONFIG && (window as any).MC_CONFIG.INVITES) || { ENABLED: true, CREDITS_PER_FRIEND: 500, MAX_FRIENDS: 5, PARAM: 'invite' };
+const LS_INV = 'momentcut:invite';
+const INVITE_TTL = 30 * 86400000;
+const lsGet = (k: string) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const lsSet = (k: string, v: string | null) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* */ } };
+export function pendingInvite(): string | null {
+  try { const v = JSON.parse(lsGet(LS_INV) || 'null'); if (v && typeof v.code === 'string' && Date.now() - (v.at || 0) < INVITE_TTL) return v.code; } catch (e) { /* */ }
+  return null;
+}
+/** The live route hook: keeps ?invite=<code> and removes it from the address; the normal start screen still shows. */
+export function inviteRoute(q: URLSearchParams): boolean {
+  if (INV().ENABLED === false) return false;
+  const k = INV().PARAM || 'invite'; const raw = q.get(k);
+  if (raw == null) return false;
+  const code = String(raw).trim().toUpperCase();
+  if (/^[A-Z0-9]{6,16}$/.test(code) && perksOn()) lsSet(LS_INV, JSON.stringify({ code, at: Date.now() }));
+  try { q.delete(k); const qs = q.toString(); history.replaceState(history.state, '', location.pathname + (qs ? '?' + qs : '') + location.hash); } catch (e) { /* */ }
+  return false;
+}
+let claiming = false;
+export async function claimInvite(toast: (s: string) => void) {
+  const code = pendingInvite();
+  if (!code || claiming || !B() || !signedIn()) return;
+  claiming = true;
+  try {
+    const r = await B().invoke('invite-claim', { code });
+    lsSet(LS_INV, null);
+    if (r && r.ok) { toast(t('친구 초대 선물로 {0}를 받았어요 ✨', { 0: fmtM(r.credited) })); try { MC().wallet && MC().wallet.refresh && MC().wallet.refresh().catch(() => {}); } catch (e) { /* */ } }
+  } catch (e: any) {
+    const c = e && e.code;
+    // a final answer: forget the link (network trouble or a rate limit keep it for the next sign-in / visit)
+    if (['self_invite', 'already_claimed', 'not_new', 'invite_full', 'invalid_invite', 'invites_off', 'not_found', 'login_required', 'bad_request'].includes(c)) lsSet(LS_INV, null);
+    if (c === 'not_new') toast(t('초대 선물은 새로 가입한 계정에만 드려요.'));
+    else if (c === 'invite_full') toast(t('이 초대 링크는 이미 다 썼어요.'));
+  } finally { claiming = false; }
+}
+/** A visitor who opened an invite link and isn't signed in yet: one quiet line. */
+export function inviteHint(toast: (s: string) => void) {
+  if (!pendingInvite() || !B() || signedIn() || !perksOn()) return;
+  setTimeout(() => { if (!signedIn() && pendingInvite()) toast(t('친구가 초대했어요. 로그인하면 {0}를 받아요.', { 0: fmtM(INV().CREDITS_PER_FRIEND) })); }, 1500);
+}
+
+/* ---------- once after the first sign-in on this device: the 소식 받기 sheet (both unticked, 건너뛰기 always there) ---------- */
+export const LS_ASKED = 'momentcut:consent-asked:';
+export const consentAsked = (uid: string) => !!lsGet(LS_ASKED + uid);
+export const markConsentAsked = (uid: string) => lsSet(LS_ASKED + uid, '1');
+function busyScreen() {
+  try { const c = document.body.classList; return ['mc-shooting', 'mc-event', 'mcs-guest', 'mcek-guest', 'mcr-guest', 'mcr-remote'].some((x) => c.contains(x)); } catch (e) { return true; }
+}
+let asking = false;
+/** open(uid) shows the React sheet and resolves when it closes; busy() says another dialog is up. */
+export async function maybeAskConsent(uid: string, open: (uid: string) => Promise<boolean>, busy: () => boolean) {
+  if (asking || !uid || consentAsked(uid)) return;
+  let c: Consent;
+  try { c = await loadConsent(); } catch (e) { return; }
+  if (c === 'legacy' || c.asked) { markConsentAsked(uid); return; }
+  if (busyScreen() || busy() || location.hash.startsWith('#/shoot')) { setTimeout(() => maybeAskConsent(uid, open, busy), 8000); return; }
+  asking = true;
+  try { await open(uid); } finally { markConsentAsked(uid); asking = false; }
+}

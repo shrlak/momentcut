@@ -1,0 +1,9 @@
+/* ✨ 더 만들기 sheet (live .mcx-more) */
+.lead{margin:0 0 var(--mc-s3);color:var(--mc-muted);font-size:var(--mc-fs-sm)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;text-align:left}
+.tile{display:flex;align-items:center;gap:12px;min-height:64px;padding:12px 14px;border-radius:var(--mc-r-md);border:1px solid var(--mc-border);background:var(--mc-surface);color:var(--mc-text);cursor:pointer;text-align:left}
+.tile:hover{background:var(--mc-surface-hover)}
+.off{opacity:.6;cursor:default}
+.ic{font-size:26px;line-height:1;flex:0 0 auto}
+.tx b{display:block;font-weight:600}
+.tx small{display:block;color:var(--mc-muted);font-size:var(--mc-fs-sm);line-height:1.45;margin-top:2px}

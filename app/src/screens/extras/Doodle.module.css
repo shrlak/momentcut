@@ -1,0 +1,29 @@
+/* 낙서 tab + drawing overlay (live js/doodle.js CSS). */
+.sec{display:flex;flex-direction:column;gap:8px}
+.sec h3{font-family:var(--mc-font-ui);font-size:var(--mc-fs-xs);font-weight:600;color:var(--mc-gold);letter-spacing:.02em}
+.seg{display:flex;gap:4px;padding:4px;border-radius:var(--mc-r-lg);background:var(--mc-sunken);border:1px solid var(--mc-border)}
+.seg button{flex:1 1 0;min-height:44px;min-width:0;padding:0 6px;border:0;border-radius:var(--mc-r-md);background:transparent;cursor:pointer;font-size:var(--mc-fs-sm);color:var(--mc-muted)}
+.seg button.on{background:var(--mc-noir);color:var(--mc-on-noir);font-weight:600}
+.colors{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.colors button{width:44px;height:44px;border-radius:50%;border:2px solid var(--mc-border-strong);background:var(--dd-c);cursor:pointer;padding:0;box-shadow:inset 0 0 0 3px color-mix(in srgb,var(--mc-noir) 18%,transparent)}
+.colors button.on{border-color:var(--mc-gold);box-shadow:0 0 0 2px var(--mc-gold),inset 0 0 0 3px color-mix(in srgb,var(--mc-noir) 25%,transparent)}
+.custom{position:relative;width:44px;height:44px;border-radius:50%;overflow:hidden;border:2px dashed var(--mc-border-strong);display:inline-flex;cursor:pointer;background:conic-gradient(#f44,#fd4,#4d8,#4cf,#84f,#f4a,#f44)}
+.custom input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}
+.range{display:grid;grid-template-columns:3.5em 1fr 2.2em;align-items:center;gap:10px;min-height:44px;font-size:var(--mc-fs-sm)}
+.range input{width:100%;min-height:44px;margin:0;accent-color:var(--mc-claret)}
+.range output{font-variant-numeric:tabular-nums;color:var(--mc-muted);text-align:right}
+.tools{display:flex;flex-wrap:wrap;gap:6px}
+.tools button{flex:1 1 auto;min-height:44px;padding:0 12px;border-radius:var(--mc-r-btn);border:1px solid var(--mc-border-strong);background:var(--mc-surface);cursor:pointer;font-size:var(--mc-fs-sm)}
+.tools button:disabled{opacity:.45;cursor:default}
+.small{font-size:var(--mc-fs-xs);color:var(--mc-muted);margin:0;line-height:1.5}
+.small kbd{font:inherit;padding:0 4px;border-radius:var(--mc-r-xs);border:1px solid var(--mc-border-strong);background:var(--mc-surface-2)}
+@media (hover:none){.kbd{display:none}}
+/* drawing surface: place() in the engine sets left/top/width/height to cover #out exactly */
+.ov{position:absolute;left:0;top:0;z-index:3;touch-action:none;cursor:crosshair;border-radius:var(--mc-r-xs);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.ov[hidden]{display:none}
+.quick{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:var(--mc-s2)}
+.quick button{min-width:44px;min-height:44px;border-radius:var(--mc-r-pill);border:1px solid var(--mc-border);background:var(--mc-surface);color:var(--mc-text);font-size:var(--mc-fs-md);cursor:pointer;padding:0 12px}
+.quick button:disabled{opacity:.4;cursor:default}
+.quick .done{border-color:var(--mc-gold);color:var(--mc-gold)}
+.hint{font-size:var(--mc-fs-xs);color:var(--mc-muted);margin-right:4px}
+.dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--mc-border-strong)}
