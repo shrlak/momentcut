@@ -54,6 +54,8 @@ done
   sample "$(pgrep -n MomentCut)" 2 -file "$out/hang.txt" >/dev/null 2>&1; grep -A60 "Call graph" "$out/hang.txt" 2>/dev/null | cut -c1-200
 }
 kill $app 2>/dev/null
-[ "$kind" = mac ] || { [ -n "${result:-}" ] && ls -t ~/Library/Logs/DiagnosticReports 2>/dev/null | head -3; xcrun simctl shutdown "$device"; }
+[ "$kind" = mac ] || { [ -n "${result:-}" ] && ls -t ~/Library/Logs/DiagnosticReports 2>/dev/null | head -3; xcrun simctl terminate "$device" com.shrlak.momentcut 2>/dev/null
+  # The next look needs it again; a person's Mac gets its memory back.
+  [ -n "${GITHUB_ACTIONS:-}" ] || xcrun simctl shutdown "$device"; }
 ls "$out" | wc -l
 exit ${result:-0}

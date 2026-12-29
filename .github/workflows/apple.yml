@@ -37,6 +37,7 @@ jobs:
           sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
           xcodebuild -version
       - name: Build
+        id: build
         run: |
           set -o pipefail
           xcodebuild build -project apple/MomentCut.xcodeproj -scheme MomentCut -destination '${{ matrix.destination }}' -derivedDataPath build -IDEBuildingContinueBuildingAfterErrors=YES ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO OTHER_SWIFT_FLAGS='$(inherited) -Xfrontend -warn-long-function-bodies=3000 -Xfrontend -warn-long-expression-type-checking=3000' 2>&1 | tee build.log | grep -E "error:|warning: (var|unused|expression took|instance method .* took|.*took [0-9]+ms)|BUILD|^\*\*" || true
@@ -45,12 +46,12 @@ jobs:
       - name: Pictures of every screen
         run: apple/tools/show.sh ${{ matrix.device }} "build/Build/Products/${{ matrix.products }}" "pictures/${{ matrix.device }}"
       - name: iPhone, dark and with very large text
-        if: matrix.device == 'iphone' && !cancelled()
+        if: matrix.device == 'iphone' && !cancelled() && steps.build.outcome == 'success'
         run: |
           some=home,pick,edit-frame,edit-photo-light,edit-text,finish,finish-more,gallery,photo,together,duo-start,duo-one,settings,settings-shoot,account,profile-new,paywall,login,market,market-item,market-upload,card,studio-background,event-frame,relay-new
           for look in dark large; do apple/tools/show.sh iphone-$look "build/Build/Products/${{ matrix.products }}" "pictures/iphone-$look" $some; done
       - name: The iPad held upright
-        if: matrix.device == 'ipad' && !cancelled()
+        if: matrix.device == 'ipad' && !cancelled() && steps.build.outcome == 'success'
         run: apple/tools/show.sh ipad-upright "build/Build/Products/${{ matrix.products }}" "pictures/ipad-upright" home,frames-all,camera-ready,pick,edit-frame,edit-deco,edit-text,finish,capsule,photo,gallery,market,market-item,market-upload,studio-text,duo-one,event-frame,settings,settings-shoot,plan-free,paywall
       - uses: actions/upload-artifact@v5
         if: always()

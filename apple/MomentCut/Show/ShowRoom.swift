@@ -75,7 +75,7 @@ struct ShowRoom: View {
         func say(_ text: String) { FileHandle.standardError.write(Data("orientation: \(text)\n".utf8)) }
         window.requestGeometryUpdate(.iOS(interfaceOrientations: isUpright ? .portrait : .landscape)) { error in say(error.localizedDescription) }
         for _ in 0..<50 where window.effectiveGeometry.interfaceOrientation.isPortrait != isUpright { try? await Task.sleep(for: .seconds(0.1)) }
-        say("\(window.effectiveGeometry.interfaceOrientation.rawValue) \(window.effectiveGeometry.coordinateSpace.bounds.size)")
+        say("\(window.effectiveGeometry.interfaceOrientation.rawValue) \(window.screen.bounds.size)")
     }
     #endif
 
