@@ -9,11 +9,11 @@ look=; case "$kind" in *-*) look=${kind#*-} kind=${kind%%-*};; esac
 find_device() { xcrun simctl list devices available | grep "$([ "$kind" = ipad ] && echo "iPad Pro 11-inch" || echo "iPhone 17 Pro")" | grep -v Max | tail -1 | grep -oE "[0-9A-F-]{36}"; }
 if [ "$built" = start ]; then xcrun simctl boot "$(find_device)"; exit 0; fi
 mkdir -p "$out"; hand=$(mktemp -d)
-# The picture of an iPad comes as the screen is built, upright. 3 and 4 are the two ways to hold it sideways.
+# The picture of an iPad comes as the screen is built, upright. The app that wants to be sideways stands in the middle of it, smaller, with black above and below.
 shot() {
-  local turn=0
-  if [ "$kind" = ipad ] && [ "$(sips -g pixelWidth "$1" | tail -1 | grep -oE "[0-9]+$")" -lt "$(sips -g pixelHeight "$1" | tail -1 | grep -oE "[0-9]+$")" ]; then case "$3" in 3) turn=270;; 4) turn=90;; esac; fi
-  sips -r $turn -s format jpeg -s formatOptions 80 "$1" --out "$out/$2.jpg" >/dev/null; rm -f "$1"
+  local w h; w=$(sips -g pixelWidth "$1" | tail -1 | grep -oE "[0-9]+$") h=$(sips -g pixelHeight "$1" | tail -1 | grep -oE "[0-9]+$")
+  if [ "$kind" = ipad ] && [ "$look" != upright ] && [ "$w" -lt "$h" ]; then sips -c $((w * 834 / 1210)) "$w" "$1" >/dev/null; fi
+  sips -s format jpeg -s formatOptions 80 "$1" --out "$out/$2.jpg" >/dev/null; rm -f "$1"
 }
 if [ "$kind" = mac ]; then
   # GitHub's Macs start with a small screen, on which the window would not fit. Never on a person's Mac.
@@ -53,7 +53,7 @@ while kill -0 $app 2>/dev/null && [ $((SECONDS - last)) -lt $patience ]; do
   [ "$id" = end ] && break
   if [ "$kind" = mac ]; then screencapture -x -o -l "$window" "$hand/a.png"; else xcrun simctl io "$device" screenshot --type=png "$hand/a.png" >/dev/null 2>&1 & wait_for $! 20; fi
   rm -f "$hand/ready"; last=$SECONDS patience=60
-  [ -f "$hand/a.png" ] && shot "$hand/a.png" "$id" "${window:-}"
+  [ -f "$hand/a.png" ] && shot "$hand/a.png" "$id"
 done
 [ "${id:-}" = end ] && echo "all pictures taken in $SECONDS s" || {
   echo "stopped after ${id:-nothing}"; tail -20 "$out/log.txt"; result=1
