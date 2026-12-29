@@ -1,0 +1,4 @@
+.cnt{flex:0 0 auto}
+.lay{flex:0 1 240px;min-width:200px}
+@media (max-width:699px){ .lay{min-width:0;flex:1 1 auto} }
+.cnt button{white-space:nowrap}

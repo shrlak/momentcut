@@ -11,7 +11,13 @@ import { Sheet } from '../components/Sheet';
 import { Icon } from '../components/Icon';
 import { StripCanvas } from '../components/StripCanvas';
 import { toast } from '../components/Toast';
+import { useSlot } from '../engine/extras/slots';
+import { CamStage, CamPanel } from '../areas/together';
 import s from './Camera.module.css';
+
+Cam.setCamNavigator(navigate);
+// the live #shootBtn click for the other modules (폰 리모컨, 같이 찍기 …): start the session, then the select screen
+(E.MC as any).camShoot = () => Cam.pressShutter();
 
 export function Camera() {
   const t = useT(); const st = E.useEngine();
@@ -20,11 +26,13 @@ export function Camera() {
   const [cams, setCams] = useState<{ id: string; label: string }[]>([]);
   const demo = new URLSearchParams(location.search).has('demo');
 
-  const open = async (d: boolean, id?: string) => { const m = await Cam.openCamera(d, id); setErr(m); if (!m && !d) setCams(await Cam.listCams()); };
+  const open = async (d: boolean, id?: string) => { const m = await Cam.openCamera(d, id); Cam.live.error = m; setErr(m); if (!m && !d) setCams(await Cam.listCams()); };
+  const stageSlot = useSlot('stage'); const camSlot = useSlot('cam');
   useEffect(() => { Cam.idleLabel(); if (!st.stream) open(demo); return () => { if (E.state.shooting) Cam.cancelShooting(); }; }, []);
   useEffect(() => { const v = vid.current; Cam.live.video = v; if (v && st.stream && v.srcObject !== st.stream) { v.srcObject = st.stream; v.play().catch(() => {}); } }, [st.stream]);
 
-  const go = async () => { if (st.shooting) return; const done = await Cam.shootAll(); if (done) navigate('/select'); else Cam.idleLabel(); E.bump(); };
+  // the shutter (live #shootBtn): also pressed by 동작 셔터 and remote shutters through Cam.pressShutter / MC.camPress
+  const go = () => { if (E.state.shooting) return; Cam.pressShutter(); };
   const stage = () => { if (Cam.manualShot()) return; if (E.IS_TOUCH && !st.shooting) go(); };
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
@@ -44,13 +52,16 @@ export function Camera() {
     : t('{0}장을 연속으로 찍은 뒤 마음에 드는 {1}장을 골라요.', { 0: E.shotCount(), 1: E.photoCount() });
 
   return (
-    <Page width="lg" className={s.wrap}>
+    <Page width="xl" className={s.wrap}>
       <div className={s.stage} onClick={stage}>
-        <video ref={vid} className={st.mirror ? s.mirror : ''} style={{ filter: filterCss }} playsInline muted autoPlay />
+        <video ref={vid} id="video" className={st.mirror ? s.mirror : ''} style={{ filter: filterCss }} playsInline muted autoPlay />
+        {/* 같이 찍기 combined picture + 폰 리모컨 badge (live .duo-* / .mcr-badge over #stage) */}
+        <CamStage />
         {st.guide && <div className={s.guide} aria-hidden="true" />}
         <div className={s.pill}>{Cam.live.label}</div>
         {st.demo && <div className={s.demo}>{t('데모 카메라')}</div>}
         {Cam.live.count && <div className={s.count + (Cam.live.countSmall ? ' ' + s.small : '')} key={Cam.live.count}>{Cam.live.count}</div>}
+        {stageSlot.map((it) => <div key={it.id} className={s.slot}>{it.render && it.render()}</div>)}
         <div className={s.flash + (flashOn ? ' ' + s.on : '')} />
         {err && <div className={s.err} onClick={(e) => e.stopPropagation()}><p>{err}</p>
           <div className={s.row}><Button onClick={() => open(false)}>{t('다시 시도')}</Button><Button variant="primary" onClick={() => open(true)}>{t('데모 카메라로 해 보기')}</Button></div></div>}
@@ -60,6 +71,8 @@ export function Camera() {
           {st.shots[i] && <img src={thumb(st.shots[i])} alt="" />}</div>)}
       </div>
       <div className={s.panel}>
+        {/* 같이 찍기 status + 폰 리모컨 button (live: above the shutter row) */}
+        <CamPanel />
         <div className={s.timer}><Label>{t('타이머')}</Label>
           <Segmented label={t('타이머')} value={st.timer} onChange={(v) => { E.state.timer = v; E.savePrefs(); E.bump(); }}
             options={[{ v: 0, label: t('수동') }, { v: 3, label: t('3초') }, { v: 5, label: t('5초') }, { v: 10, label: t('10초') }]} /></div>
@@ -80,6 +93,8 @@ export function Camera() {
         <Chips items={E.FILTERS.map((f: any) => ({ id: f.id, name: t(f.name) }))} isOn={(id) => st.cfg.filter === id} onPick={(id) => E.setFilter(id)} />
         {cams.length > 1 && <><Label>{t('카메라')}</Label>
           <select className={s.sel} value={Cam.currentDeviceId()} onChange={(e) => open(false, e.target.value)}>{cams.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}</select></>}
+        {/* live #slotCam: ⚙︎ 촬영 옵션 (and the other areas' items, e.g. 📱 폰으로 셔터) */}
+        {camSlot.map((it) => <div key={it.id} className={s.slot}>{it.render && it.render()}</div>)}
       </Sheet>
     </Page>
   );

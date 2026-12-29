@@ -44,18 +44,35 @@ export function setEdition(ed: string) {
 export const presetLocked = (id: string) => { try { return !!(core.MC.billing && core.MC.billing.presetLocked && core.MC.billing.presetLocked(id)); } catch (e) { return false; } };
 export const itemLocked = (kind: string, i: number, n: number) => { try { return !!(core.MC.billing && core.MC.billing.locked && core.MC.billing.locked(kind, i, n)); } catch (e) { return false; } };
 
+// a custom frame's own fields (js/studio.js STUDIO_KEYS): a theme applied on top keeps them (live guardPresetTiles)
+const STUDIO_KEYS_FALLBACK = ['logo', 'overlay', 'bgFx', 'texts', 'frameStickers', 'layers', 'slotRadius', 'slotGap', 'slotMargin', 'slotBorder', 'slotShadow'];
+const studioKeys = (): string[] => { try { const k = core.MC._studio && core.MC._studio.consts && core.MC._studio.consts.STUDIO_KEYS; return Array.isArray(k) ? k : STUDIO_KEYS_FALLBACK; } catch (e) { return STUDIO_KEYS_FALLBACK; } };
+
 export function applyPreset(id: string) {
-  const o = state.cfg;
+  const o = state.cfg as any;
+  const held: Record<string, unknown> = {};
+  for (const k of studioKeys()) if (o[k] !== undefined) held[k] = o[k];
   const keep: Partial<Cfg> = { layout: o.layout, titleText: o.titleText, message: o.message, dateOn: o.dateOn, dateFmt: o.dateFmt, brandOn: o.brandOn, brandText: o.brandText, filter: o.filter, bgColor: o.bgColor, logo: o.logo };
   if (o.edition === 'bday') { keep.bdayName = o.bdayName || ''; keep.bdayAge = o.bdayAge || ''; }
-  state.cfg = { ...core.cfgFromPreset(id), ...keep };
+  const c = { ...core.cfgFromPreset(id), ...keep } as any;
+  for (const k in held) if (c[k] === undefined) c[k] = held[k];
+  state.cfg = c;
   render();
 }
+/** live js/studio.js fxLum: how light the 직접 만든 배경 pattern is */
+function fxLum(fx: { mode: string; c1: string; c2: string }) { return fx.mode === 'solid' ? core.lum(fx.c1) : fx.mode === 'grad' ? (core.lum(fx.c1) + core.lum(fx.c2)) / 2 : core.lum(fx.c1) * 0.65 + core.lum(fx.c2) * 0.35; }
 export function setBg(id: string) {
-  const c = state.cfg; c.bg = id; const B = core.BGS.find((b: any) => b.id === id);
+  const c = state.cfg as any; c.bg = id; const B = core.BGS.find((b: any) => b.id === id);
   if (B && B.title) { c.titleColor = B.title; c.textColor = B.text; }
   else { const d = core.lum(c.bgColor) < 0.55; c.titleColor = d ? '#ffffff' : '#b3263a'; c.textColor = d ? '#e8eefc' : '#3b4a66'; }
-  c.preset = ''; render();
+  c.preset = '';
+  // 직접 만든 배경 (js/studio.js guardBgTiles): the pattern is on, and the text colours follow the pattern's colours
+  const S = core.MC._studio;
+  if (id === 'studio' && S && typeof S.fxOf === 'function') {
+    const fx = S.fxOf(c); c.bgFx = { ...fx, on: true };
+    const dark = fxLum(fx) < 0.55; c.titleColor = dark ? '#ffffff' : '#b3263a'; c.textColor = dark ? '#e8eefc' : '#3b4a66'; c._stDark = dark;
+  }
+  render();
 }
 export function setBgImage(file: File, onError: () => void) {
   const im = new Image();

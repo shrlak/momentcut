@@ -1,0 +1,4 @@
+/* 입체 보기 viewer (live .mct-*) */
+.stage{position:relative;display:flex;justify-content:center;align-items:center;margin:4px auto;perspective:900px;touch-action:none;min-height:160px;padding:10px}
+.stage canvas{display:block;max-width:100%;max-height:min(calc(58*var(--vh,1vh)),620px);width:auto;height:auto;border-radius:var(--mc-r-xs);box-shadow:var(--mc-shadow-photo);transform-style:preserve-3d;will-change:transform}
+.prog{font-size:var(--mc-fs-sm);color:var(--mc-muted);min-height:1.4em;margin:0}

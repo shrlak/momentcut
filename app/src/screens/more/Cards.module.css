@@ -1,0 +1,24 @@
+/* 카드 만들기 (live js/cards.js .mcc-*) */
+.card{width:min(940px,100%)}
+.card h2{text-align:center;margin-right:0}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+.prev{display:flex;flex-direction:column;align-items:center;gap:10px;position:sticky;top:0}
+.prev canvas{display:block;max-width:100%;max-height:min(calc(56*var(--vh,1vh)),560px);width:auto;height:auto;border-radius:4px;box-shadow:var(--mc-shadow-photo)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;width:100%}
+.seg button{flex:1 1 0;min-width:70px;min-height:44px;border-radius:var(--mc-r-pill);border:1px solid var(--mc-border);background:var(--mc-surface);color:var(--mc-text);font:inherit;cursor:pointer;padding:6px 12px}
+.seg button[aria-pressed="true"]{border-color:var(--mc-gold);background:var(--mc-sel-bg);color:var(--mc-gold-hi)}
+.seg button:focus-visible{outline:2px solid var(--mc-focus);outline-offset:2px}
+.form{display:grid;gap:10px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fields label{display:flex;flex-direction:column;gap:4px;font-size:var(--mc-fs-sm);color:var(--mc-muted)}
+.fields label.wide{grid-column:1/-1}
+.fields input,.fields textarea{min-height:44px;border-radius:var(--mc-r-sm);border:1px solid var(--mc-border-strong);background:var(--mc-field);color:var(--mc-text);font:inherit;padding:8px 12px}
+.fields textarea{min-height:84px;resize:vertical}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.acts button{flex:1 1 130px;min-height:48px;border-radius:var(--mc-r-btn);font:inherit;cursor:pointer;padding:0 14px}
+.pri{background:var(--mc-noir);color:var(--mc-on-noir);border:1px solid var(--mc-noir);font-weight:600}
+.sec{background:transparent;color:var(--mc-text);border:1px solid var(--mc-border-strong)}
+.acts button:disabled{opacity:.45}
+.sub{font-size:var(--mc-fs-sm);color:var(--mc-muted);margin:0}
+@media (max-width:760px){.grid{grid-template-columns:1fr}.prev{position:static}.prev canvas{max-height:calc(38*var(--vh,1vh))}.fields{grid-template-columns:1fr}}
+@media print{.card{display:none!important}}

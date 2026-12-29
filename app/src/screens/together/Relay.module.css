@@ -1,0 +1,27 @@
+/* 릴레이 네컷 (live js/relay.js .mcr-*) */
+.page{width:100%;max-width:760px;margin:0 auto;padding:var(--mc-s2) var(--mc-s4) calc(96px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:var(--mc-s3);flex:1}
+.split{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:var(--mc-s4);align-items:start}
+@media (max-width:640px){.split{grid-template-columns:1fr}}
+.prev{display:flex;justify-content:center;align-items:center;background:var(--mc-sunken);border-radius:var(--mc-r-md);padding:10px;min-height:120px}
+.prev canvas{max-width:100%;max-height:calc(46*var(--vh,1vh));height:auto;border-radius:4px;box-shadow:var(--mc-shadow-photo)}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:var(--mc-s2);margin:10px 0}
+.slot{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:4px;min-height:44px;padding:var(--mc-s2);border-radius:var(--mc-r-md);border:1px dashed var(--mc-border-strong);background:transparent;color:var(--mc-text);font:inherit;text-align:left;cursor:pointer}
+.slot.filled{border-style:solid;background:var(--mc-surface);cursor:default}
+.slot img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;background:#000}
+.ph{aspect-ratio:4/3;border-radius:6px;display:flex;align-items:center;justify-content:center;background:var(--mc-sunken);font-size:26px}
+.slot b{font-weight:600;font-size:var(--mc-fs-sm)}
+.slot small{color:var(--mc-muted);font-size:var(--mc-fs-xs)}
+.x{min-height:36px;margin-top:2px}
+button.slot:not(.filled):hover,button.slot:not(.filled):focus-visible{border-color:var(--mc-gold)}
+button.slot:disabled{opacity:.6;cursor:default}
+.qrRow{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.qr{width:132px;height:132px;background:#fff;border-radius:var(--mc-r-sm);padding:6px}
+.grow{flex:1 1 200px;min-width:0}
+.final{text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
+.final canvas{max-width:100%;max-height:calc(62*var(--vh,1vh));height:auto;border-radius:4px;box-shadow:var(--mc-shadow-photo)}
+.final p{margin:0}
+@media (prefers-reduced-motion: no-preference){.pop canvas{animation:mcrPop .7s cubic-bezier(.2,.9,.3,1.3)}}
+@keyframes mcrPop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+.turn{text-align:center;padding:28px 16px;display:flex;flex-direction:column;gap:var(--mc-s2)}
+.turn h3{font-family:var(--mc-font-display);font-weight:500;font-size:var(--mc-fs-2xl)}
+.bigEmoji{font-size:56px;line-height:1;margin:0 0 10px}

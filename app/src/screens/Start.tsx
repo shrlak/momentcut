@@ -7,6 +7,8 @@ import { StripCanvas } from '../components/StripCanvas';
 import { Button } from '../components/Button';
 import { Sym } from '../components/Icon';
 import { Page } from '../components/Page';
+import { CapsuleBanner } from '../areas/more';
+import { GuestBanner } from '../areas/together';
 import s from './Start.module.css';
 
 export function Start() {
@@ -21,7 +23,9 @@ export function Start() {
         ))}
       </div>
       <Button variant="primary" size="lg" icon={<Sym id="i-camera" />} onClick={() => { E.ac(); navigate('/frame'); }}>{t('프레임 고르고 시작하기')}</Button>
-      <p className={s.ed}>{ED.emoji} {t(ED.name)} · <button type="button" onClick={() => navigate('/')}>{t('바꾸기')}</button></p>
+      <p className={s.ed}>{ED.emoji} {t(ED.name)} · <button type="button" aria-label={t('에디션 바꾸기')} onClick={() => navigate('/')}>{t('바꾸기')}</button></p>
+      {/* live #slotIntro: the 손님 폰 banner (js/gallery.js, ?join=) first, then the 타임캡슐 home card (js/capsule.js) */}
+      <div className={s.slot}><GuestBanner /><CapsuleBanner /></div>
     </Page>
   );
 }

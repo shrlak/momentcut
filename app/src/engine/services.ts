@@ -13,6 +13,8 @@
 import * as core from './legacy/core.js';
 import { state, bump } from './store';
 import list from './legacy/services.json';
+import { i18n } from './legacy/i18n-core.js';
+import { installMoreCompat, afterBoot } from './more/compat';
 
 const W = window as any;
 const BASE = import.meta.env.BASE_URL + 'legacy/';
@@ -35,7 +37,9 @@ export function installCompat(api: { toast: (s: string) => void; screen: () => s
   const MC = core.MC;
   Object.assign(MC, {
     EDS: core.EDS, edOk: core.edOk, edName: core.edName, ART_ED: core.ART_ED, ART_NAMES: core.ART_NAMES, seasonInfo: core.seasonInfo, edOrder: core.edOrder,
-    state, ED: core.ED, toast: api.toast, sleep: core.sleep, stamp: core.stamp, compose: core.compose, getLayout: core.getLayout,
+    state, ED: core.ED,
+    // the live toast() translated its text in the English UI (i18n.js); the modules toast Korean
+    toast: (s: string) => api.toast(i18n.t(String(s || '')) as string), sleep: core.sleep, stamp: core.stamp, compose: core.compose, getLayout: core.getLayout,
     exportCanvas: api.exportCanvas, images: () => state.selected.map((i: number) => core.filtered(i)), filtered: core.filtered, clearCacheFor: core.clearCacheFor,
     appBase: core.appBase, cfgFromPreset: core.cfgFromPreset, savePrefs: core.savePrefs, loadCfg: core.loadCfg, startMusic: core.startMusic,
     beep: core.beep, PRESETS: core.PRESETS, BGS: core.BGS, IS_TOUCH: core.IS_TOUCH, LIGHT_BGS: core.LIGHT_BGS, TITLE_FONTS: core.TITLE_FONTS,
@@ -48,6 +52,7 @@ export function installCompat(api: { toast: (s: string) => void; screen: () => s
     show: (id: string) => { const to = SCREEN_ROUTE[id]; if (to) api.go(to); },
   });
   Object.defineProperty(MC, 'SHOTS', { get: () => core.shotCount(), configurable: true, enumerable: true });
+  installMoreCompat();   // MC.shell / MC.account / MC.pricing / MC.saveBlob … (src/engine/more/compat.ts)
 }
 const SCREEN_ROUTE: Record<string, string> = { 's-edition': '/', 's-intro': '/start', 's-frame': '/frame', 's-cam': '/shoot', 's-select': '/select', 's-edit': '/edit', 's-library': '/gallery', 's-settings': '/settings', 's-frametab': '/frames', 's-together': '/together' };
 export const ROUTE_SCREEN: Record<string, string> = Object.fromEntries(Object.entries(SCREEN_ROUTE).map(([k, v]) => [v, k]));
@@ -63,6 +68,7 @@ export function bootServices(): Promise<void> {
     }
     const MC = core.MC; MC._extDone = true; MC._ready = true;
     const cbs = MC._readyCbs.splice(0); cbs.forEach((f: () => void) => { try { f(); } catch (e) { console.warn(e); } });
+    try { afterBoot(); } catch (e) { console.warn('[services] afterBoot', e); }   // paywall, route hooks, invite / consent
     bump();
   })();
   return booted;

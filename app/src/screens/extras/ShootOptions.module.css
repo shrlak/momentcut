@@ -1,0 +1,4 @@
+/* #/settings/shoot */
+.list{display:flex;flex-direction:column;gap:var(--mc-s3)}
+.go{display:flex;gap:8px;justify-content:center;margin-top:var(--mc-s4);flex-wrap:wrap}
+.go button{min-height:48px;flex:1 1 160px}

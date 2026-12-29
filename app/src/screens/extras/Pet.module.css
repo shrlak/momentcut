@@ -1,0 +1,10 @@
+/* 반려동물 모드 (live .mcp-box, .mcp-seg …) */
+.box{display:grid;gap:10px;text-align:left}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg button{min-height:44px;border-radius:var(--mc-r-pill);border:1px solid var(--mc-border);background:var(--mc-surface);color:var(--mc-text);cursor:pointer;font-size:var(--mc-fs-sm)}
+.seg button[aria-pressed="true"]{border-color:var(--mc-gold);background:var(--mc-sel-bg);color:var(--mc-gold)}
+.vol{display:flex;align-items:center;gap:10px}
+.vol input{flex:1;min-height:44px;accent-color:var(--mc-claret)}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.row button{flex:1 1 160px;min-height:44px}
+.stk{display:flex;flex-direction:column;gap:6px;margin-top:10px}

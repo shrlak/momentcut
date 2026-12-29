@@ -8,6 +8,7 @@ import { Button } from '../components/Button';
 import { Sym } from '../components/Icon';
 import { StripCanvas } from '../components/StripCanvas';
 import { CountLayout, PresetGrid } from '../components/FrameControls';
+import { MyFrameTiles } from './frames/MyFrameTiles';
 import s from './FramePick.module.css';
 
 export function FramePick() {
@@ -18,6 +19,8 @@ export function FramePick() {
       <Card title={t('어떤 프레임으로 찍을까요?')} className={s.panel}>
         <CountLayout where="pre" />
         <div className={s.themes}><div className={s.lbl}>{t('프레임 테마')}</div><PresetGrid /></div>
+        {/* 내 프레임 (live js/studio.js buildFrameRow #stPreMine): saved frames, tap = apply */}
+        <MyFrameTiles />
         <Button variant="primary" size="lg" block icon={<Sym id="i-camera" />} onClick={() => navigate('/shoot')}>{t('이 프레임으로 촬영하기')}</Button>
       </Card>
     </Page>

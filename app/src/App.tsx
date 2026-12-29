@@ -20,15 +20,21 @@ import { Account } from './screens/Account';
 import { Pricing } from './screens/Pricing';
 import { Gallery } from './screens/Gallery';
 import { MenuSheet } from './screens/MenuSheet';
+import { PwaHost } from './components/PwaHost';
+import { NativeBar } from './components/NativeBar';
+import { startPwa } from './engine/pwa';
+import { startNative } from './engine/native';
 import { Placeholder } from './screens/Placeholder';
+import * as A_frames from './areas/frames';
+import * as A_together from './areas/together';
+import * as A_extras from './areas/extras';
+import * as A_more from './areas/more';
 
 // Routes. Each screen is one file in src/screens/ (see README.md for the map).
 const ROUTES: Record<string, () => JSX.Element> = {
   '/': Home, '/start': Start, '/frame': FramePick, '/shoot': Camera, '/select': Select, '/edit': Editor,
   '/settings': Settings, '/settings/account': Account, '/login': Login, '/pricing': Pricing, '/gallery': Gallery,
-  '/frames': () => <Placeholder title="프레임" what="내 프레임 · 프레임 만들기(스튜디오) · 프레임 마켓" />,
-  '/market': () => <Placeholder title="프레임 마켓" what="둘러보기 · 자세히 · 올리기 · 공식 프레임" />,
-  '/together': () => <Placeholder title="함께" what="친구와 원격 촬영 · 릴레이 · 폰 리모컨 · 손님 폰 촬영 · 행사 모드" />,
+  ...A_frames.routes, ...A_together.routes, ...A_extras.routes, ...A_more.routes,
 };
 const NO_TABS = new Set(['/', '/shoot']);
 
@@ -37,14 +43,13 @@ function bootOnce() {
   if (booted) return; booted = true;
   E.setNavigator(navigate);
   installCompat({ toast, screen: () => ROUTE_SCREEN[currentRoute()] || '', go: navigate, exportCanvas });
+  startNative();   // iOS app: album save, share sheet, haptics (js/native.js); nothing on the web
+  startPwa();      // MC.pwa + the service worker (js/pwa.js); web only, root build only
   E.loadPrefs();
   // as the live app: restore the last edition's frame (the home screen still asks which edition)
   try { const p = JSON.parse(localStorage.getItem('merrycut:v1') || 'null'); const ed = p && E.EDS.includes(p.edition) ? p.edition : 'basic'; E.state.edition = ed; E.state.cfg = E.loadCfg(ed) || E.cfgFromPreset(E.ED[ed].first); document.body.classList.toggle('ed-' + ed, ed !== 'xmas'); } catch (e) { /* */ }
-  bootServices().then(() => {
-    // the React paywall replaces billing.js's own sheet
-    const MC = MCx(); const orig = MC.requirePro;
-    if (MC.billing && typeof orig === 'function' && !(window as any).MC_CONFIG?.ALL_FREE) MC.requirePro = async (feature: string) => { if (MC.billing.has && MC.billing.has(feature)) return true; navigate('/pricing'); return false; };
-  });
+  // MC.requirePro / MC.billing.open become the React paywall right after the boot (src/engine/more/compat.ts afterBoot)
+  bootServices();
   // the music starts on the first gesture away from home (live: init kick)
   const kick = () => { if (currentRoute() === '/') return; E.startMusic(); removeEventListener('pointerdown', kick, true); removeEventListener('keydown', kick, true); };
   addEventListener('pointerdown', kick, true); addEventListener('keydown', kick, true);
@@ -63,6 +68,8 @@ export function App() {
   }, [route]);
   useEffect(() => { MCx().hooks?.onShow?.forEach((f: (id: string) => void) => { try { f(ROUTE_SCREEN[route] || ''); } catch (e) { /* */ } }); }, [route]);
   if (getId) return <><div hidden dangerouslySetInnerHTML={{ __html: SPRITE }} /><Receive id={getId} /><ToastHost /></>;
+  // a page opened by a link (?remote= phone remote, ?relay= relay friend, ?album= shared album) replaces the app
+  const guest = A_together.guestScreen(new URLSearchParams(location.search)); if (guest) return <><div hidden dangerouslySetInnerHTML={{ __html: SPRITE }} />{guest}<ToastHost /></>;
   const Screen = ROUTES[route] || (() => <Placeholder title="없는 화면" what={route} />);
   return (
     <>
@@ -73,6 +80,8 @@ export function App() {
         {!NO_TABS.has(route) && <TabBar />}
       </div>
       <MenuSheet open={menu} onClose={() => setMenu(false)} />
+      <PwaHost />
+      <NativeBar />
       <ToastHost />
     </>
   );

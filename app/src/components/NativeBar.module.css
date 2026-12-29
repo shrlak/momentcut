@@ -1,0 +1,4 @@
+.bar{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:70;display:flex;align-items:center;gap:var(--mc-s2);
+  max-width:calc(100vw - 24px);padding:6px 6px 6px var(--mc-s4);border-radius:var(--mc-r-pill);background:var(--mc-noir);color:var(--mc-on-noir);
+  font-size:var(--mc-fs-sm);box-shadow:var(--mc-shadow-3)}
+.bar button{min-height:40px;padding:0 var(--mc-s4);border:0;border-radius:var(--mc-r-pill);background:var(--mc-on-noir);color:var(--mc-noir);font-weight:600;cursor:pointer}

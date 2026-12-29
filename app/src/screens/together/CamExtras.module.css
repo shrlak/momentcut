@@ -1,0 +1,18 @@
+/* camera overlays of 같이 찍기 / 폰 리모컨 (live .duo-* / .mcr-badge) */
+.stage{position:absolute;inset:0;pointer-events:none}
+.ov{position:absolute;inset:0}
+.live{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tag{position:absolute;bottom:12px;background:rgba(0,0,0,.5);color:#fff;border-radius:var(--mc-r-pill);padding:3px 10px;font-size:var(--mc-fs-sm)}
+.l{left:14px}.r{left:calc(50% + 12px)}
+.wait{position:absolute;top:0;bottom:0;width:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;font-size:var(--mc-fs-md);line-height:1.6;padding:0 14px;box-sizing:border-box;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+.wl{left:0}.wr{left:50%}
+.wait b{font-family:var(--mc-font-brand);font-size:30px;letter-spacing:.08em;color:var(--mc-champagne);font-weight:normal}
+.badge{position:absolute;right:14px;bottom:14px;padding:6px 12px;border-radius:var(--mc-r-pill);background:rgba(6,10,28,.6);color:#fff;font-size:var(--mc-fs-sm)}
+.panel{display:flex;flex-direction:column;gap:var(--mc-s2);margin:var(--mc-s1) 0 var(--mc-s2);width:100%}
+.panel:empty{display:none}
+.duo{border:1px solid var(--mc-gold);border-radius:var(--mc-r-lg);padding:10px 12px;background:var(--mc-sel-bg);text-align:left}
+.dt{color:var(--mc-gold-lo);font-size:var(--mc-fs-md);font-weight:600;margin-bottom:4px}
+.ds{font-size:var(--mc-fs-sm);color:var(--mc-muted);line-height:1.5;margin-bottom:var(--mc-s2)}
+.row{display:flex;gap:var(--mc-s2)}
+.row button,.remote{flex:1;min-height:44px;padding:8px 10px;border-radius:var(--mc-r-btn);border:1px solid var(--mc-border-strong);background:var(--mc-surface);color:var(--mc-text);font:inherit;font-size:var(--mc-fs-sm);cursor:pointer}
+.remote.on{border-color:var(--mc-gold);color:var(--mc-gold-lo);background:var(--mc-sel-bg)}

@@ -1,0 +1,61 @@
+// 릴레이 네컷: (G) React host creates a relay, a live friend fills a slot, the React host sees it and closes it;
+// (H) live host creates, a React friend fills a slot via ?relay=.
+import { startPeer, browser, page, seed, sleep, LIVE_URL, NEXT_URL } from './h.mjs';
+await startPeer(); seed();
+const b = await browser(); const out = [];
+{
+  const host = await page(b, { w: 1180, h: 820, mobile: false });
+  await host.goto(NEXT_URL + '?demo#/together'); await host.waitForFunction(() => window.MC && MC._ready, null, { timeout: 20000 }); await sleep(1500);
+  await host.getByRole('button', { name: /릴레이 네컷/ }).click(); await sleep(1500);
+  await host.screenshot({ path: '/tmp/react-rw/shots-together/relay-hub-react.png', fullPage: true });
+  await host.fill('#mcrTitle', '우리 넷');
+  await host.getByRole('button', { name: /링크 만들기/ }).click();
+  await host.waitForFunction(() => /링크를 친구들에게/.test(document.body.textContent), null, { timeout: 15000 });
+  const id = await host.evaluate(() => MC.relay.known()[0].id); await sleep(500);
+  await host.screenshot({ path: '/tmp/react-rw/shots-together/relay-page-react.png', fullPage: true });
+  const f = await page(b, { uid: 'friend1' });
+  await f.goto(LIVE_URL + '?relay=' + id); await f.waitForFunction(() => document.querySelector('.mcr-slot:not(.filled)'), null, { timeout: 20000 });
+  await f.fill('#mcrNick', '지민'); await f.click('.mcr-slot:not(.filled)'); await sleep(1500);
+  await f.click('div.mcr-cam .ctl .primary'); await sleep(4200);
+  await f.locator('div.mcr-cam .ctl .primary').nth(1).click();
+  await f.waitForFunction(() => !document.querySelector('div.mcr-cam'), null, { timeout: 20000 }).catch(() => {});
+  await f.waitForFunction(() => MC.relay._t.cur && MC.relay._t.cur.data.cuts.length === 1, null, { timeout: 10000 }).catch(() => {});
+  const fcuts = await f.evaluate(() => MC.relay._t.cur && MC.relay._t.cur.data.cuts.length);
+  await host.getByRole('button', { name: /새로고침/ }).click(); await sleep(2000);
+  const hcuts = await host.evaluate(() => document.querySelectorAll('[role=listitem] img').length);
+  await host.screenshot({ path: '/tmp/react-rw/shots-together/relay-page-react-1cut.png', fullPage: true });
+  host.on('dialog', (d) => d.accept());
+  await host.getByRole('button', { name: /마감하기/ }).click(); await sleep(2500);
+  const fin = await host.evaluate(() => /함께 만든 사진이에요/.test(document.body.textContent));
+  await host.screenshot({ path: '/tmp/react-rw/shots-together/relay-final-react.png', fullPage: true });
+  out.push(['G react host + live friend', { id, fcuts, hcuts, fin, ok: fcuts === 1 && hcuts === 1 && fin }]);
+  out.push(['G errs', host.errs.concat(f.errs)]);
+  await host.context().close(); await f.context().close();
+}
+{
+  const host = await page(b, { w: 1180, h: 820, mobile: false, uid: 'demo' });
+  await host.goto(LIVE_URL + '?demo'); await host.waitForFunction(() => window.MC && MC._ready, null, { timeout: 20000 });
+  await host.evaluate(() => { MC.setEdition('basic'); MC.relay.open(); }); await sleep(2000);
+  await host.click('#mcrTitle'); await host.fill('#mcrTitle', '라이브 릴레이');
+  await host.evaluate(() => [...document.querySelectorAll('#s-relay button')].find((b) => /링크 만들기/.test(b.textContent)).click());
+  await host.waitForFunction(() => MC.relay._t.cur, null, { timeout: 15000 });
+  const id = await host.evaluate(() => MC.relay._t.cur.id);
+  const f = await page(b, { uid: 'friend2' });
+  await f.goto(NEXT_URL + '?relay=' + id); await f.waitForFunction(() => /빈 칸을 골라/.test(document.body.textContent), null, { timeout: 20000 }).catch(async () => { await f.screenshot({ path: '/tmp/react-rw/shots-together/relay-fail.png' }); console.log('FAIL', id, f.errs, await f.evaluate(() => document.body.innerText.slice(0, 500))); });
+  await sleep(500); await f.screenshot({ path: '/tmp/react-rw/shots-together/relay-friend-react.png', fullPage: true });
+  await f.fill('#mcrNick', '도윤');
+  await f.click('[aria-label="1번 칸에 찍기"]'); await sleep(1500);
+  await f.getByRole('button', { name: /찍기 \(3초\)/ }).click(); await sleep(4200);
+  await f.screenshot({ path: '/tmp/react-rw/shots-together/relay-cam-react.png' });
+  await f.getByRole('button', { name: /이 컷으로 올리기/ }).click();
+  await f.waitForFunction(() => !document.querySelector('[role=dialog][aria-label*="칸 찍기"]'), null, { timeout: 20000 }).catch(() => {});
+  await sleep(1500);
+  const fimgs = await f.evaluate(() => document.querySelectorAll('[role=listitem] img').length);
+  await host.evaluate(() => MC.relay.openRelay(MC.relay._t.cur.id)); await sleep(2500);
+  const hcuts = await host.evaluate(() => MC.relay._t.cur.data.cuts.length);
+  const names = await host.evaluate(() => MC.relay._t.cur.data.cuts.map((c) => c.name));
+  out.push(['H live host + react friend', { id, fimgs, hcuts, names, ok: fimgs === 1 && hcuts === 1 && names[0] === '도윤' }]);
+  out.push(['H errs', host.errs.concat(f.errs)]);
+}
+console.log(JSON.stringify(out));
+await b.close(); process.exit(0);

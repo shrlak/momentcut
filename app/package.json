@@ -6,6 +6,11 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:root": "npm run tokens:check && tsc -b && MC_BASE=/momentcut/ vite build",
+    "build:app": "npm run tokens:check && tsc -b && MC_BASE=/ MC_NATIVE=1 vite build",
+    "site": "node tools/assemble-site.mjs",
+    "tokens": "node tools/tokens-to-css.mjs",
+    "tokens:check": "node tools/tokens-to-css.mjs --check",
     "preview": "vite preview",
     "extract": "node tools/extract-engine.mjs",
     "typecheck": "tsc -b"
