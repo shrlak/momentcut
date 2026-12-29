@@ -1,0 +1,62 @@
+# Builds the SwiftUI app and tests its function code whenever something in apple/ changes.
+name: Apple app
+on:
+  pull_request:
+    paths: ['apple/**', '.github/workflows/apple.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: apple-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  app:
+    runs-on: macos-26
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: iPhone and iPad
+            destination: generic/platform=iOS Simulator
+          - name: Mac
+            destination: generic/platform=macOS
+    name: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Newest Xcode
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
+          xcodebuild -version
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild build -project apple/MomentCut.xcodeproj -scheme MomentCut -destination '${{ matrix.destination }}' -derivedDataPath build ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO 2>&1 | tee build.log | grep -E "error:|warning: (var|unused)|BUILD|^\*\*" || true
+          grep -E "(error|fatal error):" build.log | sort -u | head -9 | while IFS= read -r line; do echo "::error::${line#$PWD/}"; done
+          grep -q "BUILD SUCCEEDED" build.log
+  functions:
+    name: Function code and drawing
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Newest Xcode
+        run: sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
+      - name: Tests
+        working-directory: apple/MomentKit
+        run: |
+          set -o pipefail
+          swift test 2>&1 | tee test.log | tail -40
+          grep -E "error:|failed" test.log | sort -u | head -9 | while IFS= read -r line; do echo "::error::$line"; done
+      - name: Strips drawn by iPhone and Mac code beside those of the website
+        if: always()
+        working-directory: apple/MomentKit
+        run: |
+          swift run -c release native-check ../../design/source/assets ../MomentCut/Resources/Fonts "$RUNNER_TEMP/strips" | tee strips.txt
+          echo "::notice title=Native drawing::$(tail -1 strips.txt)"
+          { echo '```'; cat strips.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: strips
+          path: ${{ runner.temp }}/strips
