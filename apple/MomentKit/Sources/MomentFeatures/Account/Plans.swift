@@ -21,7 +21,7 @@ import Observation
     @ObservationIgnored private var user: User?
     @ObservationIgnored private var lastLoad: Date?
     /// The server has answered once since the start (or could not be reached). Until then a plan from another device is not known.
-    @ObservationIgnored private var isKnown = false
+    @ObservationIgnored public private(set) var isKnown = false
     /// How long a paid function waits for that answer.
     @ObservationIgnored var patience: Duration = .seconds(3)
     @ObservationIgnored private var waiting: CheckedContinuation<Void, Never>?

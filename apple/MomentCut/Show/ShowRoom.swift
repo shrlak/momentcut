@@ -59,6 +59,8 @@ struct ShowRoom: View {
                 let app = AppModel(devices: .show(scene), makers: .show)
                 now = (scene, app)
                 try? await Task.sleep(for: .seconds(0.4))
+                // On a slow machine the plan can come later than a paid function waits for it, and the paywall would stand there and wait for a person.
+                for _ in 0..<200 where !app.plans.isKnown { try? await Task.sleep(for: .milliseconds(50)) }
                 await scene.go(app)
                 try? await Task.sleep(for: .seconds(1.3 + scene.rest))
                 await Self.settle()
