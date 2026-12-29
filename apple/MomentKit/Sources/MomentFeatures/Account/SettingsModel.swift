@@ -62,7 +62,8 @@ public enum OptionSwitch: String, CaseIterable, Identifiable, Sendable {
         case .mirror: L("저장하는 사진에도 적용돼요")
         case .faceGuide: L("사진에는 나오지 않아요")
         case .motion: L("컷마다 2초 영상을 함께 찍어요")
-        case .pet, .autoSave, .countdownSound, .music, .haptics: ""
+        case .music: L("프레임에 어울리는 음악이 나와요")
+        case .pet, .autoSave, .countdownSound, .haptics: ""
         }
     }
     var path: WritableKeyPath<Preferences.Values, Bool> {
@@ -88,14 +89,16 @@ public struct LocalStorage {
     /// Bytes of the gallery and the frames together
     public var bytes: @MainActor () -> Int
     public var frameCount: @MainActor () -> Int
+    /// The part of `bytes` that belongs to the frames
+    public var frameBytes: @MainActor () -> Int
     /// Names of the frames that use a bought place
     public var boughtFrames: @MainActor () -> [String]
     public var clearGallery: @MainActor () throws -> Void
     /// Deletes 내 프레임 and their pictures. A frame in use now stays in use.
     public var clearFrames: @MainActor () throws -> Void
     public init(photoCount: @escaping @MainActor () -> Int, bytes: @escaping @MainActor () -> Int, frameCount: @escaping @MainActor () -> Int, boughtFrames: @escaping @MainActor () -> [String],
-                clearGallery: @escaping @MainActor () throws -> Void, clearFrames: @escaping @MainActor () throws -> Void) {
-        self.photoCount = photoCount; self.bytes = bytes; self.frameCount = frameCount; self.boughtFrames = boughtFrames; self.clearGallery = clearGallery; self.clearFrames = clearFrames
+                clearGallery: @escaping @MainActor () throws -> Void, clearFrames: @escaping @MainActor () throws -> Void, frameBytes: @escaping @MainActor () -> Int = { 0 }) {
+        self.photoCount = photoCount; self.bytes = bytes; self.frameCount = frameCount; self.boughtFrames = boughtFrames; self.clearGallery = clearGallery; self.clearFrames = clearFrames; self.frameBytes = frameBytes
     }
 }
 
@@ -105,12 +108,18 @@ public struct LocalStorage {
     public let preferences: Preferences
     /// The open page. iPad and Mac start with 계정, iPhone with the list (nil).
     public var page: SettingsPage?
+    /// The list and the page stand side by side (iPad, Mac): then nothing is pushed.
+    public var isBesideList = false
     /// "1.0.0 (1)"
     public let version: String
     public private(set) var photoCount = 0
     public private(set) var frameCount = 0
     /// "12MB"
     public private(set) var usedSpace = ""
+    /// "128장 · 412MB"
+    public private(set) var photosText = ""
+    /// "5개 · 9MB"
+    public private(set) var framesText = ""
 
     @ObservationIgnored private let account: AccountParts
     @ObservationIgnored private let storage: LocalStorage
@@ -126,7 +135,10 @@ public struct LocalStorage {
     /// Counts again. Call it whenever 설정 or 저장 공간 appears.
     public func refresh() {
         photoCount = storage.photoCount(); frameCount = storage.frameCount()
-        usedSpace = AppText.size(storage.bytes())
+        let all = storage.bytes(), frames = storage.frameBytes()
+        usedSpace = AppText.size(all)
+        photosText = L("{0}장", grouped(photoCount)) + (photoCount > 0 ? " · " + AppText.size(all - frames) : "")
+        framesText = L("{0}개", frameCount) + (frameCount > 0 ? " · " + AppText.size(frames) : "")
     }
 
     // MARK: The list

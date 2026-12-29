@@ -20,6 +20,8 @@ import Observation
     }
     public let id: String
     public private(set) var content: Loadable<RelayView> = .loading
+    /// The relay was deleted or its time is over: trying again does not help.
+    public private(set) var isGone = false
     /// Pictures by the id of the cut; one that could not be loaded is missing.
     public private(set) var pictures: [String: any CanvasImage] = [:]
     /// The card with QR code and link.
@@ -71,7 +73,8 @@ import Observation
         do { await show(try await service.view(id)) } catch {
             if error is CancellationError { return }
             let code = (error as? APIError)?.code
-            if code == "not_found" { change { $0.forget(id) } }
+            isGone = code == "not_found"
+            if isGone { change { $0.forget(id) } }
             content = .failed(code == "not_configured" ? L("이 릴레이는 지금 열 수 없어요.") : RelayText.error(error), offline: (error as? APIError)?.isOffline == true)
         }
     }
@@ -121,6 +124,8 @@ import Observation
             return Slot(id: i, isFilled: false, isMine: false, title: L("{0}번 칸", i + 1), detail: canTakePart ? L("여기에 찍기") : L("비어 있어요"), canShoot: canTakePart, canRemove: false)
         }
     }
+    /// The first place I can fill.
+    public var nextSlot: Int? { slots.first(where: \.canShoot)?.id }
     public func picture(_ slot: Int) -> (any CanvasImage)? { cuts.first { $0.slot == slot }.flatMap { pictures[$0.id] } }
     /// The strip so far: small on the page, large when it is finished.
     public func strip(large: Bool = false) -> (any CanvasImage)? { frame.flatMap { drawing.compose($0, placed, large ? 0.5 : 0.26) } }

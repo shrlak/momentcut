@@ -15,19 +15,19 @@ The screens are not counted here: a function is "tested" as soon as its code is,
 
 | Area | tested | written | next | left out | All |
 |---|---|---|---|---|---|
-| [Shooting and decorating](#shooting-and-decorating) | 70 | 0 | 56 | 4 | 130 |
-| [Photo tools](#photo-tools) | 27 | 0 | 62 | 0 | 89 |
-| [Frames and market](#frames-and-market) | 70 | 0 | 82 | 0 | 152 |
+| [Shooting and decorating](#shooting-and-decorating) | 125 | 0 | 1 | 4 | 130 |
+| [Photo tools](#photo-tools) | 88 | 0 | 1 | 0 | 89 |
+| [Frames and market](#frames-and-market) | 149 | 0 | 2 | 1 | 152 |
 | [Messages, gifts, time capsules, albums, cards](#messages-gifts-time-capsules-albums-cards) | 88 | 0 | 6 | 1 | 95 |
 | [Together with friends](#together-with-friends) | 115 | 0 | 1 | 1 | 117 |
 | [Events](#events) | 81 | 0 | 1 | 0 | 82 |
 | [Account, plans, Moments](#account-plans-moments) | 69 | 0 | 1 | 12 | 82 |
-| [App shell, gallery, settings](#app-shell-gallery-settings) | 112 | 0 | 6 | 13 | 131 |
-| **All** | 632 | 0 | 215 | 31 | 878 |
+| [App shell, gallery, settings](#app-shell-gallery-settings) | 114 | 0 | 4 | 13 | 131 |
+| **All** | 829 | 0 | 17 | 32 | 878 |
 
 ## Shooting and decorating
 
-Code: MomentFeatures/Shoot, MomentServices/Shoot
+Code: MomentFeatures/Shoot, MomentFeatures/Edit, MomentServices/Shoot
 
 | Function | Name | Place in the app | Swift | State |
 |---|---|---|---|---|
@@ -85,66 +85,66 @@ Code: MomentFeatures/Shoot, MomentServices/Shoot
 | shoot-edit-retake-all | 전부 다시 찍기 | 고르기 | `PickModel.retakeAll`, `ShootModel.retakeAll` | tested |
 | shoot-edit-go-edit | 꾸미러 가기 | 고르기 | `PickModel.goOn/canGoOn`, `ShootModel.openEditor` | tested |
 | shoot-edit-go-edit-enter | Enter로 꾸미러 가기 | 고르기 | `ShootModel.perform` | tested |
-| shoot-edit-editor-canvas | 꾸미는 화면 | 꾸미기 |  | next |
-| shoot-edit-tabs | 꾸미기 탭 바꾸기 | 꾸미기 |  | next. Five tools: 프레임, 사진, 글자, 스티커, 낙서. |
-| shoot-edit-edit-count | 꾸미면서 사진 수 바꾸기 | 꾸미기 › 프레임 |  | next. ShootSession.use(count:) is ready. |
-| shoot-edit-edit-shape | 꾸미면서 모양 바꾸기 | 꾸미기 › 프레임 |  | next. ShootSession.use(layout:) is ready. |
-| shoot-edit-edit-frame | 꾸미면서 프레임 바꾸기 | 꾸미기 › 프레임 |  | next. ShootSession.use(preset:) is ready. |
-| shoot-edit-background | 배경 고르기 | 꾸미기 › 프레임 › 배경 |  | next. FrameConfig.setBg is ready. |
-| shoot-edit-background-color | 단색 배경 | 꾸미기 › 프레임 › 배경 |  | next |
-| shoot-edit-background-photo | 내 사진을 배경으로 | 꾸미기 › 프레임 › 배경 |  | next. ShootSession.setBackground is ready. |
-| shoot-edit-deco-top | 위쪽 장식 | 꾸미기 › 프레임 › 장식 |  | next |
-| shoot-edit-deco-corner | 사진 모서리 장식 | 꾸미기 › 프레임 › 장식 |  | next |
-| shoot-edit-deco-bottom | 아래쪽 장식 | 꾸미기 › 프레임 › 장식 |  | next |
-| shoot-edit-border | 사진 테두리 | 꾸미기 › 프레임 › 장식 |  | next |
-| shoot-edit-border-color | 테두리 색 | 꾸미기 › 프레임 › 장식 |  | next |
-| shoot-edit-reset | 꾸미기 초기화 | 꾸미기 |  | next |
-| shoot-edit-birthday | 생일 주인공 이름과 나이 | 꾸미기 › 글자 |  | next |
-| shoot-edit-title | 큰 제목 쓰기 | 꾸미기 › 글자 |  | next |
-| shoot-edit-title-font | 제목 글꼴 고르기 | 꾸미기 › 글자 |  | next |
-| shoot-edit-message | 작은 문구 쓰기 | 꾸미기 › 글자 |  | next |
-| shoot-edit-title-color | 제목 색 | 꾸미기 › 글자 |  | next |
-| shoot-edit-text-color | 문구 색 | 꾸미기 › 글자 |  | next |
-| shoot-edit-date | 날짜 넣기 | 꾸미기 › 글자 |  | next |
-| shoot-edit-date-format | 날짜 모양 고르기 | 꾸미기 › 글자 |  | next |
-| shoot-edit-brand-line | 맨 아래 작은 글씨 | 꾸미기 › 글자 |  | next |
-| shoot-edit-filter | 필터 바꾸기 | 꾸미기 › 사진 |  | next. CameraModel.choose sets the same value. |
-| shoot-edit-swap-order | 사진 순서 바꾸기 | 꾸미기 › 사진 |  | next. ShootSession.choose is ready. |
-| shoot-edit-reselect | 다른 사진으로 다시 고르기 | 꾸미기 › 사진 |  | next. ShootModel.openChoosing is ready. |
-| shoot-edit-sticker-art | 그림 스티커 붙이기 | 꾸미기 › 스티커 |  | next |
-| shoot-edit-sticker-emoji | 이모지 스티커 붙이기 | 꾸미기 › 스티커 |  | next |
-| shoot-edit-sticker-text | 글자 스티커 붙이기 | 꾸미기 › 스티커 |  | next |
-| shoot-edit-sticker-text-enter | Enter로 글자 스티커 붙이기 | 꾸미기 › 스티커 |  | next |
-| shoot-edit-sticker-locked | 잠긴 스티커 열기 | 꾸미기 › 스티커 |  | next. Plans.isLocked is ready. |
-| shoot-edit-sticker-select | 스티커 고르기 | 꾸미기 |  | next |
-| shoot-edit-sticker-drag | 스티커 옮기기 | 꾸미기 |  | next |
-| shoot-edit-sticker-wheel-size | 휠로 스티커 크기 바꾸기 | 꾸미기 |  | next. Also with two fingers. |
-| shoot-edit-sticker-wheel-rotate | Shift와 휠로 스티커 돌리기 | 꾸미기 |  | next. Also with two fingers. |
-| shoot-edit-sticker-smaller | 스티커 작게 | 꾸미기 › 스티커 |  | next |
-| shoot-edit-sticker-bigger | 스티커 크게 | 꾸미기 › 스티커 |  | next |
-| shoot-edit-sticker-rotate-left | 스티커 왼쪽으로 돌리기 | 꾸미기 › 스티커 |  | next |
-| shoot-edit-sticker-rotate-right | 스티커 오른쪽으로 돌리기 | 꾸미기 › 스티커 |  | next |
-| shoot-edit-sticker-front | 스티커 맨 앞으로 | 꾸미기 › 스티커 |  | next |
-| shoot-edit-sticker-duplicate | 스티커 복제 | 꾸미기 › 스티커 |  | next |
-| shoot-edit-sticker-delete | 스티커 지우기 | 꾸미기 › 스티커 |  | next |
-| shoot-edit-sticker-clear | 스티커 모두 지우기 | 꾸미기 › 스티커 |  | next |
-| shoot-edit-key-arrows | 방향키로 스티커 옮기기 | 꾸미기 |  | next. The key already reaches WorkModel.perform. |
-| shoot-edit-key-delete | Delete로 스티커 지우기 | 꾸미기 |  | next. The key already reaches WorkModel.perform. |
-| shoot-edit-key-esc-deselect | Esc로 고른 스티커 놓기 | 꾸미기 |  | next. The key already reaches WorkModel.perform. |
-| shoot-edit-undo | 되돌리기 | 꾸미기 |  | next. The key already reaches WorkModel.perform. |
-| shoot-edit-save | 사진 저장하기 | 완성 |  | next. PhotoSaver.save is ready. |
-| shoot-edit-save-jpg | JPG로 저장 | 완성 |  | next. ImageTools.jpeg is ready. |
+| shoot-edit-editor-canvas | 꾸미는 화면 | 꾸미기 | `EditModel.picture/layout/tap/startDrag` | tested |
+| shoot-edit-tabs | 꾸미기 탭 바꾸기 | 꾸미기 | `EditModel.tool/framePart/photoPart/stickerPart` | tested. Five tools: 프레임, 사진, 글자, 스티커, 낙서. |
+| shoot-edit-edit-count | 꾸미면서 사진 수 바꾸기 | 꾸미기 › 프레임 | `EditModel.choose`, `ShootSession.use` | tested. With too few photos it asks and takes only the missing ones. |
+| shoot-edit-edit-shape | 꾸미면서 모양 바꾸기 | 꾸미기 › 프레임 | `EditModel.choose`, `ShootSession.use` | tested |
+| shoot-edit-edit-frame | 꾸미면서 프레임 바꾸기 | 꾸미기 › 프레임 | `EditModel.choose/theme/saveFrame`, `HomeModel.choose` | tested |
+| shoot-edit-background | 배경 고르기 | 꾸미기 › 프레임 › 배경 | `EditModel.backgrounds/choose/tile` | tested |
+| shoot-edit-background-color | 단색 배경 | 꾸미기 › 프레임 › 배경 | `EditModel.paper/papers/pattern/choose` | tested |
+| shoot-edit-background-photo | 내 사진을 배경으로 | 꾸미기 › 프레임 › 배경 | `EditModel.useBackground/usesOwnBackground` | tested |
+| shoot-edit-deco-top | 위쪽 장식 | 꾸미기 › 프레임 › 장식 | `EditModel.topDecorations/toggle` | tested |
+| shoot-edit-deco-corner | 사진 모서리 장식 | 꾸미기 › 프레임 › 장식 | `EditModel.corners/choose` | tested |
+| shoot-edit-deco-bottom | 아래쪽 장식 | 꾸미기 › 프레임 › 장식 | `EditModel.bottoms/choose` | tested |
+| shoot-edit-border | 사진 테두리 | 꾸미기 › 프레임 › 장식 | `EditModel.borders/choose/hasRoundPhotos` | tested |
+| shoot-edit-border-color | 테두리 색 | 꾸미기 › 프레임 › 장식 | `EditModel.borderColor` | tested |
+| shoot-edit-reset | 꾸미기 초기화 | 꾸미기 | `EditModel.reset` | tested. Can be undone. |
+| shoot-edit-birthday | 생일 주인공 이름과 나이 | 꾸미기 › 글자 | `EditModel.birthdayName/birthdayAge` | tested |
+| shoot-edit-title | 큰 제목 쓰기 | 꾸미기 › 글자 | `EditModel.title` | tested |
+| shoot-edit-title-font | 제목 글꼴 고르기 | 꾸미기 › 글자 | `EditModel.fonts/choose` | tested |
+| shoot-edit-message | 작은 문구 쓰기 | 꾸미기 › 글자 | `EditModel.message` | tested |
+| shoot-edit-title-color | 제목 색 | 꾸미기 › 글자 | `EditModel.titleColor` | tested |
+| shoot-edit-text-color | 문구 색 | 꾸미기 › 글자 | `EditModel.textColor` | tested |
+| shoot-edit-date | 날짜 넣기 | 꾸미기 › 글자 | `EditModel.showsDate` | tested |
+| shoot-edit-date-format | 날짜 모양 고르기 | 꾸미기 › 글자 | `EditModel.dateFormats/choose` | tested |
+| shoot-edit-brand-line | 맨 아래 작은 글씨 | 꾸미기 › 글자 | `EditModel.showsBrand/brand` | tested |
+| shoot-edit-filter | 필터 바꾸기 | 꾸미기 › 사진 | `EditModel.filters/choose/tile` | tested |
+| shoot-edit-swap-order | 사진 순서 바꾸기 | 꾸미기 › 사진 | `EditModel.swapPhotos/movePhoto` | tested |
+| shoot-edit-reselect | 다른 사진으로 다시 고르기 | 꾸미기 › 사진 | `EditModel.chooseAgain/replacePhoto/spareShots` | tested |
+| shoot-edit-sticker-art | 그림 스티커 붙이기 | 꾸미기 › 스티커 | `EditModel.stickerArt/add/tile` | tested |
+| shoot-edit-sticker-emoji | 이모지 스티커 붙이기 | 꾸미기 › 스티커 | `EditModel.stickerEmoji/add` | tested |
+| shoot-edit-sticker-text | 글자 스티커 붙이기 | 꾸미기 › 스티커 | `EditModel.add` | tested |
+| shoot-edit-sticker-text-enter | Enter로 글자 스티커 붙이기 | 꾸미기 › 스티커 | `EditModel.add` | tested. The key belongs to the text field. |
+| shoot-edit-sticker-locked | 잠긴 스티커 열기 | 꾸미기 › 스티커 | `EditModel.add` | tested |
+| shoot-edit-sticker-select | 스티커 고르기 | 꾸미기 | `EditModel.tap/sticker/box` | tested |
+| shoot-edit-sticker-drag | 스티커 옮기기 | 꾸미기 | `EditModel.startDrag/drag/endStep` | tested |
+| shoot-edit-sticker-wheel-size | 휠로 스티커 크기 바꾸기 | 꾸미기 | `EditModel.wheel/startTransform/transform` | tested. Also with two fingers. |
+| shoot-edit-sticker-wheel-rotate | Shift와 휠로 스티커 돌리기 | 꾸미기 | `EditModel.wheel/startTransform/transform` | tested. Also with two fingers. |
+| shoot-edit-sticker-smaller | 스티커 작게 | 꾸미기 › 스티커 | `EditModel.shrink` | tested |
+| shoot-edit-sticker-bigger | 스티커 크게 | 꾸미기 › 스티커 | `EditModel.enlarge` | tested |
+| shoot-edit-sticker-rotate-left | 스티커 왼쪽으로 돌리기 | 꾸미기 › 스티커 | `EditModel.turn` | tested |
+| shoot-edit-sticker-rotate-right | 스티커 오른쪽으로 돌리기 | 꾸미기 › 스티커 | `EditModel.turn` | tested |
+| shoot-edit-sticker-front | 스티커 맨 앞으로 | 꾸미기 › 스티커 | `EditModel.bringToFront` | tested |
+| shoot-edit-sticker-duplicate | 스티커 복제 | 꾸미기 › 스티커 | `EditModel.duplicateSticker` | tested |
+| shoot-edit-sticker-delete | 스티커 지우기 | 꾸미기 › 스티커 | `EditModel.deleteSticker` | tested |
+| shoot-edit-sticker-clear | 스티커 모두 지우기 | 꾸미기 › 스티커 | `EditModel.clearStickers` | tested |
+| shoot-edit-key-arrows | 방향키로 스티커 옮기기 | 꾸미기 | `EditModel.perform/nudge` | tested |
+| shoot-edit-key-delete | Delete로 스티커 지우기 | 꾸미기 | `EditModel.perform/deleteSticker` | tested |
+| shoot-edit-key-esc-deselect | Esc로 고른 스티커 놓기 | 꾸미기 | `EditModel.perform` | tested |
+| shoot-edit-undo | 되돌리기 | 꾸미기 | `EditModel.undo/redo/perform` | tested. One history over all tools, 100 steps. |
+| shoot-edit-save | 사진 저장하기 | 완성 | `FinishModel.save/format`, `PhotoSaver.save` | tested |
+| shoot-edit-save-jpg | JPG로 저장 | 완성 | `FinishModel.save/format` | tested |
 | shoot-edit-save-format | 기본 저장 형식 | 설정 › 사진과 저장 | `Preferences.values` | tested |
-| shoot-edit-key-save | Ctrl+S로 저장 | 완성 |  | next. The key already reaches WorkModel.perform. |
+| shoot-edit-key-save | Ctrl+S로 저장 | 완성 | `FinishModel.perform/save` | tested |
 | shoot-edit-auto-gallery | 갤러리에 자동으로 담기 | automatic | `GalleryKeeper.used/keep` | tested. The calls from 완성 come with it. |
-| shoot-edit-save-video | 촬영 영상 저장 | 완성 |  | next. ShootSession.video holds the file. |
-| shoot-edit-copy | 복사하기 | 완성 |  | next. SharingDevice.copy is ready. |
+| shoot-edit-save-video | 촬영 영상 저장 | 완성 | `FinishModel.saveFilm/filmReason/includesFilm` | tested |
+| shoot-edit-copy | 복사하기 | 완성 | `FinishModel.copy`, `PasteboardDevice.copy` | tested |
 | shoot-edit-print | 인쇄하기 | 완성 | `StripPrintModel.print` | tested. The button comes with 완성. |
-| shoot-edit-save-raw | 원본 사진 저장 | 완성 |  | next |
-| shoot-edit-more-menu | 저장과 공유 더 보기 | 완성 |  | next. Row "더 만들기". |
+| shoot-edit-save-raw | 원본 사진 저장 | 완성 | `FinishModel.saveOriginals/canSaveOriginals` | tested |
+| shoot-edit-more-menu | 저장과 공유 더 보기 | 완성 | `FinishModel.extras/open` | tested. Row "더 만들기". |
 | shoot-edit-watermark | 워터마크 | finished picture | `Plans.showsWatermark` | tested. The engine draws it. |
 | shoot-edit-watermark-remove | 워터마크 없애기 | 완성 | `Plans.require` | tested. The button comes with 완성. |
-| shoot-edit-start-over | 처음부터 다시 | 완성 |  | next. ShootModel.retakeAll and AppModel.goHome are ready. |
+| shoot-edit-start-over | 처음부터 다시 | 완성 | `FinishModel.startOver/saveAndStartOver/startOverWithoutSaving` | tested |
 | shoot-edit-qr-send | QR로 핸드폰에 받기 | 완성 | `QRSendModel.open` | tested. The button comes with 완성. |
 | shoot-edit-qr-many | 여러 핸드폰이 받기 | QR로 보내기 | `QRSendModel.open` | tested |
 | shoot-edit-qr-close | QR 창 닫기 | QR로 보내기 | `QRSendModel.close/end` | tested |
@@ -164,56 +164,56 @@ Code: MomentFeatures/Shoot, MomentServices/Shoot
 
 ## Photo tools
 
-Code: MomentFeatures/Shoot, drawing in MomentEngine/PhotoTools and MomentEngine/Makers
+Code: MomentFeatures/Edit, MomentFeatures/Shoot, MomentServices/Edit, drawing in MomentEngine/PhotoTools and MomentEngine/Makers
 
 | Function | Name | Place in the app | Swift | State |
 |---|---|---|---|---|
 | photo-tools-motion-toggle | 움직이는 네컷 켜고 끄기 | 카메라 › 옵션, 설정 › 촬영 | `SettingsModel.switches`, `Preferences.values` | tested |
 | photo-tools-motion-record | 컷마다 앞뒤 2초 같이 찍기 | automatic | `ShootSession.clips`, `MotionRecorder.tick/shutter/clips` | tested |
-| photo-tools-motion-open | 움직이는 네컷 만들기 열기 | 완성 › 더 만들기 |  | next. The frames are kept by ShootSession.clips. |
-| photo-tools-motion-unavailable | 만들 수 없는 이유 보기 | 움직이는 네컷 |  | next |
-| photo-tools-motion-play | 움직임 멈추기와 다시 보기 | 움직이는 네컷 |  | next. Drawing is ready: MotionStrip.draw. |
-| photo-tools-motion-gif | 움직이는 네컷 GIF로 저장 | 움직이는 네컷 |  | next. Encoder is ready: MotionStrip.makeGif. |
-| photo-tools-motion-video | 라이브 영상으로 저장 | 움직이는 네컷 |  | next. Frames are ready: MotionStrip.videoFrame. |
-| photo-tools-motion-qr | 움직이는 네컷을 QR로 받기 | 움직이는 네컷 |  | next. QRSendModel is ready. |
-| photo-tools-motion-in-qr | 만든 GIF와 영상이 QR 전송에 같이 담기기 | automatic |  | next |
-| photo-tools-motion-close | 만드는 중에 닫아서 취소하기 | 움직이는 네컷 |  | next |
+| photo-tools-motion-open | 움직이는 네컷 만들기 열기 | 완성 › 더 만들기 | `FinishModel.open`, `MotionModel.open` | tested |
+| photo-tools-motion-unavailable | 만들 수 없는 이유 보기 | 움직이는 네컷 | `MotionModel.reason` | tested |
+| photo-tools-motion-play | 움직임 멈추기와 다시 보기 | 움직이는 네컷 | `MotionModel.togglePlaying/picture` | tested |
+| photo-tools-motion-gif | 움직이는 네컷 GIF로 저장 | 움직이는 네컷 | `MotionModel.saveGif`, `MotionStrip.makeGif` | tested. Tests use a stand-in for the encoder in the app; the engine comparison checks the encoder. |
+| photo-tools-motion-video | 라이브 영상으로 저장 | 움직이는 네컷 | `MotionModel.saveFilm`, `VideoWriter.write` | tested |
+| photo-tools-motion-qr | 움직이는 네컷을 QR로 받기 | 움직이는 네컷 | `FinishModel.openQR` | tested |
+| photo-tools-motion-in-qr | 만든 GIF와 영상이 QR 전송에 같이 담기기 | automatic | `FinishModel.filesToSend` | tested |
+| photo-tools-motion-close | 만드는 중에 닫아서 취소하기 | 움직이는 네컷 | `MotionModel.close`, `FileMaker.cancel` | tested |
 | photo-tools-camera-options-summary | 카메라에서 촬영 옵션 요약 보기 | 카메라 | `CameraModel.summary` | tested |
-| photo-tools-more-open | 더 만들기 목록 열기 | 완성 › 더 만들기 |  | next |
-| photo-tools-more-disabled | 지금 쓸 수 없는 이유 알려 주기 | 완성 › 더 만들기 |  | next |
-| photo-tools-flipbook-open | 플립북 만들기 | 완성 › 더 만들기 |  | next. Drawing is ready: FlipbookScene. |
-| photo-tools-flipbook-play | 플립북 넘겨 보기 | 플립북 |  | next |
-| photo-tools-flipbook-video | 플립북 영상으로 저장 | 플립북 |  | next |
-| photo-tools-flipbook-gif | 플립북 GIF로 저장 | 플립북 |  | next. Encoder is ready: Flipbook.makeGif. |
-| photo-tools-flipbook-in-qr | 플립북이 QR 전송에 같이 담기기 | automatic |  | next |
-| photo-tools-doodle-draw | 사진 위에 낙서하기 | 꾸미기 › 낙서 |  | next. Strokes are ready: Doodle, DoodlePen, DoodleLayer. |
-| photo-tools-doodle-pen | 펜 | 꾸미기 › 낙서 |  | next |
-| photo-tools-doodle-brush | 붓 | 꾸미기 › 낙서 |  | next |
-| photo-tools-doodle-highlighter | 형광펜 | 꾸미기 › 낙서 |  | next |
-| photo-tools-doodle-eraser | 지우개 | 꾸미기 › 낙서 |  | next |
-| photo-tools-doodle-color | 낙서 색 고르기 | 꾸미기 › 낙서 |  | next |
-| photo-tools-doodle-custom-color | 다른 색 고르기 | 꾸미기 › 낙서 |  | next |
-| photo-tools-doodle-size | 굵기 고르기 | 꾸미기 › 낙서 |  | next |
-| photo-tools-doodle-undo | 낙서 되돌리기 | 꾸미기 › 낙서 |  | next. Doodle.undo is ready. |
-| photo-tools-doodle-redo | 낙서 다시 하기 | 꾸미기 › 낙서 |  | next. Doodle.redo is ready. |
-| photo-tools-doodle-clear | 낙서 모두 지우기 | 꾸미기 › 낙서 |  | next. Doodle.clear is ready. |
-| photo-tools-doodle-shortcuts | 낙서 단축키 | 꾸미기 › 낙서 |  | next |
-| photo-tools-doodle-done | 그리기 끝 | 꾸미기 › 낙서 |  | next |
-| photo-tools-doodle-palm | 손바닥과 두 손가락 무시하기 | 꾸미기 › 낙서 |  | next |
-| photo-tools-doodle-marker | 낙서가 있다는 표시 | 꾸미기 › 낙서 |  | next |
-| photo-tools-doodle-layout-fit | 모양을 바꿔도 낙서 유지하기 | automatic |  | next |
+| photo-tools-more-open | 더 만들기 목록 열기 | 완성 › 더 만들기 | `FinishModel.extras/open` | tested |
+| photo-tools-more-disabled | 지금 쓸 수 없는 이유 알려 주기 | 완성 › 더 만들기 | `FinishModel.reason/open` | tested |
+| photo-tools-flipbook-open | 플립북 만들기 | 완성 › 더 만들기 | `FlipbookModel.open` | tested |
+| photo-tools-flipbook-play | 플립북 넘겨 보기 | 플립북 | `FlipbookModel.togglePlaying/scene` | tested |
+| photo-tools-flipbook-video | 플립북 영상으로 저장 | 플립북 | `FlipbookModel.saveFilm` | tested |
+| photo-tools-flipbook-gif | 플립북 GIF로 저장 | 플립북 | `FlipbookModel.saveGif` | tested |
+| photo-tools-flipbook-in-qr | 플립북이 QR 전송에 같이 담기기 | automatic | `FinishModel.filesToSend` | tested |
+| photo-tools-doodle-draw | 사진 위에 낙서하기 | 꾸미기 › 낙서 | `EditModel.startStroke/moveStroke/endStroke/doodle` | tested |
+| photo-tools-doodle-pen | 펜 | 꾸미기 › 낙서 | `EditModel.doodleTool` | tested |
+| photo-tools-doodle-brush | 붓 | 꾸미기 › 낙서 | `EditModel.doodleTool` | tested |
+| photo-tools-doodle-highlighter | 형광펜 | 꾸미기 › 낙서 | `EditModel.doodleTool` | tested |
+| photo-tools-doodle-eraser | 지우개 | 꾸미기 › 낙서 | `EditModel.doodleTool` | tested |
+| photo-tools-doodle-color | 낙서 색 고르기 | 꾸미기 › 낙서 | `EditModel.doodleColor` | tested |
+| photo-tools-doodle-custom-color | 다른 색 고르기 | 꾸미기 › 낙서 | `EditModel.doodleColor` | tested |
+| photo-tools-doodle-size | 굵기 고르기 | 꾸미기 › 낙서 | `EditModel.doodleWidth` | tested |
+| photo-tools-doodle-undo | 낙서 되돌리기 | 꾸미기 › 낙서 | `EditModel.undo` | tested |
+| photo-tools-doodle-redo | 낙서 다시 하기 | 꾸미기 › 낙서 | `EditModel.redo` | tested |
+| photo-tools-doodle-clear | 낙서 모두 지우기 | 꾸미기 › 낙서 | `EditModel.clearDoodle` | tested |
+| photo-tools-doodle-shortcuts | 낙서 단축키 | 꾸미기 › 낙서 | `EditModel.perform` | tested |
+| photo-tools-doodle-done | 그리기 끝 | 꾸미기 › 낙서 | `EditModel.finishDrawing` | tested |
+| photo-tools-doodle-palm | 손바닥과 두 손가락 무시하기 | 꾸미기 › 낙서 | `EditModel.startStroke/endStroke` | tested |
+| photo-tools-doodle-marker | 낙서가 있다는 표시 | 꾸미기 › 낙서 | `EditModel.doodleLabel/hasDoodle` | tested |
+| photo-tools-doodle-layout-fit | 모양을 바꿔도 낙서 유지하기 | automatic | `EditModel.doodle`, `DoodleLayer.draw` | tested |
 | photo-tools-filter | 사진 필터 고르기 | 카메라, 꾸미기 › 사진 | `CameraModel.filters/choose` | tested. In 꾸미기: next. |
-| photo-tools-skin | 피부 보정 | 꾸미기 › 사진 › 보정 |  | next. Drawing is ready: PhotoEditor. |
-| photo-tools-brightness | 밝기 | 꾸미기 › 사진 › 보정 |  | next. Drawing is ready: PhotoEditor. |
-| photo-tools-contrast | 대비 | 꾸미기 › 사진 › 보정 |  | next. Drawing is ready: PhotoEditor. |
-| photo-tools-adjust-reset | 보정 처음으로 | 꾸미기 › 사진 › 보정 |  | next |
-| photo-tools-bg-target | 배경을 바꿀 사진 고르기 | 꾸미기 › 사진 › 배경 바꾸기 |  | next |
-| photo-tools-bg-blur | 배경 흐리게 | 꾸미기 › 사진 › 배경 바꾸기 |  | next. Drawing is ready: PhotoEditor. |
-| photo-tools-bg-scene | 그림 배경으로 바꾸기 | 꾸미기 › 사진 › 배경 바꾸기 |  | next. Drawing is ready: photoBackgrounds, sceneCanvas. |
-| photo-tools-bg-upload | 내 사진을 배경으로 쓰기 | 꾸미기 › 사진 › 배경 바꾸기 |  | next |
-| photo-tools-bg-restore | 원래 배경으로 돌리기 | 꾸미기 › 사진 › 배경 바꾸기 |  | next |
-| photo-tools-bg-prepare | 배경 바꾸기 준비 상태 보기 | 꾸미기 › 사진 › 배경 바꾸기 |  | next. Finding people is a function of the device (Vision); no protocol for it yet. |
-| photo-tools-fx-in-motion | 보정과 배경을 움직이는 네컷에도 넣기 | automatic |  | next. Drawing is ready: motionFrame. |
+| photo-tools-skin | 피부 보정 | 꾸미기 › 사진 › 보정 | `EditModel.skin` | tested |
+| photo-tools-brightness | 밝기 | 꾸미기 › 사진 › 보정 | `EditModel.brightness` | tested |
+| photo-tools-contrast | 대비 | 꾸미기 › 사진 › 보정 | `EditModel.contrast` | tested |
+| photo-tools-adjust-reset | 보정 처음으로 | 꾸미기 › 사진 › 보정 | `EditModel.resetAdjust/isAdjusted` | tested |
+| photo-tools-bg-target | 배경을 바꿀 사진 고르기 | 꾸미기 › 사진 › 배경 바꾸기 | `EditModel.selectedPhoto/name` | tested |
+| photo-tools-bg-blur | 배경 흐리게 | 꾸미기 › 사진 › 배경 바꾸기 | `EditModel.choose` | tested |
+| photo-tools-bg-scene | 그림 배경으로 바꾸기 | 꾸미기 › 사진 › 배경 바꾸기 | `EditModel.photoBackgrounds/choose` | tested |
+| photo-tools-bg-upload | 내 사진을 배경으로 쓰기 | 꾸미기 › 사진 › 배경 바꾸기 | `EditModel.choose/usesBackdrop` | tested |
+| photo-tools-bg-restore | 원래 배경으로 돌리기 | 꾸미기 › 사진 › 배경 바꾸기 | `EditModel.choose` | tested |
+| photo-tools-bg-prepare | 배경 바꾸기 준비 상태 보기 | 꾸미기 › 사진 › 배경 바꾸기 | `EditModel.backgroundStatus`, `PersonMaskDevice.mask` | tested. Nothing is downloaded; it only says that it is looking for people. |
+| photo-tools-fx-in-motion | 보정과 배경을 움직이는 네컷에도 넣기 | automatic | `MakingParts.clipMasks/retouch` | tested |
 | photo-tools-pose-toggle | 포즈 가이드 켜고 끄기 | 카메라 › 옵션, 설정 › 촬영 | `PoseModel.help`, `SettingsModel.name` | tested. One choice with 미션. |
 | photo-tools-pose-card | 카운트다운 동안 포즈 보여 주기 | 카메라 | `PoseModel.card` | tested |
 | photo-tools-pose-order | 포즈 순서 정하기 | 카메라 › 옵션 › 포즈 | `PoseModel.order` | tested |
@@ -229,25 +229,25 @@ Code: MomentFeatures/Shoot, drawing in MomentEngine/PhotoTools and MomentEngine/
 | photo-tools-voice-toggle | 김치 셔터 켜고 끄기 | 카메라 › 옵션, 설정 › 촬영 | `SettingsModel.switches`, `HandsFreeModel.hasVoice` | tested |
 | photo-tools-voice-shutter | 김치라고 말해서 찍기 | 카메라 | `HandsFreeModel.update`, `VoiceDevice.start` | tested |
 | photo-tools-gesture-chip | 동작 셔터 안내 보기 | 카메라 | `HandsFreeModel.hint` | tested |
-| photo-tools-tilt-open | 입체 보기 열기 | 완성 › 더 만들기 |  | next. Drawing is ready: tiltLayers, drawTilt. |
-| photo-tools-tilt-sensor | 폰을 기울여서 보기 | 입체 보기 |  | next. No protocol for the motion sensor yet. |
-| photo-tools-tilt-center | 기울기 가운데 맞추기 | 입체 보기 |  | next |
-| photo-tools-tilt-drag | 손가락이나 마우스로 움직여 보기 | 입체 보기 |  | next |
-| photo-tools-tilt-save | 입체 영상 저장 | 입체 보기 |  | next. The path is ready: tiltPath. |
-| photo-tools-outfit-open | 옷 색 맞춤 열기 | 꾸미기 or 완성 |  | next. Colours are ready: Outfit.analyse, Outfit.schemes. |
-| photo-tools-outfit-colors | 찍힌 옷 색 보기 | 옷 색 맞춤 |  | next |
-| photo-tools-outfit-apply | 추천 색 적용하기 | 옷 색 맞춤 |  | next |
-| photo-tools-outfit-undo | 원래 프레임 색으로 돌리기 | 옷 색 맞춤 |  | next |
-| photo-tools-stamp-toggle | 날짜·날씨 도장 찍기 | 꾸미기 › 글자 › 날짜 |  | next. Drawing is ready: StampLayer. |
-| photo-tools-stamp-settings | 설정에서 도장 바꾸기 | 설정 › 사진과 저장 |  | next. Preferences has no values for it yet. |
-| photo-tools-stamp-preview | 도장 미리 보기 | 날짜·날씨 도장 |  | next |
-| photo-tools-stamp-mode | 직접 입력과 내 위치 고르기 | 날짜·날씨 도장 |  | next |
-| photo-tools-stamp-city | 도시 이름 적기 | 날짜·날씨 도장 |  | next. DateStamp.cleanCity is ready. |
-| photo-tools-stamp-temp | 기온 적기 | 날짜·날씨 도장 |  | next |
-| photo-tools-stamp-weather | 날씨 그림 고르기 | 날짜·날씨 도장 |  | next. The pictures are ready: Sky, glyph. |
-| photo-tools-stamp-locate | 위치로 도시와 날씨 가져오기 | 날짜·날씨 도장 |  | next. No protocol for place and weather yet. |
-| photo-tools-stamp-items | 도장에 넣을 것 고르기 | 날짜·날씨 도장 |  | next |
-| photo-tools-stamp-position | 도장 위치 고르기 | 날짜·날씨 도장 |  | next |
+| photo-tools-tilt-open | 입체 보기 열기 | 완성 › 더 만들기 | `TiltModel.open/draw` | tested |
+| photo-tools-tilt-sensor | 폰을 기울여서 보기 | 입체 보기 | `TiltModel.useSensor/sensor`, `MotionSensor.start` | tested |
+| photo-tools-tilt-center | 기울기 가운데 맞추기 | 입체 보기 | `TiltModel.recenter` | tested |
+| photo-tools-tilt-drag | 손가락이나 마우스로 움직여 보기 | 입체 보기 | `TiltModel.point/pointLeft/step` | tested |
+| photo-tools-tilt-save | 입체 영상 저장 | 입체 보기 | `TiltModel.saveFilm` | tested |
+| photo-tools-outfit-open | 옷 색 맞춤 열기 | 꾸미기 or 완성 | `FinishModel.open`, `OutfitModel.open` | tested |
+| photo-tools-outfit-colors | 찍힌 옷 색 보기 | 옷 색 맞춤 | `OutfitModel.state` | tested |
+| photo-tools-outfit-apply | 추천 색 적용하기 | 옷 색 맞춤 | `OutfitModel.apply/preview` | tested |
+| photo-tools-outfit-undo | 원래 프레임 색으로 돌리기 | 옷 색 맞춤 | `OutfitModel.restore/canRestore` | tested |
+| photo-tools-stamp-toggle | 날짜·날씨 도장 찍기 | 꾸미기 › 글자 › 날짜 | `StampModel.isOn`, `EditModel.stamp` | tested |
+| photo-tools-stamp-settings | 설정에서 도장 바꾸기 | 설정 › 사진과 저장 | `AppModel.stamp`, `StampModel.summary` | tested |
+| photo-tools-stamp-preview | 도장 미리 보기 | 날짜·날씨 도장 | `StampModel.preview` | tested |
+| photo-tools-stamp-mode | 직접 입력과 내 위치 고르기 | 날짜·날씨 도장 | `StampModel.usesPlace` | tested |
+| photo-tools-stamp-city | 도시 이름 적기 | 날짜·날씨 도장 | `StampModel.city` | tested |
+| photo-tools-stamp-temp | 기온 적기 | 날짜·날씨 도장 | `StampModel.temperature/setTemperature` | tested |
+| photo-tools-stamp-weather | 날씨 그림 고르기 | 날짜·날씨 도장 | `StampModel.sky/skies/name` | tested |
+| photo-tools-stamp-locate | 위치로 도시와 날씨 가져오기 | 날짜·날씨 도장 | `StampModel.locate/search`, `LocationDevice.place` | tested |
+| photo-tools-stamp-items | 도장에 넣을 것 고르기 | 날짜·날씨 도장 | `StampModel.showsDate/showsCity/showsWeather` | tested |
+| photo-tools-stamp-position | 도장 위치 고르기 | 날짜·날씨 도장 | `StampModel.place/places` | tested |
 | photo-tools-pet-open | 반려동물과 찍기 열기 | 함께 › 반려동물과 찍기, 카메라 › 옵션 | `PetModel.note/timing` | tested |
 | photo-tools-pet-toggle | 반려동물 모드 켜고 끄기 | 카메라 › 옵션, 설정 › 촬영 | `PetModel.isOn` | tested |
 | photo-tools-pet-cue | 찍기 직전에 소리로 시선 끌기 | 카메라 | `PetModel.cue`, `SoundDevice.call` | tested |
@@ -260,7 +260,7 @@ Code: MomentFeatures/Shoot, drawing in MomentEngine/PhotoTools and MomentEngine/
 
 ## Frames and market
 
-Code: MomentFeatures/Market, MomentServices/Market, drawing in MomentEngine/Studio
+Code: MomentFeatures/Market, MomentFeatures/Studio, MomentServices/Market, drawing in MomentEngine/Studio
 
 | Function | Name | Place in the app | Swift | State |
 |---|---|---|---|---|
@@ -288,84 +288,84 @@ Code: MomentFeatures/Market, MomentServices/Market, drawing in MomentEngine/Stud
 | frames-import-picture | 보통 그림으로 새 프레임 만들기 | 내 프레임 › + | `FramesModel.importFile`, `closestLayout` | tested |
 | frames-import-drop | 파일 끌어다 놓기 | 프레임, iPad and Mac | `FramesModel.importFile` | tested |
 | frames-import-code | 공유 코드로 불러오기 | 내 프레임 › + | `FramesModel.importCode`, `ShareCode.read` | tested |
-| frames-studio | 프레임 스튜디오 | 프레임 스튜디오 |  | next. FramesModel.studio says what it opens with. |
-| frames-tool-switch | 도구 고르기 | 프레임 스튜디오 |  | next |
-| frames-tool-collapse | 도구 접기·펴기 | 프레임 스튜디오 |  | next |
-| frames-name | 프레임 이름 적기 | 프레임 스튜디오 |  | next. Names are ready: resolvedName, designName. |
-| frames-status | 저장 상태 표시 | 프레임 스튜디오 |  | next |
-| frames-undo | 되돌리기 | 프레임 스튜디오 |  | next. FrameHistory is ready. |
-| frames-redo | 다시 하기 | 프레임 스튜디오 |  | next. FrameHistory is ready. |
-| frames-undo-keys | 되돌리기 단축키 | 프레임 스튜디오 |  | next |
+| frames-studio | 프레임 스튜디오 | 프레임 스튜디오 | `FramesModel.studio`, `StudioModel.start/maker` | tested |
+| frames-tool-switch | 도구 고르기 | 프레임 스튜디오 | `StudioModel.tool/show/part` | tested |
+| frames-tool-collapse | 도구 접기·펴기 | 프레임 스튜디오 |  | next (only a view). The height of the tool sheet. |
+| frames-name | 프레임 이름 적기 | 프레임 스튜디오 | `StudioModel.rename/suggestedName` | tested |
+| frames-status | 저장 상태 표시 | 프레임 스튜디오 | `StudioModel.status/statusText` | tested |
+| frames-undo | 되돌리기 | 프레임 스튜디오 | `StudioModel.undo/canUndo` | tested |
+| frames-redo | 다시 하기 | 프레임 스튜디오 | `StudioModel.redo/canRedo` | tested |
+| frames-undo-keys | 되돌리기 단축키 | 프레임 스튜디오 | `StudioModel.perform` | tested. Ctrl+Y is left out; the website has it only on Windows. |
 | frames-save | 프레임 저장 | 프레임 스튜디오 | `FramesModel.save` | tested. The button comes with the studio. |
 | frames-save-applies | 쓰는 프레임을 고치면 바로 반영 | 프레임 스튜디오 | `FramesModel.save`, `LiveFrame.use` | tested. The button comes with the studio. |
 | frames-save-as-new | 새 프레임으로 저장 | 프레임 스튜디오 | `FramesModel.saveAsNew` | tested. The button comes with the studio. |
-| frames-leave | 나가기 전에 저장할지 묻기 | 프레임 스튜디오 |  | next |
+| frames-leave | 나가기 전에 저장할지 묻기 | 프레임 스튜디오 | `StudioModel.mayClose/leaving/answer` | tested |
 | frames-autosave | 만들던 프레임 자동 보관 | 프레임 스튜디오 | `FrameStore.saveDraft` | tested. The calls come with the studio. |
 | frames-buy-place | 프레임 자리 구매 | plan window | `FramePlaces.buy`, `Plans.requireFramePlace`, `PlansModel.isFrameSale` | tested |
-| frames-preview-shape | 미리보기 사진 수와 모양 | 프레임 스튜디오 |  | next |
-| frames-preview-photos | 샘플 / 내 사진으로 보기 | 프레임 스튜디오 |  | next. sampleImages is ready. |
-| frames-zoom-buttons | 확대·축소 | 프레임 스튜디오 |  | next |
-| frames-zoom-fit | 화면에 맞추기 | 프레임 스튜디오 |  | next |
-| frames-zoom-real | 실제 크기로 보기 | 프레임 스튜디오 |  | next |
-| frames-zoom-pinch | 두 손가락으로 확대 | 프레임 스튜디오 |  | next |
-| frames-zoom-wheel | Ctrl + 휠로 확대 | 프레임 스튜디오 |  | next |
-| frames-pan | 확대한 프레임 옮겨 보기 | 프레임 스튜디오 |  | next |
-| frames-select-canvas | 프레임에서 눌러 고르기 | 프레임 스튜디오 |  | next. hitLayer is ready. |
-| frames-drag | 끌어서 옮기기 | 프레임 스튜디오 |  | next |
-| frames-nudge | 방향키로 조금씩 옮기기 | 프레임 스튜디오 |  | next |
-| frames-delete-key | 키보드로 지우기 | 프레임 스튜디오 |  | next |
-| frames-esc-key | Esc로 고르기 풀기 | 프레임 스튜디오 |  | next |
-| frames-edition | 에디션 바꾸기 | 프레임 스튜디오 |  | next. FrameConfig.changeEdition is ready. |
-| frames-theme | 테마 고르기 | 프레임 스튜디오 |  | next. FrameConfig.applyTheme is ready. |
-| frames-plain | 기본 장식·글자 끄기 | 프레임 스튜디오 |  | next. FrameConfig.plainFrame is ready. |
-| frames-background | 배경 고르기 | 프레임 스튜디오 |  | next. FrameConfig.setBg is ready. |
-| frames-background-own | 배경 직접 만들기 | 프레임 스튜디오 |  | next. FrameConfig.setFx is ready. |
-| frames-colors | 글자와 테두리 색 바꾸기 | 프레임 스튜디오 |  | next |
-| frames-color-picker | 색 고르기 판 | 프레임 스튜디오 |  | next |
-| frames-photo-border | 사진 테두리 | 프레임 스튜디오 |  | next. FrameConfig.setSlotBorder is ready. |
-| frames-photo-slots | 사진 칸 다듬기 | 프레임 스튜디오 |  | next |
-| frames-photo-slots-reset | 사진 칸 처음대로 | 프레임 스튜디오 |  | next. FrameConfig.resetSlots is ready. |
-| frames-title | 제목 넣기 | 프레임 스튜디오 |  | next |
-| frames-message | 문구 넣기 | 프레임 스튜디오 |  | next |
-| frames-date | 날짜 넣기 | 프레임 스튜디오 |  | next |
-| frames-brand | 작은 글씨 넣기 | 프레임 스튜디오 |  | next |
-| frames-text-add | 글자 추가 | 프레임 스튜디오 |  | next. FrameConfig.addText is ready. |
-| frames-text-edit | 넣은 글자 고치기 | 프레임 스튜디오 |  | next. FrameConfig.setTxt is ready. |
-| frames-text-duplicate | 넣은 글자 복제 | 프레임 스튜디오 |  | next. FrameConfig.dupText is ready. |
-| frames-text-delete | 넣은 글자 지우기 | 프레임 스튜디오 |  | next. FrameConfig.delText is ready. |
-| frames-deco-top | 위 장식 | 프레임 스튜디오 |  | next |
-| frames-deco-corner | 모서리 장식 | 프레임 스튜디오 |  | next |
-| frames-deco-bottom | 아래 장식 | 프레임 스튜디오 |  | next |
-| frames-sticker-add | 프레임 스티커 붙이기 | 프레임 스튜디오 |  | next. FrameConfig.addPin is ready. |
-| frames-sticker-edit | 고른 스티커 크기와 기울기 | 프레임 스튜디오 |  | next |
-| frames-sticker-duplicate | 스티커 복제 | 프레임 스튜디오 |  | next |
-| frames-sticker-delete | 스티커 지우기 | 프레임 스튜디오 |  | next |
-| frames-sticker-clear | 프레임 스티커 모두 지우기 | 프레임 스튜디오 |  | next |
-| frames-logo-add | 로고 넣기 | 프레임 스튜디오 |  | next. FrameConfig.setLogo and logoSize are ready. |
-| frames-logo-replace | 로고 바꾸기 | 프레임 스튜디오 |  | next. FrameConfig.setLogo is ready. |
-| frames-logo-remove | 로고 빼기 | 프레임 스튜디오 |  | next |
-| frames-logo-position | 로고 위치 | 프레임 스튜디오 |  | next. FrameConfig.setPos is ready. |
-| frames-logo-size | 로고 크기와 투명도 | 프레임 스튜디오 |  | next |
-| frames-template | 프레임 그림 템플릿 받기 | 프레임 스튜디오 |  | next. makeTemplate is ready. |
-| frames-art-add | 프레임 그림 넣기 | 프레임 스튜디오 |  | next. FrameConfig.setOverlay is ready. |
-| frames-art-remove | 프레임 그림 빼기 | 프레임 스튜디오 |  | next. FrameConfig.removeOverlay is ready. |
-| frames-art-position | 프레임 그림을 사진 위·아래로 | 프레임 스튜디오 |  | next |
-| frames-layers | 레이어 목록 보기 | 프레임 스튜디오 |  | next. layerList is ready. |
-| frames-layer-select | 레이어 고르기 | 프레임 스튜디오 |  | next |
-| frames-layer-hide | 레이어 숨기기 / 보이기 | 프레임 스튜디오 |  | next. The engine part is ready (Studio/Layers.swift). |
-| frames-layer-lock | 레이어 잠그기 | 프레임 스튜디오 |  | next. The engine part is ready (Studio/Layers.swift). |
-| frames-layer-order | 레이어 순서 바꾸기 | 프레임 스튜디오 |  | next. The engine part is ready (Studio/Layers.swift). |
-| frames-layer-drag | 레이어 끌어서 순서 바꾸기 | 프레임 스튜디오 |  | next. The engine part is ready (Studio/Layers.swift). |
-| frames-layer-order-keys | 레이어 순서 단축키 | 프레임 스튜디오 |  | next |
-| frames-layer-rename | 레이어 이름 바꾸기 | 프레임 스튜디오 |  | next. The engine part is ready (Studio/Layers.swift). |
-| frames-layer-duplicate | 레이어 복제 | 프레임 스튜디오 |  | next |
-| frames-layer-delete | 레이어 지우기 | 프레임 스튜디오 |  | next |
-| frames-layer-props | 레이어 속성 열기 | 프레임 스튜디오 |  | next |
-| frames-rail | 스튜디오에서 다른 프레임 열기 | 프레임 스튜디오 |  | next |
-| frames-rail-template | 템플릿에서 시작 | 프레임 스튜디오 |  | next |
+| frames-preview-shape | 미리보기 사진 수와 모양 | 프레임 스튜디오 | `StudioModel.show/shape` | tested |
+| frames-preview-photos | 샘플 / 내 사진으로 보기 | 프레임 스튜디오 | `StudioModel.photos/hasOwnPhotos` | tested |
+| frames-zoom-buttons | 확대·축소 | 프레임 스튜디오 | `StudioModel.zoomIn/zoomOut/zoomText` | tested |
+| frames-zoom-fit | 화면에 맞추기 | 프레임 스튜디오 | `StudioModel.zoomToFit` | tested |
+| frames-zoom-real | 실제 크기로 보기 | 프레임 스튜디오 | `StudioModel.zoomToReal` | tested |
+| frames-zoom-pinch | 두 손가락으로 확대 | 프레임 스튜디오 | `StudioModel.pinch/pinchEnded` | tested |
+| frames-zoom-wheel | Ctrl + 휠로 확대 | 프레임 스튜디오 | `StudioModel.wheel` | tested |
+| frames-pan | 확대한 프레임 옮겨 보기 | 프레임 스튜디오 | `StudioModel.pan/offset` | tested |
+| frames-select-canvas | 프레임에서 눌러 고르기 | 프레임 스튜디오 | `StudioModel.press/selectionBox` | tested |
+| frames-drag | 끌어서 옮기기 | 프레임 스튜디오 | `StudioModel.drag/release` | tested |
+| frames-nudge | 방향키로 조금씩 옮기기 | 프레임 스튜디오 | `StudioModel.perform` | tested |
+| frames-delete-key | 키보드로 지우기 | 프레임 스튜디오 | `StudioModel.perform` | tested |
+| frames-esc-key | Esc로 고르기 풀기 | 프레임 스튜디오 | `StudioModel.perform` | tested |
+| frames-edition | 에디션 바꾸기 | 프레임 스튜디오 | `StudioModel.choose/edition` | tested |
+| frames-theme | 테마 고르기 | 프레임 스튜디오 | `StudioModel.choose/themes` | tested |
+| frames-plain | 기본 장식·글자 끄기 | 프레임 스튜디오 | `StudioModel.clearDecoration` | tested |
+| frames-background | 배경 고르기 | 프레임 스튜디오 | `StudioModel.choose/backgrounds` | tested |
+| frames-background-own | 배경 직접 만들기 | 프레임 스튜디오 | `StudioModel.choose/pattern/set` | tested |
+| frames-colors | 글자와 테두리 색 바꾸기 | 프레임 스튜디오 | `StudioModel.colours/set/value` | tested |
+| frames-color-picker | 색 고르기 판 | 프레임 스튜디오 | `StudioModel.set/swatches` | tested |
+| frames-photo-border | 사진 테두리 | 프레임 스튜디오 | `StudioModel.choose/set` | tested |
+| frames-photo-slots | 사진 칸 다듬기 | 프레임 스튜디오 | `StudioModel.set/sliders` | tested |
+| frames-photo-slots-reset | 사진 칸 처음대로 | 프레임 스튜디오 | `StudioModel.resetSlots` | tested |
+| frames-title | 제목 넣기 | 프레임 스튜디오 | `StudioModel.write/choose` | tested |
+| frames-message | 문구 넣기 | 프레임 스튜디오 | `StudioModel.write` | tested |
+| frames-date | 날짜 넣기 | 프레임 스튜디오 | `StudioModel.showsDate/choose` | tested |
+| frames-brand | 작은 글씨 넣기 | 프레임 스튜디오 | `StudioModel.showsBrand/write` | tested |
+| frames-text-add | 글자 추가 | 프레임 스튜디오 | `StudioModel.addText` | tested |
+| frames-text-edit | 넣은 글자 고치기 | 프레임 스튜디오 | `StudioModel.write/choose/set` | tested |
+| frames-text-duplicate | 넣은 글자 복제 | 프레임 스튜디오 | `StudioModel.duplicate` | tested |
+| frames-text-delete | 넣은 글자 지우기 | 프레임 스튜디오 | `StudioModel.delete` | tested |
+| frames-deco-top | 위 장식 | 프레임 스튜디오 | `StudioModel.toggle` | tested |
+| frames-deco-corner | 모서리 장식 | 프레임 스튜디오 | `StudioModel.choose` | tested |
+| frames-deco-bottom | 아래 장식 | 프레임 스튜디오 | `StudioModel.choose` | tested |
+| frames-sticker-add | 프레임 스티커 붙이기 | 프레임 스튜디오 | `StudioModel.add` | tested |
+| frames-sticker-edit | 고른 스티커 크기와 기울기 | 프레임 스튜디오 | `StudioModel.set` | tested |
+| frames-sticker-duplicate | 스티커 복제 | 프레임 스튜디오 | `StudioModel.duplicate` | tested |
+| frames-sticker-delete | 스티커 지우기 | 프레임 스튜디오 | `StudioModel.delete` | tested |
+| frames-sticker-clear | 프레임 스티커 모두 지우기 | 프레임 스튜디오 | `StudioModel.clearStickers` | tested |
+| frames-logo-add | 로고 넣기 | 프레임 스튜디오 | `StudioModel.addLogo`, `FramePictures.picture` | tested |
+| frames-logo-replace | 로고 바꾸기 | 프레임 스튜디오 | `StudioModel.addLogo` | tested |
+| frames-logo-remove | 로고 빼기 | 프레임 스튜디오 | `StudioModel.removeLogo` | tested |
+| frames-logo-position | 로고 위치 | 프레임 스튜디오 | `StudioModel.choose` | tested |
+| frames-logo-size | 로고 크기와 투명도 | 프레임 스튜디오 | `StudioModel.set` | tested |
+| frames-template | 프레임 그림 템플릿 받기 | 프레임 스튜디오 | `StudioModel.saveTemplate` | tested |
+| frames-art-add | 프레임 그림 넣기 | 프레임 스튜디오 | `StudioModel.addPicture`, `FramePictures.picture` | tested |
+| frames-art-remove | 프레임 그림 빼기 | 프레임 스튜디오 | `StudioModel.removePicture` | tested |
+| frames-art-position | 프레임 그림을 사진 위·아래로 | 프레임 스튜디오 | `StudioModel.pictureIsUnder` | tested |
+| frames-layers | 레이어 목록 보기 | 프레임 스튜디오 | `StudioModel.layers/showsLayers` | tested |
+| frames-layer-select | 레이어 고르기 | 프레임 스튜디오 | `StudioModel.select/selectNeighbour` | tested |
+| frames-layer-hide | 레이어 숨기기 / 보이기 | 프레임 스튜디오 | `StudioModel.hide` | tested |
+| frames-layer-lock | 레이어 잠그기 | 프레임 스튜디오 | `StudioModel.lock` | tested |
+| frames-layer-order | 레이어 순서 바꾸기 | 프레임 스튜디오 | `StudioModel.moveUp/moveDown` | tested |
+| frames-layer-drag | 레이어 끌어서 순서 바꾸기 | 프레임 스튜디오 | `StudioModel.moveLayer` | tested |
+| frames-layer-order-keys | 레이어 순서 단축키 | 프레임 스튜디오 | `StudioModel.moveUp/moveDown` | tested. The keys (Option and arrows) belong to the view. |
+| frames-layer-rename | 레이어 이름 바꾸기 | 프레임 스튜디오 | `StudioModel.rename` | tested |
+| frames-layer-duplicate | 레이어 복제 | 프레임 스튜디오 | `StudioModel.duplicate` | tested |
+| frames-layer-delete | 레이어 지우기 | 프레임 스튜디오 | `StudioModel.delete` | tested |
+| frames-layer-props | 레이어 속성 열기 | 프레임 스튜디오 | `StudioModel.showsLayers` | tested |
+| frames-rail | 스튜디오에서 다른 프레임 열기 | 프레임 스튜디오 | `StudioModel.saved/savedText/open` | tested |
+| frames-rail-template | 템플릿에서 시작 | 프레임 스튜디오 | `StudioModel.startNew/templateTile` | tested |
 | frames-export-png | 프레임 PNG로 저장 | 내 프레임, 프레임 스튜디오 | `FramesModel.exportPNG`, `FramePNG.embed` | tested |
 | frames-export-preview | 미리보기 PNG 저장 | 내 프레임, 프레임 스튜디오 | `FramesModel.exportPNG` | tested |
-| frames-export-needs-save | 새 프레임은 저장한 뒤 내보내기 | 프레임 스튜디오 |  | next |
+| frames-export-needs-save | 새 프레임은 저장한 뒤 내보내기 | 프레임 스튜디오 | `StudioModel.exportPNG` | tested |
 | frames-share-code | 공유 코드 복사 | 내 프레임 | `FramesModel.copyCode/code`, `ShareCode.make` | tested |
 | frames-pick-mine | 프레임 고를 때 내 프레임 쓰기 | 촬영 홈 | `HomeModel.mine/choose` | tested |
 | frames-apply | 내 프레임 적용 | 내 프레임, 촬영 홈, 꾸미기 | `FramesModel.use`, `HomeModel.choose` | tested. In 꾸미기: next. |
@@ -376,16 +376,16 @@ Code: MomentFeatures/Market, MomentServices/Market, drawing in MomentEngine/Stud
 | frames-editor-import | 꾸미기 화면에서 PNG 불러오기 | 꾸미기 › 프레임 › 내 프레임 | `FramesModel.importFile` | tested. The button comes with 꾸미기. |
 | frames-editor-code-copy | 지금 프레임 코드 복사 | 꾸미기 › 프레임 › 내 프레임 | `FramesModel.copyCurrentCode` | tested. The button comes with 꾸미기. |
 | frames-editor-code-load | 꾸미기 화면에서 코드로 불러오기 | 꾸미기 › 프레임 › 내 프레임 | `FramesModel.importCode` | tested. The button comes with 꾸미기. |
-| frames-editor-make | 꾸미는 중에 직접 만들기 | 꾸미기 › 프레임 |  | next |
-| frames-editor-art | 꾸미는 중에 프레임 그림 넣기 | 꾸미기 › 프레임 |  | next |
-| frames-editor-bg | 직접 만든 배경 쓰기 | 꾸미기 › 프레임 › 배경 |  | next |
-| frames-editor-slots | 꾸미는 중에 사진 칸 다듬기 | 꾸미기 › 프레임 |  | next |
-| frames-editor-text | 꾸미는 중에 글자 더 넣기 | 꾸미기 › 글자 |  | next |
-| frames-editor-logo | 꾸미는 중에 로고 넣기 | 꾸미기 › 프레임 |  | next |
-| frames-editor-text-drag | 꾸미기 화면에서 글자 끌기 | 꾸미기 |  | next |
-| frames-pin | 붙인 스티커 고정하기 | 꾸미기 › 스티커 |  | next. FrameConfig.pinStickers is ready. |
-| frames-unpin | 고정 풀기 | 꾸미기 › 스티커 |  | next. FrameConfig.unpinStickers is ready. |
-| frames-pin-clear | 고정 스티커 지우기 | 꾸미기 › 스티커 |  | next |
+| frames-editor-make | 꾸미는 중에 직접 만들기 | 꾸미기 › 프레임 | `FramesModel.newFromCurrent`, `StudioModel.useOnPhotos` | tested. "사진에 적용" costs nothing, as on the website. |
+| frames-editor-art | 꾸미는 중에 프레임 그림 넣기 | 꾸미기 › 프레임 › 직접 만들기 (프레임 스튜디오) | `StudioModel.addPicture/useOnPhotos` | tested. In the studio, opened from 꾸미기. |
+| frames-editor-bg | 직접 만든 배경 쓰기 | 꾸미기 › 프레임 › 배경 | `EditModel.paper/pattern`, `StudioModel.useOnPhotos` | tested |
+| frames-editor-slots | 꾸미는 중에 사진 칸 다듬기 | 꾸미기 › 프레임 › 직접 만들기 (프레임 스튜디오) | `StudioModel.set/useOnPhotos` | tested. In the studio, opened from 꾸미기. |
+| frames-editor-text | 꾸미는 중에 글자 더 넣기 | 꾸미기 › 프레임 › 직접 만들기 (프레임 스튜디오) | `StudioModel.addText/useOnPhotos` | tested. In the studio, opened from 꾸미기. |
+| frames-editor-logo | 꾸미는 중에 로고 넣기 | 꾸미기 › 프레임 › 직접 만들기 (프레임 스튜디오) | `StudioModel.addLogo/useOnPhotos` | tested. In the studio, opened from 꾸미기. |
+| frames-editor-text-drag | 꾸미기 화면에서 글자 끌기 | 꾸미기 › 프레임 › 직접 만들기 (프레임 스튜디오) | `StudioModel.drag/useOnPhotos` | tested. In the studio, opened from 꾸미기. |
+| frames-pin | 붙인 스티커 고정하기 | 꾸미기 › 프레임 › 직접 만들기 (프레임 스튜디오) | `StudioModel.pinPhotoStickers/photoStickers` | tested. In the studio, opened from 꾸미기. |
+| frames-unpin | 고정 풀기 |  |  | left out. Pinned stickers can be moved, turned and deleted in the studio, which was the reason for unpinning. |
+| frames-pin-clear | 고정 스티커 지우기 | 꾸미기 › 프레임 › 직접 만들기 (프레임 스튜디오) | `StudioModel.clearStickers` | tested. In the studio. |
 | frames-editor-links | 프레임 스튜디오로 가기 | 꾸미기 › 프레임 | `FramesModel.newFromCurrent` | tested. The button comes with 꾸미기. |
 | frames-official | 공식 프레임 보기 | 프레임 › 마켓 | `MarketModel.official/showsOfficial`, `officialFrames` | tested |
 | frames-official-country | 공식 프레임 나라 고르기 | 마켓 | `MarketModel.country/show` | tested |
@@ -879,7 +879,7 @@ Code: MomentFeatures/Shell, MomentFeatures/Keepsakes (gallery), MomentFeatures/A
 | shell-option-pet | 반려동물 모드 켜기 | 카메라 › 옵션, 설정 › 촬영 | `PetModel.isOn`, `SettingsModel.switches` | tested |
 | shell-frame-tab | 프레임 탭 열기 | 프레임 | `AppModel.select`, `FramesModel.show` | tested |
 | shell-frame-generator-basic | 프레임 만들기 (간단한 화면) |  |  | left out. Web only: page for the case that a script did not load. |
-| shell-editor-more | 저장 · 공유 더 보기 | 완성 |  | next. 완성 shows its actions without a menu. |
+| shell-editor-more | 저장 · 공유 더 보기 | 완성 | `FinishModel.extras/open` | tested. Row "더 만들기". |
 | shell-fit-to-screen | 화면 크기에 맞춰 한눈에 보이기 | every screen |  | next (only a view). Layout of the screens. |
 | shell-gallery-auto-keep | 저장한 사진 자동으로 모으기 | automatic | `GalleryKeeper.used/keep/flush` | tested. The calls from 완성 come with it. |
 | shell-gallery-quota | 저장 공간이 부족할 때 알림 | message | `GalleryKeeper.keep/isFull` | tested. Only a full disk is reported. |
@@ -929,7 +929,7 @@ Code: MomentFeatures/Shell, MomentFeatures/Keepsakes (gallery), MomentFeatures/A
 | shell-settings-message | 설정의 사진 속 메시지 | 갤러리 › 선물 | `GiftsModel.items` | tested. Not a setting: things the person made. |
 | shell-settings-gift | 설정의 선물 링크 | 갤러리 › 선물 | `GiftsModel.items` | tested. Not a setting: things the person made. |
 | shell-settings-capsule | 설정의 타임캡슐 | 갤러리 › 선물 | `GiftsModel.items` | tested. Not a setting: things the person made. |
-| shell-settings-stamp | 설정의 날짜·날씨 도장 | 설정 › 사진과 저장 |  | next. Preferences has no values for the stamp yet; drawing is ready (DateStamp, StampLayer). |
+| shell-settings-stamp | 설정의 날짜·날씨 도장 | 설정 › 사진과 저장 | `AppModel.stamp`, `StampModel.isOn/summary` | tested |
 | shell-app-install | 앱으로 설치하기 |  |  | left out. App Store. |
 | shell-app-install-help | 설치 방법 안내 |  |  | left out. App Store. |
 | shell-app-update | 새 버전으로 바꾸기 |  |  | left out. App Store. |

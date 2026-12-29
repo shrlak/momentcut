@@ -6,6 +6,17 @@ kind=$1 built=$2 out=$3 screens=${4:-all}
 mkdir -p "$out"; hand=$(mktemp -d)
 shot() { sips -s format jpeg -s formatOptions 80 "$1" --out "$out/$2.jpg" >/dev/null; rm -f "$1"; }
 if [ "$kind" = mac ]; then
+  # GitHub's Macs start with a small screen, on which the window would not fit. Never on a person's Mac.
+  [ -n "${GITHUB_ACTIONS:-}" ] && swift - <<'SWIFT'
+import CoreGraphics
+let screen = CGMainDisplayID()
+let modes = (CGDisplayCopyAllDisplayModes(screen, nil) as? [CGDisplayMode] ?? []).sorted { $0.width < $1.width }
+print("screens:", modes.map { "\($0.width)x\($0.height)" }.joined(separator: " "))
+if let mode = modes.first(where: { $0.width >= 1600 && $0.height >= 1000 }) ?? modes.last {
+    var change: CGDisplayConfigRef?
+    CGBeginDisplayConfiguration(&change); CGConfigureDisplayWithDisplayMode(change, screen, mode, nil); CGCompleteDisplayConfiguration(change, .forSession)
+}
+SWIFT
   MC_SHOW=$screens MC_SHOW_DIR=$hand "$built/MomentCut.app/Contents/MacOS/MomentCut" >"$out/log.txt" 2>&1 & app=$!
 else
   name=$([ "$kind" = ipad ] && echo "iPad Pro 11-inch" || echo "iPhone 17 Pro")

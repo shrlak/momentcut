@@ -14,7 +14,7 @@ struct PickView: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(L("카메라로"), systemImage: "chevron.left") { Task { await model.backToCamera() } }.labelStyle(.iconOnly)
                 }
-                ToolbarItem(placement: .primaryAction) {
+                BarEnd {
                     Menu(L("한 번에 고르기"), systemImage: "ellipsis") {
                         if place == .phone { quick }
                         Button(L("전부 다시 찍기"), systemImage: "arrow.counterclockwise", role: .destructive) { Task { await pick.retakeAll() } }
@@ -41,6 +41,7 @@ struct PickView: View {
         Stage {
             VStack(alignment: .leading, spacing: Tokens.Space.m) {
                 Title(pick.title).animation(Tokens.Motion.fade, value: pick.title)
+                Spacer(minLength: 0)
                 HStack(spacing: 20) { quick }.buttonStyle(.quiet)
             }
         } middle: { strip } trail: {

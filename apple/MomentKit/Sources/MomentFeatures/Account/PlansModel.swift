@@ -24,6 +24,8 @@ import Observation
         public var explanation: String
         /// "월 ₩9,900", from the App Store; nil until it answered
         public var price: String?
+        /// "₩9,900", the same price without a word
+        public var amount: String?
         /// "매달 자동 갱신 · 언제든 해지 · 기기 1대", or why it cannot be bought
         public var note: String
         public var status: Status
@@ -87,6 +89,17 @@ import Observation
         let list = names.count > 1 ? L("{0} 또는 {1}", names.dropLast().joined(separator: ", "), names.last!) : names[0]
         return L("‘{0}’은(는) {1}으로 쓸 수 있어요", wish.name, list)
     }
+    /// The first line of the sheet: what the wanted function needs, else the title.
+    public var headline: String { wish.map { L("{0}에는 {1} 요금제가 필요해요", $0.name, $0.plan.name) } ?? title }
+    /// What a plan holds, in short lines.
+    public static func contents(_ plan: Plan) -> [String] {
+        switch plan {
+        case .free: []
+        case .basic: [L("워터마크 없음"), L("모든 프레임과 스티커")]
+        case .event: [L("베이직의 모든 기능"), L("행사 모드와 손님 폰"), L("로고와 이름을 넣은 프레임")]
+        case .pro: [L("베이직의 모든 기능"), L("친구와 찍기, 릴레이, 리모컨"), L("행사 모드와 손님 폰"), L("우리 앨범")]
+        }
+    }
     /// All functions; `wanted` marks the one that opened the sheet.
     public var features: [(feature: Feature, wanted: Bool)] { isFrameSale ? [] : Feature.allCases.map { ($0, $0 == wish) } }
 
@@ -119,7 +132,7 @@ import Observation
     /// 베이직, 행사, 프로; in the frame sale the one place for a frame.
     public var offers: [Offer] { isFrameSale ? [frameOffer] : [ProductID.basic, .eventPass, .pro].map(offer) }
     public var frameOffer: Offer {
-        Offer(id: .frame, name: L("내 프레임 1개"), explanation: L("직접 만든 프레임 하나를 저장해요"), price: price(.frame), note: L("한 번 결제 · 계속 써요"),
+        Offer(id: .frame, name: L("내 프레임 1개"), explanation: L("직접 만든 프레임 하나를 저장해요"), price: price(.frame), amount: price(.frame), note: L("한 번 결제 · 계속 써요"),
               status: canSell(.frame) ? .available : .notForSale, isSuggested: isFrameSale, isRecommended: false, button: L("프레임 1개 구매"))
     }
     /// "저장할 수 있는 새 프레임 2개"
@@ -145,7 +158,7 @@ import Observation
         case .eventPass: L("베이직 + 로고 프레임·행사 모드·손님 폰 갤러리")
         default: L("모든 기능 + 친구와 같이 찍기·릴레이·리모컨·우리 앨범")
         }
-        return Offer(id: id, name: plan.fullName, explanation: explanation, price: price(id), note: words.note, status: status,
+        return Offer(id: id, name: plan.fullName, explanation: explanation, price: price(id), amount: products[id.rawValue]?.price ?? price(id), note: words.note, status: status,
                      isSuggested: wish?.plan == plan, isRecommended: id == .eventPass, button: words.button)
     }
     private func canSell(_ id: ProductID) -> Bool { products[id.rawValue] != nil }

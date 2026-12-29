@@ -48,6 +48,16 @@ import Observation
         }
         return out.map { Section(id: $0.day, title: AppText.day($0.photos[0].date), photos: $0.photos) }
     }
+    /// "오늘", "12월 24일 목요일", and with the year when it was another one.
+    public func heading(_ section: Section, now: Date = Date()) -> String {
+        guard let date = section.photos.first?.date else { return section.title }
+        if Day(date) == Day(now) { return L("오늘") }
+        let format = DateFormatter(), calendar = Day.calendar
+        format.locale = Locale(identifier: Localizer.shared.language == .ko ? "ko_KR" : "en_US")
+        format.calendar = calendar
+        format.setLocalizedDateFormatFromTemplate(calendar.isDate(date, equalTo: now, toGranularity: .year) ? "MMMMdEEEE" : "yMMMMdEEEE")
+        return format.string(from: date)
+    }
     public func reload() { library.reload() }
     public func thumbnailURL(_ photo: GalleryPhoto) -> URL { library.thumbnailURL(photo) }
     public func imageURL(_ photo: GalleryPhoto) -> URL { library.url(photo) }
@@ -147,6 +157,14 @@ import Observation
     public func deleteOpen() async {
         guard let id = openID, await talk.ask(Self.question(L("이 사진을 지울까요?"))), let i = photos.firstIndex(where: { $0.id == id }), remove([id]) != nil else { return }
         openID = photos.isEmpty ? nil : photos[i % photos.count].id
+        talk.say(L("지웠어요"))
+    }
+
+    // From the menu of a photo in the grid.
+    public func save(_ id: String) async { if let photo = library.photo(id) { _ = await save([photo]) } }
+    public func share(_ id: String) async { if let photo = library.photo(id) { _ = await share([photo]) } }
+    public func delete(_ id: String) async {
+        guard await talk.ask(Self.question(L("이 사진을 지울까요?"))), remove([id]) != nil else { return }
         talk.say(L("지웠어요"))
     }
 

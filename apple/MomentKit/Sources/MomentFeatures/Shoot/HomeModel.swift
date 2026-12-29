@@ -40,7 +40,9 @@ import Observation
     // MARK: edition
 
     public var edition: String { session.edition }
-    public static func name(edition: String) -> String { L(edName(edition)) }
+    public static func name(edition: String) -> String { L(MomentEngine.edition(edition).name) }
+    /// "아이보리": the website writes "기본 · 아이보리".
+    static func name(of preset: Preset) -> String { let name = L(preset.name); return preset.basic ? name.components(separatedBy: " · ").last ?? name : name }
     /// 일반 · 생일: with the frame that edition had last.
     public func choose(edition: String) {
         guard edition != session.edition else { return }
@@ -54,7 +56,7 @@ import Observation
 
     /// Themes of the edition, plain ones first as on the website.
     public var themes: [Choice] {
-        forEd(PRESETS, edition).map { Choice(id: $0.id, kind: .theme($0.id), name: L($0.name), frame: preview($0.id), isLocked: Self.isLocked($0, plans)) }
+        forEd(PRESETS, edition).map { Choice(id: $0.id, kind: .theme($0.id), name: Self.name(of: $0), frame: preview($0.id), isLocked: Self.isLocked($0, plans)) }
     }
     /// 내 프레임. One with a logo or an own picture needs 만들기 of a plan.
     public var mine: [Choice] {

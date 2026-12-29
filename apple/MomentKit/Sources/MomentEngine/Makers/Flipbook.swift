@@ -287,6 +287,9 @@ public final class FlipbookScene {
         return e.flip ? (e.page, max(0, min(1, (t - e.t) / e.d))) : (e.page, 0)
     }
 
+    /// The page that lies open at this moment: 0 is the cover, `count - 1` the finished strip.
+    public func page(at time: Double) -> Int { let s = at(time); return min(count - 1, s.p > 0.5 ? s.page + 1 : s.page) }
+
     /// Page edges under the current page (right, bottom) or under the turned pages (left).
     private func stack(_ x: Canvas2D, _ n: Int, right: Bool) {
         let lines = min(10, Int((Double(n) / 4).rounded(.up)))

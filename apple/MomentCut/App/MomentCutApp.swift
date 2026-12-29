@@ -12,9 +12,10 @@ struct MomentCutApp: App {
 
     init() {
         AppFonts.register()
-        DrawingRoom.prepare()
+        DrawingRoom.prepare(samples: Samples.couple)
         let app = AppModel(devices: .live, makers: .live)
         _app = State(initialValue: app)
+        ReminderTaps.shared.listen(for: app)
         #if os(macOS)
         AppLife.app = app
         #endif

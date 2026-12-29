@@ -107,6 +107,8 @@ import Observation
     public var introText: String { L("이 네컷을 담아 두고, 1년 뒤 같은 날 같은 프레임으로 다시 찍어요. 그날 작년 사진과 나란히 볼 수 있어요.") }
     /// "2027년 12월 29일에 열려요"
     public var dateText: String { L("{0}에 열려요", AppText.day(Day.nextYear(after: capsules.clock()).start)) }
+    /// "2027년 12월 29일"
+    public var dayText: String { AppText.day(Day.nextYear(after: capsules.clock()).start) }
     public var placeText: String { L("사진과 타임캡슐은 이 기기에만 보관돼요.") }
     public var doneText: String { willRemind ? L("타임캡슐에 담았어요. 그날 알림이 와요.") : L("타임캡슐에 담았어요. 캘린더에 넣어 두면 그날 알림이 와요.") }
 

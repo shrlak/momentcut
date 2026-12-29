@@ -19,7 +19,7 @@ import Testing
         #expect(t.market.cards.map(\.id) == ["a", "b", "c"] && !t.market.hasMore)
         await t.market.loadMore()
         #expect(t.server.bodies("market-list").map { $0["offset"] as? Int } == [0, 24])
-        #expect(t.market.cards.map(\.tagText) == ["무료 나눔", "1 Moments", "받음"])
+        #expect(t.market.cards.map(\.tagText) == ["무료", "1 Moment", "받음"])
         #expect(t.market.cards[0].cardText == "민지 · 생일 · ♥ 2 · ★ 4.5")
     }
 
@@ -190,11 +190,11 @@ import Testing
 
     @Test func paysOnceEvenWhenTheAnswerIsLost() async throws {
         let m = await open(S.item("a", price: 1))
-        #expect(m.actionTitle == "1 Moments로 사기" && m.buyNote != nil)
+        #expect(m.actionTitle == "1 Moment로 받기" && m.buyNote != nil)
         t.talk.answer = false
         await m.get()
         #expect(t.server.bodies("market-buy").isEmpty)
-        #expect(t.talk.asked[0].title == "1 Moments로 살까요?" && t.talk.asked[0].message.hasPrefix("내 Moments 5 Moments → 4 Moments\n") && !t.talk.asked[0].destructive)
+        #expect(t.talk.asked[0].title == "1 Moment로 받을까요?" && t.talk.asked[0].message.hasPrefix("지금 5 Moments가 있어요. 받은 뒤에는 4 Moments가 남아요.\n") && !t.talk.asked[0].destructive)
         t.talk.answer = true
         t.server.on("market-buy", "", 0)
         t.server.on("market-buy", #"{"ok":true,"owned":true,"already":true}"#)
@@ -212,11 +212,11 @@ import Testing
         let m = await open(S.item("a", price: 1))
         t.balance = 0
         await m.get()
-        #expect(m.message == "Moments가 모자라요. 1 Moments가 더 필요해요." && t.talk.asked.isEmpty && t.server.bodies("market-buy").isEmpty)
+        #expect(m.message == "Moments가 모자라요. 1 Moment가 더 필요해요." && t.talk.asked.isEmpty && t.server.bodies("market-buy").isEmpty)
         t.balance = nil
         t.server.on("market-buy", #"{"error":"insufficient_credits","need":1}"#, 402)
         await m.get()
-        #expect(t.talk.asked[0].message.hasPrefix("1 Moments가 빠져요.") && m.message == "Moments가 모자라요. 1 Moments가 더 필요해요.")
+        #expect(t.talk.asked[0].message.hasPrefix("1 Moment가 빠져요.") && m.message == "Moments가 모자라요. 1 Moment가 더 필요해요.")
     }
 
     @Test func showsANewPrice() async {
@@ -346,7 +346,7 @@ import Testing
         t.server.on("profile-get", Self.ready)
         t.server.on("market-upload", #"{"item":\#(S.item("n", title: "하나", mine: true))}"#)
         let m = await open()
-        #expect(m.picked == first.id && m.title == "하나" && m.price == 0 && m.prices == [0, 1] && m.priceTitle(0) == "무료 나눔 (0 Moments)" && m.priceTitle(1) == "1 Moments")
+        #expect(m.picked == first.id && m.title == "하나" && m.price == 0 && m.prices == [0, 1] && m.priceTitle(0) == "무료" && m.priceTitle(1) == "1 Moment")
         #expect(!m.needsSeller && !m.needsTerms && m.pictureNote != nil)
         m.pick(second); #expect(m.title == "둘" && m.pictureNote == nil)
         m.title = "내 제목"; m.pick(first); #expect(m.title == "내 제목")
@@ -444,7 +444,7 @@ import Testing
         await m.signIn()
         #expect(!m.isLocked && m.earnedText == "1,234" && m.countText == "1" && m.feeText == "0%" && m.emptyText == nil && m.note.hasPrefix("판매 금액의 0%는"))
         #expect(m.priceText(m.listings[0]) == "무료 · 숨김(검토 중)" && m.resultText(m.listings[0]) == "12회 · 수익 3")
-        #expect(m.detailText(m.recent[0]) == "1 Moments − 수수료 0" && m.shareText(m.recent[0]) == "+1" && m.date(m.recent[0]) == Date(timeIntervalSince1970: 1))
+        #expect(m.detailText(m.recent[0]) == "1 Moment − 수수료 0" && m.shareText(m.recent[0]) == "+1" && m.date(m.recent[0]) == Date(timeIntervalSince1970: 1))
         t.server.on("market-item", S.detail(S.item("i", mine: true)))
         await m.open(m.listings[0])
         #expect(t.market.item?.isMine == true)
@@ -460,7 +460,7 @@ import Testing
         t.server.on("market-download", try S.download())
         await m.load()
         #expect(m.state.value?.map(\.id) == ["a", "b"] && t.server.bodies("market-list").allSatisfy { $0["sort"] as? String == "owned" })
-        #expect(m.lineText(m.state.value![0]) == "민지 · 무료 · 내려감" && m.lineText(m.state.value![1]) == "민지 · 1 Moments")
+        #expect(m.lineText(m.state.value![0]) == "민지 · 무료 · 내려감" && m.lineText(m.state.value![1]) == "민지 · 1 Moment")
         await m.addToMine(m.state.value![0])
         #expect(t.store.frames.count == 1 && m.message.isEmpty && m.adding == nil)
         t.signedIn = false; t.signsIn = false

@@ -1,5 +1,22 @@
 import MomentFeatures
 import SwiftUI
+import UserNotifications
+
+/// A tapped reminder opens its link; while the app is open the reminder still shows.
+@MainActor final class ReminderTaps: NSObject, UNUserNotificationCenterDelegate {
+    static let shared = ReminderTaps()
+    private var app: AppModel?
+
+    /// Before the app has finished starting: a tap can be what started it.
+    func listen(for app: AppModel) { self.app = app; UNUserNotificationCenter.current().delegate = self }
+
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
+        guard let link = response.notification.request.content.userInfo["url"] as? String else { return }
+        await open(link)
+    }
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async -> UNNotificationPresentationOptions { [.banner, .sound] }
+    private func open(_ link: String) async { await app?.open(link) }
+}
 
 /// Leaving the app: photos that are not finished are written down first.
 #if os(macOS)

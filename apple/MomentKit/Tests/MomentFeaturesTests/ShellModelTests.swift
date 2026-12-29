@@ -35,6 +35,11 @@ import Testing
         #expect(app.scrollsToTop == 1)
         app.show(.setting(.storage))
         #expect(app.settings.page == .storage && app.path(.settings) == [.setting(.storage)])
+        // Side by side nothing is pushed, and the page stays when the stack reports that it is empty.
+        app.settings.isBesideList = true
+        app.setPath([], of: .settings)
+        #expect(app.path(.settings).isEmpty && app.settings.page == .storage)
+        app.settings.isBesideList = false
         app.back()
         #expect(app.settings.page == nil)
         app.show(.album("a")); app.select(.together)
@@ -246,6 +251,7 @@ import Testing
         work.canUndo = true
         #expect(app.press(.character("z"), command: true) && work.commands == [.undo])
         app.perform(.save); #expect(work.commands == [.undo, .save])
+        app.perform(.print); #expect(work.commands.count == 2)
         work.closes = false; await app.closeCover()
         #expect(app.cover != nil)
         #expect(await !app.mayQuit())
@@ -292,7 +298,7 @@ import Testing
         await signIn()
         await app.gifts.load(); await app.market.load(); await app.account.load(); await app.account.invites.load()
         #expect(app.gifts.online == .ready && app.gifts.items.count == 2)
-        #expect(app.market.state.value?.count == 2)
+        #expect(app.market.state.value?.count == 9)
         #expect(app.account.moments.state.value?.balance == 12 && app.account.displayName == "민지" && app.account.invites.state.value != nil)
     }
 }

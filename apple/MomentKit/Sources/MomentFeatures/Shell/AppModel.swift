@@ -184,7 +184,8 @@ import Observation
     }
     private var storage: LocalStorage {
         LocalStorage(photoCount: { self.library.all.count }, bytes: { self.library.bytes + self.frameStore.size }, frameCount: { self.frameStore.frames.count },
-                     boughtFrames: { self.frames.paidNames }, clearGallery: { try self.gallery.clear() }, clearFrames: { try self.frameStore.delete(Set(self.frameStore.frames.map(\.id))) })
+                     boughtFrames: { self.frames.paidNames }, clearGallery: { try self.gallery.clear() }, clearFrames: { try self.frameStore.delete(Set(self.frameStore.frames.map(\.id))) },
+                     frameBytes: { self.frameStore.size })
     }
     /// The frame of an opened time capsule, with its own pictures: they get new ids here, because the old ones may belong to deleted frames.
     private func use(_ kept: CapsulesModel.Frame) {
@@ -323,11 +324,11 @@ extension AppModel {
         if new == .shoot { shooting.returned() }
         if new == .gallery { saver.refresh(); capsules.refresh() }
     }
-    public func path(_ section: AppSection) -> [AppPage] { section == .settings ? settings.page.map { [.setting($0)] } ?? [] : pages[section] ?? [] }
+    public func path(_ section: AppSection) -> [AppPage] { section == .settings ? settings.isBesideList ? [] : settings.page.map { [.setting($0)] } ?? [] : pages[section] ?? [] }
     /// For `NavigationStack(path:)`: swiping back takes pages away.
     public func setPath(_ path: [AppPage], of section: AppSection) {
         guard section == .settings else { pages[section] = path; return }
-        if case .setting(let page)? = path.last { settings.page = page } else { settings.page = nil }
+        if case .setting(let page)? = path.last { settings.page = page } else if !settings.isBesideList { settings.page = nil }
     }
     /// Opens a page in its section.
     public func show(_ page: AppPage) {

@@ -12,9 +12,7 @@ struct ShootingOptionsSheet: View {
         NavigationStack {
             ScrollView { ShootingOptions(model: model).padding(Tokens.Space.xl) }
                 .scrollBounceBehavior(.basedOnSize)
-                .navigationTitle(L("촬영 옵션"))
-                .toolbarTitleDisplayMode(.inline)
-                .toolbar { ToolbarItem(placement: .cancellationAction) { Button(L("닫기"), systemImage: "xmark") { dismiss() } } }
+                .sheetBar(L("촬영 옵션")) { dismiss() }
         }
         .modifier(SheetSize(width: 520, height: 640))
         #if os(iOS)

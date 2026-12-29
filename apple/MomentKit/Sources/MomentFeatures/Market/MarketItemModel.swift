@@ -86,7 +86,7 @@ import Observation
     public var actionTitle: String {
         switch action {
         case .free: L("무료로 받기")
-        case .buy: L("{0}로 사기", item?.priceText ?? "")
+        case .buy: L("{0}로 받기", item?.priceText ?? "")
         case .addAgain: L("내 프레임에 넣기")
         case .none: ""
         }
@@ -117,10 +117,10 @@ import Observation
         await market.account.refreshBalance()
         let have = market.account.balance()
         if let have, have < item.price { message = MarketTexts.shortage(item.price - have); return false }
-        var lines = [have.map { L("내 Moments {0} → {1}", MarketTexts.moments($0), MarketTexts.moments($0 - item.price)) } ?? L("{0}가 빠져요.", item.priceText),
+        var lines = [have.map { L("지금 {0}가 있어요. 받은 뒤에는 {1}가 남아요.", MarketTexts.moments($0), MarketTexts.moments($0 - item.price)) } ?? L("{0}가 빠져요.", item.priceText),
                      L("받은 프레임은 내 프레임에 바로 저장돼요. 디지털 콘텐츠라 받은 뒤에는 환불이 어려울 수 있어요.")]
         if market.isTest { lines.append(L("테스트 모드: 테스트 Moments만 쓰여요.")) }
-        return await market.talk.ask(Question(L("{0}로 살까요?", item.priceText), message: lines.joined(separator: "\n"), action: L("사기"), destructive: false))
+        return await market.talk.ask(Question(L("{0}로 받을까요?", item.priceText), message: lines.joined(separator: "\n"), action: L("{0} 쓰고 받기", item.priceText), destructive: false))
     }
     private func addToMine() async -> String? {
         guard let item else { return nil }

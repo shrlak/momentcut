@@ -64,7 +64,8 @@ jobs:
         run: |
           set -o pipefail
           swift test 2>&1 | tee test.log | tail -40 || failed=1
-          grep -E "error:|✘" test.log | sort -u | head -9 | while IFS= read -r line; do echo "::error::$line"; done || true
+          grep -E "error:|recorded an issue" test.log | sort -u | tee all.log | head -9 | while IFS= read -r line; do echo "::error::$line"; done || true
+          tail -n +10 all.log | cut -c1-600
           exit ${failed:-0}
       - name: Strips drawn by iPhone and Mac code beside those of the website
         if: always()

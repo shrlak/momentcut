@@ -63,7 +63,7 @@ import Observation
 
     /// 0 and 1; an older item keeps its price in the list until it is changed.
     public var prices: [Int] { AppConfig.marketPrices + (editing.map { AppConfig.marketPrices.contains($0.price) ? [] : [$0.price] } ?? []) }
-    public func priceTitle(_ price: Int) -> String { price == 0 ? L("무료 나눔 (0 Moments)") : MarketTexts.moments(price) }
+    public func priceTitle(_ price: Int) -> String { price == 0 ? L("무료") : MarketTexts.moments(price) }
 
     /// Chooses the frame to send; nil keeps the file of the item that is changed. The title follows until the person writes an own one.
     public func pick(_ frame: SavedFrame?) {

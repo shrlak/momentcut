@@ -7,7 +7,7 @@ import Observation
 @MainActor @Observable public final class FinishModel: WorkModel {
     /// The windows of this screen. Each one brings its model.
     public enum Sheet: Identifiable {
-        case save, qr(QRSendModel), motion(MotionModel), flipbook(FlipbookModel), card(CardMakerModel), message(MessageMakerModel), gift(GiftMakerModel), capsule(CapsuleMakerModel), tilt(TiltModel), outfit(OutfitModel)
+        case save, qr(QRSendModel), motion(MotionModel), flipbook(FlipbookModel), card(CardMakerModel), message(MessageMakerModel), gift(GiftMakerModel), capsule(CapsuleMakerModel), tilt(TiltModel), outfit(OutfitModel), compare(CapsuleCompareModel)
         /// "저장하지 않은 사진이에요"
         case startOver
         public var id: String {
@@ -22,6 +22,7 @@ import Observation
             case .capsule: "capsule"
             case .tilt: "tilt"
             case .outfit: "outfit"
+            case .compare: "compare"
             case .startOver: "startOver"
             }
         }
@@ -281,7 +282,7 @@ import Observation
         if extra != .motion, let reason = reason(extra) { return say(reason) }
         switch extra {
         case .motion: sheet = .motion(motion); await motion.open(reduceMotion: reduceMotion)
-        case .flipbook: sheet = .flipbook(flipbook); await flipbook.open(reduceMotion: reduceMotion)
+        case .flipbook: sheet = .flipbook(flipbook); await flipbook.open(reduceMotion: reduceMotion, side: 720)
         case .card:
             guard let photo = await photo() else { return }
             sheet = .card(CardMakerModel(photo: photo, drawing: app.devices.keepsakeDrawing, images: app.devices.images, sharing: app.devices.sharing, printer: app.devices.printer, store: app.devices.store, outbox: app.outbox,
@@ -301,6 +302,12 @@ import Observation
             await tilt.open()
         case .outfit: let outfit = OutfitModel(parts); sheet = .outfit(outfit); await outfit.open()
         }
+    }
+    /// 작년과 나란히 보기: only while a time capsule is being taken again
+    public var canCompare: Bool { app.capsules.redoing != nil }
+    public func openComparison() async {
+        guard let photo = await photo(), let comparison = app.capsules.comparison(with: photo) else { return }
+        sheet = .compare(comparison)
     }
     public func closeSheet() { sheet = nil }
     private func closed(_ sheet: Sheet) {

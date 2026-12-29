@@ -8,8 +8,9 @@ import Observation
 /// Everything happens on a copy. Each change is one step back, and it is kept on the device right away, so nothing is lost when the app ends.
 /// What the tools do is in StudioTools.swift, the preview in StudioPreview.swift, the layers in StudioLayers.swift.
 @MainActor @Observable public final class StudioModel: WorkModel {
-    public enum Tool: String, CaseIterable, Sendable {
+    public enum Tool: String, CaseIterable, Identifiable, Sendable {
         case background, slots, text, sticker, picture
+        public var id: Self { self }
         public var name: String {
             switch self { case .background: L("배경"); case .slots: L("사진 칸"); case .text: L("글자"); case .sticker: L("스티커"); case .picture: L("그림") }
         }

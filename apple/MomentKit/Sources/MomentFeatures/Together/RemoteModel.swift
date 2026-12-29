@@ -195,6 +195,11 @@ import Observation
         return (L("준비되면 셔터를 눌러요"), L("촬영 시작"), s.canStart, 0)
     }
     public var line: String { face.line }
+    /// `line`, or how long the camera waits after the shutter was pressed.
+    public var hint: String {
+        guard canShoot, let s = camera, s.screen == .cam, !s.isWaiting, s.retake == nil, s.timer > 0 else { return line }
+        return L("누르면 {0}초 뒤에 찍어요", s.timer)
+    }
     public var shutterText: String { face.shutter }
     public var canShoot: Bool { face.isOn }
     /// The big number, 0 without a countdown.

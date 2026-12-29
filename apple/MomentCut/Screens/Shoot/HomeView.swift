@@ -20,7 +20,7 @@ struct HomeView: View {
         .sheet(isPresented: $showsAll) { FramesSheet(home: home) }
         .toolbar {
             if place != .phone {
-                ToolbarItem(placement: .primaryAction) { Button(friend) { app.open(.duo) } }
+                BarEnd { Button(friend) { app.open(.duo) } }
             }
         }
     }
@@ -190,7 +190,7 @@ private struct FramesSheet: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: place == .phone ? 60 : 110), spacing: place == .phone ? 15 : 18)], spacing: 24) {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: place == .phone ? 60 : 130), spacing: place == .phone ? 15 : 18)], spacing: 24) {
                     ForEach(home.choices) { choice in
                         Button { Task { await home.show(choice); dismiss() } } label: {
                             VStack(spacing: 6) {
@@ -209,13 +209,9 @@ private struct FramesSheet: View {
                 }
                 .padding(place == .phone ? 20 : 28)
             }
-            .toolbar {
-                ToolbarItem(placement: .principal) {
-                    Segments(L("종류"), HomeModel.editions.map { ($0, HomeModel.name(edition: $0)) }, value: Binding(get: { home.edition }, set: { home.choose(edition: $0) }))
-                }
-                ToolbarItem(placement: .cancellationAction) { Button(L("닫기"), systemImage: "xmark") { dismiss() } }
+            .sheetBar { dismiss() } lead: {
+                Segments(L("종류"), HomeModel.editions.map { ($0, HomeModel.name(edition: $0)) }, value: Binding(get: { home.edition }, set: { home.choose(edition: $0) })).fixedSize()
             }
-            .toolbarTitleDisplayMode(.inline)
         }
         .modifier(SheetSize(width: 860, height: 650))
     }
@@ -229,7 +225,7 @@ struct SheetSize: ViewModifier {
 
     func body(content: Content) -> some View {
         #if os(macOS)
-        content.frame(width: width, height: height)
+        content.frame(width: width, height: height).presentationBackground(Tokens.Colors.paper)
         #else
         if place == .phone { content.presentationDragIndicator(.visible) } else { content.frame(minWidth: width, minHeight: height).presentationSizing(.fitted) }
         #endif

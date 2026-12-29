@@ -13,24 +13,33 @@ import MomentFeatures
     public var sendsFrames = false { didSet { stream.set(sendsFrames: sendsFrames) } }
     public var sharedStage: (() -> SharedStage?)?
     public var overlay = VideoOverlay() { didSet { film?.overlay = overlay } }
+    /// The shared picture while `sharedStage` answers one.
+    public let stage = LiveStage()
     let stream = CameraStream()
+    private var sendsPlain = false { didSet { if sendsPlain != oldValue { stream.set(sendsPlain: sendsPlain) } } }
     private var film: SessionFilm?
     private var demo: Task<Void, Never>?
     private var watchers: [any NSObjectProtocol] = []
     private var running: String?
 
+    /// The camera that was started last, for the parts of the app that look at its pictures or need the device's camera for a while.
+    private static weak var current: LiveCamera?
+    /// The newest picture of the running camera (4:3, not filtered), nil when there is none. Answers on the camera's queue.
+    public static func newest(_ use: @escaping @Sendable (CIImage?) -> Void) {
+        guard let current else { return use(nil) }
+        current.stream.newest(use)
+    }
+    /// Lets another recording use the camera: a running one rests until `giveBack`.
+    static func lend() async { await current?.stream.rest() }
+    static func giveBack() { current?.stream.goOn() }
+
     /// A picture instead of every camera, for pictures of the app without one.
     public static var sample: CGImage?
+    /// The next start fails like this (screens for the design review).
+    public static var fails: CameraProblem?
 
     public init() {
-        stream.onPicture = { [weak self] shown, small in
-            MainActor.assumeIsolated {
-                guard let self, let feed = self.feed as? PictureFeed else { return }
-                feed.show(shown)
-                self.film?.add(shown)
-                if let small { self.onEvent?(.frame(small)) }
-            }
-        }
+        stream.onPicture = { [weak self] shown, plain, small in MainActor.assumeIsolated { self?.show(shown, plain, small) } }
         let center = NotificationCenter.default
         for name in [AVCaptureDevice.wasConnectedNotification, AVCaptureDevice.wasDisconnectedNotification] {
             watchers.append(center.addObserver(forName: name, object: nil, queue: .main) { [weak self] note in
@@ -47,6 +56,23 @@ import MomentFeatures
         watchers.append(center.addObserver(forName: AVCaptureSession.runtimeErrorNotification, object: stream.session, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.onEvent?(.interrupted(.failed)) }
         })
+    }
+
+    private func show(_ shown: CVPixelBuffer, _ plain: CVPixelBuffer?, _ small: PixelData?) {
+        guard let feed = feed as? PictureFeed else { return }
+        feed.show(shown, plain: plain)
+        if let shared = sharedStage?() {
+            stage.draw(shared, filter: look.filter, small: small != nil) { [weak self] picture, clip in self?.record(picture, clip) }
+        } else {
+            stage.end()
+            record(shown, small)
+        }
+        sendsPlain = feed.needsPlain
+    }
+    /// What both the film and the clips get: the own camera, or both people.
+    private func record(_ picture: CVPixelBuffer, _ clip: PixelData?) {
+        film?.add(picture)
+        if let clip, sendsFrames { onEvent?(.frame(clip)) }
     }
 
     // MARK: which camera
@@ -72,7 +98,9 @@ import MomentFeatures
     public func start(_ choice: CameraChoice) async throws -> CameraInfo {
         discardVideo()
         halt()
+        Self.current = self
         if case .demo(let edition) = choice { return startDemo(edition) }
+        if let problem = Self.fails { throw problem }
         if Self.sample != nil { return startDemo("basic") }
         switch AVCaptureDevice.authorizationStatus(for: .video) {
         case .authorized: break
@@ -87,15 +115,21 @@ import MomentFeatures
         case .demo: nil
         }
         guard let device else { throw CameraProblem.missing }
-        feed = PictureFeed()
+        feed = newFeed()
         stream.set(look: look); stream.set(sendsFrames: sendsFrames)
         do { try await stream.start(device) } catch { halt(); throw error as? CameraProblem ?? CameraProblem.failed }
         running = device.uniqueID
         return info(device)
     }
 
+    private func newFeed() -> PictureFeed {
+        let feed = PictureFeed()
+        feed.still = { [stream] in await stream.still() }
+        return feed
+    }
     private func halt() {
         demo?.cancel(); demo = nil
+        stage.end()
         stream.stop()
         running = nil; feed = nil
     }
@@ -119,7 +153,7 @@ import MomentFeatures
 
     /// A moving picture instead of a camera: for the simulator, App Review and a Mac without one.
     private func startDemo(_ edition: String) -> CameraInfo {
-        feed = PictureFeed()
+        feed = newFeed()
         stream.set(look: look); stream.set(sendsFrames: sendsFrames)
         let sign = MomentEngine.edition(edition).demo, began = ContinuousClock.now
         demo = Task { [stream] in
@@ -155,26 +189,31 @@ import MomentFeatures
 /// The pictures of the running camera, on a queue of their own.
 final class CameraStream: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, @unchecked Sendable {
     let session = AVCaptureSession()
-    /// The picture for the screen and, ten times a second when wanted, a small one. Called on the main thread.
-    var onPicture: ((CVPixelBuffer, PixelData?) -> Void)?
+    /// The picture for the screen, the same one not mirrored and not filtered when wanted, and a small one ten times a second when wanted.
+    /// Called on the main thread.
+    var onPicture: ((CVPixelBuffer, CVPixelBuffer?, PixelData?) -> Void)?
     private let queue = DispatchQueue(label: "camera")
     private let output = AVCaptureVideoDataOutput()
     private let painter = CIContext(options: [.cacheIntermediates: false, .workingColorSpace: NSNull()])
-    private var look = CameraLook(), sendsFrames = false
-    private var latest: CIImage?
-    private var pool: CVPixelBufferPool?, lastSmall = 0.0
+    private var look = CameraLook(), sendsFrames = false, sendsPlain = false
+    /// 4:3 from the middle: as wanted by `look.mirror`, and as the camera sees it.
+    private var latest: CIImage?, unmirrored: CIImage?
+    private let pool = PicturePool()
+    private var lastSmall = 0.0
     private var first: CheckedContinuation<Void, any Error>?
+    private var rests = false
     private var rotation: AVCaptureDevice.RotationCoordinator?, turning: NSKeyValueObservation?
 
     func set(look: CameraLook) { queue.async { self.look = look } }
     func set(sendsFrames: Bool) { queue.async { self.sendsFrames = sendsFrames } }
+    func set(sendsPlain: Bool) { queue.async { self.sendsPlain = sendsPlain } }
 
     /// Returns with the first picture.
     func start(_ device: AVCaptureDevice) async throws {
         try await withCheckedThrowingContinuation { (done: CheckedContinuation<Void, any Error>) in
             queue.async {
                 do { try self.connect(device) } catch { return done.resume(throwing: error) }
-                self.first = done
+                self.first = done; self.rests = false
                 self.session.startRunning()
                 self.queue.asyncAfter(deadline: .now() + 8) { self.first?.resume(throwing: CameraProblem.busy); self.first = nil }
             }
@@ -223,7 +262,8 @@ final class CameraStream: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate
     func stop() {
         queue.async {
             if self.session.isRunning { self.session.stopRunning() }
-            self.latest = nil; self.turning = nil; self.rotation = nil
+            self.rests = false
+            self.latest = nil; self.unmirrored = nil; self.turning = nil; self.rotation = nil
             self.first?.resume(throwing: CancellationError()); self.first = nil
         }
     }
@@ -236,36 +276,33 @@ final class CameraStream: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate
     /// A drawn picture instead of a camera.
     func feed(_ image: CIImage) { queue.async { self.picture(image) } }
 
-    /// The largest 4:3 part from the middle, mirrored when wanted, from 0,0.
+    /// The largest 4:3 part from the middle, from 0,0.
     private func middle(_ image: CIImage) -> CIImage {
         let e = image.extent
         var w = e.width, h = (w * 3 / 4).rounded(.down)
         if h > e.height { h = e.height; w = (h * 4 / 3).rounded(.down) }
         let part = image.cropped(to: CGRect(x: e.minX + ((e.width - w) / 2).rounded(.down), y: e.minY + ((e.height - h) / 2).rounded(.down), width: w, height: h))
-        let atZero = part.transformed(by: CGAffineTransform(translationX: -part.extent.minX, y: -part.extent.minY))
-        return look.mirror ? atZero.transformed(by: CGAffineTransform(a: -1, b: 0, c: 0, d: 1, tx: w, ty: 0)) : atZero
+        return part.transformed(by: CGAffineTransform(translationX: -part.extent.minX, y: -part.extent.minY))
     }
     private func picture(_ image: CIImage) {
-        let part = middle(image)
-        latest = part
-        guard let shown = buffer() else { return }
-        let k = 1280 / part.extent.width
-        var small = part.transformed(by: CGAffineTransform(scaleX: k, y: k))
-        if let filter = look.filter { small = small.applying(filter) }
-        painter.render(small, to: shown, bounds: CGRect(x: 0, y: 0, width: 1280, height: 960), colorSpace: nil)
+        let own = middle(image)
+        let part = look.mirror ? own.transformed(by: CGAffineTransform(a: -1, b: 0, c: 0, d: 1, tx: own.extent.width, ty: 0)) : own
+        latest = part; unmirrored = own
+        guard let shown = screen(part, look.filter) else { return }
+        let plain = !sendsPlain ? nil : look.mirror || look.filter != nil ? screen(own, nil) : shown
         var clip: PixelData?
         let now = CACurrentMediaTime()
         if sendsFrames, now - lastSmall > 0.095 { lastSmall = now; clip = pixels(part) }
-        let ready = shown, frame = clip
-        DispatchQueue.main.async { self.onPicture?(ready, frame) }
+        let frame = clip
+        DispatchQueue.main.async { self.onPicture?(shown, plain, frame) }
     }
-    private func buffer() -> CVPixelBuffer? {
-        if pool == nil {
-            CVPixelBufferPoolCreate(nil, nil, [kCVPixelBufferPixelFormatTypeKey: kCVPixelFormatType_32BGRA, kCVPixelBufferWidthKey: 1280, kCVPixelBufferHeightKey: 960,
-                                               kCVPixelBufferIOSurfacePropertiesKey: [:] as CFDictionary, kCVPixelBufferMetalCompatibilityKey: true] as CFDictionary, &pool)
-        }
-        var made: CVPixelBuffer?
-        if let pool { CVPixelBufferPoolCreatePixelBuffer(nil, pool, &made) }
+    /// 1280×960 for the screen.
+    private func screen(_ part: CIImage, _ filter: PhotoFilter.Params?) -> CVPixelBuffer? {
+        guard let made = pool.picture(1280, 960) else { return nil }
+        let k = 1280 / part.extent.width
+        var small = part.transformed(by: CGAffineTransform(scaleX: k, y: k))
+        if let filter { small = small.applying(filter) }
+        painter.render(small, to: made, bounds: CGRect(x: 0, y: 0, width: 1280, height: 960), colorSpace: nil)
         return made
     }
     /// 288×216 for 움직이는 네컷.
@@ -277,12 +314,22 @@ final class CameraStream: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate
     }
     /// The picture of this moment without the filter, at most 1600 wide.
     func photo() async -> CGImage? {
+        await withCheckedContinuation { done in queue.async { done.resume(returning: self.draw()) } }
+    }
+    /// The same, for one who cannot wait.
+    func photoNow() -> CGImage? { queue.sync { draw() } }
+    private func draw() -> CGImage? {
+        guard let part = latest else { return nil }
+        let w = min(1600, part.extent.width).rounded(), k = w / part.extent.width
+        return painter.createCGImage(part.transformed(by: CGAffineTransform(scaleX: k, y: k)), from: CGRect(x: 0, y: 0, width: w, height: (w * 3 / 4).rounded()),
+                                     format: .RGBA8, colorSpace: CGColorSpace(name: CGColorSpace.sRGB)!)
+    }
+    /// The picture of this moment as the camera sees it, at most 1600 wide.
+    func still() async -> CIImage? {
         await withCheckedContinuation { done in
             queue.async {
-                guard let part = self.latest else { return done.resume(returning: nil) }
-                let w = min(1600, part.extent.width).rounded(), k = w / part.extent.width
-                done.resume(returning: self.painter.createCGImage(part.transformed(by: CGAffineTransform(scaleX: k, y: k)), from: CGRect(x: 0, y: 0, width: w, height: (w * 3 / 4).rounded()),
-                                                                  format: .RGBA8, colorSpace: CGColorSpace(name: CGColorSpace.sRGB)!))
+                let own = self.unmirrored, k = min(1, 1600 / (own?.extent.width ?? 1600))
+                done.resume(returning: own?.transformed(by: CGAffineTransform(scaleX: k, y: k)))
             }
         }
     }

@@ -45,7 +45,7 @@ public struct MarketReview: Decodable, Equatable, Sendable {
 public enum MarketSort: String, CaseIterable, Sendable {
     case new, popular, free, owned
     public var title: String {
-        switch self { case .new: L("새로 올라온"); case .popular: L("인기"); case .free: L("무료 나눔"); case .owned: L("받은 프레임") }
+        switch self { case .new: L("새로 올라온"); case .popular: L("인기순"); case .free: L("무료 나눔"); case .owned: L("받은 프레임") }
     }
 }
 

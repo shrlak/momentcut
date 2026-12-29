@@ -7,7 +7,7 @@ import UIKit
 #endif
 
 extension Devices {
-    /// The real device. What is still a stand-in is marked: it does nothing yet.
+    /// The real device.
     @MainActor public static var live: Devices {
         let store = DefaultsStore(), manager = FileManager.default
         let files = FileStore(root: manager.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("MomentCut"))
@@ -17,15 +17,21 @@ extension Devices {
         return Devices(
             transport: URLSessionTransport(), store: store, secrets: Keychain(), files: files, cache: cache, connection: LiveConnection(),
             images: LiveImages(), keepsakeDrawing: LiveKeepsakeDrawing(), eventDrawing: .live, frameDrawing: .live, relayDrawing: .live,
-            duoPainter: PreviewDuoPainter(), // stand-in
+            duoPainter: LiveDuoPainter(),
             system: LiveSystem(vibrates: vibrates), sharing: LiveSharing(), photos: LivePhotos(),
-            printer: PreviewPrinter(), // stand-in
+            printer: LivePrinter(),
             sound: sound, music: sound, loginPage: LiveLogin(),
-            appStore: PreviewStoreDevice(), recorder: PreviewRecorder(), player: PreviewPlayer(), reminders: PreviewReminders(), // stand-ins
+            appStore: LiveStore(), recorder: LiveRecorder(), player: LivePlayer(), reminders: LiveReminders(),
             kiosk: LiveKiosk(),
-            network: PreviewNetwork(), cutCamera: PreviewCutCamera(), // stand-ins
+            network: peers, cutCamera: LiveCutCamera(),
             version: "\(info["CFBundleShortVersionString"] ?? "1.0") (\(info["CFBundleVersion"] ?? "1"))", canVibrate: Self.isPhone, platform: Self.platformName)
     }
+    /// Friends, remotes and guests connect with the package WebRTC. Until it is part of the app nobody can be reached.
+    #if canImport(WebRTC)
+    @MainActor private static var peers: any PeerNetwork { LivePeerNetwork() }
+    #else
+    @MainActor private static var peers: any PeerNetwork { PreviewNetwork() }
+    #endif
     #if os(macOS)
     private static let platformName = "macos"
     private static let isPhone = false
@@ -42,8 +48,8 @@ extension Makers {
         #else
         let usesTouch = true
         #endif
-        // Stand-ins: hand, voice, and in `edit` the person in a photo, video files, place, motion, clipboard
-        return Makers(camera: LiveCamera(), hand: PreviewHand(), voice: PreviewVoice(), usesTouch: usesTouch, edit: .preview)
+        let edit = EditDevices(person: LivePersonMask(), video: LiveVideoWriter(), location: LiveLocation(), motion: LiveMotion(), pasteboard: LivePasteboard(), stickers: .engine)
+        return Makers(camera: LiveCamera(), hand: LiveHand(), voice: LiveVoice(), usesTouch: usesTouch, edit: edit)
     }
 }
 #endif

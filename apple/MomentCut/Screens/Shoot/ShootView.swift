@@ -11,7 +11,8 @@ struct ShootView: View {
     var body: some View {
         ZStack {
             switch model.place {
-            case .start: HomeView(model: model, home: model.home)
+            case .start:
+                if app.guest.isGuest { GuestView(shoot: model, model: app.guest) } else if app.eventMode.isOn { EventStartView(shoot: model, model: app.eventMode) } else { HomeView(model: model, home: model.home) }
             case .camera: CameraView(model: model, camera: model.camera)
             case .choose: PickView(model: model, pick: model.pick)
             case .edit:

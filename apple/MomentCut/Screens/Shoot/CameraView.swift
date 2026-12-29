@@ -15,7 +15,7 @@ struct CameraView: View {
     var body: some View {
         ZStack {
             Tokens.Colors.film.ignoresSafeArea()
-            if hasFailed { problem } else if place == .phone { phone } else { wide }
+            if hasFailed { problem } else if app.duo.isOnStage { DuoCameraView(shoot: model, camera: camera, model: app.duo) } else if place == .phone { phone } else { wide }
         }
         .foregroundStyle(Tokens.Colors.filmInk)
         .toolbar {
@@ -23,7 +23,7 @@ struct CameraView: View {
                 Button(L("닫기"), systemImage: "xmark") { Task { await app.goHome() } }.labelStyle(.iconOnly)
             }
             if !hasFailed {
-                ToolbarItem(placement: .primaryAction) {
+                BarEnd {
                     Button(L("촬영 옵션"), systemImage: "slider.horizontal.3") { showsOptions = true }.labelStyle(.iconOnly).disabled(camera.isShooting)
                 }
             }

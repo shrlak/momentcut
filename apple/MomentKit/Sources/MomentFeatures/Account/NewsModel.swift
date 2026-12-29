@@ -77,7 +77,7 @@ import Observation
     // MARK: The sheet after the first login
 
     /// Opens the sheet once for each account and device, when nobody answered on another device yet. Waits while `isBusy` (shooting, 행사 모드, another sheet).
-    func askOnce(isBusy: () -> Bool) async {
+    public func askOnce(isBusy: () -> Bool) async {
         guard let uid, !service.wasAskedForConsent(uid) else { return }
         await load()
         guard uid == self.uid, let answer = state.value, !answer.asked else { return }

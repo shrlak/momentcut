@@ -19,11 +19,15 @@ struct RootView: View {
                     .zIndex(1)
             }
         }
+        .overlay { EventCountdownView(model: app.eventMode) }
         .animation(Tokens.Motion.spring, value: app.cover?.id)
         .modifier(PlaceReader())
         .modifier(Windows(app: app))
         .modifier(Keys(app: app))
         .environment(app)
+        #if os(macOS)
+        .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
+        #endif
         .foregroundStyle(Tokens.Colors.ink)
         .tint(Tokens.Colors.accent)
         .task { await app.start(); await app.run() }
@@ -31,8 +35,8 @@ struct RootView: View {
         .onChange(of: phase) { _, now in
             if now == .active { Task { await app.cameToFront() } } else if now == .background { AppLife.goToBack(app) }
         }
-        // The first touch lets the music begin; it takes nothing away from what was touched.
-        .simultaneousGesture(DragGesture(minimumDistance: 0).onChanged { _ in app.ambience.touched() })
+        // The first touch lets the music begin, and in event mode every touch says that somebody is there. It takes nothing away from what was touched.
+        .simultaneousGesture(DragGesture(minimumDistance: 0).onChanged { _ in app.ambience.touched(); app.eventMode.touched() })
         .onChange(of: reduceMotion, initial: true) { app.ambience.reduceMotion = reduceMotion }
     }
 
@@ -45,13 +49,22 @@ struct RootView: View {
         #endif
     }
 
+    #if os(iOS)
+    @Environment(\.horizontalSizeClass) private var width
+    /// On iPhone the photos to choose from take the place of the tabs.
+    private var showsBar: Bool {
+        guard app.showsTabs else { return false }
+        return width == .regular || app.section != .shoot || app.shooting.place != .choose
+    }
+    #endif
+
     private var tabs: some View {
         TabView(selection: Binding(get: { app.section }, set: { app.select($0) })) {
             ForEach(AppSection.allCases) { section in
                 Tab(section.title, systemImage: section.symbol, value: section) {
                     SectionView(section: section)
                         #if os(iOS)
-                        .toolbarVisibility(app.showsTabs ? .automatic : .hidden, for: .tabBar)
+                        .toolbarVisibility(showsBar ? .automatic : .hidden, for: .tabBar)
                         #endif
                 }
             }

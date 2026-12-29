@@ -34,6 +34,9 @@ struct ShowRoom: View {
             if let now { RootView(app: now.app).id(now.scene.id).preferredColorScheme(now.scene.isDark ? .dark : .light) }
         }
         .task {
+            #if os(macOS)
+            NSApp.activate(ignoringOtherApps: true)
+            #endif
             let names = Self.wanted?.split(separator: ",").map(String.init) ?? []
             for scene in Self.scenes where names == ["all"] || names.contains(scene.id) {
                 Show.current = scene.id
@@ -77,6 +80,12 @@ extension Devices {
         let frames = FrameStore(files: devices.files, values: devices.store)
         for (i, name) in ["ink", "claret", "sage", "sky"].enumerated() {
             try? frames.add(SavedFrame(name: ["우리 집", "지우 생일", "봄 소풍", "바다"][i], at: Sample.now, cfg: cfgFromPreset("mc_\(name)", "basic")))
+        }
+        if scene.id == "resume" {
+            // Six photos of ten minutes ago: the app finds them when it starts.
+            let kept = RecoveryStore(files: devices.files)
+            for (i, photo) in SamplePhotos.all.prefix(6).enumerated() { if let jpeg = tools.jpeg(photo, quality: 0.9) { try? kept.save(shot: i, jpeg) } }
+            try? kept.save(.init(edition: "basic", cfg: cfgFromPreset("mc_ivory", "basic"), selected: [], stickers: [], ts: Date.now.addingTimeInterval(-600).timeIntervalSince1970 * 1000))
         }
         return devices
     }
@@ -124,7 +133,16 @@ extension ShowRoom {
             Scene("frames-all"),
             Scene("camera-ready", rest: 1) { await shoot($0).start() },
             Scene("camera-options", rest: 1) { await shoot($0).start() },
+            // Three photos are there, and the number counts down for the fourth.
+            Scene("camera", rest: 0.4) { app in
+                let shoot = shoot(app)
+                shoot.resume(.init(session: .init(edition: "basic", cfg: shoot.frame, selected: [], stickers: []), shots: SamplePhotos.all.prefix(3).map { Shot(image: $0) }, missing: 5))
+                try? await Task.sleep(for: .seconds(0.6))
+                shoot.camera.press()
+            },
+            Scene("camera-off", rest: 0.5) { app in LiveCamera.fails = .denied; await shoot(app).start(); LiveCamera.fails = nil },
             Scene("pick") { take($0) },
+            Scene("resume"),
         ]
     }
 }

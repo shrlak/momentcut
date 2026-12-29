@@ -422,9 +422,10 @@ import Observation
     /// Pictures are only made while a clip needs them.
     private func updateFrames() { device.sendsFrames = preferences.values.motion && (isShooting || missing > 0) }
     private var sharedStage: SharedStage? {
-        guard let friend, friend.role == .host, friend.isConnected, let mine = friend.myCamera, let theirs = friend.friendCamera else { return nil }
+        guard let friend, let role = friend.role, friend.isConnected, let mine = friend.myCamera, let theirs = friend.friendCamera else { return nil }
         let arrangement = friend.shownArrangement
-        return SharedStage(host: mine, guest: theirs, arrangement: arrangement, background: arrangement.background == .photo ? friend.stagePhoto : nil, mirror: mirrors)
+        // The friend's film and clips show both people too, as on the website.
+        return SharedStage(host: role == .host ? mine : theirs, guest: role == .host ? theirs : mine, arrangement: arrangement, background: arrangement.background == .photo ? friend.stagePhoto : nil, mirror: mirrors)
     }
     private var overlay: VideoOverlay {
         if let friend, friend.role == .guest { return VideoOverlay(count: friend.count, label: friend.labelText, mark: !plans.isOpen(.nomark)) }

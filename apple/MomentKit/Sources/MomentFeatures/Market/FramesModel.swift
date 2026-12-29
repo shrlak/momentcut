@@ -50,8 +50,9 @@ public enum FrameEdition: String, CaseIterable, Sendable {
         public let tags: String
         public let hasLogo: Bool
         public let hasPicture: Bool
-        /// "다음 촬영에 쓰는 중"
         public let isInUse: Bool
+        /// "촬영에 쓰는 중", or the day it was saved: "12월 20일"
+        public var note: String { isInUse ? L("촬영에 쓰는 중") : monthDay(Date(timeIntervalSince1970: frame.at / 1000)) }
     }
 
     /// Asks for the frame studio. Whoever shows it opens the studio full screen and calls `studioClosed()` when it goes away.
@@ -293,7 +294,7 @@ public enum FrameEdition: String, CaseIterable, Sendable {
         }
     }
     public func delete(_ frame: SavedFrame) async {
-        guard await talk.ask(Question(L("\"{0}\" 프레임을 지울까요?", frame.name), message: L("지운 프레임은 되돌릴 수 없어요."), action: L("지우기"))),
+        guard await talk.ask(Question(L("\"{0}\" 프레임을 지울까요?", frame.name), message: L("지운 프레임은 되돌릴 수 없어요."), action: L("프레임 지우기"))),
               stored({ try store.delete([frame.id]) }) else { return }
         talk.say(L("지웠어요"))
     }

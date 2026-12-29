@@ -35,7 +35,7 @@ import Observation
     public func resultText(_ listing: MarketService.Listing) -> String { L("{0}회 · 수익 {1}", listing.sales, MarketTexts.number(listing.earned)) }
     /// 최근 판매
     public var recent: [MarketService.Sale] { Array((state.value?.sales ?? []).prefix(10)) }
-    /// "1 Moments − 수수료 0"
+    /// "1 Moment − 수수료 0"
     public func detailText(_ sale: MarketService.Sale) -> String { L("{0} − 수수료 {1}", MarketTexts.moments(sale.price), MarketTexts.number(sale.fee)) }
     public func date(_ sale: MarketService.Sale) -> Date { Date(timeIntervalSince1970: sale.at / 1000) }
     /// "+1"

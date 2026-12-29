@@ -250,7 +250,8 @@ import Observation
         func name(_ p: Picture?) -> String { p.map { "\(ObjectIdentifier($0.image).hashValue)" } ?? "" }
         let seen = Seen(frame: state.frame, stickers: state.stickers, edits: used, strokes: state.strokes, shots: session.photos.map(\.id), extras: "\(extras)", background: name(state.background), backdrop: name(state.backdrop))
         var hash = Hasher()
-        hash.combine((try? encoder.encode(seen)) ?? Data())
+        // As a text: of `Data` only the first 80 bytes go into the hash.
+        hash.combine(String(decoding: (try? encoder.encode(seen)) ?? Data(), as: UTF8.self))
         return "\(session.id.uuidString):\(hash.finalize())"
     }
     @ObservationIgnored private var made: FinishedPhoto?

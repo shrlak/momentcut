@@ -40,8 +40,8 @@ enum MarketTexts {
         guard let need, need > 0 else { return L("Moments가 모자라요.") }
         return L("Moments가 모자라요. {0}가 더 필요해요.", moments(need))
     }
-    /// "1,200 Moments"
-    static func moments(_ n: Int) -> String { number(n) + " " + AppConfig.moneyName }
+    /// "1,200 Moments", "1 Moment"
+    static func moments(_ n: Int) -> String { number(n) + " " + (n == 1 ? String(AppConfig.moneyName.dropLast()) : AppConfig.moneyName) }
     static func number(_ n: Int) -> String { n.formatted(.number.locale(Locale(identifier: "ko_KR"))) }
     /// "4.5", and "4" for a whole number
     static func rating(_ r: Double) -> String { r == r.rounded() ? String(Int(r)) : String(r) }
@@ -54,8 +54,8 @@ enum MarketTexts {
 }
 
 extension MarketItem {
-    /// "무료 나눔" or "1 Moments"
-    public var priceText: String { price > 0 ? MarketTexts.moments(price) : L("무료 나눔") }
+    /// "무료" or "1 Moment"
+    public var priceText: String { price > 0 ? MarketTexts.moments(price) : L("무료") }
     /// The price on a card, or that the person has it already.
     public var tagText: String { mine ? L("내가 올림") : isOwned ? L("받음") : priceText }
     /// "판매자 · 생일 · ♥ 3 · ★ 4.5"

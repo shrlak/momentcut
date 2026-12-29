@@ -52,6 +52,8 @@ import Observation
     public private(set) var flashes = 0
     /// Friend's side: shots that have arrived, of how many. nil when nothing is coming.
     public private(set) var receiving: (done: Int, total: Int)?
+    /// The connection ended without being closed here: the screen offers to connect again until something new begins.
+    public private(set) var lostAs: Role?
 
     @ObservationIgnored private let rooms: RoomService
     @ObservationIgnored private let network: any PeerNetwork
@@ -175,7 +177,7 @@ import Observation
         attempt += 1
         let mine = attempt
         guard await plans.require(.duo), mine == attempt else { return }
-        problem = nil
+        problem = nil; lostAs = nil
         role = .host
         state = .makingRoom
         guard let camera = await booth.openCamera() else { if mine == attempt { reset() }; return }
@@ -260,7 +262,7 @@ import Observation
         guard TogetherLink.isCode(typedCode) else { problem = L("6자리 숫자 코드를 입력해 주세요."); return }
         attempt += 1
         let mine = attempt
-        problem = nil
+        problem = nil; lostAs = nil
         role = .guest
         state = .searching
         do {
@@ -290,13 +292,18 @@ import Observation
     // MARK: ending
 
     /// 연결 끊기, and leaving the camera for the home screen. Shots that have arrived stay.
-    public func leave() { if role != nil { let active = isConnected || role == .host && !code.isEmpty; finish(active ? L("같이 찍기를 끝냈어요") : nil) } }
+    public func leave() { lostAs = nil; if role != nil { let active = isConnected || role == .host && !code.isEmpty; finish(active ? L("같이 찍기를 끝냈어요") : nil) } }
     private func lost(tell: Bool = true) {
         guard role != nil else { return }
-        let shooting = role == .host && booth.isShooting, active = role == .host || isConnected
+        let shooting = role == .host && booth.isShooting, active = role == .host || isConnected, was = role
         if shooting { booth.cancelShooting() }
         finish(active ? (shooting ? L("친구와 연결이 끊겼어요. 다시 찍어 주세요") : L("친구와 연결이 끊겼어요")) : nil, tell: tell)
+        if active { lostAs = was }
     }
+    /// The person goes on alone.
+    public func forgetLoss() { lostAs = nil }
+    /// The camera screen shows both people, or is about to.
+    public var isOnStage: Bool { role != nil || lostAs != nil }
     private func finish(_ message: String? = nil, tell: Bool = true) {
         if tell { send(.bye) }
         let old = (link, host, room), wasGuest = role == .guest && sentSettings != nil
