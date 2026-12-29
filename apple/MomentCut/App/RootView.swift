@@ -31,6 +31,7 @@ struct RootView: View {
         .modifier(Keys(app: app))
         .environment(app)
         .environment(\.tabRoom, room)
+        .environment(\.locale, Localizer.shared.locale)
         #if os(macOS)
         .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
         #endif

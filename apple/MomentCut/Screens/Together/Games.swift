@@ -70,7 +70,7 @@ struct PetView: View {
             .padding(.top, 20)
         } tray: {
             Text(pets.timing).type(.body).foregroundStyle(Tokens.Colors.ink2).frame(maxWidth: .infinity, alignment: .leading)
-            ValueSlider(name: L("크기"), value: Binding(get: { Double(pets.volume) }, set: { pets.volume = Int($0) }), range: 20...100)
+            ValueSlider(name: L("소리 크기"), value: Binding(get: { Double(pets.volume) }, set: { pets.volume = Int($0) }), range: 20...100)
             Line(name: L("소리 들어 보기")) { Button(L("듣기"), systemImage: "speaker.wave.2") { pets.test() }.buttonStyle(.quiet) }
         } action: {
             Button(L("카메라 열기")) { pets.isOn = true; app.openCamera() }.buttonStyle(.main)

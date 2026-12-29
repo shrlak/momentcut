@@ -53,7 +53,7 @@ import Observation
         guard let date = section.photos.first?.date else { return section.title }
         if Day(date) == Day(now) { return L("오늘") }
         let format = DateFormatter(), calendar = Day.calendar
-        format.locale = Locale(identifier: Localizer.shared.language == .ko ? "ko_KR" : "en_US")
+        format.locale = Localizer.shared.locale
         format.calendar = calendar
         format.setLocalizedDateFormatFromTemplate(calendar.isDate(date, equalTo: now, toGranularity: .year) ? "MMMMdEEEE" : "yMMMMdEEEE")
         return format.string(from: date)

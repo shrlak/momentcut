@@ -86,7 +86,8 @@ final class FakeServer: HTTPTransport, @unchecked Sendable {
         let third = Preferences(store: store, localizer: texts)
         #expect(third.values.timer == 3 && third.values.pose == .off)
         #expect(texts.text("언어", []) == "Language" && texts.text("{0}월 {1}일", ["1", "2"]).contains("1"))
+        #expect(texts.locale.identifier == "en_US")
         first.language = .ko
-        #expect(texts.text("언어", []) == "언어" && L("언어") == "언어")
+        #expect(texts.locale.identifier == "ko_KR" && texts.text("언어", []) == "언어" && L("언어") == "언어")
     }
 }

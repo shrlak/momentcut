@@ -121,6 +121,11 @@ extension Devices {
     /// Stand-ins, but with real drawings and pictures. Nothing leaves the device.
     @MainActor static func show(_ scene: ShowRoom.Scene) -> Devices {
         var devices = Devices.preview(signedIn: scene.signedIn, hasContent: false)
+        #if os(macOS)
+        devices.canVibrate = false
+        #else
+        devices.canVibrate = UIDevice.current.userInterfaceIdiom == .phone
+        #endif
         devices.images = LiveImages(); devices.keepsakeDrawing = LiveKeepsakeDrawing(); devices.eventDrawing = .live; devices.frameDrawing = .live; devices.relayDrawing = .live
         guard scene.hasContent else { return devices }
         let library = Library(files: devices.files), tools = devices.images

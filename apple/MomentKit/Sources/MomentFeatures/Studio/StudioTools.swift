@@ -250,12 +250,12 @@ extension StudioModel {
             case .first: L("색 1")
             case .second: L("색 2")
             case .plain: L("배경")
-            case .title: L("제목")
-            case .line: L("문구")
+            case .title: L("제목 색")
+            case .line: L("문구 색")
             case .border: L("테두리 색")
             case .slotLine: L("선 색")
-            case .text: L("글자")
-            case .outline: L("외곽선")
+            case .text: L("글자 색")
+            case .outline: L("외곽선 색")
             }
         }
     }

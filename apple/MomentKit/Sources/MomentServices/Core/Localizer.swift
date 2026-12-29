@@ -12,6 +12,8 @@ public enum AppLanguage: String, Codable, CaseIterable, Sendable {
     public static let shared = Localizer()
     public init() {}
     public var language: AppLanguage = .ko
+    /// For everything the system writes by itself, such as the date fields: they follow the language of the app, not that of the device.
+    public var locale: Locale { Locale(identifier: language == .ko ? "ko_KR" : "en_US") }
     /// Read once, by whichever thread asks first.
     static let english: [String: String] = {
         guard let url = Bundle.module.url(forResource: "en", withExtension: "json"), let data = try? Data(contentsOf: url) else { return [:] }
