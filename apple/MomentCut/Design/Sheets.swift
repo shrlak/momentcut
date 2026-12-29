@@ -48,11 +48,19 @@ struct SheetSize: ViewModifier {
                 // Words are read on it, so nothing shines through.
                 .presentationBackground(Tokens.Colors.raised)
         } else {
-            content.environment(\.sheetFit, fit).frame(width: isUpright ? min(width, 640) : width, height: min(needed ?? height, 760)).presentationSizing(.fitted).presentationBackground(Tokens.Colors.raised)
+            // The sheet gets the size, not its content: what is in it always begins at the top.
+            content.environment(\.sheetFit, fit).presentationSizing(SheetExtent(width: isUpright ? min(width, 640) : width, height: min(needed ?? height, 760))).presentationBackground(Tokens.Colors.raised)
         }
     }
     #endif
 }
+
+#if os(iOS)
+private struct SheetExtent: PresentationSizing {
+    let width: CGFloat, height: CGFloat
+    func proposedSize(for root: PresentationSizingRoot, context: PresentationSizingContext) -> ProposedViewSize { ProposedViewSize(width: width, height: height) }
+}
+#endif
 
 #if os(macOS)
 /// The window of a sheet takes its size once, when it opens. This lets it grow and shrink with what it shows, around its middle.
@@ -126,7 +134,7 @@ struct SheetRow<Lead: View, End: View>: View {
 
     var body: some View {
         HStack(spacing: Tokens.Space.l) {
-            lead.frame(width: 24).accessibilityHidden(true)
+            lead.rowSymbol().accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 1) {
                 Text(name)
                 if let note, !note.isEmpty { Text(note).type(.small).foregroundStyle(Tokens.Colors.ink2).contentTransition(.numericText()) }

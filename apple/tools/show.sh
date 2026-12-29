@@ -34,18 +34,25 @@ else
   xcrun simctl status_bar "$device" override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4 2>/dev/null
   xcrun simctl ui "$device" content_size "$([ "$look" = large ] && echo accessibility-large || echo large)"
   xcrun simctl ui "$device" appearance "$([ "$look" = dark ] && echo dark || echo light)"
-  xcrun simctl install "$device" "$built/MomentCut.app"
+  bundle=$built/MomentCut.app
+  if [ "$kind" = ipad ] && [ "$look" != upright ]; then
+    # In the windows of iPadOS 26 an app cannot turn the iPad. A copy that wants the whole screen, sideways, can; the app itself stays as it is.
+    cp -R "$bundle" "$hand/MomentCut.app"; bundle=$hand/MomentCut.app
+    plutil -replace UIRequiresFullScreen -bool YES "$bundle/Info.plist"
+    plutil -replace "UISupportedInterfaceOrientations~ipad" -json '["UIInterfaceOrientationLandscapeRight","UIInterfaceOrientationLandscapeLeft"]' "$bundle/Info.plist"
+  fi
+  xcrun simctl install "$device" "$bundle"
   SIMCTL_CHILD_MC_SHOW=$screens SIMCTL_CHILD_MC_SHOW_DIR=$hand SIMCTL_CHILD_MC_SHOW_LOOK=$look xcrun simctl launch --console "$device" com.shrlak.momentcut >"$out/log.txt" 2>&1 & app=$!
 fi
 # A picture that does not come must not stop the rest.
 wait_for() { for _ in $(seq $(($2 * 20))); do kill -0 $1 2>/dev/null || return 0; sleep 0.05; done; kill -9 $1 2>/dev/null; echo "no picture of $id"; }
-last=$SECONDS
-while kill -0 $app 2>/dev/null && [ $((SECONDS - last)) -lt 60 ]; do
+last=$SECONDS patience=240  # A simulator that has just been started takes minutes for the first screen.
+while kill -0 $app 2>/dev/null && [ $((SECONDS - last)) -lt $patience ]; do
   if [ ! -f "$hand/ready" ]; then sleep 0.05; continue; fi
   read -r id window <"$hand/ready" || true
   [ "$id" = end ] && break
   if [ "$kind" = mac ]; then screencapture -x -o -l "$window" "$hand/a.png"; else xcrun simctl io "$device" screenshot --type=png "$hand/a.png" >/dev/null 2>&1 & wait_for $! 20; fi
-  rm -f "$hand/ready"; last=$SECONDS
+  rm -f "$hand/ready"; last=$SECONDS patience=60
   [ -f "$hand/a.png" ] && shot "$hand/a.png" "$id" "${window:-}"
 done
 [ "${id:-}" = end ] && echo "all pictures taken in $SECONDS s" || {

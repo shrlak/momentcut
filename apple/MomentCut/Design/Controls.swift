@@ -110,6 +110,9 @@ struct Segments<Value: Hashable>: View {
     let values: [(Value, String)]
     @Binding var value: Value
     var full = false
+    #if os(iOS)
+    @Environment(\.dynamicTypeSize) private var size
+    #endif
 
     init(_ name: String, _ values: [(Value, String)], value: Binding<Value>, full: Bool = false) {
         self.name = name; self.values = values; _value = value; self.full = full
@@ -119,7 +122,7 @@ struct Segments<Value: Hashable>: View {
         #if os(macOS)
         MacSegments(values: values, value: $value, full: full).accessibilityRepresentation { picker }
         #else
-        Roomy(isOn: !full, more: CGFloat(values.count) * 14) { picker.controlSize(.large).labelsHidden() }
+        Roomy(isOn: !full, more: CGFloat(values.count) * 14, shrinks: size.isAccessibilitySize) { picker.controlSize(.large).labelsHidden() }
         #endif
     }
 
@@ -135,11 +138,14 @@ struct Segments<Value: Hashable>: View {
 /// As wide as it wants to be and a little more, so that the words of a segmented control do not touch its ends.
 private struct Roomy: Layout {
     let isOn: Bool, more: CGFloat
+    /// With very large text the words may need more than the screen has; then they are cut and not the page.
+    let shrinks: Bool
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         guard let view = subviews.first else { return .zero }
         guard isOn else { return view.sizeThatFits(proposal) }
         let own = view.sizeThatFits(.unspecified)
-        return CGSize(width: min(own.width + more, max(own.width, proposal.width ?? .infinity)), height: own.height)
+        let room = proposal.width ?? .infinity
+        return CGSize(width: min(own.width + more, shrinks && room > 0 ? room : max(own.width, room)), height: own.height)
     }
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         subviews.first?.place(at: bounds.origin, proposal: ProposedViewSize(bounds.size))
@@ -212,20 +218,71 @@ struct Line<Control: View>: View {
     let name: String
     var note: String?
     @ViewBuilder let control: Control
+    @Environment(\.dynamicTypeSize) private var size
 
     var body: some View {
-        HStack(spacing: Tokens.Space.l) {
-            VStack(alignment: .leading, spacing: 1) {
-                Text(name)
-                if let note { Text(note).type(.small).foregroundStyle(Tokens.Colors.ink2) }
+        Group {
+            if size.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: Tokens.Space.xs) {
+                    BesideOrBelow { Text(name); HStack(spacing: Tokens.Space.l) { control } }
+                    remark
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.vertical, Tokens.Space.xs)
+            } else {
+                HStack(spacing: Tokens.Space.l) {
+                    VStack(alignment: .leading, spacing: 1) { Text(name); remark }
+                    Spacer(minLength: 0)
+                    control
+                }
             }
-            Spacer(minLength: 0)
-            control
         }
         .type(.body)
         // Lines keep their distance on a Mac too, where the controls themselves are smaller.
         .frame(minHeight: 44)
     }
+    @ViewBuilder private var remark: some View { if let note { Text(note).type(.small).foregroundStyle(Tokens.Colors.ink2) } }
+}
+
+/// For very large text. The control stands beside its name while the name keeps enough room to be read, and below it otherwise.
+private struct BesideOrBelow: Layout {
+    private let gap: CGFloat = 16
+    private func widths(_ width: CGFloat, _ parts: Subviews) -> (name: CGFloat, isBeside: Bool) {
+        let name = parts[0].sizeThatFits(.unspecified).width, room = width - gap - parts[1].sizeThatFits(.unspecified).width
+        return (min(name, room), name <= room || room >= width * 0.45)
+    }
+    func sizeThatFits(proposal: ProposedViewSize, subviews parts: Subviews, cache: inout ()) -> CGSize {
+        guard parts.count == 2 else { return .zero }
+        guard let width = proposal.width, width.isFinite else {
+            let name = parts[0].sizeThatFits(.unspecified), control = parts[1].sizeThatFits(.unspecified)
+            return CGSize(width: name.width + gap + control.width, height: max(name.height, control.height))
+        }
+        let (name, isBeside) = widths(width, parts)
+        if isBeside {
+            return CGSize(width: width, height: max(parts[0].sizeThatFits(.init(width: name, height: nil)).height, parts[1].sizeThatFits(.init(width: width - gap - name, height: nil)).height))
+        }
+        return CGSize(width: width, height: parts[0].sizeThatFits(.init(width: width, height: nil)).height + 8 + parts[1].sizeThatFits(.init(width: width, height: nil)).height)
+    }
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews parts: Subviews, cache: inout ()) {
+        guard parts.count == 2 else { return }
+        let (name, isBeside) = widths(bounds.width, parts)
+        if isBeside {
+            parts[0].place(at: CGPoint(x: bounds.minX, y: bounds.midY), anchor: .leading, proposal: .init(width: name, height: nil))
+            parts[1].place(at: CGPoint(x: bounds.maxX, y: bounds.midY), anchor: .trailing, proposal: .init(width: bounds.width - gap - name, height: nil))
+        } else {
+            parts[0].place(at: bounds.origin, proposal: .init(width: bounds.width, height: nil))
+            parts[1].place(at: CGPoint(x: bounds.minX, y: bounds.maxY), anchor: .bottomLeading, proposal: .init(width: bounds.width, height: nil))
+        }
+    }
+}
+
+extension View {
+    /// The symbol in front of a line. The words behind it all begin at one edge, also when both are large.
+    func rowSymbol() -> some View { modifier(RowSymbol()) }
+}
+private struct RowSymbol: ViewModifier {
+    @ScaledMetric(relativeTo: .body) private var width = 24.0
+    func body(content: Content) -> some View { content.frame(width: min(max(width, 24), 44)) }
 }
 
 /// A value you set by sliding. `editing` is true while the finger is down, so that one drag is one step to undo.

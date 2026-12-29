@@ -109,7 +109,7 @@ struct EntryRow: View {
     var body: some View {
         Button(action: open) {
             HStack(spacing: Tokens.Space.l) {
-                Image(systemName: symbol).imageScale(.large).frame(width: 24).accessibilityHidden(true)
+                Image(systemName: symbol).imageScale(.large).rowSymbol().accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(name).type(.body)
                     Text(note).type(.small).foregroundStyle(Tokens.Colors.ink2)

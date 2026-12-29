@@ -12,6 +12,7 @@ struct StudioView: View {
     @State private var newName = ""
     @State private var picksFile = false
     @Environment(AppModel.self) private var app
+    @Environment(\.dynamicTypeSize) private var size
 
     var body: some View {
         tools
@@ -66,8 +67,10 @@ struct StudioView: View {
         BarGap()
         BarStart { steps }
         BarEnd {
-            Button(L("레이어"), systemImage: "square.3.layers.3d") { model.showsLayers = true }.labelStyle(.iconOnly)
+            // With very large text the bar has no room for it, and 저장 must stay.
+            if !size.isAccessibilitySize { layers.labelStyle(.iconOnly) }
             Menu(L("더 보기"), systemImage: "ellipsis") {
+                if size.isAccessibilitySize { layers }
                 StudioMenu(model: model, rename: { newName = model.name; renames = true }, pickFile: { picksFile = true })
             }
         }
@@ -78,6 +81,7 @@ struct StudioView: View {
                 .accessibilityHint(model.statusText)
         }
     }
+    private var layers: some View { Button(L("레이어"), systemImage: "square.3.layers.3d") { model.showsLayers = true } }
     private var saving: ToolbarItemPlacement {
         #if os(macOS)
         .automatic

@@ -59,6 +59,28 @@ jobs:
           name: screens-${{ matrix.device }}
           path: pictures
           if-no-files-found: ignore
+  release:
+    name: Release for real devices
+    concurrency:
+      group: apple-release-${{ github.ref }}
+      cancel-in-progress: false
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - name: Newest Xcode
+        run: sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
+      - name: Build as it goes to the store, without signing
+        run: |
+          for place in iOS macOS; do
+            xcodebuild build -project apple/MomentCut.xcodeproj -scheme MomentCut -configuration Release -destination "generic/platform=$place" -derivedDataPath build CODE_SIGNING_ALLOWED=NO >"$place.log" 2>&1 || true
+            grep -E "(error|fatal error):" "$place.log" | sort -u | head -9 | while IFS= read -r line; do echo "::error::$place ${line#$PWD/}"; done || true
+            grep -q "BUILD SUCCEEDED" "$place.log" && echo "$place: built" || failed=1
+          done
+          # The connection between two devices comes as a framework that has to lie in the app.
+          ls -d build/Build/Products/Release-iphoneos/MomentCut.app/Frameworks/WebRTC.framework build/Build/Products/Release/MomentCut.app/Contents/Frameworks/WebRTC.framework || failed=1
+          du -sh build/Build/Products/Release-iphoneos/MomentCut.app build/Build/Products/Release/MomentCut.app
+          exit ${failed:-0}
   functions:
     name: Function code and drawing
     concurrency:

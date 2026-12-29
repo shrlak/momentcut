@@ -60,7 +60,7 @@ private struct GiftRow: View {
         HStack(spacing: Tokens.Space.s) {
             Button(action: open) {
                 HStack(spacing: Tokens.Space.l) {
-                    Image(systemName: symbol).frame(width: 24).accessibilityHidden(true)
+                    Image(systemName: symbol).rowSymbol().accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 1) {
                         Text(model.title(item)).type(.body).lineLimit(2)
                         Text(model.detail(item)).type(.small).foregroundStyle(Tokens.Colors.ink2)

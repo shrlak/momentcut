@@ -152,6 +152,8 @@ private struct FinishStart: View {
             Button(L("인쇄"), systemImage: "printer") { Task { await model.print() } }
         }
         .buttonStyle(.quiet)
+        // Three beside each other: larger words would not fit any more.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .disabled(model.isBusy)
     }
 

@@ -172,7 +172,7 @@ private struct SettingsListLabel: View {
 
     var body: some View {
         HStack(spacing: 14) {
-            Image(systemName: page.symbol).frame(width: 24).accessibilityHidden(true)
+            Image(systemName: page.symbol).rowSymbol().accessibilityHidden(true)
             Text(page.title(in: model)).fontWeight(isChosen ? .semibold : nil)
             Spacer(minLength: Tokens.Space.m)
             Text(model.value(page)).foregroundStyle(Tokens.Colors.ink2).multilineTextAlignment(.trailing)

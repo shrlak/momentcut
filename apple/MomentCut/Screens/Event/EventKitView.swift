@@ -70,6 +70,8 @@ struct EventKitView: View {
                 .accessibilityAddTraits(isChosen ? .isSelected : [])
             }
         }
+        // Six beside each other, like the tabs of the app
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
         .sensoryFeedback(.selection, trigger: model.form.kind)
     }
     private static let order: [EventKind] = [.wedding, .birthday, .company, .church, .club, .other]

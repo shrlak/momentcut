@@ -60,15 +60,21 @@ struct FramesView: View {
     // MARK: the head
 
     private var header: some View {
-        HStack(spacing: 10) {
-            Title(L("프레임"))
-            Spacer(minLength: Tokens.Space.s)
-            Segments(L("프레임"), [(FramesModel.Section.mine, L("내 프레임")), (.market, L("마켓"))], value: Binding(get: { model.section }, set: { model.show($0) }))
-            if place == .phone { plus.labelStyle(.iconOnly).buttonStyle(.floating) }
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 10) { Title(L("프레임")); Spacer(minLength: Tokens.Space.s); parts; add }
+            // Very large text
+            VStack(alignment: .leading, spacing: Tokens.Space.s) {
+                HStack { Title(L("프레임")); Spacer(minLength: Tokens.Space.s); add }
+                parts
+            }
         }
         .padding(.horizontal, place.margin)
         .padding(.top, place == .mac ? 12 : place == .wide ? 26 : 0)
     }
+    private var parts: some View {
+        Segments(L("프레임"), [(FramesModel.Section.mine, L("내 프레임")), (.market, L("마켓"))], value: Binding(get: { model.section }, set: { model.show($0) }))
+    }
+    @ViewBuilder private var add: some View { if place == .phone { plus.labelStyle(.iconOnly).buttonStyle(.floating) } }
     private var plus: some View { Button(L("프레임 만들기"), systemImage: "plus") { window = .new } }
 
     // MARK: my frames

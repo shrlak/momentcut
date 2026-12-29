@@ -45,7 +45,7 @@ private struct PlanPoint: View {
 
     var body: some View {
         HStack(spacing: 14) {
-            Image(systemName: "checkmark").frame(width: 24).accessibilityHidden(true)
+            Image(systemName: "checkmark").rowSymbol().accessibilityHidden(true)
             Text(text)
         }
         .type(.body)

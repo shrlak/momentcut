@@ -15,6 +15,8 @@ let script = URL(fileURLWithPath: args[1]), out = URL(fileURLWithPath: args[2])
 try FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
 let servers = [IceServer(urls: ["stun:stun.cloudflare.com:3478", "stun:stun.l.google.com:19302"])]
 var hasFailed = false
+// 1 checking, 2 connected, 3 completed, 4 failed, 5 disconnected, 6 closed
+LivePeerNetwork.trace = { print("       app:", $0) }
 
 /// What one side hears.
 @MainActor final class Ear {
@@ -51,12 +53,13 @@ var hasFailed = false
     }
 }
 
-@MainActor func check(_ name: String, _ seconds: Double = 25, _ done: () -> Bool) async {
+@discardableResult @MainActor func check(_ name: String, _ seconds: Double = 12, _ done: () -> Bool) async -> Bool {
     let start = Date()
     while !done(), Date().timeIntervalSince(start) < seconds { try? await Task.sleep(for: .milliseconds(50)) }
     let ok = done()
     print(ok ? "ok     " : "FAILED ", name, "after \(Int(Date().timeIntervalSince(start) * 1000)) ms")
     if !ok { hasFailed = true }
+    return ok
 }
 
 /// One plain colour, as a camera would send it.
@@ -82,22 +85,33 @@ func newID() -> String { "mc-check-" + UUID().uuidString.lowercased().prefix(18)
 let red = camera(200, 60, 50), blue = camera(40, 80, 190), green = [30, 160, 90]
 let stream = Task { @MainActor in while !Task.isCancelled { red.again(); blue.again(); try? await Task.sleep(for: .milliseconds(66)) } }
 
+/// What the page has said.
+final class Mouth: @unchecked Sendable {
+    private let lock = NSLock()
+    private var words = ""
+    func hear(_ text: String) { lock.withLock { words += text } }
+    func said(_ line: String) -> Bool { lock.withLock { words.contains("\"page: " + line + "\"") } }
+}
 /// Chrome with the page; its words appear with "page:".
-@MainActor func browser(_ mode: String, _ id: String) throws -> Process {
+@MainActor func browser(_ mode: String, _ id: String) throws -> (Process, Mouth) {
     let folder = FileManager.default.temporaryDirectory.appendingPathComponent("peer-check-" + UUID().uuidString)
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
     try FileManager.default.copyItem(at: URL(fileURLWithPath: "Tools/peer-check/page.html"), to: folder.appendingPathComponent("page.html"))
     try FileManager.default.copyItem(at: script, to: folder.appendingPathComponent("peerjs.min.js"))
-    let chrome = Process(), said = Pipe()
+    let chrome = Process(), said = Pipe(), mouth = Mouth()
     chrome.executableURL = URL(fileURLWithPath: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
-    chrome.arguments = ["--headless=new", "--no-first-run", "--autoplay-policy=no-user-gesture-required", "--enable-logging=stderr", "--user-data-dir=" + folder.appendingPathComponent("user").path,
+    chrome.arguments = ["--headless=new", "--no-first-run", "--autoplay-policy=no-user-gesture-required", "--enable-logging=stderr",
+                        // A page that may use the camera also says its address in the own network; a page from a file never does by itself.
+                        "--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", "--disable-features=WebRtcHideLocalIpsWithMdns", "--user-data-dir=" + folder.appendingPathComponent("user").path,
                         folder.appendingPathComponent("page.html").absoluteString + "?mode=\(mode)&id=\(id)"]
     chrome.standardError = said
     said.fileHandleForReading.readabilityHandler = { pipe in
-        String(decoding: pipe.availableData, as: UTF8.self).split(separator: "\n").filter { $0.contains("page:") }.forEach { print("  ", $0.suffix(160)) }
+        let text = String(decoding: pipe.availableData, as: UTF8.self)
+        mouth.hear(text)
+        for line in text.split(separator: "\n") { if let from = line.range(of: "\"page: ") { print("       page:", line[from.upperBound...].components(separatedBy: "\", source:")[0]) } }
     }
     try chrome.run()
-    return chrome
+    return (chrome, mouth)
 }
 
 // MARK: app and app
@@ -129,27 +143,31 @@ do {
     print("a web friend joins the app")
     let id = newID(), host = Host(network.host(id, servers: servers))
     await check("host is registered") { host.isOpen }
-    let chrome = try browser("join", id)
-    await check("both are open", 40) { host.ear?.isOpen == true }
-    host.ear?.link.show(red)
-    host.ear?.link.send("hi"); host.ear?.link.send(Data(count: 3000))
-    await check("words and bytes arrive") { ["hello from the web", "got hi", "got 3000 bytes"].allSatisfy { host.ear?.texts.contains($0) == true } }
-    await check("the app sees the web camera") { isNear(colour(host.ear?.friend), green) }
-    await check("the web sees the app's camera") { host.ear?.texts.contains { $0.hasPrefix("sees") } == true }
-    print("       app sees", colour(host.ear?.friend) ?? [], "web", host.ear?.texts.last ?? "")
+    let (chrome, mouth) = try browser("join", id)
+    // The first start of a browser on a new Mac takes a while.
+    await check("the web page is ready", 60) { mouth.said("open") }
+    if await check("both are open", 20, { host.ear?.isOpen == true }) {
+        host.ear?.link.show(red)
+        host.ear?.link.send("hi"); host.ear?.link.send(Data(count: 3000))
+        await check("words and bytes arrive") { ["hello from the web", "got hi", "got 3000 bytes"].allSatisfy { host.ear?.texts.contains($0) == true } }
+        await check("the app sees the web camera") { isNear(colour(host.ear?.friend), green) }
+        await check("the web sees the app's camera") { host.ear?.texts.contains { $0.hasPrefix("sees") } == true }
+        print("       app sees", colour(host.ear?.friend) ?? [], "web", host.ear?.texts.last ?? "")
+    }
     chrome.terminate(); host.host.close()
 }
 do {
     print("the app joins a web friend")
-    let id = newID(), chrome = try browser("host", id)
-    try? await Task.sleep(for: .seconds(6))
+    let id = newID(), (chrome, mouth) = try browser("host", id)
+    await check("the web page is ready", 60) { mouth.said("open") }
     let guest = Ear(network.join(id, servers: servers))
-    await check("both are open", 40) { guest.isOpen }
-    guest.link.show(blue); guest.link.send("hi")
-    await check("words arrive") { guest.texts.contains("hello from the web") && guest.texts.contains("got hi") }
-    await check("the app sees the web camera") { isNear(colour(guest.friend), green) }
-    await check("the web sees the app's camera") { guest.texts.contains { $0.hasPrefix("sees") } }
-    print("       app sees", colour(guest.friend) ?? [], "web", guest.texts.last ?? "")
+    if await check("both are open", 20, { guest.isOpen }) {
+        guest.link.show(blue); guest.link.send("hi")
+        await check("words arrive") { guest.texts.contains("hello from the web") && guest.texts.contains("got hi") }
+        await check("the app sees the web camera") { isNear(colour(guest.friend), green) }
+        await check("the web sees the app's camera") { guest.texts.contains { $0.hasPrefix("sees") } }
+        print("       app sees", colour(guest.friend) ?? [], "web", guest.texts.last ?? "")
+    } else { print("       failure:", guest.failure.map { "\($0)" } ?? "none", "closed:", guest.isClosed) }
     guest.link.close(); chrome.terminate()
 }
 stream.cancel()

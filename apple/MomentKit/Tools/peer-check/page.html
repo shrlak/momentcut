@@ -10,11 +10,18 @@ setInterval(() => { c.fillStyle = 'rgb(30,160,90)'; c.fillRect(0, 0, 640, 480); 
 const stream = canvas.captureStream(15), log = (...a) => console.log('page:', ...a);
 let line = null;
 function wire(conn) {
-  line = conn; conn.binaryType = 'arraybuffer';
+  line = conn; conn.binaryType = 'arraybuffer'; ways('data', conn.peerConnection);
   conn.on('open', () => { log('data open'); conn.send('hello from the web'); });
   conn.on('data', (d) => conn.send('got ' + (typeof d === 'string' ? d : (d.byteLength ?? d.size) + ' bytes')));
 }
+// How the two devices find their way to each other, for when they do not.
+function ways(name, pc) {
+  if (!pc) return;
+  pc.addEventListener('iceconnectionstatechange', () => log(name, pc.iceConnectionState));
+  pc.addEventListener('icecandidate', (e) => { if (e.candidate && e.candidate.candidate) log(name, 'own', e.candidate.candidate.split(' ').slice(2, 8).join(' ')); });
+}
 function watch(call) {
+  ways('media', call.peerConnection);
   call.on('stream', (s) => {
     const video = document.createElement('video'); video.muted = true; video.srcObject = s; video.play();
     const t = setInterval(() => {
@@ -28,7 +35,11 @@ function watch(call) {
   });
 }
 const options = { debug: 1, config: { iceServers: [{ urls: ['stun:stun.cloudflare.com:3478', 'stun:stun.l.google.com:19302'] }], iceCandidatePoolSize: 4 } };
-const peer = q.get('mode') === 'host' ? new Peer(id, options) : new Peer(options);
+let peer;
+// On the website the camera is on by then. A browser gives its address in the own network only to a page that may use the camera.
+const camera = navigator.mediaDevices ? navigator.mediaDevices.getUserMedia({ video: true }).then(() => log('camera on'), (e) => log('no camera', e.name)) : Promise.resolve(log('no camera here'));
+camera.then(() => {
+peer = q.get('mode') === 'host' ? new Peer(id, options) : new Peer(options);
 peer.on('error', (e) => log('error', e.type, String(e)));
 peer.on('open', () => {
   log('open'); if (q.get('mode') === 'host') return;
@@ -37,4 +48,5 @@ peer.on('open', () => {
 });
 peer.on('connection', wire);
 peer.on('call', (call) => { call.answer(stream); watch(call); });
+});
 </script>

@@ -82,7 +82,7 @@ struct SettingsRow: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 14) {
-                if let symbol { Image(systemName: symbol).frame(width: 24).accessibilityHidden(true) }
+                if let symbol { Image(systemName: symbol).rowSymbol().accessibilityHidden(true) }
                 VStack(alignment: .leading, spacing: 1) {
                     Text(name).foregroundStyle(isRisk ? Tokens.Colors.danger : Tokens.Colors.ink)
                     if let note { Text(note).type(.small).foregroundStyle(Tokens.Colors.ink2) }

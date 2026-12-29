@@ -12,6 +12,8 @@ import WebRTC
 
 @MainActor public final class LivePeerNetwork: PeerNetwork {
     public init() {}
+    /// Hears which paths are found and tried. Only `peer-check` listens.
+    public static var trace: ((String) -> Void)?
     public func host(_ id: String?, servers: [IceServer]) -> any PeerHost { LivePeerHost(id, servers) }
     public func join(_ id: String, servers: [IceServer]) -> any PeerLink { LivePeerLink(joining: id, servers) }
 }
@@ -302,10 +304,14 @@ private final class PeerPipe: NSObject, RTCPeerConnectionDelegate, RTCDataChanne
             }
         }
     }
-    func add(_ candidate: PeerCandidate) {
+    @MainActor func add(_ candidate: PeerCandidate) {
         guard !isClosed else { return }
+        trace("theirs", candidate.candidate)
         // One path that does not work is no reason to give up; the others are tried.
         web.add(RTCIceCandidate(sdp: candidate.candidate, sdpMLineIndex: Int32(candidate.sdpMLineIndex ?? 0), sdpMid: candidate.sdpMid)) { _ in }
+    }
+    @MainActor private func trace(_ what: String, _ candidate: String = "") {
+        LivePeerNetwork.trace?("\(channel.rawValue) \(what) " + candidate.split(separator: " ").dropFirst(2).prefix(6).joined(separator: " "))
     }
 
     // MARK: end
@@ -328,10 +334,12 @@ private final class PeerPipe: NSObject, RTCPeerConnectionDelegate, RTCDataChanne
         let found = PeerCandidate(candidate: candidate.sdp, sdpMid: candidate.sdpMid, sdpMLineIndex: Int(candidate.sdpMLineIndex))
         onMain {
             guard !self.isClosed else { return }
+            self.trace("own", found.candidate)
             if self.isDescribed { self.signalling.candidate(to: self.peer, connection: self.id, channel: self.channel, found) } else { self.waiting.append(found) }
         }
     }
     func peerConnection(_ peerConnection: RTCPeerConnection, didChange newState: RTCIceConnectionState) {
+        onMain { self.trace("ice \(newState.rawValue)") }
         switch newState {
         case .failed: onMain { self.over(.negotiation) }
         case .closed: onMain { self.over(nil) }
