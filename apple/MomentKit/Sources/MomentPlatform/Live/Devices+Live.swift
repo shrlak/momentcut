@@ -23,15 +23,9 @@ extension Devices {
             sound: sound, music: sound, loginPage: LiveLogin(),
             appStore: LiveStore(), recorder: LiveRecorder(), player: LivePlayer(), reminders: LiveReminders(),
             kiosk: LiveKiosk(),
-            network: peers, cutCamera: LiveCutCamera(),
+            network: LivePeerNetwork(), cutCamera: LiveCutCamera(),
             version: "\(info["CFBundleShortVersionString"] ?? "1.0") (\(info["CFBundleVersion"] ?? "1"))", canVibrate: Self.isPhone, platform: Self.platformName)
     }
-    /// Friends, remotes and guests connect with the package WebRTC. Until it is part of the app nobody can be reached.
-    #if canImport(WebRTC)
-    @MainActor private static var peers: any PeerNetwork { LivePeerNetwork() }
-    #else
-    @MainActor private static var peers: any PeerNetwork { PreviewNetwork() }
-    #endif
     #if os(macOS)
     private static let platformName = "macos"
     private static let isPhone = false

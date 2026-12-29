@@ -36,6 +36,7 @@ struct SettingsSubContent: View {
         case .trade: TradePage()
         case .invite: InvitePage(model: app.account.invites)
         case .news: NewsPage(model: app.account.news)
+        case .licences: LicencesPage()
         }
     }
 }
@@ -126,6 +127,7 @@ private struct StoragePage: View {
 
 private struct InfoPage: View {
     let model: SettingsModel
+    @Environment(\.openSub) private var open
 
     var body: some View {
         SettingsBody(SettingsPage.info.title) {
@@ -136,12 +138,39 @@ private struct InfoPage: View {
             .accessibilityElement(children: .combine)
             links([.support, .permissions, .about])
             links([.privacy, .terms])
+            SettingsRows { SettingsRow(name: L("오픈소스 라이선스")) { open(.licences) } }
         }
     }
 
     private func links(_ all: [SettingsModel.InfoLink]) -> some View {
         SettingsRows {
             ForEach(all, id: \.self) { link in SettingsRow(name: link.name) { model.open(link) } }
+        }
+    }
+}
+
+/// Work of others in this app, with the words their licences ask for.
+private struct LicencesPage: View {
+    private struct Licence: Identifiable { let id: String, text: String }
+    /// The files LICENSE-….txt and OFL-….txt of the app.
+    private static let all: [Licence] = (Bundle.main.urls(forResourcesWithExtension: "txt", subdirectory: nil) ?? []).compactMap { url in
+        let parts = url.deletingPathExtension().lastPathComponent.split(separator: "-", maxSplits: 1)
+        guard parts.count == 2, ["LICENSE", "OFL"].contains(parts[0]), let text = try? String(contentsOf: url, encoding: .utf8) else { return nil }
+        return Licence(id: names[String(parts[1])] ?? String(parts[1]), text: text.trimmingCharacters(in: .whitespacesAndNewlines))
+    }.sorted { $0.id < $1.id }
+    private static let names = ["AstaSans": "Asta Sans", "DancingScript": "Dancing Script", "IBMPlexSansKR": "IBM Plex Sans KR", "MountainsofChristmas": "Mountains of Christmas",
+                                "NanumBrushScript": "Nanum Brush Script", "PlayfairDisplay": "Playfair Display", "SongMyung": "Song Myung"]
+    @State private var open: String?
+
+    var body: some View {
+        SettingsBody(L("오픈소스 라이선스")) {
+            SettingsRows {
+                ForEach(Self.all) { one in
+                    SettingsRow(name: one.id, opens: false) { withAnimation(Tokens.Motion.fade) { open = open == one.id ? nil : one.id } }
+                        .accessibilityValue(open == one.id ? L("펼침") : L("접힘"))
+                    if open == one.id { Text(verbatim: one.text).type(.small).foregroundStyle(Tokens.Colors.ink2).textSelection(.enabled).padding(.bottom, Tokens.Space.m) }
+                }
+            }
         }
     }
 }

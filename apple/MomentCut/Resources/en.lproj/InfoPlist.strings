@@ -1,6 +1,7 @@
 /* What the system shows when it asks for a permission. The Korean texts are in Config/Info.plist. */
 "NSCalendarsWriteOnlyAccessUsageDescription" = "To put the day a time capsule opens into your calendar.";
 "NSCameraUsageDescription" = "To take your four-cut photos.";
+"NSLocalNetworkUsageDescription" = "To connect directly to a friend's device on the same Wi-Fi. Without it you can still connect over the internet.";
 "NSLocationWhenInUseUsageDescription" = "To put your city and its weather on the date stamp. Only asked when you turn it on.";
 "NSMicrophoneUsageDescription" = "To record voice or video messages and to take photos by voice.";
 "NSPhotoLibraryAddUsageDescription" = "To save your photos and videos to the Photos app.";

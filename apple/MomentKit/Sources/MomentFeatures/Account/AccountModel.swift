@@ -44,9 +44,13 @@ import Observation
     @ObservationIgnored private let system: any SystemDevice
     @ObservationIgnored private let announcer: any Announcer
     @ObservationIgnored private var waiting: [CheckedContinuation<Bool, Never>] = []
+    /// The account `onChange` was last called with.
+    @ObservationIgnored private var told: String?
 
     public init(service: AccountService, loginPage: any LoginDevice, system: any SystemDevice, announcer: any Announcer) {
         self.service = service; self.loginPage = loginPage; self.system = system; self.announcer = announcer
+        // From the first moment, so that nobody who is signed in is asked to log in while the app still starts.
+        user = service.api.session.savedUser.flatMap { $0.isAnonymous ? nil : $0 }
     }
 
     /// Reads who is signed in and follows every later change. Runs until the task ends; call it once from the app.
@@ -56,9 +60,10 @@ import Observation
     func sync() async {
         let now = await service.api.session.user
         let real = now.flatMap { $0.isAnonymous ? nil : $0 }
-        let changed = real?.id != user?.id
         user = real
-        if changed { await onChange(real) }
+        guard real?.id != told else { return }
+        told = real?.id
+        await onChange(real)
     }
 
     /// The login name: name, else the part of the e-mail before @, else "내 계정".

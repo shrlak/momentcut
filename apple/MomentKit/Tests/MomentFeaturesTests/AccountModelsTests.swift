@@ -91,6 +91,24 @@ private extension Date { static let start = Date(timeIntervalSince1970: 1_798_50
         #expect(order.firstIndex(of: "invite-claim")! < order.firstIndex(of: "birthday-check")!)
         #expect(w.parts.news.isAsking && w.parts.cardNote == "무료 · 3 Moments" && w.parts.initial == "M")
     }
+    /// Someone who is signed in and taps at once is not asked to log in while the app still starts.
+    @Test func knowsTheSavedLoginFromTheFirstMoment() async {
+        let first = World()
+        await first.signIn()
+        func start(_ secrets: MemoryStore) -> AccountModel {
+            let api = APIClient(transport: first.server, session: AuthSession(transport: first.server, secrets: secrets))
+            return AccountModel(service: AccountService(api: api, store: secrets, secrets: secrets), loginPage: PreviewLogin(), system: PreviewSystem(), announcer: PreviewAnnouncer())
+        }
+        let again = start(first.store)
+        #expect(again.isSignedIn)
+        #expect(await again.requireLogin() && !again.showsLogin)
+        // What belongs to the account is still loaded, once.
+        var told: [String?] = []
+        again.onChange = { told.append($0?.id) }
+        await again.sync(); await again.sync()
+        #expect(told == ["u1"])
+        #expect(!start(MemoryStore()).isSignedIn)
+    }
     @Test func loginErrors() async {
         let w = World(), account = w.parts.account
         account.openLogin()

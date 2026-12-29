@@ -232,9 +232,14 @@ import Testing
         #expect(app.library.photos(of: Library.local).count == 3 && app.events.events.allSatisfy { $0.album == nil })
     }
     @Test func theAccountButton() async {
+        let guest = AppModel(devices: .preview(signedIn: false), makers: Makers(shooting: { _ in PreviewShooting() }, edit: { _ in PreviewWork() }, finish: { _ in PreviewWork() }, studio: { _, _ in PreviewWork() }))
+        guest.tapAccount()
+        #expect(guest.prompt == .login)
+        guest.account.account.closeLogin()
+        #expect(guest.prompt == nil)
+        // Signed in: also in the first moment, while the app still starts.
         app.tapAccount()
-        #expect(app.prompt == .login)
-        app.account.account.closeLogin()
+        #expect(app.prompt == nil && app.path(.settings) == [.setting(.account)])
         await signIn()
         app.tapAccount()
         #expect(app.prompt == nil && app.path(.settings) == [.setting(.account)])

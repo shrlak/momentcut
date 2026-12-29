@@ -8,14 +8,17 @@ import SwiftUI
 
 /// Pages that a page of 설정 opens.
 enum SettingsSub: String, Hashable {
-    case stamp, profile, moments, trade, invite, news
+    case stamp, profile, moments, trade, invite, news, licences
 
-    var parent: SettingsPage { self == .stamp ? .saving : .account }
+    var parent: SettingsPage {
+        switch self { case .stamp: .saving; case .licences: .info; default: .account }
+    }
 
     /// The page the show room wants to see; always nil in the app.
     @MainActor static var shown: SettingsSub? {
         if Show.is("settings-stamp") { return .stamp }
         if Show.is("profile", "profile-new", "profile-lock") { return .profile }
+        if Show.is("settings-licences") { return .licences }
         if Show.is("moments") { return .moments }
         if Show.is("trade") { return .trade }
         if Show.is("invite") { return .invite }

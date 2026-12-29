@@ -85,6 +85,16 @@ jobs:
           swift run -c release native-check ../../design/source/assets ../MomentCut/Resources/Fonts "$RUNNER_TEMP/strips" | tee strips.txt
           echo "::notice title=Native drawing::$(tail -1 strips.txt)"
           { echo '```'; cat strips.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Two devices find each other, app with app and app with website
+        if: always()
+        working-directory: apple/MomentKit
+        run: |
+          # The connection server is a public one: a second try before it counts as an error.
+          for try in 1 2; do
+            swift run -c release peer-check ../../lib/peerjs.min.js "$RUNNER_TEMP/strips" 2>&1 | tee peers.log | grep -vE "^\[|warning:|^Building|^Build " || true
+            grep -q "all ways work" peers.log && exit 0
+          done
+          echo "::error::Connections: $(grep FAILED peers.log | head -3 | tr '\n' ';')"; exit 1
       - uses: actions/upload-artifact@v5
         if: always()
         with:

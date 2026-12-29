@@ -71,7 +71,7 @@ let retouch = PhotoEditor(photos[0])
 for skin in [40.0, 41, 42] {
     let start = Date()
     _ = retouch.picture(PhotoEdit(skin: skin))
-    print("retouch, skin \(Int(skin)): \(Int(Date().timeIntervalSince(start) * 1000)) ms for \(photos[0].width)x\(photos[0].height)")
+    print("retouch, skin \(Int(skin)): \(Int(Date().timeIntervalSince(start) * 1000)) ms for \(photos[0].cgImage.width)x\(photos[0].cgImage.height)")
 }
 await checkDuo(assets, out)
 print("\(cases.count) strips, largest mean difference \((worst * 100).rounded() / 100)")

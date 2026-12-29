@@ -61,6 +61,11 @@ import SwiftUI
     }
 }
 
+extension StillFeed {
+    /// The same picture once more: a connection needs a steady stream, like that of a camera.
+    public func again() { if let latest { show(latest, plain: latest) } }
+}
+
 /// Buffers for finished pictures, used again and again. Not for two queues at once.
 final class PicturePool: @unchecked Sendable {
     private var pool: CVPixelBufferPool?, size = (0, 0)

@@ -27,6 +27,7 @@ extension ShowRoom {
                 Task { await app.settings.clearGallery() }
             },
             Scene("settings-about") { await page($0, .info) },
+            Scene("settings-licences") { await page($0, .info) },
         ]
     }
 

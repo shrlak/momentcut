@@ -23,13 +23,16 @@ public actor AuthSession {
     private let transport: any HTTPTransport
     private let secrets: any SecretStore
     private var tokens: Tokens?
+    /// Who was signed in when the app started, known without waiting.
+    public nonisolated let savedUser: User?
     private var starting: Task<Tokens, any Error>?
     private var renewing: Task<Tokens, any Error>?
     private var listeners: [UUID: AsyncStream<User?>.Continuation] = [:]
 
     public init(transport: any HTTPTransport, secrets: any SecretStore) {
         self.transport = transport; self.secrets = secrets
-        tokens = secrets.secret(Self.key).flatMap { try? JSONDecoder().decode(Tokens.self, from: $0) }
+        let saved = secrets.secret(Self.key).flatMap { try? JSONDecoder().decode(Tokens.self, from: $0) }
+        tokens = saved; savedUser = saved?.user
     }
 
     public var user: User? { tokens?.user }

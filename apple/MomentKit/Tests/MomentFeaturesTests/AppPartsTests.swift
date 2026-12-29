@@ -19,7 +19,8 @@ import Testing
         #expect(AccountModel.doneText(complete: true).contains("Moments 기록을 지웠어요") && AccountModel.doneText(complete: false).contains("아직 자동으로 지우지 못했어요"))
     }
     @Test func theTopOfTheScreen() async {
-        #expect(app.header.accountLabel == "로그인")
+        #expect(AppModel(devices: .preview(signedIn: false), makers: Makers(shooting: { _ in PreviewShooting() }, edit: { _ in PreviewWork() }, finish: { _ in PreviewWork() }, studio: { _, _ in PreviewWork() })).header.accountLabel == "로그인")
+        #expect(app.header.accountLabel == "계정: 민지")
         await signIn(); await app.account.load()
         #expect(app.header.accountLabel == "계정: 민지" && app.header.photo == nil && app.header.initial == "민" && app.header.eventBadge == "행사 모드")
     }
