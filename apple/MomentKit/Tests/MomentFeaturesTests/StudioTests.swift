@@ -9,7 +9,7 @@ import Testing
     let t = MarketStage()
     var time = Date(timeIntervalSince1970: 1_000), own: [any CanvasImage] = [], closed = 0, shot: [SavedFrame] = [], uploaded: [SavedFrame] = []
     func open(_ request: FramesModel.StudioRequest, images: (any ImageTools)? = nil) -> StudioModel {
-        StudioModel(request, frames: t.frames, images: images ?? TestImages(), values: t.values, plan: t.plan, talk: t.talk, sharing: t.sharing, outbox: Outbox(files: t.files), art: .preview,
+        StudioModel(request, frames: t.frames, images: images ?? TestImages(), values: t.values, plan: t.plan, talk: t.talk, sharing: t.sharing, outbox: Outbox(files: t.files), art: EditDevices.preview.stickers,
                     places: { (self.t.frames.placesLeft, "₩4,900") }, ownPhotos: { self.own },
                     exits: StudioExits(close: { self.closed += 1 }, shoot: { self.shot.append($0) }, upload: { self.uploaded.append($0) }), now: { self.time }, pause: .milliseconds(5))
     }
@@ -83,7 +83,7 @@ import Testing
         #expect(s.draft == nil)
         m.rename(String(repeating: "가", count: 40)); #expect(m.name.count == 30)
         m.rename("파티"); m.write("안녕", in: .title)
-        try await Task.sleep(for: .milliseconds(60))
+        for _ in 0..<500 where s.draft == nil { try await Task.sleep(for: .milliseconds(10)) }
         #expect(s.draft?.name == "파티" && s.draft?.cfg.titleText == "안녕" && s.draft?.id == nil && s.draft?.baseName == "새 프레임 1")
         // The app ended; the draft opens as it was and is still unsaved.
         let again = s.open(.resume(try #require(s.draft)))
@@ -367,7 +367,7 @@ import Testing
 
     @Test func stickers() async throws {
         let m = s.new()
-        #expect(m.drawnStickers == ["b_cake", "b_balloon"] && m.emojiStickers.count == 32)
+        #expect(m.drawnStickers.map(\.id) == ["b_cake", "b_hat", "b_gift"] && m.emojiStickers.count == 32)
         m.add(emoji: "🎂")
         let pin = try #require(m.selectedSticker)
         #expect(pin.e == "🎂" && pin.s == 70 && (0.35...0.65).contains(pin.x) && (0.3...0.7).contains(pin.y) && m.tool == .sticker && m.part == .stickers)
@@ -503,6 +503,7 @@ import Testing
         m.hasRoom(width: 400, height: 600, pixelsPerPoint: 2)
         let one = m.picture
         #expect(one === m.picture && one.pixelWidth == 400 && one.pixelHeight == 1200 && m.selectionBox == nil)
+        #expect(m.tile(m.backgrounds[0]) === m.tile(m.backgrounds[0]) && m.tile(m.themes[0]).pixelWidth == 72 && m.templateTile(nil).pixelHeight == 180 && m.tile(sticker: "b_cake").pixelWidth == 120)
         m.add(emoji: "🎂"); #expect(m.picture !== one)
         let box = try #require(m.selectionBox)
         #expect(abs(box.width - 70 * 1.24 / 600) < 1e-9 && abs(box.height - 70 * 1.24 / 1800) < 1e-9 && box.x == m.selectedSticker?.x)
@@ -546,7 +547,7 @@ import Testing
 
     /// The whole way through the app: the grid asks for the studio, the studio asks before it closes.
     @Test func worksInTheApp() async throws {
-        let app = AppModel(devices: .preview(), makers: Makers(shooting: { _ in PreviewShooting() }, edit: { _ in PreviewWork() }, finish: { _ in PreviewWork() }, studio: StudioModel.maker(art: .preview)))
+        let app = AppModel(devices: .preview(), makers: Makers(shooting: { _ in PreviewShooting() }, edit: { _ in PreviewWork() }, finish: { _ in PreviewWork() }, studio: StudioModel.maker(art: EditDevices.preview.stickers)))
         app.select(.frame)
         await app.frames.newBlank()
         for _ in 0..<1000 where app.cover == nil { await Task.yield() }

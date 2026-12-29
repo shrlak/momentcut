@@ -114,9 +114,8 @@ extension StudioModel {
     public var stickers: [FrameConfig.Pin] { cfg.frameStickers ?? [] }
     public var selectedSticker: FrameConfig.Pin? { selection.flatMap { key in stickers.first { "p_" + $0.id == key } } }
     /// Drawn stickers of the edition; 크리스마스 and 일반 have none.
-    public var drawnStickers: [String] { art.stickers(cfg.edition) }
+    public var drawnStickers: [(id: String, name: String)] { art.list(cfg.edition).map { ($0.id, L($0.name)) } }
     public var emojiStickers: [String] { MomentEngine.edition(cfg.edition).stickers }
-    public func stickerName(_ id: String) -> String { L(art.name(id)) }
     /// Lands somewhere in the middle and is chosen.
     public func add(sticker: String) { addPin { $0.addPin(a: sticker) } }
     public func add(emoji: String) { addPin { $0.addPin(e: emoji) } }
@@ -424,11 +423,21 @@ extension StudioModel {
         frame.message = ""; frame.dateOn = false
         return tile("template \(theme?.id ?? "") \(cfg.edition) \(cfg.layout) \(scale)") { draw(frame, scale) }
     }
-    public func tile(_ background: Background, side: Double = 128) -> (any CanvasImage)? { art.background(background.id, cfg, side) }
-    public func tile(sticker: String, side: Double = 128) -> (any CanvasImage)? {
-        let key = "sticker \(sticker) \(side)"
-        if tiles[key] == nil { tiles[key] = art.sticker(sticker, side) }
-        return tiles[key]
+    /// A background on the same square print, without decoration
+    public func tile(_ background: Background, scale: Double = 0.06) -> any CanvasImage {
+        var frame = newFrame(.blank, edition: cfg.edition, layout: "square")
+        frame.bgColor = cfg.bgColor
+        frame.setBg(background.id)
+        return tile("background \(background.id) \(background.id == "custom" ? cfg.bgColor : "") \(scale)") { draw(frame, scale) }
+    }
+    /// A drawn sticker on its own, see-through around it.
+    public func tile(sticker id: String, side: Double = 120) -> any CanvasImage {
+        tile("sticker \(id) \(side)") {
+            let canvas = Engine.makeCanvas(Int(side), Int(side))
+            canvas.translate(side / 2, side / 2)
+            art.draw(canvas, id, side * 0.8)
+            return canvas
+        }
     }
     private func tile(_ key: String, _ draw: () -> any CanvasImage) -> any CanvasImage {
         if let ready = tiles[key] { return ready }

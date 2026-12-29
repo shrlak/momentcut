@@ -108,7 +108,7 @@ import Observation
     @ObservationIgnored let talk: any Announcer
     @ObservationIgnored let sharing: any SharingDevice
     @ObservationIgnored let outbox: Outbox
-    @ObservationIgnored let art: StudioArt
+    @ObservationIgnored let art: StickerArt
     @ObservationIgnored let ownPhotos: @MainActor () -> [any CanvasImage]
     @ObservationIgnored private let places: FramePlaceInfo
     @ObservationIgnored private let values: any KeyValueStore
@@ -132,7 +132,7 @@ import Observation
     ///   - places: free places for new frames (nil: saving is free) and the price of one
     ///   - pause: how long after a change the draft is written
     public init(_ request: FramesModel.StudioRequest, frames: FramesModel, images: any ImageTools, values: any KeyValueStore, plan: any PlanGate, talk: any Announcer,
-                sharing: any SharingDevice, outbox: Outbox, art: StudioArt, places: @escaping FramePlaceInfo, ownPhotos: @escaping @MainActor () -> [any CanvasImage],
+                sharing: any SharingDevice, outbox: Outbox, art: StickerArt, places: @escaping FramePlaceInfo, ownPhotos: @escaping @MainActor () -> [any CanvasImage],
                 exits: StudioExits, now: @escaping () -> Date = Date.init, pause: Duration = .milliseconds(350)) {
         self.frames = frames; self.images = images; self.values = values; self.plan = plan; self.talk = talk; self.sharing = sharing; self.outbox = outbox
         self.art = art; self.places = places; self.ownPhotos = ownPhotos; self.exits = exits; self.now = now; self.pause = pause
@@ -141,8 +141,8 @@ import Observation
         begin(request)
     }
 
-    /// Makes the studio for the app: `Makers.studio = StudioModel.maker(art:)`.
-    public static func maker(art: StudioArt) -> (AppModel, FramesModel.StudioRequest) -> any WorkModel {
+    /// Makes the studio for the app: `Makers.studio = StudioModel.maker(art: editDevices.stickers)`.
+    public static func maker(art: StickerArt) -> (AppModel, FramesModel.StudioRequest) -> any WorkModel {
         { app, request in
             let exits = StudioExits(
                 close: { [unowned app] in Task { await app.closeCover() } },
