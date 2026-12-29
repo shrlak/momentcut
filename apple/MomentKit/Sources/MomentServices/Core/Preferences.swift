@@ -19,7 +19,7 @@ import Observation
         public var voiceShutter = false
         public var pose = PoseHelp.off
         /// "움직이는 네컷": a short clip with every shot
-        public var motion = false
+        public var motion = true
         /// "반려동물 시선 끌기"
         public var pet = false
         public var frontCamera = true

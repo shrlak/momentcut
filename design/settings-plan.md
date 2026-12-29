@@ -24,7 +24,7 @@ iPad and Mac: list left, page right, 계정 open first. Mac also ⌘, .
 **촬영**
 - 셔터: 타이머 (수동 · 3초 · 5초 · 10초, default 5초) · 손짓으로 찍기 (off; "브이나 손바닥을 보이면 찍어요") · 말로 찍기 (off; "‘김치’나 ‘치즈’라고 말하면 찍어요")
 - 화면: 거울처럼 보기 (on; also in the saved photo) · 얼굴 안내선 (off; "사진에는 나오지 않아요")
-- 더 재미있게: 포즈 (끄기 · 따라 하기 · 미션, default 끄기) · 움직이는 네컷 (off; "컷마다 2초 영상을 함께 찍어요") · 반려동물 시선 끌기 (off; opens its sound and timing)
+- 더 재미있게: 포즈 (끄기 · 따라 하기 · 미션, default 끄기) · 움직이는 네컷 (on, as today; "컷마다 2초 영상을 함께 찍어요") · 반려동물 시선 끌기 (off; opens its sound and timing)
 **사진과 저장**
 - 저장 형식: PNG "선명하게" (default) · JPG "용량이 작게"
 - 완성하면 사진첩에 바로 저장 (NEW, off)

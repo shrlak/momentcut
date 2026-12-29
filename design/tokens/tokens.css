@@ -1,0 +1,77 @@
+/* Made by design/tokens/build.mjs from design/tokens.json. Do not edit. */
+:root {
+  --paper: #FFFFFF;
+  --raised: #FFFFFF;
+  --side: #F6F6F7;
+  --ink: #141416;
+  --ink-2: #67676D;
+  --fill: #1414160E;
+  --line: #1414161C;
+  --accent: #8A2433;
+  --on-accent: #FFFFFF;
+  --danger: #C4232F;
+  --film: #000000;
+  --film-cell: #1C1C1F;
+  --film-ink: #FFFFFF;
+  --film-ink-2: #98989F;
+  --film-accent: #F0687C;
+  --space-xs: 4px;
+  --space-s: 8px;
+  --space-m: 12px;
+  --space-l: 16px;
+  --space-xl: 24px;
+  --space-xxl: 40px;
+  --radius-cell: 10px;
+  --radius-row: 12px;
+  --radius-picture: 28px;
+  --radius-sheet: 34px;
+  --size-touch: 44px;
+  --size-touch-mac: 32px;
+  --size-button: 54px;
+  --size-button-mac: 44px;
+  --size-row: 56px;
+  --size-row-mac: 44px;
+  --margin: 20px;
+  --gutter: 8px;
+  --type-title: 700 34px/41px 'Asta Sans', sans-serif;
+  --type-headline: 600 17px/22px 'Asta Sans', sans-serif;
+  --type-body: 400 17px/22px 'Asta Sans', sans-serif;
+  --type-label: 500 16px/22px 'Asta Sans', sans-serif;
+  --type-small: 400 14px/20px 'Asta Sans', sans-serif;
+  --type-tab: 500 11px/14px 'Asta Sans', sans-serif;
+}
+.ipad, .mac {
+  --margin: 40px;
+  --gutter: 16px;
+  --type-title: 700 44px/52px 'Asta Sans', sans-serif;
+  --type-headline: 600 17px/22px 'Asta Sans', sans-serif;
+  --type-body: 400 17px/22px 'Asta Sans', sans-serif;
+  --type-label: 500 16px/22px 'Asta Sans', sans-serif;
+  --type-small: 400 14px/20px 'Asta Sans', sans-serif;
+  --type-tab: 500 16px/22px 'Asta Sans', sans-serif;
+}
+.mac {
+  --type-title: 700 44px/52px 'Asta Sans', sans-serif;
+  --type-headline: 600 15px/20px 'Asta Sans', sans-serif;
+  --type-body: 400 14px/20px 'Asta Sans', sans-serif;
+  --type-label: 500 14px/20px 'Asta Sans', sans-serif;
+  --type-small: 400 13px/18px 'Asta Sans', sans-serif;
+  --type-tab: 500 14px/20px 'Asta Sans', sans-serif;
+}
+.dark {
+  --paper: #0E0E10;
+  --raised: #1B1B1E;
+  --side: #161618;
+  --ink: #F5F5F7;
+  --ink-2: #A1A1A8;
+  --fill: #FFFFFF1A;
+  --line: #FFFFFF24;
+  --accent: #F0687C;
+  --on-accent: #1A0B0E;
+  --danger: #FF6B6B;
+  --film: #000000;
+  --film-cell: #1C1C1F;
+  --film-ink: #FFFFFF;
+  --film-ink-2: #98989F;
+  --film-accent: #F0687C;
+}
