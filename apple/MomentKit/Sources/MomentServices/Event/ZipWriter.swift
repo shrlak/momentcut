@@ -17,8 +17,10 @@ public final class ZipWriter {
         // The format counts to 4 GB and to 65,535 files.
         guard offset + data.count < 0xffff_ff00, count < 0xffff else { throw CocoaError(.fileWriteOutOfSpace) }
         let name = Data(name.utf8), crc = Self.crc32(data)
-        let d = Calendar(identifier: .gregorian).dateComponents([.year, .month, .day, .hour, .minute, .second], from: date)
-        let time = d.hour! << 11 | d.minute! << 5 | d.second! >> 1, day = (max(1980, d.year!) - 1980) << 9 | d.month! << 5 | d.day!
+        let d = Day.calendar.dateComponents([.year, .month, .day, .hour, .minute, .second], from: date)
+        let time: Int = (d.hour! << 11) | (d.minute! << 5) | (d.second! >> 1)
+        let year: Int = max(1980, d.year!) - 1980
+        let day: Int = (year << 9) | (d.month! << 5) | d.day!
         // Version 2.0, names in UTF-8, stored.
         var common = Data()
         common.put16(20, 0x0800, 0, time, day); common.put32(crc, data.count, data.count); common.put16(name.count, 0)
@@ -33,9 +35,16 @@ public final class ZipWriter {
         try file.write(contentsOf: directory); try file.write(contentsOf: end); try file.close()
     }
 
-    private static let table = (0..<256).map { n in (0..<8).reduce(UInt32(n)) { c, _ in c & 1 == 1 ? 0xedb88320 ^ (c >> 1) : c >> 1 } }
+    private static let table: [UInt32] = (0..<256).map { n in
+        var c = UInt32(n)
+        for _ in 0..<8 { c = c & 1 == 1 ? 0xedb88320 ^ (c >> 1) : c >> 1 }
+        return c
+    }
+
     static func crc32(_ data: Data) -> Int {
-        table.withUnsafeBufferPointer { table in Int(data.reduce(UInt32.max) { table[Int(($0 ^ UInt32($1)) & 255)] ^ ($0 >> 8) } ^ .max) }
+        var c = UInt32.max
+        for byte in data { c = table[Int((c ^ UInt32(byte)) & 255)] ^ (c >> 8) }
+        return Int(c ^ .max)
     }
 }
 
