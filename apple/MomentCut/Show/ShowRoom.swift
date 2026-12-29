@@ -84,11 +84,8 @@ extension Devices {
 
 extension Makers {
     @MainActor static var show: Makers {
-        var makers = Makers.live
-        let camera = LiveCamera()
         LiveCamera.sample = SamplePhotos.all.first?.cgImage
-        makers.shooting = ShootModel.maker(camera: camera, hand: PreviewHand(), voice: PreviewVoice(), usesTouch: true)
-        return makers
+        return Makers(camera: LiveCamera(), hand: PreviewHand(), voice: PreviewVoice(), usesTouch: true, edit: .preview)
     }
 }
 

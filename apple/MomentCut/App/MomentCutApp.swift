@@ -5,12 +5,19 @@ import SwiftUI
 
 @main
 struct MomentCutApp: App {
+    #if os(macOS)
+    @NSApplicationDelegateAdaptor(AppLife.self) private var life
+    #endif
     @State private var app: AppModel
 
     init() {
         AppFonts.register()
         DrawingRoom.prepare()
-        _app = State(initialValue: AppModel(devices: .live, makers: .live))
+        let app = AppModel(devices: .live, makers: .live)
+        _app = State(initialValue: app)
+        #if os(macOS)
+        AppLife.app = app
+        #endif
     }
 
     var body: some Scene {

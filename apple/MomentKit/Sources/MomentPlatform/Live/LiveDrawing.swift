@@ -167,7 +167,7 @@ extension RelayDrawing {
     @MainActor public static var live: RelayDrawing {
         RelayDrawing(compose: { frame, cuts, scale in
             let c = Engine.makeCanvas(1, 1)
-            compose(c, frame, cuts.enumerated().map { $1 ?? placeholder($0) }, scale: scale, layers: [StudioLayer()])
+            MomentEngine.compose(c, frame, cuts.enumerated().map { $1 ?? placeholder($0) }, scale: scale, layers: [StudioLayer()])
             return still(c)
         }, cropped: { image in middle(image, most: 1600) }, shot: { image in
             let c = Engine.makeCanvas(1200, 900)

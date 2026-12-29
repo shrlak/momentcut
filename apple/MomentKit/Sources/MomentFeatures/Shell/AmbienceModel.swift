@@ -40,6 +40,8 @@ import Observation
     public private(set) var song: Song?
 
     private var field = Particles(edition: "basic")
+    /// The same ones on their way. Not observed: they change with every picture on the screen.
+    @ObservationIgnored private var moving = Particles(edition: "basic")
     private var showsParticles = false
     @ObservationIgnored private var tint = Ambience()
     @ObservationIgnored private var picker: MusicPicker!
@@ -88,7 +90,7 @@ import Observation
                 self.picker.follow(); self.song = self.picker.current
             }
         }
-        if field.edition != edition { field = Particles(edition: edition) }
+        if field.edition != edition { field = Particles(edition: edition); moving = field }
         showsParticles = isHome
         let new: PageColors? = switch page {
         case .plain: nil
@@ -103,7 +105,7 @@ import Observation
     public func particleFrame(after seconds: Double) -> [Particles.Item] {
         guard showsParticles, !reduceMotion else { return [] }
         tint.step()
-        field.step(seconds)
-        return field.items(tint)
+        moving.step(seconds)
+        return moving.items(tint)
     }
 }

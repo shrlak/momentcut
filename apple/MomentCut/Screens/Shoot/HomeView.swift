@@ -16,6 +16,7 @@ struct HomeView: View {
         Group {
             if place == .phone { phone } else { wide }
         }
+        .background { Falling(ambience: app.ambience).ignoresSafeArea() }
         .sheet(isPresented: $showsAll) { FramesSheet(home: home) }
         .toolbar {
             if place != .phone {

@@ -29,8 +29,10 @@ struct RootView: View {
         .task { await app.start(); await app.run() }
         .onOpenURL { url in Task { await app.open(url.absoluteString) } }
         .onChange(of: phase) { _, now in
-            Task { if now == .active { await app.cameToFront() } else if now == .background { await app.wentToBack() } }
+            if now == .active { Task { await app.cameToFront() } } else if now == .background { AppLife.goToBack(app) }
         }
+        // The first touch lets the music begin; it takes nothing away from what was touched.
+        .simultaneousGesture(DragGesture(minimumDistance: 0).onChanged { _ in app.ambience.touched() })
         .onChange(of: reduceMotion, initial: true) { app.ambience.reduceMotion = reduceMotion }
     }
 
