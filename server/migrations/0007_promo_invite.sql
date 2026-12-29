@@ -14,10 +14,8 @@ CREATE TABLE IF NOT EXISTS promo_codes (
   created_at  INTEGER NOT NULL
 ) WITHOUT ROWID;
 
--- Spencer, 2026-12-27: "PROMOCODE1" and "PROMOCODE2" — 프로 평생 무료, each redeemable once, by one account.
-INSERT OR IGNORE INTO promo_codes (code_hash, grant_kind, max_uses, uses, active, label, created_at) VALUES
-  ('removed-hash-1', 'pro_lifetime', 1, 0, 1, 'lifetime pro #1', 1798329600000),
-  ('removed-hash-2', 'pro_lifetime', 1, 0, 1, 'lifetime pro #2', 1798329600000);
+-- No codes are listed here. The owner adds them straight to the database with server/scripts/add-promo-code.mjs,
+-- so neither a code nor its hash is ever in the repository.
 
 -- Who redeemed what. uid becomes a keyed pseudonym ('del_…') when the account is deleted: the code stays used.
 CREATE TABLE IF NOT EXISTS promo_redemptions (

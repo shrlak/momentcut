@@ -7,7 +7,8 @@
 //   POST /v1/consent-get    {}             real account → { sms:{on, at}, email:{on, at} }
 //   POST /v1/consent-set    { sms?, email? } (booleans)  → { sms:{on, at}, email:{on, at} }
 //
-// Promo codes (Spencer, 2026-12-27): "PROMOCODE1" and "PROMOCODE2" grant 프로 for life. Each one can be redeemed exactly once in
+// Promo codes grant 프로 for life (the codes live only in the database; the owner adds them with
+// scripts/add-promo-code.mjs, and neither a code nor its hash is in the repository). Each one can be redeemed exactly once in
 // total, by one account (the first account keeps it). Codes are stored as sha256('mc-promo|' + CODE) and are checked only
 // here; the app just sends what was typed (trimmed, case-insensitive). Attempts are rate-limited per account and per IP.
 // The grant is kept in promo_redemptions (the source of truth) and mirrored into entitlements ('pro', no expiry) so

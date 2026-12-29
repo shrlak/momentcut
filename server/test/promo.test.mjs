@@ -40,6 +40,8 @@ const DB = (() => {
     if (f.startsWith('0007_')) db.exec("INSERT INTO profiles (uid, marketing_opt_in, marketing_opt_at, created_at, updated_at) VALUES ('old1', 1, 1700000000000, 1, 1)");
     db.exec(readFileSync(join(dir, f), 'utf8'));
   }
+  // test-only codes (the real ones live only in the production database)
+  db.exec("INSERT INTO promo_codes (code_hash, grant_kind, max_uses, uses, active, label, created_at) VALUES ('2230333bb8e52e2608121599f2414fa09f1c9db2936b9f5f530ae116dd3b4e64', 'pro_lifetime', 1, 0, 1, 'lifetime pro #1', 1), ('d4d2b09fb33f2d03da343eda6f8043c94269114afd50b552ace3f30ad8c84df4', 'pro_lifetime', 1, 0, 1, 'lifetime pro #2', 1)");
   return {
     raw: db, prepare: (sql) => new Stmt(db, sql),
     async batch(stmts) { db.exec('BEGIN'); try { const out = []; for (const s of stmts) out.push(await s.run()); db.exec('COMMIT'); return out; } catch (e) { db.exec('ROLLBACK'); throw e; } }
@@ -109,9 +111,9 @@ async function user(uid, { provider = 'google.com', age = 0 } = {}) {
 /* ---------- promo codes ---------- */
 {
   const a = await user('ua'), b = await user('ub'), c = await user('uc'), anon = await user('uanon', { provider: 'anonymous' });
-  let r = await call('promo-redeem', { code: 'PROMOCODE1' }, { token: anon });
+  let r = await call('promo-redeem', { code: 'TESTCODE1' }, { token: anon });
   ok(r.status === 403 && r.j.error === 'login_required', 'anonymous session cannot redeem');
-  r = await call('promo-redeem', { code: 'PROMOCODE1' });
+  r = await call('promo-redeem', { code: 'TESTCODE1' });
   ok(r.status === 401, 'no token → 401');
   r = await call('promo-redeem', { code: 'NOPE123' }, { token: a });
   ok(r.status === 404 && r.j.error === 'invalid_code', 'unknown code → invalid_code');
@@ -119,25 +121,25 @@ async function user(uid, { provider = 'google.com', age = 0 } = {}) {
   ok(r.status === 404 && r.j.error === 'invalid_code', 'malformed code → invalid_code');
   let e = await tiers(a);
   ok(e.tiers.pro === 0, 'no pro before redeeming');
-  r = await call('promo-redeem', { code: '  PROMOCODE1 ' }, { token: a });
-  ok(r.status === 200 && r.j.ok && r.j.tier === 'pro' && r.j.lifetime === true, 'PROMOCODE1 (lower case, spaces) → lifetime pro');
+  r = await call('promo-redeem', { code: '  testcode1 ' }, { token: a });
+  ok(r.status === 200 && r.j.ok && r.j.tier === 'pro' && r.j.lifetime === true, 'TESTCODE1 (lower case, spaces) → lifetime pro');
   e = await tiers(a);
   ok(e.tiers.pro > Date.now(), '/v1/entitlements reports pro after the code');
   r = await call('promo-status', {}, { token: a });
   ok(r.status === 200 && r.j.lifetimePro === true, 'promo-status: lifetimePro');
-  r = await call('promo-redeem', { code: 'PROMOCODE1' }, { token: a });
+  r = await call('promo-redeem', { code: 'TESTCODE1' }, { token: a });
   ok(r.status === 200 && r.j.already === true, 'same account again → ok, already (idempotent)');
-  r = await call('promo-redeem', { code: 'PROMOCODE1' }, { token: b });
+  r = await call('promo-redeem', { code: 'TESTCODE1' }, { token: b });
   ok(r.status === 409 && r.j.error === 'code_used', 'second account → code_used');
-  r = await call('promo-redeem', { code: 'PROMOCODE1' }, { token: c });
+  r = await call('promo-redeem', { code: 'Testcode1' }, { token: c });
   ok(r.status === 409 && r.j.error === 'code_used', 'third account, other case → code_used');
   ok(DB.raw.prepare("SELECT uses FROM promo_codes WHERE label = 'lifetime pro #1'").get().uses === 1, 'use count stays 1');
-  r = await call('promo-redeem', { code: 'PROMOCODE2' }, { token: a });
+  r = await call('promo-redeem', { code: 'TESTCODE2' }, { token: a });
   ok(r.status === 409 && r.j.error === 'already_lifetime', 'an account with lifetime pro can not use up the other code');
-  r = await call('promo-redeem', { code: 'promocode2' }, { token: b });
-  ok(r.status === 200 && r.j.lifetime, 'PROMOCODE2 → account b');
-  r = await call('promo-redeem', { code: 'PROMOCODE2' }, { token: c });
-  ok(r.status === 409 && r.j.error === 'code_used', 'PROMOCODE2 single use');
+  r = await call('promo-redeem', { code: 'testcode2' }, { token: b });
+  ok(r.status === 200 && r.j.lifetime, 'TESTCODE2 → account b');
+  r = await call('promo-redeem', { code: 'TESTCODE2' }, { token: c });
+  ok(r.status === 409 && r.j.error === 'code_used', 'TESTCODE2 single use');
   ok(DB.raw.prepare('SELECT COUNT(*) AS n FROM promo_redemptions').get().n === 2, 'two redemptions in total');
   // a RevenueCat re-sync can drop the mirrored entitlement row: promo-status puts it back
   DB.raw.prepare("DELETE FROM entitlements WHERE user_id = 'ua'").run();
@@ -147,7 +149,7 @@ async function user(uid, { provider = 'google.com', age = 0 } = {}) {
   r = await call('promo-status', {}, { token: anon });
   ok(r.status === 200 && r.j.signedIn === false && r.j.lifetimePro === false, 'promo-status for an anonymous session');
   // codes are not in the client or in plain text in the database
-  ok(!DB.raw.prepare("SELECT 1 FROM promo_codes WHERE code_hash LIKE '%PROMOCODE1%' OR label LIKE '%PROMOCODE1%'").get(), 'code not stored in plain text');
+  ok(!DB.raw.prepare("SELECT 1 FROM promo_codes WHERE code_hash LIKE '%TESTCODE1%' OR label LIKE '%TESTCODE1%'").get(), 'code not stored in plain text');
   // rate limit: 8 attempts per hour per account
   const d = await user('ud');
   let last = null;
@@ -247,7 +249,7 @@ async function user(uid, { provider = 'google.com', age = 0 } = {}) {
   const r = await call('delete-account', { confirm: 'DELETE' }, { token: tok });
   ok(r.status === 200, 'delete-account works with promo module');
   ok(!DB.raw.prepare("SELECT 1 FROM promo_redemptions WHERE uid = 'ua'").get() && DB.raw.prepare("SELECT COUNT(*) AS n FROM promo_redemptions").get().n === 2, 'redemption kept under a pseudonym (code stays used)');
-  const r2 = await call('promo-redeem', { code: 'PROMOCODE1' }, { token: await user('ua2') });
+  const r2 = await call('promo-redeem', { code: 'TESTCODE1' }, { token: await user('ua2') });
   ok(r2.status === 409 && r2.j.error === 'code_used', 'code still used after the account is deleted');
   const h = await worker.fetch(new Request('https://api.example.workers.dev/health'), env);
   const hj = await h.json();
