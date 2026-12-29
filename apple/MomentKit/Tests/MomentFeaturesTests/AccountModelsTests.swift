@@ -13,6 +13,8 @@ private final class AccountServer: HTTPTransport, @unchecked Sendable {
     private var answers: [String: (Int, String)] = [:]
     private(set) var requests: [(name: String, body: Data)] = []
     var offline = false
+    /// How long an answer takes.
+    var slow: [String: Duration] = [:]
     subscript(_ name: String) -> String {
         get { lock.withLock { answers[name]?.1 ?? "" } }
         set { lock.withLock { answers[name] = (200, newValue) } }
@@ -21,6 +23,7 @@ private final class AccountServer: HTTPTransport, @unchecked Sendable {
     func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
         let name = request.url!.lastPathComponent
         let hit = lock.withLock { requests.append((name, request.httpBody ?? Data())); return offline ? nil : answers[name] }
+        if let wait = slow[name] { try await Task.sleep(for: wait) }
         guard let hit else { throw APIError("network") }
         return (Data(hit.1.utf8), HTTPURLResponse(url: request.url!, statusCode: hit.0, httpVersion: nil, headerFields: nil)!)
     }
@@ -39,10 +42,12 @@ private let noConsent = #"{"sms":{"on":false,"at":null},"email":{"on":false,"at"
 private let noPlans = #"{"tiers":{"basic":0,"event":0,"pro":0,"plus":0},"frames":0,"subscription":null,"portal":false}"#
 
 @MainActor private final class World {
-    let server = AccountServer(), store = MemoryStore(), clock = TestClock(), login = PreviewLogin(), system = PreviewSystem(), shop = PreviewStoreDevice(), talk = PreviewAnnouncer()
+    let server = AccountServer(), store: MemoryStore, clock = TestClock(), login = PreviewLogin(), system = PreviewSystem(), shop = PreviewStoreDevice(), talk = PreviewAnnouncer()
     let parts: AccountParts
-    init(images: any ImageTools = PreviewImageTools()) {
+    /// `store` of another world: the same device after a new start of the app.
+    init(images: any ImageTools = PreviewImageTools(), store: MemoryStore = MemoryStore()) {
         Localizer.shared.language = .ko
+        self.store = store
         let clock = clock
         parts = AccountParts(api: APIClient(transport: server, session: AuthSession(transport: server, secrets: store)), store: store, secrets: store, appStore: shop, loginPage: login, system: system, images: images,
                              announcer: talk, language: .ko, closeDelay: .zero, now: { clock.now })
@@ -561,6 +566,50 @@ private extension Date { static let start = Date(timeIntervalSince1970: 1_798_50
         await w.parts.account.signOut()
         await w.parts.greeting?.value
         #expect(plans.plan == .free)
+    }
+    private var pro: String { #"{"tiers":{"pro":\#(Int((Date.start.timeIntervalSince1970 + 86_400) * 1000))},"frames":0,"subscription":null,"portal":false}"# }
+    @Test func theKeptPlanCountsFromTheFirstMoment() async {
+        let w = World()
+        w.server["entitlements"] = pro
+        await w.signIn()
+        #expect(w.parts.plans.plan == .pro)
+        let again = World(store: w.store)
+        again.server.offline = true
+        #expect(again.parts.plans.plan == .pro && !again.parts.plans.showsWatermark)
+        await again.parts.account.sync()
+        await again.parts.account.signOut()
+        await again.parts.greeting?.value
+        #expect(again.parts.plans.plan == .free && World(store: w.store).parts.plans.plan == .free)
+    }
+    /// The plan was bought on the website; the app is opened and the person taps a paid function before the server has answered.
+    @Test func nobodyWhoPaidSeesThePaywallWhileTheAppStarts() async {
+        let w = World()
+        await w.signIn()
+        let again = World(store: w.store), plans = again.parts.plans
+        again.server["entitlements"] = pro
+        again.server.slow["entitlements"] = .milliseconds(150)
+        #expect(plans.plan == .free)
+        async let first: Void = plans.refresh()
+        async let answer = plans.require(.duo)
+        await until { again.server.count("entitlements") == 1 }
+        #expect(plans.asking == nil)
+        #expect(await answer && plans.asking == nil)
+        await first
+    }
+    /// Slower than anyone waits: the question comes, and goes by itself when the plan is there after all.
+    @Test func aPlanThatComesLateClosesThePaywall() async {
+        let w = World()
+        await w.signIn()
+        let again = World(store: w.store), plans = again.parts.plans
+        again.server["entitlements"] = pro
+        again.server.slow["entitlements"] = .milliseconds(300)
+        plans.patience = .milliseconds(20)
+        async let first: Void = plans.refresh()
+        async let answer = plans.require(.duo)
+        await until { plans.asking != nil }
+        #expect(plans.asking == .feature(.duo))
+        #expect(await answer && plans.asking == nil)
+        await first
     }
     @Test func websiteSubscriptionIsManagedOnTheWebsite() async {
         let w = World(), offers = w.parts.offers, end = Int((Date.start.timeIntervalSince1970 + 86_400) * 1000)

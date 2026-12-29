@@ -79,6 +79,8 @@ jobs:
           done
           # The connection between two devices comes as a framework that has to lie in the app.
           ls -d build/Build/Products/Release-iphoneos/MomentCut.app/Frameworks/WebRTC.framework build/Build/Products/Release/MomentCut.app/Contents/Frameworks/WebRTC.framework || failed=1
+          # The App Store refuses an app without it.
+          ls build/Build/Products/Release-iphoneos/MomentCut.app/PrivacyInfo.xcprivacy build/Build/Products/Release/MomentCut.app/Contents/Resources/PrivacyInfo.xcprivacy || failed=1
           du -sh build/Build/Products/Release-iphoneos/MomentCut.app build/Build/Products/Release/MomentCut.app
           exit ${failed:-0}
   functions:
