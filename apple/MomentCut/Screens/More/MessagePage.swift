@@ -1,4 +1,5 @@
 import MomentFeatures
+import MomentPlatform
 import MomentServices
 import SwiftUI
 
@@ -6,13 +7,25 @@ import SwiftUI
 struct MessageMakerPage: View {
     let model: MessageMakerModel
     let finish: FinishModel
+    @Environment(AppModel.self) private var app
 
     var body: some View {
-        MakerPage(head: L("메시지")) { FinishedStrip(model: finish).paper() } tray: { tray } action: { action }
+        MakerPage(head: L("메시지")) { preview } tray: { tray } action: { action }
             .animation(Tokens.Motion.fade, value: model.step)
             .toolbar {
                 if model.step == .attached { BarEnd { more } }
             }
+    }
+
+    /// The strip; while a film is recorded or played, the film.
+    @ViewBuilder private var preview: some View {
+        if model.kind == .video, model.step == .starting || model.step == .recording {
+            FilmFrame { RecorderPicture(app.devices.recorder) }
+        } else if (model.attached?.kind ?? model.kind) == .video, model.step == .review || model.playback.isPlaying {
+            FilmFrame { PlayerPicture(app.devices.player) }
+        } else {
+            FinishedStrip(model: finish).paper()
+        }
     }
 
     @ViewBuilder private var tray: some View {
@@ -111,6 +124,21 @@ struct MessageMakerPage: View {
                 Button(L("완료")) { finish.closeSheet() }.buttonStyle(.main)
             }
         }
+    }
+}
+
+/// A film of a video message.
+struct FilmFrame<Picture: View>: View {
+    @ViewBuilder let picture: Picture
+
+    var body: some View {
+        picture
+            .aspectRatio(4 / 3, contentMode: .fit)
+            .background(.black)
+            .clipShape(RoundedRectangle(cornerRadius: Tokens.Radius.picture, style: .continuous))
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .accessibilityElement()
+            .accessibilityLabel(L("영상"))
     }
 }
 

@@ -1,4 +1,5 @@
 import MomentFeatures
+import MomentPlatform
 import MomentServices
 import SwiftUI
 
@@ -24,7 +25,9 @@ struct MessageOpenView: View {
 
     private var picture: some View {
         ZStack {
-            if let photo = model.photo {
+            if isVideo, model.playback.isPlaying || model.playback.progress > 0 {
+                FilmFrame { PlayerPicture(app.devices.player) }
+            } else if let photo = model.photo {
                 StoredPicture(key: "message \(model.id)") { photo }.paper().accessibilityLabel(L("메시지와 함께 온 네컷"))
             } else if model.state == .ready {
                 Image(systemName: isVideo ? "video" : "mic").font(.system(size: 72, weight: .light)).foregroundStyle(Tokens.Colors.ink2).accessibilityHidden(true)

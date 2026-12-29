@@ -95,7 +95,7 @@ extension Binding where Value == String {
     var colour: Binding<Color> {
         Binding<Color>(get: { Color(hex: wrappedValue) }, set: { new in
             let c = new.resolve(in: EnvironmentValues())
-            func part(_ v: Float) -> Int { Int((min(1, max(0, v)) * 255).rounded()) }
+            func part(_ v: Float) -> Int { Int((Swift.min(1, Swift.max(0, v)) * 255).rounded()) }
             let whole = part(c.red) << 16 | part(c.green) << 8 | part(c.blue)
             wrappedValue = "#" + String(format: "%06x", whole)
         })

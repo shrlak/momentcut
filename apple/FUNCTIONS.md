@@ -65,7 +65,7 @@ Code: MomentFeatures/Shoot, MomentFeatures/Edit, MomentServices/Shoot
 | shoot-edit-options-sheet | 촬영 옵션 펼치기 | 카메라 › 옵션 | `CameraModel.isCovered` | tested. The sheet itself is a view. |
 | shoot-edit-options-to-settings | 촬영 옵션 더 보기 |  |  | left out. Not needed: the options sheet has all options. |
 | shoot-edit-settings-start | 이 설정으로 촬영하기 | 촬영 홈 | `ShootModel.start` | tested |
-| shoot-edit-camera-change-frame | 촬영 화면에서 프레임 바꾸기 | 촬영 홈 |  | next (only a view). Going back to the home screen keeps the shots until a new shoot starts. |
+| shoot-edit-camera-change-frame | 촬영 화면에서 프레임 바꾸기 | 촬영 홈 | `HomeView` | written. × goes back to 촬영, where every frame is; the shots stay until a new shoot starts. |
 | shoot-edit-live-strip | 찍히는 대로 채워지는 네컷 | 카메라 | `CameraModel.strip` | tested |
 | shoot-edit-thumbs | 찍은 사진 줄 | 카메라 | `CameraModel.places` | tested |
 | shoot-edit-shoot | 촬영 시작 | 카메라 | `CameraModel.press` | tested |
@@ -256,7 +256,7 @@ Code: MomentFeatures/Edit, MomentFeatures/Shoot, MomentServices/Edit, drawing in
 | photo-tools-pet-test | 소리 들어 보기 | 반려동물과 찍기 | `PetModel.test` | tested |
 | photo-tools-pet-frames | 반려동물 프레임 넣기 | 반려동물과 찍기 | `PetModel.addFrames` | tested |
 | photo-tools-pet-stickers | 반려동물 스티커 붙이기 | 꾸미기 › 스티커 | `PetModel.showsStickers` | tested. The row of stickers comes with 꾸미기. |
-| photo-tools-pet-go | 촬영하러 가기 | 반려동물과 찍기 |  | next (only a view). Goes to 촬영. |
+| photo-tools-pet-go | 촬영하러 가기 | 반려동물과 찍기 | `CameraView` | written. 반려동물 시선 끌기 is one of the 촬영 옵션, so nobody has to go anywhere. |
 
 ## Frames and market
 
@@ -276,7 +276,7 @@ Code: MomentFeatures/Market, MomentFeatures/Studio, MomentServices/Market, drawi
 | frames-draft-discard | 저장하지 않은 프레임 버리기 | 내 프레임 | `FramesModel.discardDraft` | tested |
 | frames-edit | 프레임 고치기 | 내 프레임 | `FramesModel.edit` | tested. Opens the studio (next). |
 | frames-shoot | 이 프레임으로 찍기 | 내 프레임 | `FramesModel.use`, `ShootModel.use` | tested |
-| frames-card-menu | 프레임 더 보기 메뉴 | 내 프레임 |  | next (only a view). Menu of the card. |
+| frames-card-menu | 프레임 더 보기 메뉴 | 내 프레임 | `FramesView` | written. Press and hold, or right click. |
 | frames-rename | 프레임 이름 바꾸기 | 내 프레임 | `FramesModel.rename` | tested |
 | frames-duplicate | 프레임 복제 | 내 프레임 | `FramesModel.duplicate`, `FrameStore.duplicate` | tested |
 | frames-delete | 프레임 지우기 | 내 프레임 | `FramesModel.delete`, `FrameStore.delete` | tested |
@@ -451,7 +451,7 @@ Code: MomentFeatures/Keepsakes, MomentServices/Keepsakes
 | keepsakes-message-receive | 받은 메시지 열기 | link ?msg= | `MessageOpenModel.load` | tested |
 | keepsakes-message-play | 메시지 재생 | 받은 메시지 | `MessageOpenModel.togglePlay` | tested |
 | keepsakes-message-receive-file | 메시지 파일로 받기 | 받은 메시지 | `MessageOpenModel.saveFile/needsBrowser/webPage` | tested |
-| keepsakes-message-receive-make | 나도 네컷 만들기 (메시지) | 받은 메시지 |  | next (only a view). Goes to 촬영. |
+| keepsakes-message-receive-make | 나도 네컷 만들기 (메시지) | 받은 메시지 | `ReceivedPage` | written. × goes to 촬영. |
 | keepsakes-gift-open | 선물 만들기 열기 | 완성 › 더 만들기, 갤러리 | `GiftMakerModel.infoText` | tested |
 | keepsakes-gift-text | 보내는 사람과 메모 | 선물 만들기 | `GiftMakerModel.from/note` | tested |
 | keepsakes-gift-cover | 카드 무늬 | 선물 만들기 | `GiftMakerModel.cover` | tested |
@@ -468,11 +468,11 @@ Code: MomentFeatures/Keepsakes, MomentServices/Keepsakes
 | keepsakes-gift-reveal | 선물 공개 순간 | 받은 선물 | `GiftOpenModel.reveal/note/signature` | tested |
 | keepsakes-gift-opened | 열어 봤는지 알려 주기 | automatic | `GiftOpenModel.reveal`, `GiftService.view` | tested |
 | keepsakes-gift-save-photo | 받은 사진 저장 | 받은 선물 | `GiftOpenModel.savePhoto` | tested |
-| keepsakes-gift-receive-make | 나도 네컷 만들기 (선물) | 받은 선물 |  | next (only a view). Goes to 촬영. |
+| keepsakes-gift-receive-make | 나도 네컷 만들기 (선물) | 받은 선물 | `ReceivedPage` | written. × goes to 촬영. |
 | keepsakes-gift-list | 만든 선물 링크 보기 | 갤러리 › 선물 | `GiftsModel.items/title/detail` | tested |
 | keepsakes-gift-list-copy | 목록에서 선물 링크 복사 | 갤러리 › 선물 | `GiftsModel.copyLink` | tested |
 | keepsakes-gift-delete | 선물 링크 지우기 | 갤러리 › 선물 | `GiftsModel.delete`, `GiftService.delete` | tested |
-| keepsakes-gift-close | 선물 창 닫기 | 선물 만들기 |  | next (only a view) |
+| keepsakes-gift-close | 선물 창 닫기 | 선물 만들기 | `MakerView` | written. Back to 완성. |
 | keepsakes-capsule-make | 타임캡슐 담기 | 완성 › 더 만들기, 갤러리 | `CapsuleMakerModel.create` | tested |
 | keepsakes-capsule-text | 이름과 메모 | 타임캡슐 담기 | `CapsuleMakerModel.title/note` | tested |
 | keepsakes-capsule-calendar | 캘린더에 넣기 | 타임캡슐 담기, 타임캡슐 | `CapsuleMakerModel.addToCalendar/shareCalendarFile`, `CalendarEvent.ics` | tested |
@@ -487,8 +487,8 @@ Code: MomentFeatures/Keepsakes, MomentServices/Keepsakes
 | keepsakes-capsule-compare-save | 나란히 저장 | 작년과 나란히 | `CapsuleCompareModel.save/share` | tested |
 | keepsakes-capsule-again | 또 1년 뒤에 담기 | 작년과 나란히 | `CapsuleCompareModel.again` | tested |
 | keepsakes-capsule-delete | 타임캡슐 지우기 | 타임캡슐, 갤러리 › 선물 | `CapsulesModel.delete`, `CapsuleModel.delete` | tested |
-| keepsakes-capsule-close | 타임캡슐 창 닫기 | 타임캡슐 |  | next (only a view) |
-| keepsakes-album-card | 함께에서 우리 앨범 열기 | 갤러리 › 앨범 |  | next (only a view). Albums have one place now: 갤러리 › 앨범. |
+| keepsakes-capsule-close | 타임캡슐 창 닫기 | 타임캡슐 | `MakerView` | written. Back to 완성. |
+| keepsakes-album-card | 함께에서 우리 앨범 열기 | 갤러리 › 앨범 | `GalleryView` | written. Albums have one place now: 갤러리 › 앨범. |
 | keepsakes-album-strip | 갤러리의 앨범 줄 | 갤러리 › 앨범 | `AlbumsModel.items` | tested |
 | keepsakes-album-list | 앨범 목록 | 갤러리 › 앨범 | `AlbumsModel.items/isLocked` | tested |
 | keepsakes-album-create | 새 앨범 만들기 | 갤러리 › 앨범 | `AlbumsModel.newAlbum`, `AlbumEditorModel.save` | tested |
@@ -517,7 +517,7 @@ Code: MomentFeatures/Keepsakes, MomentServices/Keepsakes
 | keepsakes-card-png | PNG로 저장 | 카드 만들기 | `CardMakerModel.savePNG` | tested |
 | keepsakes-card-pdf | PDF로 저장 | 카드 만들기 | `CardMakerModel.savePDF` | tested |
 | keepsakes-card-print | 카드 인쇄하기 | 카드 만들기 | `CardMakerModel.print` | tested |
-| keepsakes-card-close | 카드 창 닫기 | 카드 만들기 |  | next (only a view) |
+| keepsakes-card-close | 카드 창 닫기 | 카드 만들기 | `MakerView` | written. Back to 완성. |
 
 ## Together with friends
 
@@ -587,7 +587,7 @@ Code: MomentFeatures/Together, MomentServices/Together
 | together-relay-result | 완성된 릴레이 보기 | 릴레이 화면 | `RelayPageModel.isFinished/credits/strip` | tested |
 | together-relay-save | 완성된 릴레이 저장 | 릴레이 화면 | `RelayPageModel.save` | tested |
 | together-relay-decorate | 완성된 릴레이 꾸미기 | 릴레이 화면 | `RelayPageModel.decorate`, `ShootModel.decorate` | tested |
-| together-relay-guest-make-own | 나도 네컷 만들기 | 릴레이 화면 |  | next (only a view). Goes to 촬영. |
+| together-relay-guest-make-own | 나도 네컷 만들기 | 릴레이 화면 | `ReceivedPage` | written. × goes to 촬영. |
 | together-relay-pass-start | 한 기기로 돌려 찍기 | 릴레이 네컷 › 한 기기로 돌려 찍기 | `PassAroundModel.start` | tested |
 | together-relay-pass-turn | 내 차례에 찍기 | 돌려 찍기 | `PassAroundModel.shoot/cutClosed` | tested |
 | together-relay-pass-handover | 다음 사람에게 건네기 | 돌려 찍기 | `PassAroundModel.next` | tested |
@@ -713,7 +713,7 @@ Code: MomentFeatures/Event, MomentServices/Event
 | event-album-slideshow-close | 슬라이드쇼 닫기 | 행사 앨범 | `AlbumSlideshow.stop` | tested |
 | event-album-zip | 모두 ZIP으로 저장 | 행사 앨범 | `EventAlbumModel.saveZip/isZipping`, `ZipWriter.add` | tested |
 | event-album-collect-toggle | 앨범에서 모으기 켜고 끄기 | 행사 앨범 | `EventAlbumModel.toggleCollecting` | tested |
-| event-album-to-kit | 행사 맞춤으로 가기 | 행사 앨범 |  | next (only a view). Goes to 행사 맞춤. |
+| event-album-to-kit | 행사 맞춤으로 가기 | 행사 앨범 | `EventAlbumViews` | written. The button 새 행사 프레임. |
 | event-online-unavailable | 온라인 앨범 준비 중 안내 | 온라인 앨범 | `OnlineAlbumModel.state` | tested. A line of text instead of a card. |
 | event-online-login | 로그인 안내 | 온라인 앨범 | `OnlineAlbumModel.login` | tested |
 | event-online-create | 온라인 앨범 만들기 | 온라인 앨범 | `OnlineAlbumModel.create/createError` | tested |
@@ -776,7 +776,7 @@ Code: MomentFeatures/Account, MomentServices/Account
 | account-money-birthday-gift | 생일 선물 Moments | automatic | `MomentsModel.checkBirthday` | tested |
 | account-money-moments-balance | Moments 잔액과 판매 수익 | 설정 › 계정 | `MomentsModel.balanceText/earnedText` | tested |
 | account-money-moments-history | Moments 내역 | 설정 › 계정 | `MomentsModel.lines/loadMore` | tested |
-| account-money-moments-invite-link | Moments에서 친구 초대로 가기 | 설정 › 계정 |  | next (only a view). Both groups are on the same page. |
+| account-money-moments-invite-link | Moments에서 친구 초대로 가기 | 설정 › 계정 | `AccountViews` | written. Both groups are on the same page. |
 | account-money-topup | Moments 충전 |  |  | left out. Hidden by the owner (AppConfig.topUpVisible is false). |
 | account-money-topup-test | 테스트 Moments 받기 |  |  | left out. Test button of the website. |
 | account-money-topup-sheet | 모자랄 때 충전 창 |  |  | left out. Hidden by the owner, with the top-up. |
@@ -860,7 +860,7 @@ Code: MomentFeatures/Shell, MomentFeatures/Keepsakes (gallery), MomentFeatures/A
 | shell-camera-options-link | 촬영 옵션 더 보기 |  |  | left out. Not needed: the options sheet of the camera has all options. |
 | shell-camera-options-summary | 켜 둔 촬영 기능 요약 | 카메라 | `CameraModel.summary` | tested |
 | shell-camera-options-sheet | 폰의 옵션 창 열고 닫기 | 카메라 › 옵션 | `CameraModel.isCovered` | tested. The sheet itself is a view; hand and voice shutter wait while it is open. |
-| shell-camera-frame-thumb | 작은 프레임 그림 눌러 프레임 바꾸기 | 카메라 |  | next (only a view). The frame is changed on the home screen. |
+| shell-camera-frame-thumb | 작은 프레임 그림 눌러 프레임 바꾸기 | 카메라 | `HomeView` | written. The frame is changed on 촬영. |
 | shell-option-timer | 타이머 고르기 | 카메라, 설정 › 촬영 | `CameraModel.timer/choose`, `SettingsModel.timerText` | tested |
 | shell-option-filter | 미리 보는 필터 | 카메라 | `CameraModel.filter/filters/choose/moveFilter` | tested. Not in 설정: the filter belongs to the frame. |
 | shell-option-mirror | 거울처럼 좌우반전 | 카메라, 설정 › 촬영 | `CameraModel.mirrors`, `Preferences.values` | tested. Now "거울처럼 보기". |
@@ -880,7 +880,7 @@ Code: MomentFeatures/Shell, MomentFeatures/Keepsakes (gallery), MomentFeatures/A
 | shell-frame-tab | 프레임 탭 열기 | 프레임 | `AppModel.select`, `FramesModel.show` | tested |
 | shell-frame-generator-basic | 프레임 만들기 (간단한 화면) |  |  | left out. Web only: page for the case that a script did not load. |
 | shell-editor-more | 저장 · 공유 더 보기 | 완성 | `FinishModel.extras/open` | tested. Row "더 만들기". |
-| shell-fit-to-screen | 화면 크기에 맞춰 한눈에 보이기 | every screen |  | next (only a view). Layout of the screens. |
+| shell-fit-to-screen | 화면 크기에 맞춰 한눈에 보이기 | every screen | `Stage` | written. Every screen fits without scrolling where its content allows. |
 | shell-gallery-auto-keep | 저장한 사진 자동으로 모으기 | automatic | `GalleryKeeper.used/keep/flush` | tested. The calls from 완성 come with it. |
 | shell-gallery-quota | 저장 공간이 부족할 때 알림 | message | `GalleryKeeper.keep/isFull` | tested. Only a full disk is reported. |
 | shell-gallery-limit | 갤러리 600장 한도 | automatic | `Library.add`, `GalleryKeeper.keep` | tested |
@@ -910,7 +910,7 @@ Code: MomentFeatures/Shell, MomentFeatures/Keepsakes (gallery), MomentFeatures/A
 | shell-card-event | 행사 모드 카드 | 함께 › 행사 | `EventHubModel.modeLine`, `EventModeModel.open` | tested |
 | shell-card-eventkit | 행사 맞춤 카드 | 함께 › 행사 | `EventHubModel.kitLine` | tested |
 | shell-card-event-album | 행사 앨범 카드 | 함께 › 행사 | `EventHubModel.albumLine` | tested |
-| shell-card-ouralbum | 우리 앨범 카드 | 갤러리 › 앨범 |  | next (only a view). Albums have one place now. |
+| shell-card-ouralbum | 우리 앨범 카드 | 갤러리 › 앨범 | `GalleryView` | written. Albums have one place now. |
 | shell-card-posemission | 포즈 미션 게임 카드 | 함께 › 포즈 미션 | `ShootModel.startMissions` | tested |
 | shell-card-pet | 반려동물과 찍기 카드 | 함께 › 반려동물과 찍기, 카메라 › 옵션 | `PetModel.isOn` | tested |
 | shell-settings-list | 설정 목록 보기 | 설정 | `SettingsPage.title`, `SettingsModel.value` | tested |
@@ -939,7 +939,7 @@ Code: MomentFeatures/Shell, MomentFeatures/Keepsakes (gallery), MomentFeatures/A
 | shell-album-saved-bar | 저장 뒤 바로 공유하기 | message | `PhotoSaver.save` | tested |
 | shell-album-denied | 사진 권한이 꺼져 있을 때 안내 | message | `PhotoSaver.save`, `SystemDevice.openAppSettings` | tested |
 | shell-shot-haptic | 찍힐 때 진동 | 카메라 | `SystemDevice.tap`, `Preferences.values` | tested |
-| shell-permission-texts | 권한을 물을 때 이유 알리기 | system window |  | next (only a view). Texts are in the Info.plist. |
+| shell-permission-texts | 권한을 물을 때 이유 알리기 | system window | `Info.plist` | written. In Korean and English. |
 | shell-login-callback | 로그인 뒤 앱으로 돌아오기 | link momentcut://auth | `AppLink.login`, `AppModel.open` | tested |
 | shell-link-routes | 받은 링크를 앱에서 바로 열기 | links, scanner | `AppLink.init`, `AppModel.open` | tested |
 | shell-guest-minimal | 손님에게는 필요한 화면만 보이기 | pages opened by a link | `AppLink.isForGuests`, `AppModel.isGuestPage` | tested |

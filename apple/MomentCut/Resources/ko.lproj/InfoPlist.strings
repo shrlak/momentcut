@@ -1,0 +1,8 @@
+/* The same as in Config/Info.plist, so that Korean stays the first language. */
+"NSCalendarsWriteOnlyAccessUsageDescription" = "타임캡슐을 여는 날을 캘린더에 넣으려면 권한이 필요해요.";
+"NSCameraUsageDescription" = "네컷 사진을 찍으려면 카메라가 필요해요.";
+"NSLocationWhenInUseUsageDescription" = "날짜·날씨 도장에 지금 있는 도시와 날씨를 넣으려면 위치가 필요해요. 켰을 때만 물어봐요.";
+"NSMicrophoneUsageDescription" = "목소리나 영상 메시지를 녹음하고 말로 사진을 찍으려면 마이크가 필요해요.";
+"NSPhotoLibraryAddUsageDescription" = "찍은 네컷 사진과 영상을 사진 앱에 저장하려면 권한이 필요해요.";
+"NSPhotoLibraryUsageDescription" = "사진 앱에 \"Moment Cut\" 앨범을 만들고 찍은 사진을 모아 두려면 권한이 필요해요.";
+"NSSpeechRecognitionUsageDescription" = "\"김치\"나 \"치즈\"라고 말하면 사진을 찍으려고 목소리를 들어요. 켰을 때만 물어봐요.";
