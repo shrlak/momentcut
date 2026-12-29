@@ -29,10 +29,18 @@ struct ShowRoom: View {
     @MainActor static var scenes: [Scene] { shoot + edit + frames + gallery + received + together + settings + account }
 
     @State private var now: (scene: Scene, app: AppModel)?
+    private var isDark: Bool { now?.scene.isDark == true || Self.look == "dark" }
 
     var body: some View {
         ZStack {
-            if let now { RootView(app: now.app).id(now.scene.id).preferredColorScheme(now.scene.isDark || Self.look == "dark" ? .dark : .light) }
+            if let now {
+                #if os(macOS)
+                // For the whole app, as the system does it: a page that darkens its window (the camera) still can.
+                RootView(app: now.app).id(now.scene.id).onChange(of: isDark, initial: true) { NSApp.appearance = NSAppearance(named: isDark ? .darkAqua : .aqua) }
+                #else
+                RootView(app: now.app).id(now.scene.id).preferredColorScheme(isDark ? .dark : .light)
+                #endif
+            }
         }
         .task {
             #if os(macOS)

@@ -33,7 +33,10 @@ struct SheetSize: ViewModifier {
     #if os(macOS)
     private static let bar: CGFloat = 64
     func body(content: Content) -> some View {
-        content.environment(\.sheetFit, fit).frame(width: width, height: min(needed ?? height, 720)).presentationBackground(Tokens.Colors.paper)
+        let high = min(needed ?? height, 720)
+        // Never higher than its window: otherwise the bar would stand above the edge until the window has grown.
+        content.environment(\.sheetFit, fit).frame(width: width).frame(minHeight: 160, idealHeight: high, maxHeight: high)
+            .background(SheetWindow(height: high)).presentationBackground(Tokens.Colors.paper)
     }
     #else
     private static let bar: CGFloat = 72
@@ -50,6 +53,22 @@ struct SheetSize: ViewModifier {
     }
     #endif
 }
+
+#if os(macOS)
+/// The window of a sheet takes its size once, when it opens. This lets it grow and shrink with what it shows, around its middle.
+private struct SheetWindow: NSViewRepresentable {
+    let height: CGFloat
+    func makeNSView(context: Context) -> NSView { NSView() }
+    func updateNSView(_ view: NSView, context: Context) {
+        DispatchQueue.main.async { [height] in
+            guard let window = view.window, window.sheetParent != nil, let shown = window.contentView?.frame.height, abs(shown - height) > 1 else { return }
+            var frame = window.frame
+            frame.origin.y -= ((height - shown) / 2).rounded(); frame.size.height += height - shown
+            window.setFrame(frame, display: true, animate: !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)
+        }
+    }
+}
+#endif
 
 extension View {
     /// On what scrolls in a sheet: the sheet becomes as high as this is.

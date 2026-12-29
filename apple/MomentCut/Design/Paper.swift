@@ -23,6 +23,8 @@ extension View {
 /// Three columns on a wide screen: title and choices left, the strip in the middle, controls right, all between one top and one
 /// bottom line. The strip has the same place and size on home, in the editor and on the finish screen.
 struct Stage<Lead: View, Middle: View, Trail: View>: View {
+    /// The middle never gets narrower than this. A picture with a fixed width says it here, or it would lie over the controls.
+    var least: CGFloat = 270
     @ViewBuilder let lead: Lead
     @ViewBuilder let middle: Middle
     @ViewBuilder let trail: Trail
@@ -31,7 +33,7 @@ struct Stage<Lead: View, Middle: View, Trail: View>: View {
     var body: some View {
         HStack(alignment: .top, spacing: place.gutter) {
             lead.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            middle.frame(minWidth: 270, maxHeight: .infinity, alignment: .top)
+            middle.frame(minWidth: least, maxHeight: .infinity, alignment: .top)
             trail.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
         .padding(.horizontal, place.margin)

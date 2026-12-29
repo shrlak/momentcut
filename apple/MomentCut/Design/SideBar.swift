@@ -13,7 +13,7 @@ struct SideBar: View {
             if case .studio(let work) = app.cover, let studio = work as? StudioModel {
                 rows(StudioModel.Tool.allCases, studio.tool, name: \.name) { Image(systemName: $0.symbol) } choose: { studio.show($0) }
             } else if let editor {
-                rows(EditModel.Tool.allCases, editor.tool, name: { $0 == .doodle ? editor.doodleLabel : $0.name }) { Image(systemName: $0.symbol) } choose: { editor.tool = $0 }
+                rows(EditModel.Tool.allCases, editor.tool, name: \.name, spoken: { $0 == .doodle ? editor.doodleLabel : $0.name }) { Image(systemName: $0.symbol) } choose: { editor.tool = $0 }
             } else {
                 rows(AppSection.allCases, app.section, name: \.title) { $0.icon } choose: { app.select($0) }
             }
@@ -28,7 +28,7 @@ struct SideBar: View {
 
     private var editor: EditModel? { app.showsTools ? (app.shooting as? ShootModel)?.work as? EditModel : nil }
 
-    private func rows<Item: Hashable, Icon: View>(_ items: [Item], _ chosen: Item, name: @escaping (Item) -> String, @ViewBuilder icon: @escaping (Item) -> Icon,
+    private func rows<Item: Hashable, Icon: View>(_ items: [Item], _ chosen: Item, name: @escaping (Item) -> String, spoken: ((Item) -> String)? = nil, @ViewBuilder icon: @escaping (Item) -> Icon,
                                                   choose: @escaping (Item) -> Void) -> some View {
         ForEach(items, id: \.self) { item in
             Button { choose(item) } label: {
@@ -46,6 +46,7 @@ struct SideBar: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .accessibilityLabel((spoken ?? name)(item))
             .accessibilityAddTraits(item == chosen ? .isSelected : [])
         }
     }

@@ -40,6 +40,8 @@ struct SettingsBody<Content: View>: View {
     @Environment(\.place) private var place
     @Environment(\.closeSub) private var close
     init(_ title: String, @ViewBuilder content: () -> Content) { self.title = title; self.content = content() }
+    /// Room for the shadow of the back button, which the edge of the scrolling part would cut.
+    private let shade: CGFloat = 20
 
     var body: some View {
         ScrollView {
@@ -51,10 +53,11 @@ struct SettingsBody<Content: View>: View {
                 content
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, place == .phone ? place.margin : 0)
+            .padding(.horizontal, place == .phone ? place.margin : shade)
             .padding(.bottom, Tokens.Space.xxl)
         }
         .scrollBounceBehavior(.basedOnSize)
+        .padding(.horizontal, place == .phone ? 0 : -shade)
     }
 }
 

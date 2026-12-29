@@ -67,6 +67,18 @@ struct BarWords: View {
     }
 }
 
+/// A line in the middle of the bar, where a page has no title of its own. The bar of a Mac window gives it only the room it asks for.
+struct BarName: View {
+    let text: String
+    init(_ text: String) { self.text = text }
+    var body: some View {
+        Text(text).type(.label).lineLimit(1)
+            #if os(macOS)
+            .fixedSize().padding(.horizontal, 12)
+            #endif
+    }
+}
+
 extension View {
     /// The bar of a sheet. `lead` stands where the name would be, for a sheet that begins with a choice.
     /// `back`: the step before, in place of ×.

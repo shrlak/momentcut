@@ -21,7 +21,7 @@ struct RemoteView: View {
             .animation(Tokens.Motion.fade, value: model.state)
             .toolbar {
                 BarStart { Button(L("연결 끊기"), systemImage: "xmark") { Task { await app.closeCover() } }.labelStyle(.iconOnly) }
-                ToolbarItem(placement: .principal) { Text(model.state == .entry ? L("리모컨") : model.pill).type(.label).foregroundStyle(Tokens.Colors.filmInk) }
+                ToolbarItem(placement: .principal) { BarName(model.state == .entry ? L("리모컨") : model.pill).foregroundStyle(Tokens.Colors.filmInk) }
             }
             .toolbarTitleDisplayMode(.inline)
             #if os(iOS)

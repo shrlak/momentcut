@@ -61,7 +61,7 @@ struct MakerPage<Preview: View, Tray: View, Action: View>: View {
     }
 
     private var wide: some View {
-        Stage { Title(head) } middle: {
+        Stage(least: isBroad ? broad : 270) { Title(head) } middle: {
             preview.frame(width: isBroad ? broad : nil).padding(.top, isBroad ? 80 : 0)
         } trail: {
             VStack(spacing: Tokens.Space.xl) {

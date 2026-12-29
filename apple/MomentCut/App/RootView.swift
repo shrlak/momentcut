@@ -105,13 +105,23 @@ extension AppSection {
 struct SectionView: View {
     let section: AppSection
     @Environment(AppModel.self) private var app
+    /// On a Mac the stack is made anew for each section, and then it passes over a page that is already in its path (a link or a reminder that opens
+    /// an album, for example). So it begins empty there and takes the path a moment later.
+    #if os(macOS)
+    @State private var isReady = false
+    #else
+    private let isReady = true
+    #endif
 
     var body: some View {
-        NavigationStack(path: Binding(get: { app.path(section) }, set: { app.setPath($0, of: section) })) {
+        NavigationStack(path: Binding(get: { isReady ? app.path(section) : [] }, set: { if isReady { app.setPath($0, of: section) } })) {
             root
                 .background(Tokens.Colors.paper)
                 .navigationDestination(for: AppPage.self) { PageView(page: $0).background(Tokens.Colors.paper) }
         }
+        #if os(macOS)
+        .task { isReady = true }
+        #endif
     }
 
     @ViewBuilder private var root: some View {

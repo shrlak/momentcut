@@ -127,6 +127,8 @@ struct DuoSheet: View {
                 .textFieldStyle(.plain)
                 .foregroundStyle(.clear)
                 .tint(.clear)
+                // A marked text would still be seen. Below 0.01 the field takes no touches any more.
+                .opacity(0.02)
                 .focused($isTyping)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .contentShape(Rectangle())

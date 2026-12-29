@@ -31,7 +31,7 @@ extension ShowRoom {
                 Task { await app.account.profile.save() }
             },
             Scene("moments") { await open($0, answers: ["wallet-get": wallet]) },
-            Scene("trade") { await open($0) },
+            Scene("trade", rest: 2) { await open($0) },
             Scene("invite") { await open($0) },
             Scene("news") { await open($0) },
             Scene("account-delete") { app in
