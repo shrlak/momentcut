@@ -81,9 +81,9 @@ import Observation
     }
     private func show(_ view: RelayView) async {
         change { $0.remember(id, title: view.relay.title, host: view.host, at: clock.now()) }
-        let missing = view.cuts.map(\.id).filter { pictures[$0] == nil }, service = service, id = id
+        let missing = view.cuts.map(\.id).filter { pictures[$0] == nil }, service = service, relay = id
         let loaded = await withTaskGroup(of: (String, Data?).self) { group in
-            for cut in missing { group.addTask { (cut, await service.picture(relay: id, cut: cut)) } }
+            for cut in missing { group.addTask { (cut, await service.picture(relay: relay, cut: cut)) } }
             return await group.reduce(into: [String: Data]()) { $0[$1.0] = $1.1 }
         }
         for (cut, data) in loaded { pictures[cut] = images.decode(data) }

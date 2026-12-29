@@ -118,7 +118,8 @@ private func server(login: Bool = true) async throws -> (FakeServer, APIClient) 
         let parts = AlbumLayout.longImages(Array(repeating: (600, 1800), count: 6))
         #expect(parts.map(\.photos.count) == [4, 2] && parts[0].height == 300 + 4 * 2990 + 140 && parts[1].height == 160 + 2 * 2990 + 140)
         #expect(parts[1].photos[0].index == 4 && parts[1].photos[0].box == .init(x: 60, y: 160, w: 960, h: 2880))
-        #expect(AlbumLayout.pagePhoto(width: 600, height: 1800) == .init(x: (1240 - 1334.0 / 3) / 2, y: 120, w: 1334.0 / 3, h: 1334))
+        let page = AlbumLayout.pagePhoto(width: 600, height: 1800), width: Double = 1334.0 / 3
+        #expect(page.w == width && page.h == 1334 && page.x == (1240 - width) / 2 && page.y == 120)
     }
 }
 
