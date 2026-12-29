@@ -70,7 +70,7 @@ let LIGHT_BGS: Set<String> = Set(officialLights() + [
     "b_pink", "b_confetti", "b_stripe", "b_dots", "b_frosting", "b_mint", "b_rainbow",
 ])
 public func isLight(_ cfg: FrameConfig) -> Bool {
-    LIGHT_BGS.contains(cfg.bg) || (cfg.bg == "custom" && lum(cfg.bgColor) > 0.6)
+    LIGHT_BGS.contains(cfg.bg) || (cfg.bg == "custom" && lum(cfg.bgColor) > 0.6) || (cfg.bg == "studio" && isLightFx(cfg))
 }
 
 // MARK: default configurations

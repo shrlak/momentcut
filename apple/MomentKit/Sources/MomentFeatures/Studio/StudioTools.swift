@@ -133,6 +133,21 @@ extension StudioModel {
         change { $0.frameStickers = nil; $0.tidyLayers() }
     }
 
+    /// Stickers on the photos that are not part of the frame yet.
+    public var photoStickers: [Sticker] { canUseOnPhotos ? own.stickers().filter { sticker in !stickers.contains { $0.id == pinnedStickers[sticker.id] } } : [] }
+    /// "붙인 스티커 고정하기": makes them part of the frame, so that they are there on the next photos too. They leave the photos with `useOnPhotos()`.
+    public func pinPhotoStickers() {
+        let loose = photoStickers
+        guard !loose.isEmpty else { return talk.say(L("스티커 탭에서 먼저 스티커를 붙여 주세요")) }
+        let before = stickers.count
+        var left: [Sticker] = []
+        change { left = $0.pinStickers(loose) }
+        let pinned = loose.filter { sticker in !left.contains { $0.id == sticker.id } }
+        for (sticker, pin) in zip(pinned, stickers.dropFirst(before)) { pinnedStickers[sticker.id] = pin.id }
+        talk.say(pinned.isEmpty ? L("고정할 수 있는 스티커가 없어요") : left.isEmpty ? L("스티커 {0}개를 프레임에 고정했어요", pinned.count)
+            : L("스티커 {0}개를 고정했어요 ({1}개는 고정할 수 없어요)", pinned.count, left.count))
+    }
+
     // MARK: sliders
 
     public enum Slider: String, CaseIterable, Sendable {

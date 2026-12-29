@@ -8,7 +8,7 @@ import SwiftUI
 struct CameraView: View {
     let model: ShootModel
     let camera: CameraModel
-    @State private var showsOptions = false
+    @State private var showsOptions = Show.is("camera-options")
     @Environment(AppModel.self) private var app
     @Environment(\.place) private var place
 

@@ -8,9 +8,10 @@ import Testing
 @MainActor final class StudioStage {
     let t = MarketStage()
     var time = Date(timeIntervalSince1970: 1_000), own: [any CanvasImage] = [], closed = 0, shot: [SavedFrame] = [], uploaded: [SavedFrame] = []
+    var stuck: [Sticker] = [], used: [(frame: SavedFrame, keepsBackground: Bool, pinned: Set<UUID>)] = [], uses = true
     func open(_ request: FramesModel.StudioRequest, images: (any ImageTools)? = nil) -> StudioModel {
         StudioModel(request, frames: t.frames, images: images ?? TestImages(), values: t.values, plan: t.plan, talk: t.talk, sharing: t.sharing, outbox: Outbox(files: t.files), art: EditDevices.preview.stickers,
-                    places: { (self.t.frames.placesLeft, "₩4,900") }, ownPhotos: { self.own },
+                    places: { (self.t.frames.placesLeft, "₩4,900") }, photos: StudioPhotos(images: { self.own }, stickers: { self.stuck }, use: { frame, keeps, pinned in self.used.append((frame, keeps, pinned)); return self.uses }),
                     exits: StudioExits(close: { self.closed += 1 }, shoot: { self.shot.append($0) }, upload: { self.uploaded.append($0) }), now: { self.time }, pause: .milliseconds(5))
     }
     func new() -> StudioModel {
@@ -147,6 +148,24 @@ import Testing
         t.bought = 0
         let new = s.new(); await new.shoot()
         #expect(s.shot.count == 1 && t.buys == 1)
+    }
+
+    /// From 꾸미기: a frame for these photos only is free, as in the website's editor.
+    @Test func goesOnThePhotosWithoutBeingSaved() async {
+        t.bought = 0
+        let m = s.new(); #expect(!m.canUseOnPhotos)
+        await m.useOnPhotos(); #expect(s.used.isEmpty)
+        s.own = [StubImage("a", 4, 3)]
+        s.stuck = [Sticker(x: 0.5, y: 0.5, s: 70, e: "🎂"), Sticker(x: 0.2, y: 0.5, s: 70, e: "🎈")]
+        m.addText(); m.pinPhotoStickers()
+        #expect(m.stickers.map(\.e) == ["🎂", "🎈"] && m.photoStickers.isEmpty && s.said == "스티커 2개를 프레임에 고정했어요")
+        m.undo(); #expect(m.photoStickers.count == 2)
+        m.pinPhotoStickers(); m.delete("p_" + m.stickers[1].id); #expect(m.photoStickers.map(\.id) == [s.stuck[1].id])
+        s.uses = false; await m.useOnPhotos(); #expect(s.closed == 0 && m.isChanged)
+        s.uses = true; await m.useOnPhotos()
+        #expect(s.closed == 1 && !m.isChanged && s.draft == nil && t.store.frames.isEmpty && t.buys == 0)
+        #expect(s.used.last?.frame.cfg.texts?.count == 1 && s.used.last?.keepsBackground == true && s.used.last?.pinned == [s.stuck[0].id])
+        #expect(!s.open(.edit(t.save("봄"))).canUseOnPhotos)
     }
 
     // MARK: PNG

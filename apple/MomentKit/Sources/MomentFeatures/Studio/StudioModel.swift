@@ -98,6 +98,8 @@ import Observation
     @ObservationIgnored var pinchStart: Double?
     @ObservationIgnored var drawn: (cfg: FrameConfig, scale: Double, photos: Photos, showsPictures: Bool, picture: any CanvasImage)?
     @ObservationIgnored var ownFiltered: (filter: String, images: [any CanvasImage])?
+    /// Stickers of the photos and the frame stickers made of them
+    var pinnedStickers: [UUID: String] = [:]
     @ObservationIgnored var tiles: [String: any CanvasImage] = [:]
 
     // MARK: connections
@@ -109,7 +111,7 @@ import Observation
     @ObservationIgnored let sharing: any SharingDevice
     @ObservationIgnored let outbox: Outbox
     @ObservationIgnored let art: StickerArt
-    @ObservationIgnored let ownPhotos: @MainActor () -> [any CanvasImage]
+    @ObservationIgnored let own: StudioPhotos
     @ObservationIgnored private let places: FramePlaceInfo
     @ObservationIgnored private let values: any KeyValueStore
     @ObservationIgnored private let exits: StudioExits
@@ -128,14 +130,13 @@ import Observation
     private static let key = "momentcut:frametab:v1"
 
     /// - Parameters:
-    ///   - ownPhotos: the finished choice of photos, empty while there is none
     ///   - places: free places for new frames (nil: saving is free) and the price of one
     ///   - pause: how long after a change the draft is written
     public init(_ request: FramesModel.StudioRequest, frames: FramesModel, images: any ImageTools, values: any KeyValueStore, plan: any PlanGate, talk: any Announcer,
-                sharing: any SharingDevice, outbox: Outbox, art: StickerArt, places: @escaping FramePlaceInfo, ownPhotos: @escaping @MainActor () -> [any CanvasImage],
+                sharing: any SharingDevice, outbox: Outbox, art: StickerArt, places: @escaping FramePlaceInfo, photos own: StudioPhotos,
                 exits: StudioExits, now: @escaping () -> Date = Date.init, pause: Duration = .milliseconds(350)) {
         self.frames = frames; self.images = images; self.values = values; self.plan = plan; self.talk = talk; self.sharing = sharing; self.outbox = outbox
-        self.art = art; self.places = places; self.ownPhotos = ownPhotos; self.exits = exits; self.now = now; self.pause = pause
+        self.art = art; self.places = places; self.own = own; self.exits = exits; self.now = now; self.pause = pause
         tool = values.value(Kept.self, Self.key).flatMap { Tool(rawValue: $0.group) } ?? .background
         cfg = FrameConfig(); base = FrameConfig(); name = ""; baseName = ""; suggestedName = ""
         begin(request)
@@ -156,16 +157,22 @@ import Observation
             return StudioModel(request, frames: app.frames, images: app.devices.images, values: app.devices.store, plan: app.account.plans, talk: app.announcements,
                                sharing: app.devices.sharing, outbox: app.outbox, art: art,
                                places: { [unowned app] in (app.frames.placesLeft, app.account.plans.framePrice ?? "") },
-                               ownPhotos: { [unowned app] in
+                               photos: StudioPhotos(images: { [unowned app] in
                                    guard let session = (app.shooting as? ShootModel)?.session, session.isComplete else { return [] }
                                    return session.photos.map(\.image)
-                               }, exits: exits)
+                               }, stickers: { [unowned app] in (app.shooting as? ShootModel)?.session.stickers ?? [] }, use: { [unowned app] frame, keepsBackground, pinned in
+                                   var frame = frame
+                                   if keepsBackground, app.shooting.frame.bg == "image" { frame.cfg.bg = "image" }
+                                   guard await app.frames.use(frame) else { return false }
+                                   (app.shooting as? ShootModel)?.session.stickers.removeAll { pinned.contains($0.id) }
+                                   return true
+                               }), exits: exits)
         }
     }
 
     private func begin(_ request: FramesModel.StudioRequest) {
         draftTask?.cancel()
-        history = FrameHistory(); lastChange = nil; isHolding = false; selection = nil; held = nil; toImport = nil
+        history = FrameHistory(); lastChange = nil; isHolding = false; selection = nil; held = nil; toImport = nil; pinnedStickers = [:]
         zoom = 1; middle = (0.5, 0.5); chosenPhotos = .sample
         switch request {
         case .edit(let frame): open(frame.id, frame.cfg, frame.name, base: frame.cfg, baseName: frame.name)
@@ -290,6 +297,20 @@ import Observation
     private func savedFrame() async -> SavedFrame? {
         if let id, !isChanged, let frame = frames.store.frame(id) { return frame }
         return await store()
+    }
+
+    /// The studio was opened over photos that are being decorated: its frame can go on them without being saved, which costs nothing.
+    public var canUseOnPhotos: Bool { id == nil && !own.images().isEmpty }
+    /// "사진에 적용"
+    public func useOnPhotos() async {
+        guard canUseOnPhotos, !isSaving else { return }
+        var clean = cfg.sanitized()
+        clean.layout = cfg.layout
+        let sameBackground = cfg.bg == base.bg && cfg.bgColor == base.bgColor, pinned = Set(pinnedStickers.filter { pin in stickers.contains { $0.id == pin.value } }.keys)
+        guard await own.use(SavedFrame(name: finalName, cfg: clean), sameBackground, pinned) else { return }
+        dropDraft()
+        base = cfg; name = ""; pinnedStickers = [:]
+        exits.close()
     }
 
     /// Afterwards the studio stands on the saved frame, with no steps back.

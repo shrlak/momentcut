@@ -8,7 +8,7 @@ permissions:
   contents: read
 concurrency:
   group: apple-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   app:
     runs-on: macos-26
@@ -19,8 +19,12 @@ jobs:
         include:
           - name: iPhone and iPad
             destination: generic/platform=iOS Simulator
+            products: Debug-iphonesimulator
+            devices: iphone ipad
           - name: Mac
             destination: generic/platform=macOS
+            products: Debug
+            devices: mac
     name: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@v5
@@ -34,6 +38,16 @@ jobs:
           xcodebuild build -project apple/MomentCut.xcodeproj -scheme MomentCut -destination '${{ matrix.destination }}' -derivedDataPath build ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO 2>&1 | tee build.log | grep -E "error:|warning: (var|unused)|BUILD|^\*\*" || true
           grep -E "(error|fatal error):" build.log | sort -u | head -9 | while IFS= read -r line; do echo "::error::${line#$PWD/}"; done || true
           grep -q "BUILD SUCCEEDED" build.log
+      - name: Pictures of every screen
+        run: |
+          for device in ${{ matrix.devices }}; do apple/tools/show.sh $device "build/Build/Products/${{ matrix.products }}" "pictures/$device" || failed=1; done
+          exit ${failed:-0}
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: screens-${{ matrix.products }}
+          path: pictures
+          if-no-files-found: ignore
   functions:
     name: Function code and drawing
     runs-on: macos-26

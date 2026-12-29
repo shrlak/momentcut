@@ -31,15 +31,15 @@ public struct FrameFile: Sendable {
 
     /// Reads a file. nil when it is not a Moment Cut frame.
     public init?(json text: String) {
-        guard let raw = (try? JSONSerialization.jsonObject(with: Data(text.utf8))) as? [String: Any], raw["kind"] as? String == Self.kind,
-              let cfg = raw["cfg"] as? [String: Any], let config = FrameConfig(json: cfg) else { return nil }
-        id = raw["id"] as? String
-        name = raw["name"] as? String ?? ""
+        guard let raw = FrameJSON(text: text), raw["kind"]?.string == Self.kind, let cfg = raw["cfg"], let config = FrameConfig.sanitized(cfg) else { return nil }
+        id = raw["id"]?.string
+        name = raw["name"]?.string ?? ""
         self.cfg = config
-        images = (raw["images"] as? [String: Any] ?? [:]).compactMapValues { $0 as? String }
-        version = raw["v"] as? Int ?? 1
-        hadLogo = cfg["logo"] is [String: Any]
-        hadPictures = cfg["overlay"] is [String: Any]
+        images = [:]
+        if case .object(let list) = raw["images"] { for key in list.keys { images[key] = list[key]?.string } }
+        version = if case .number(let v) = raw["v"] { Int(exactly: v) ?? 1 } else { 1 }
+        if case .object = cfg["logo"] { hadLogo = true }
+        if case .object = cfg["overlay"] { hadPictures = true }
     }
 
     public func json() throws -> String {
@@ -55,10 +55,6 @@ public struct FrameFile: Sendable {
 extension FrameConfig {
     /// The shapes a frame can have a picture for.
     static let shapes = ["strip", "wide", "square", "grid6", "grid6w", "grid9"]
-    init?(json: [String: Any]) {
-        guard let data = try? JSONSerialization.data(withJSONObject: json), let read = try? JSONDecoder().decode(FrameConfig.self, from: data) else { return nil }
-        self = read
-    }
     /// Ids of the frame's pictures, one for each shape that has one.
     public var pictureIDs: [String] {
         Self.shapes.compactMap { overlay?.pictures[$0] }.filter { $0.wholeMatch(of: #/ov_[a-z0-9]{6,40}/#) != nil }

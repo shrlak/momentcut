@@ -1,0 +1,134 @@
+#if DEBUG
+import MomentEngine
+import MomentFeatures
+import MomentPlatform
+import MomentServices
+import SwiftUI
+
+/// Shows every screen of the app with sample content, one after the other, so that a script can take its picture (`apple/tools/show.sh`).
+/// The names are those of the drawn screens in `design/app`.
+///
+/// Started with MC_SHOW="all" or MC_SHOW="home,gallery" and MC_SHOW_DIR, a folder. For each screen the app writes `ready` (the name, and on a
+/// Mac the number of its window) into the folder and goes on when the script has taken the file away.
+struct ShowRoom: View {
+    /// A screen and what a person does to get there.
+    struct Scene {
+        let id: String
+        var isDark = false, signedIn = true, hasContent = true
+        /// Seconds until everything has arrived.
+        var rest = 0.0
+        let go: @MainActor (AppModel) async -> Void
+        init(_ id: String, isDark: Bool = false, signedIn: Bool = true, hasContent: Bool = true, rest: Double = 0, go: @escaping @MainActor (AppModel) async -> Void = { _ in }) {
+            self.id = id; self.isDark = isDark; self.signedIn = signedIn; self.hasContent = hasContent; self.rest = rest; self.go = go
+        }
+    }
+
+    static let wanted = ProcessInfo.processInfo.environment["MC_SHOW"]
+    private static let folder = URL(fileURLWithPath: ProcessInfo.processInfo.environment["MC_SHOW_DIR"] ?? NSTemporaryDirectory())
+    @MainActor static var scenes: [Scene] { shoot + edit + frames + gallery + received + together + settings + account }
+
+    @State private var now: (scene: Scene, app: AppModel)?
+
+    var body: some View {
+        ZStack {
+            if let now { RootView(app: now.app).id(now.scene.id).preferredColorScheme(now.scene.isDark ? .dark : .light) }
+        }
+        .task {
+            let names = Self.wanted?.split(separator: ",").map(String.init) ?? []
+            for scene in Self.scenes where names == ["all"] || names.contains(scene.id) {
+                Show.current = scene.id
+                let app = AppModel(devices: .show(scene), makers: .show)
+                now = (scene, app)
+                try? await Task.sleep(for: .seconds(0.4))
+                await scene.go(app)
+                try? await Task.sleep(for: .seconds(1.3 + scene.rest))
+                await photograph(scene.id)
+            }
+            try? Data("end".utf8).write(to: Self.folder.appendingPathComponent("ready"))
+        }
+    }
+
+    private func photograph(_ id: String) async {
+        let file = Self.folder.appendingPathComponent("ready")
+        #if os(macOS)
+        let text = "\(id) \(NSApp.windows.first { $0.isVisible && $0.styleMask.contains(.titled) }?.windowNumber ?? 0)"
+        #else
+        let text = id
+        #endif
+        try? Data(text.utf8).write(to: file, options: .atomic)
+        for _ in 0..<200 where FileManager.default.fileExists(atPath: file.path) { try? await Task.sleep(for: .seconds(0.05)) }
+    }
+}
+
+// MARK: - Sample content
+
+extension Devices {
+    /// Stand-ins, but with real drawings and pictures. Nothing leaves the device.
+    @MainActor static func show(_ scene: ShowRoom.Scene) -> Devices {
+        var devices = Devices.preview(signedIn: scene.signedIn, hasContent: false)
+        devices.images = LiveImages(); devices.keepsakeDrawing = LiveKeepsakeDrawing(); devices.eventDrawing = .live; devices.frameDrawing = .live; devices.relayDrawing = .live
+        guard scene.hasContent else { return devices }
+        let library = Library(files: devices.files), tools = devices.images
+        library.owner = scene.signedIn ? "u:preview" : Library.local
+        for (i, strip) in SamplePhotos.strips.enumerated() {
+            guard let whole = tools.jpeg(strip.image, quality: 0.9), let small = tools.jpeg(tools.fitted(strip.image, side: 900), quality: 0.85) else { continue }
+            _ = try? library.add(whole, thumbnail: small, width: Int(strip.image.pixelWidth), height: Int(strip.image.pixelHeight), layout: strip.frame.layout, edition: "basic", via: i % 2 == 0 ? "save" : "share")
+        }
+        let frames = FrameStore(files: devices.files, values: devices.store)
+        for (i, name) in ["ink", "claret", "sage", "sky"].enumerated() {
+            try? frames.add(SavedFrame(name: ["우리 집", "지우 생일", "봄 소풍", "바다"][i], at: Sample.now, cfg: cfgFromPreset("mc_\(name)", "basic")))
+        }
+        return devices
+    }
+}
+
+extension Makers {
+    @MainActor static var show: Makers {
+        var makers = Makers.live
+        let camera = LiveCamera()
+        LiveCamera.sample = SamplePhotos.all.first?.cgImage
+        makers.shooting = ShootModel.maker(camera: camera, hand: PreviewHand(), voice: PreviewVoice(), usesTouch: true)
+        return makers
+    }
+}
+
+/// The drawn couple of the design files.
+@MainActor enum SamplePhotos {
+    static let all: [Picture] = (1...8).compactMap { n in
+        Bundle.main.url(forResource: "photo-\(n)", withExtension: "jpg").flatMap { try? Data(contentsOf: $0) }.flatMap { Picture(data: $0) }
+    }
+    static let strips: [(image: Picture, frame: FrameConfig)] = [("ivory", "strip"), ("claret", "strip"), ("sky", "square"), ("ink", "strip"), ("sage", "wide"), ("white", "strip")].enumerated().compactMap { i, look in
+        guard !all.isEmpty else { return nil }
+        var frame = cfgFromPreset("mc_\(look.0)", "basic")
+        frame.layout = look.1
+        let photos = (0..<9).map { all[($0 + i) % all.count] as any CanvasImage }
+        return (frameCanvas(frame, photos: photos).bitmap.map { Picture($0) } ?? all[0], frame)
+    }
+}
+
+// MARK: - 촬영
+
+extension ShowRoom {
+    @MainActor static func shoot(_ app: AppModel) -> ShootModel { app.shooting as! ShootModel }
+    /// Eight photos taken, the first four chosen.
+    @MainActor static func take(_ app: AppModel) {
+        let shoot = shoot(app)
+        shoot.resume(RecoveryModel.Resumed(session: RecoveryStore.Session(edition: "basic", cfg: shoot.frame, selected: [0, 1, 2, 3], stickers: []), shots: SamplePhotos.all.map { Shot(image: $0) }))
+    }
+    /// 꾸미기 with four photos.
+    @MainActor static func decorate(_ app: AppModel) { take(app); shoot(app).openEditor() }
+    /// 완성
+    @MainActor static func finish(_ app: AppModel) { decorate(app); shoot(app).openFinish() }
+    @MainActor static var shoot: [Scene] {
+        [
+            Scene("home"),
+            Scene("home-dark", isDark: true),
+            Scene("home-birthday") { shoot($0).home.choose(edition: "bday") },
+            Scene("frames-all"),
+            Scene("camera-ready", rest: 1) { await shoot($0).start() },
+            Scene("camera-options", rest: 1) { await shoot($0).start() },
+            Scene("pick") { take($0) },
+        ]
+    }
+}
+#endif

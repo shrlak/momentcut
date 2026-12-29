@@ -44,6 +44,8 @@ extension Makers {
         let usesTouch = true
         #endif
         makers.shooting = ShootModel.maker(camera: LiveCamera(), hand: PreviewHand(), voice: PreviewVoice(), usesTouch: usesTouch) // hand and voice are stand-ins
+        let parts = EditParts(devices: .preview) // stand-ins: person in a photo, video files, place, motion
+        makers.edit = parts.edit; makers.finish = parts.finish
         return makers
     }
 }

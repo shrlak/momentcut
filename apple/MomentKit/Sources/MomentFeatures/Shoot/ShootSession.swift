@@ -192,7 +192,7 @@ import Observation
     public func strip(_ photos: [Shot]? = nil, scale: Double) -> any CanvasImage {
         let frame = frame
         let canvas = Engine.makeCanvas(1, 1)
-        compose(canvas, frame, (photos ?? self.photos).map { filteredImage($0, frame.filter) }, scale: scale, stickers: [], bgImage: background)
+        compose(canvas, frame, (photos ?? self.photos).map { filteredImage($0, frame.filter) }, scale: scale, stickers: [], bgImage: background, layers: [StudioLayer()])
         return canvas
     }
     /// A filter over a 1600 pixel photo takes a moment, and the strip is drawn again after every tap.

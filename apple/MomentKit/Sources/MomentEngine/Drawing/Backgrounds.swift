@@ -4,7 +4,7 @@ import Foundation
 // To add one: write a `bg…` function in the file of its edition and add a row to that file's list.
 
 /// All backgrounds in the order the pickers show them.
-public let BGS: [Background] = BGS_XMAS + BGS_NY + BGS_VAL + BGS_GRAD + BGS_BDAY + BGS_PLAIN + officialBackgrounds() + BGS_OWN
+public let BGS: [Background] = BGS_XMAS + BGS_NY + BGS_VAL + BGS_GRAD + BGS_BDAY + BGS_PLAIN + officialBackgrounds() + [STUDIO_BG] + BGS_OWN
 
 /// The person's own colour or photo. Always last in the list.
 let BGS_OWN: [Background] = [

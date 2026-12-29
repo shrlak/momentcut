@@ -6,6 +6,7 @@ import SwiftUI
 /// 촬영: home, camera, choosing. The strip keeps its place when one step follows the other.
 struct ShootView: View {
     let model: ShootModel
+    @Environment(AppModel.self) private var app
 
     var body: some View {
         ZStack {
@@ -13,7 +14,10 @@ struct ShootView: View {
             case .start: HomeView(model: model, home: model.home)
             case .camera: CameraView(model: model, camera: model.camera)
             case .choose: PickView(model: model, pick: model.pick)
-            case .edit, .finish: Nothing(head: "") { EmptyView() }
+            case .edit:
+                ZStack { if let edit = model.work as? EditModel { EditView(shoot: model, model: edit) } }.onAppear { _ = app.editModel() }
+            case .finish:
+                ZStack { if let finish = model.work as? FinishModel { FinishView(shoot: model, model: finish) } }.onAppear { _ = app.finishModel() }
             }
         }
         .transition(.opacity)

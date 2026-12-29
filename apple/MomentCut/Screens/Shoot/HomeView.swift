@@ -8,7 +8,7 @@ import SwiftUI
 struct HomeView: View {
     let model: ShootModel
     let home: HomeModel
-    @State private var showsAll = false
+    @State private var showsAll = Show.is("frames-all")
     @Environment(AppModel.self) private var app
     @Environment(\.place) private var place
 

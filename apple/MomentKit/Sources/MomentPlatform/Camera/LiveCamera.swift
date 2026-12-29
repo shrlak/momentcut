@@ -19,6 +19,9 @@ import MomentFeatures
     private var watchers: [any NSObjectProtocol] = []
     private var running: String?
 
+    /// A picture instead of every camera, for pictures of the app without one.
+    public static var sample: CGImage?
+
     public init() {
         stream.onPicture = { [weak self] shown, small in
             MainActor.assumeIsolated {
@@ -70,6 +73,7 @@ import MomentFeatures
         discardVideo()
         halt()
         if case .demo(let edition) = choice { return startDemo(edition) }
+        if Self.sample != nil { return startDemo("basic") }
         switch AVCaptureDevice.authorizationStatus(for: .video) {
         case .authorized: break
         case .notDetermined: guard await AVCaptureDevice.requestAccess(for: .video) else { throw CameraProblem.denied }
@@ -119,6 +123,10 @@ import MomentFeatures
         stream.set(look: look); stream.set(sendsFrames: sendsFrames)
         let sign = MomentEngine.edition(edition).demo, began = ContinuousClock.now
         demo = Task { [stream] in
+            while !Task.isCancelled, let sample = Self.sample {
+                stream.feed(CIImage(cgImage: sample))
+                try? await Task.sleep(for: .milliseconds(100))
+            }
             while !Task.isCancelled {
                 let t = Double((ContinuousClock.now - began).components.seconds) + Double((ContinuousClock.now - began).components.attoseconds) / 1e18
                 stream.feed(Self.demoPicture(sign, t))

@@ -15,7 +15,11 @@ struct MomentCutApp: App {
 
     var body: some Scene {
         WindowGroup {
+            #if DEBUG
+            if ShowRoom.wanted != nil { ShowRoom() } else { RootView(app: app) }
+            #else
             RootView(app: app)
+            #endif
         }
         .commands { AppCommands(app: app) }
         #if os(macOS)

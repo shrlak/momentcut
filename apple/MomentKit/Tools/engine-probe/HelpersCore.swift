@@ -121,7 +121,7 @@ func registerCoreHelpers() {
         var out: [String] = []
         for ed in EDS { out += PRESETS.map { describe(cfgFromPreset($0.id, ed)) } }
         out.append(describe(cfgFromPreset("nope", "val")))
-        out += BGS.map { isLight({ var c = FrameConfig(); c.bg = $0; return c }($0.id)) ? "light" : "dark" }
+        out += BGS.filter { $0.id != "studio" }.map { isLight({ var c = FrameConfig(); c.bg = $0; return c }($0.id)) ? "light" : "dark" }
         for (ed, json) in storedFrames {
             out.append(loadCfg(ed, Data(json.utf8)).map(describe) ?? "null")
         }

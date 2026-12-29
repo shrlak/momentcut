@@ -18,12 +18,12 @@ extension StudioModel {
 
     static let samples = sampleImages()
     /// There is a finished choice of photos, as many as this shape has places.
-    public var hasOwnPhotos: Bool { ownPhotos().count == shape.count }
+    public var hasOwnPhotos: Bool { own.images().count == shape.count }
     public var photos: Photos { get { hasOwnPhotos ? chosenPhotos : .sample } set { chosenPhotos = newValue } }
     var previewPhotos: [any CanvasImage] {
         guard photos == .own else { return Self.samples }
         if let ready = ownFiltered, ready.filter == cfg.filter { return ready.images }
-        let new = ownPhotos().map { filtered($0, cfg.filter) }
+        let new = own.images().map { filtered($0, cfg.filter) }
         ownFiltered = (cfg.filter, new)
         return new
     }

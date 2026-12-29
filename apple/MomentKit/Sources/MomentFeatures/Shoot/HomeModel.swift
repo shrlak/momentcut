@@ -94,7 +94,7 @@ import Observation
     }
     private static func picture(_ frame: FrameConfig, scale: Double, background: (any CanvasImage)? = nil) -> any CanvasImage {
         let canvas = Engine.makeCanvas(1, 1)
-        compose(canvas, frame, [], scale: scale, bgImage: background)
+        compose(canvas, frame, [], scale: scale, bgImage: background, layers: [StudioLayer()])
         return canvas
     }
 

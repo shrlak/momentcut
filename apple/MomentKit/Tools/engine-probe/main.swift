@@ -33,6 +33,9 @@ registerHelpers1Helpers()
 registerHelpers2Helpers()
 registerOfficialHelpers()
 registerMusicHelpers()
+registerStudioHelpers()
+registerMakersHelpers()
+registerPhotoToolsHelpers()
 
 var unmeasured: Set<String> = []
 for c in cases {

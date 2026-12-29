@@ -91,7 +91,10 @@ struct SectionView: View {
     @ViewBuilder private var root: some View {
         switch section {
         case .shoot: if let shoot = app.shooting as? ShootModel { ShootView(model: shoot) }
-        case .frame, .gallery, .together, .settings: Nothing(head: section.title) { EmptyView() }
+        case .frame: FramesView(model: app.frames)
+        case .gallery: GalleryView(model: app.gallery)
+        case .together: TogetherView(model: app.together)
+        case .settings: SettingsView(model: app.settings)
         }
     }
 }
@@ -99,11 +102,40 @@ struct SectionView: View {
 /// A page inside a section.
 struct PageView: View {
     let page: AppPage
-    var body: some View { Nothing(head: page.section.title) { EmptyView() } }
+    @Environment(AppModel.self) private var app
+
+    var body: some View {
+        switch page {
+        case .sales: SalesView(model: app.sales)
+        case .ownedFrames: OwnedFramesView(model: app.ownedFrames)
+        case .album(let id): AlbumView(id: id)
+        case .gifts: GiftsView(model: app.gifts)
+        case .newRelay: NewRelayView(model: app.relays)
+        case .passAround: PassAroundView(model: app.passAround)
+        case .guests: GuestsView(model: app.guestsHost)
+        case .eventKit: EventKitView(model: app.eventKit)
+        case .eventAlbums: EventAlbumsView(model: app.eventAlbums)
+        case .eventAlbum(let id): EventAlbumView(id: id)
+        case .onlineAlbum(let id): OnlineAlbumView(id: id)
+        case .setting(let page): SettingsPageView(page: page)
+        }
+    }
 }
 
 /// What covers the whole app: pages opened by a link, and the frame studio.
 struct CoverView: View {
     let cover: AppCover
-    var body: some View { Nothing(head: "") { EmptyView() } }
+
+    var body: some View {
+        switch cover {
+        case .receive(let model): ReceiveView(model: model)
+        case .remote(let model): RemoteView(model: model)
+        case .relay(let model): RelayPageView(model: model)
+        case .gift(let model): GiftOpenView(model: model)
+        case .message(let model): MessageOpenView(model: model)
+        case .capsule(let model): CapsuleView(model: model)
+        case .sharedAlbum(let model): SharedAlbumView(model: model)
+        case .studio(let work): if let model = work as? StudioModel { StudioView(model: model) }
+        }
+    }
 }

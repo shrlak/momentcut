@@ -22,6 +22,7 @@ import Observation
         public var shots: [Shot]
         public var background: Data?
         public var missing: Int
+        public init(session: RecoveryStore.Session, shots: [Shot], background: Data? = nil, missing: Int = 0) { self.session = session; self.shots = shots; self.background = background; self.missing = missing }
     }
     /// 남은 컷 이어서 찍기: one tap is one shot.
     public struct Continuing: Equatable {
