@@ -53,6 +53,8 @@ import Observation
     @ObservationIgnored public private(set) lazy var ambience = AmbienceModel(device: devices.music, preferences: preferences)
 
     @ObservationIgnored public private(set) lazy var shooting: any ShootingPart = makers.shooting(self)
+    /// 날짜·날씨 도장: 설정 › 사진과 저장 and 꾸미기 › 글자
+    @ObservationIgnored public private(set) lazy var stamp: StampModel = makers.stamp(self)
     @ObservationIgnored public private(set) lazy var recovery = RecoveryModel(files: devices.files, events: events, tools: devices.images, announcer: announcements)
 
     @ObservationIgnored public private(set) lazy var keeper = GalleryKeeper(library: library, images: devices.images, announcer: announcements, isEvent: { self.events.mode.on })
@@ -141,6 +143,9 @@ import Observation
         }
         account.plans.usedFramePlaces = { self.frameStore.paidFrames.count }
         frameStore.picturesInUse = { Set(self.shooting.frame.overlay.map { Array($0.pictures.values) } ?? []) }
+        // The engine draws from any thread, so it gets the files and the decoder, not the models.
+        let pictures = FramePictures(files: devices.files, images: devices.images)
+        Engine.picture = { pictures.picture($0) }
         devices.connection.onChange = { self.connectionChanged() }
 
         watch({ self.look }) { look in
@@ -490,7 +495,7 @@ extension AppModel {
         state.hasOpenPhoto = section == .gallery && gallery.openPhoto != nil
         if case .studio(let work) = cover {
             state.isCovered = sheet != nil || prompt != nil || announcements.question != nil
-            state.section = .frame; state.hasSelection = work.hasSelection; state.canUndo = work.canUndo; state.canRedo = work.canRedo
+            state.section = .frame; state.isStudio = true; state.hasSelection = work.hasSelection; state.canUndo = work.canUndo; state.canRedo = work.canRedo
         } else if section == .shoot { state.hasSelection = shooting.hasSelection; state.canUndo = shooting.canUndo; state.canRedo = shooting.canRedo }
         return state
     }
@@ -502,11 +507,7 @@ extension AppModel {
     }
     /// A key, or an entry of the Mac's menus; does nothing when it is not allowed now.
     public func perform(_ command: KeyCommand) {
-        guard keys.allows(command) else {
-            // Saving is a habit; in the studio it would otherwise seem to have worked.
-            if command == .save, case .studio = cover { announcements.say(L("프레임 만들기에서는 사진을 저장하지 않아요. 촬영한 뒤 저장해 주세요")) }
-            return
-        }
+        guard keys.allows(command) else { return }
         switch command {
         case .section(let section): select(section)
         case .settings: go(to: .settings)

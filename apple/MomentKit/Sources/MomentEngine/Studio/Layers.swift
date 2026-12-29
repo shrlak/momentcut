@@ -39,7 +39,7 @@ public func defaultName(_ c: FrameConfig, _ k: String) -> String {
     }
     guard let p = pinByKey(c, k) else { return "스티커" }
     if p.t == "text" { return "스티커 " + (p.e ?? "") }
-    if let a = p.a, !a.isEmpty { return "스티커 " + (ART_NAMES[a] ?? "그림 스티커") }
+    if let a = p.a, !a.isEmpty { return "스티커 " + stickerName(a) }
     return "스티커 " + (p.e ?? "스티커")
 }
 private func ownName(_ c: FrameConfig, _ k: String) -> String? { c.layers?.names?.first { $0.k == k }?.n }

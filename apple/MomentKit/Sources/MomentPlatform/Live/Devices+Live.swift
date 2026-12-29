@@ -37,16 +37,13 @@ extension Devices {
 
 extension Makers {
     @MainActor public static var live: Makers {
-        var makers = Makers.preview
         #if os(macOS)
         let usesTouch = false
         #else
         let usesTouch = true
         #endif
-        makers.shooting = ShootModel.maker(camera: LiveCamera(), hand: PreviewHand(), voice: PreviewVoice(), usesTouch: usesTouch) // hand and voice are stand-ins
-        let parts = EditParts(devices: .preview) // stand-ins: person in a photo, video files, place, motion
-        makers.edit = parts.edit; makers.finish = parts.finish
-        return makers
+        // Stand-ins: hand, voice, and in `edit` the person in a photo, video files, place, motion, clipboard
+        return Makers(camera: LiveCamera(), hand: PreviewHand(), voice: PreviewVoice(), usesTouch: usesTouch, edit: .preview)
     }
 }
 #endif

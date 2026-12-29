@@ -25,6 +25,8 @@ import Observation
     /// A new shoot has begun: its first finished photo is a new one for the gallery.
     @ObservationIgnored var begins: () -> Void = {}
     @ObservationIgnored private lazy var booth = ShootBooth(self)
+    /// 다시 찍기 was pressed in 꾸미기, so the camera leads back there and not to 고르기.
+    private var returnsToEditor = false
     /// The shot that was taken last, for "마지막 컷 다시" of the remote control.
     private var lastShot: Int?
 
@@ -63,6 +65,7 @@ import Observation
     private func move(to new: Place) {
         // A friend goes on seeing this camera while photos are chosen.
         if new != .camera, new != place { if friend()?.role == nil { camera.close() } else { camera.cancel() } }
+        returnsToEditor = false
         if new != .edit, new != .finish { work = nil; finishedStrip = nil }
         place = new
         remote()?.cameraChanged()
@@ -88,6 +91,8 @@ import Observation
     /// 고르기
     public func openChoosing() {
         guard !session.shots.isEmpty else { return }
+        // The photo that was taken again belongs to a strip that is being decorated.
+        if place == .camera, returnsToEditor, session.isComplete { return openEditor() }
         move(to: .choose)
         recovery.save(session.saved)
         friend()?.choosingOpened(session.shots.map(\.image))
@@ -108,7 +113,9 @@ import Observation
     /// 이 컷만 다시: only this photo, in its old place. The camera is always opened anew.
     public func retake(_ index: Int) async {
         guard session.shots.indices.contains(index) else { return }
+        let fromEditor = place == .edit
         move(to: .camera)
+        returnsToEditor = fromEditor
         camera.beginRetake(index)
         await camera.open()
     }

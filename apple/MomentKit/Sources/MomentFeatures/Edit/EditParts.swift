@@ -2,10 +2,7 @@ import Foundation
 import MomentEngine
 import MomentServices
 
-/// Makes 꾸미기 and 완성, both around the same strip, and connects them with the app. The app keeps one:
-///
-///     let parts = EditParts(devices: …)
-///     Makers(shooting: …, edit: parts.edit, finish: parts.finish, studio: …)
+/// Makes 꾸미기 and 완성, both around the same strip, and connects them with the app. `Makers` keeps one.
 @MainActor public final class EditParts {
     private let devices: EditDevices
     private let clock: TogetherClock, now: () -> Date, sleep: EventSleep
@@ -48,7 +45,9 @@ import MomentServices
         work.onRest = { [unowned app, unowned shoot, unowned work] in
             guard shoot.place == .edit || shoot.place == .finish, work.session.isComplete else { return }
             shoot.finishedStrip = work.render(scale: 0.25)
+            shoot.session.decoration = work.decoration
             shoot.keepForLater()
+            if work.keptBackdrop != work.backdrop { work.keptBackdrop = work.backdrop; app.recovery.save(backdrop: work.backdrop?.image) }
             app.collector.changed()
         }
         stamp.onChange = { [weak work] in work?.rest() }

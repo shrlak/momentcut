@@ -91,6 +91,8 @@ public struct KeyState: Equatable, Sendable {
     public var canUndo = false, canRedo = false
     /// A picture is open large in 갤러리.
     public var hasOpenPhoto = false
+    /// 프레임 스튜디오 is open: ⌘S saves the frame, also while its name is typed.
+    public var isStudio = false
     /// 행사 모드, or a guest: no way to the other sections.
     public var isKiosk = false
     /// 완성 is showing its strip, so there is something to print.
@@ -107,7 +109,7 @@ public struct KeyState: Equatable, Sendable {
         case .previous, .following: return !isTyping && !hasSelection && (shoot && place == .start || section == .gallery && hasOpenPhoto)
         case .undo: return canUndo && !isTyping && !isCovered
         case .redo: return canRedo && !isTyping && !isCovered
-        case .save: return shoot && isFinished && !isTyping
+        case .save: return isStudio ? !isCovered : shoot && isFinished && !isTyping
         case .print: return shoot && isFinished && !isTyping
         case .move, .delete: return hasSelection && !isTyping && !isCovered
         case .cancel: return hasSelection || hasOpenPhoto

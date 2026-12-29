@@ -21,8 +21,10 @@ import Observation
         public var session: RecoveryStore.Session
         public var shots: [Shot]
         public var background: Data?
+        /// The own picture behind the people
+        public var backdrop: Data?
         public var missing: Int
-        public init(session: RecoveryStore.Session, shots: [Shot], background: Data? = nil, missing: Int = 0) { self.session = session; self.shots = shots; self.background = background; self.missing = missing }
+        public init(session: RecoveryStore.Session, shots: [Shot], background: Data? = nil, backdrop: Data? = nil, missing: Int = 0) { self.session = session; self.shots = shots; self.background = background; self.backdrop = backdrop; self.missing = missing }
     }
     /// 남은 컷 이어서 찍기: one tap is one shot.
     public struct Continuing: Equatable {
@@ -70,6 +72,12 @@ import Observation
         let session = stamped(session)
         last = session
         write { try $0.save(session) }
+    }
+    /// The own picture behind the people was chosen or taken away.
+    public func save(backdrop image: (any CanvasImage)?) {
+        guard hasShots else { return }
+        let tools = tools, picture = image.map(Box.init)
+        write { try $0.save(backdrop: picture.flatMap { tools.jpeg($0.image, quality: 0.9) }) }
     }
     /// When a new shoot starts, at "전부 다시 찍기", when the person goes home, and before the next guest.
     public func clear() {
@@ -124,7 +132,7 @@ import Observation
         } else {
             announcer.say(shots.count < total ? L("{0}장을 불러왔어요. {1}장을 골라요", shots.count, needed) : L("찍던 사진을 불러왔어요"))
         }
-        return Resumed(session: kept, shots: shots, background: store.background, missing: max(0, needed - shots.count))
+        return Resumed(session: kept, shots: shots, background: store.background, backdrop: store.backdrop, missing: max(0, needed - shots.count))
     }
     /// After each continued shot. True when that was the last one: open 고르기.
     public func continued() -> Bool {

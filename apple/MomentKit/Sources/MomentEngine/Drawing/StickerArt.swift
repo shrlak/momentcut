@@ -158,6 +158,8 @@ let ART_ED: [String: String] = Dictionary(uniqueKeysWithValues: ART_KEYS.map { k
 })
 
 /// The drawn stickers of an edition with their names, in the order of the tray. 일반 and 크리스마스 have none.
-public func drawnStickers(_ ed: String) -> [(id: String, name: String)] { ART_KEYS.filter { ART_ED[$0] == ed }.map { ($0, ART_NAMES[$0] ?? "그림 스티커") } }
+public func drawnStickers(_ ed: String) -> [(id: String, name: String)] { ART_KEYS.filter { ART_ED[$0] == ed }.map { ($0, stickerName($0)) } }
+/// Korean name of a drawn sticker, a pet's too
+func stickerName(_ id: String) -> String { ART_NAMES[id] ?? PET_STICKERS.first { $0.key == id }?.name ?? "그림 스티커" }
 /// Draws a drawn sticker, a pet's too, `size` large around the canvas' origin.
 public func drawStickerArt(_ ctx: Canvas2D, _ id: String, _ size: Double) { (ART[id] ?? PET_ART[id])?(ctx, size) }

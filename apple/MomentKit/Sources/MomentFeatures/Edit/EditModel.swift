@@ -97,7 +97,7 @@ import Observation
     }
     /// The screen appeared, for the first time or again.
     func opened() {
-        work.settle(); work.endStep(); work.rest()
+        work.settle(); work.endStep(); work.findMissingPeople(); work.rest()
         cancelStroke()
         if let i = selectedPhoto, i >= session.needed { selectedPhoto = 0 }
     }
@@ -408,21 +408,7 @@ import Observation
     public func retakePhoto() async {
         guard let i = selectedPhoto, session.chosen.indices.contains(i) else { return }
         work.endStep()
-        comesBack = true
-        watchPlace()
         await shoot.retake(session.chosen[i])
-    }
-    @ObservationIgnored private var comesBack = false
-    /// After the photo 촬영 goes on to 고르기; from here it was asked for in 꾸미기.
-    private func watchPlace() {
-        withObservationTracking { _ = shoot.place } onChange: { [weak self] in
-            Task { @MainActor [weak self] in
-                guard let self, comesBack else { return }
-                if shoot.place == .camera { return watchPlace() }
-                comesBack = false
-                if shoot.place == .choose { shoot.openEditor() }
-            }
-        }
     }
     /// 바꾸기: the shots that are not on the strip.
     public var spareShots: [Int] { session.shots.indices.filter { !session.chosen.contains($0) } }

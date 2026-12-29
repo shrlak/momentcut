@@ -66,12 +66,12 @@ public enum LocationProblem: Error, Equatable, Sendable {
     func copy(png: Data) -> Bool
 }
 
-/// The drawn stickers of the engine. They are not public there: `list` is every key of `ART_KEYS` whose `ART_ED` is the edition, with `ART_NAMES`;
-/// `draw` is `(ART[id] ?? PET_ART[id])?(canvas, size)`, centred on the canvas' origin.
+/// The drawn stickers, centred on the canvas' origin. The app uses `.engine`.
 public struct StickerArt {
     public var list: (_ edition: String) -> [(id: String, name: String)]
     public var draw: (_ canvas: Canvas2D, _ id: String, _ size: Double) -> Void
     public init(list: @escaping (String) -> [(id: String, name: String)], draw: @escaping (Canvas2D, String, Double) -> Void) { self.list = list; self.draw = draw }
+    public static var engine: StickerArt { StickerArt(list: drawnStickers, draw: drawStickerArt) }
 }
 
 /// Everything above in one place; the app fills it once.
@@ -82,13 +82,12 @@ public struct EditDevices {
     public var motion: any MotionSensor
     public var pasteboard: any PasteboardDevice
     public var stickers: StickerArt
-    public init(person: any PersonMaskDevice, video: any VideoWriter, location: any LocationDevice, motion: any MotionSensor, pasteboard: any PasteboardDevice, stickers: StickerArt) {
+    public init(person: any PersonMaskDevice, video: any VideoWriter, location: any LocationDevice, motion: any MotionSensor, pasteboard: any PasteboardDevice, stickers: StickerArt = .engine) {
         self.person = person; self.video = video; self.location = location; self.motion = motion; self.pasteboard = pasteboard; self.stickers = stickers
     }
     /// Stand-ins for all of them.
     @MainActor public static var preview: EditDevices {
-        EditDevices(person: PreviewPerson(), video: PreviewVideo(), location: PreviewLocation(), motion: PreviewMotion(), pasteboard: PreviewPasteboard(),
-                    stickers: StickerArt(list: { $0 == "bday" ? [("b_cake", "생일 케이크"), ("b_hat", "고깔모자"), ("b_gift", "선물")] : [] }, draw: { _, _, _ in }))
+        EditDevices(person: PreviewPerson(), video: PreviewVideo(), location: PreviewLocation(), motion: PreviewMotion(), pasteboard: PreviewPasteboard())
     }
 }
 

@@ -77,7 +77,10 @@ import Observation
     func settle() {
         guard shoot != session.id else { return }
         shoot = session.id
-        edits = [:]; backdrop = nil; strokes = []; undoList = []; redoList = []; open = nil
+        // 이어서 하기 brings the decoration of the last time.
+        let kept = session.decoration
+        edits = kept?.edits ?? [:]; strokes = kept?.strokes ?? []; backdrop = session.restoredBackdrop.map(Picture.init); keptBackdrop = backdrop
+        undoList = []; redoList = []; open = nil
         masks = [:]; editors = [:]; ready = [:]; drawn = nil
         last = session.isComplete ? state : nil
     }
@@ -138,7 +141,24 @@ import Observation
         }
     }
 
+    /// Retouching and drawings as they are written down; nil when there are none.
+    var decoration: RecoveryStore.Decoration? {
+        let edits = edits.filter { $0.value != PhotoEdit() }
+        return edits.isEmpty && strokes.isEmpty ? nil : .init(edits: edits, strokes: strokes)
+    }
+    /// The backdrop on disk
+    @ObservationIgnored var keptBackdrop: Picture?
+    /// After 이어서 하기: photos with another background or smooth skin need to know where the people are.
+    func findMissingPeople() {
+        let shots = edits.filter { ($0.value.background != "none" || $0.value.skin > 0) && session.shots.indices.contains($0.key) }.map { session.shots[$0.key] }.filter { masks[$0.id] == nil }
+        guard !shots.isEmpty else { return }
+        Task { for shot in shots { _ = try? await findPerson(shot) }; rest() }
+    }
+
     // MARK: people
+
+    /// Grows with every photo that was searched, so that the strip is drawn again.
+    private var searched = 0
 
     /// The people in each photo, looked for once.
     @ObservationIgnored private(set) var masks: [UUID: PixelData] = [:]
@@ -148,6 +168,7 @@ import Observation
         if masks[shot.id] == nil {
             masks[shot.id] = try await person.mask(of: shot.image, isFrame: false)
             editors[shot.id]?.mask = nil
+            ready[shot.id] = nil; drawn = nil; made = nil; searched += 1
         }
         let mask = PersonMask(masks[shot.id]!)
         return mask.found ? mask : nil
@@ -199,6 +220,7 @@ import Observation
     @ObservationIgnored private var drawn: (state: State, extras: Extras, scale: Double, doodle: Bool, image: Canvas2D)?
     /// The strip as it is now, `scale` times the layout's size. The same canvas comes back until something changes.
     func strip(scale: Double, doodle: Bool = true) -> Canvas2D {
+        _ = searched
         let state = state, extras = extras
         if let drawn, drawn.scale == scale, drawn.doodle == doodle, drawn.state == state, drawn.extras == extras { return drawn.image }
         let canvas = Engine.makeCanvas(1, 1)

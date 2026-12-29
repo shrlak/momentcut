@@ -230,7 +230,7 @@ private func drawSticker(_ ctx: Canvas2D, _ st: Sticker, _ L: StripLayout, selec
         ctx.fillStyle = col
         ctx.fillText(text, 0, 0)
     } else if let a = st.a, !a.isEmpty {
-        (ART[a] ?? PET_ART[a])?(ctx, st.s)
+        drawStickerArt(ctx, a, st.s)
     } else {
         ctx.font = "\(js(st.s))px \(EMOJI_FONT)"
         ctx.fillText(text, 0, 0)

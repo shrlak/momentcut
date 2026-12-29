@@ -220,8 +220,7 @@ public enum ShareCode {
             guard let (plain, end) = try? Deflate.expand(bytes, limit: 200_000), end == bytes.count else { return nil }
             bytes = plain
         }
-        guard bytes.count <= 200_000, let raw = (try? JSONSerialization.jsonObject(with: Data(bytes))) as? [String: Any],
-              let cfg = (raw["c"] as? [String: Any]).flatMap(FrameConfig.init(json:)) else { return nil }
-        return (raw["n"] as? String ?? "", cfg)
+        guard bytes.count <= 200_000, let raw = FrameJSON(bytes: bytes), let cfg = raw["c"].flatMap(FrameConfig.sanitized) else { return nil }
+        return (raw["n"]?.string ?? "", cfg)
     }
 }

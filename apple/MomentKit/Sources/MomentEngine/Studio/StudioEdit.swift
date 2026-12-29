@@ -245,7 +245,7 @@ extension FrameConfig {
         var pins = frameStickers ?? []
         var left: [Sticker] = []
         for s in stickers {
-            let isUnknown = s.a.map { !$0.isEmpty && ART[$0] == nil } ?? false
+            let isUnknown = s.a.map { !$0.isEmpty && ART[$0] == nil && PET_ART[$0] == nil } ?? false
             if !isUnknown, pins.count < MAX_PINS, let pin = sanitizePin(s.json(k)) { pins.append(pin) } else { left.append(s) }
         }
         if left.count < stickers.count { frameStickers = pins }

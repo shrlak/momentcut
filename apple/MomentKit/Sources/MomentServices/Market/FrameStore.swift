@@ -47,7 +47,8 @@ public enum FrameStoreError: Error { case noSpace, failed }
 
     @ObservationIgnored private let files: FileStore
     @ObservationIgnored private let values: any KeyValueStore
-    private static let list = "frames/frames.json", draftFile = "frames/draft.json", pictures = "frames/pictures/", paidKey = "momentcut:frames:paid:v1"
+    nonisolated private static let pictures = "frames/pictures/"
+    private static let list = "frames/frames.json", draftFile = "frames/draft.json", paidKey = "momentcut:frames:paid:v1"
 
     public init(files: FileStore, values: any KeyValueStore) {
         self.files = files; self.values = values
@@ -128,6 +129,8 @@ public enum FrameStoreError: Error { case noSpace, failed }
         try write(picture.bytes, Self.pictures + id)
         return id
     }
+    /// The bytes of a picture, from any thread.
+    nonisolated public static func picture(_ id: String, in files: FileStore) -> Data? { isOverlayID(id) ? files.read(pictures + id) : nil }
     public func picture(_ id: String) -> PictureURL? { files.read(Self.pictures + id).flatMap(PictureURL.init(bytes:)) }
     /// Deletes those of the pictures that nothing uses any more.
     public func dropPictures(_ ids: [String]) {

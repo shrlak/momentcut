@@ -66,7 +66,8 @@ import Observation
     }
     /// The engine writes default texts into photos in the app's language; a localizer of its own (tests) leaves it alone.
     private func apply() {
+        let localizer = localizer
         localizer.language = language
-        if localizer === Localizer.shared { Engine.language = language.rawValue }
+        if localizer === Localizer.shared { Engine.language = language.rawValue; Engine.translate = { localizer.text($0, []) } }
     }
 }

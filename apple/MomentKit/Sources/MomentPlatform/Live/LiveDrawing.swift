@@ -141,7 +141,7 @@ extension EventDrawing {
         EventDrawing(overlay: { spec, layout in still(EventOverlay(spec).picture(layout, EventFrame.config(spec, edition: "basic", layout: layout))) },
                      preview: { spec, cfg, scale in
                          let L = getLayout(cfg.layout, cfg), c = Engine.makeCanvas(1, 1)
-                         compose(c, cfg, sampleImages(), scale: scale)
+                         compose(c, cfg, sampleImages(), scale: scale, layers: [StudioLayer()])
                          c.save(); c.setTransform(1, 0, 0, 1, 0, 0)
                          c.drawImage(EventOverlay(spec).picture(cfg.layout, cfg, scale: scale), 0, 0, L.W * scale, L.H * scale)
                          c.restore()
@@ -158,7 +158,7 @@ extension EventOverlay {
 
 extension FrameDrawing {
     public static var live: FrameDrawing {
-        FrameDrawing(preview: { frame, scale in let c = Engine.makeCanvas(1, 1); compose(c, frame, sampleImages(), scale: scale); return still(c) },
+        FrameDrawing(preview: { frame, scale in let c = Engine.makeCanvas(1, 1); compose(c, frame, sampleImages(), scale: scale, layers: [StudioLayer()]); return still(c) },
                      full: { frame, withPhotos in still(frameCanvas(frame, photos: withPhotos ? sampleImages() : nil)) })
     }
 }
@@ -167,7 +167,7 @@ extension RelayDrawing {
     @MainActor public static var live: RelayDrawing {
         RelayDrawing(compose: { frame, cuts, scale in
             let c = Engine.makeCanvas(1, 1)
-            compose(c, frame, cuts.enumerated().map { $1 ?? placeholder($0) }, scale: scale)
+            compose(c, frame, cuts.enumerated().map { $1 ?? placeholder($0) }, scale: scale, layers: [StudioLayer()])
             return still(c)
         }, cropped: { image in middle(image, most: 1600) }, shot: { image in
             let c = Engine.makeCanvas(1200, 900)

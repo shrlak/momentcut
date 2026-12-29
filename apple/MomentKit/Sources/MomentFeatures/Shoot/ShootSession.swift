@@ -25,6 +25,9 @@ import Observation
     public var stickers: [Sticker] = []
     /// The film of the whole session, only when every photo was taken in one go.
     public private(set) var video: URL?
+    /// Retouching and drawings of `StripWork`, only for the disk
+    @ObservationIgnored var decoration: RecoveryStore.Decoration?
+    @ObservationIgnored private(set) var restoredBackdrop: (any CanvasImage)?
     /// 포즈 미션: the mission each shot had, and the shots the person marked as done.
     public internal(set) var missions: [Int: String] = [:]
     public internal(set) var doneMissions: Set<Int> = []
@@ -129,7 +132,7 @@ import Observation
 
     /// Forgets the photos and everything made from them. The frame stays.
     public func reset() {
-        id = UUID(); shots = []; chosen = []; video = nil; missions = [:]; doneMissions = []
+        id = UUID(); shots = []; chosen = []; video = nil; missions = [:]; doneMissions = []; decoration = nil; restoredBackdrop = nil
         if !isFollowing { followed = nil; followedBackground = nil }
         motion.reset()
     }
@@ -155,7 +158,7 @@ import Observation
 
     // MARK: kept on disk
 
-    public var saved: RecoveryStore.Session { RecoveryStore.Session(edition: edition, cfg: frame, selected: chosen, stickers: stickers) }
+    public var saved: RecoveryStore.Session { RecoveryStore.Session(edition: edition, cfg: frame, selected: chosen, stickers: stickers, decoration: decoration) }
     func restore(_ kept: RecoveryModel.Resumed) {
         reset()
         open(kept.session.edition)
@@ -166,6 +169,7 @@ import Observation
         self.frame = frame
         shots = kept.shots; stickers = kept.session.stickers
         choose(kept.session.selected)
+        decoration = kept.session.decoration; restoredBackdrop = kept.backdrop.flatMap(images.decode)
     }
 
     // MARK: friend's side of 같이 찍기

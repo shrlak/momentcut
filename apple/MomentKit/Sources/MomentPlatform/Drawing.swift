@@ -45,7 +45,7 @@ public actor DrawingRoom {
         if Task.isCancelled { return nil }
         let canvas = CGCanvas(width: 1, height: 1)
         let photos: [any CanvasImage] = strip.photos.enumerated().map { $1 ?? placeholder($0) }
-        compose(canvas, strip.frame, photos, scale: strip.scale, stickers: strip.stickers, bgImage: strip.background)
+        compose(canvas, strip.frame, photos, scale: strip.scale, stickers: strip.stickers, bgImage: strip.background, layers: [StudioLayer()])
         guard let image = canvas.cgImage else { return nil }
         made.setObject(image, forKey: key, cost: image.bytesPerRow * image.height)
         return image

@@ -272,7 +272,7 @@ private func drawPin(_ ctx: Canvas2D, _ L: StripLayout, _ st: FrameConfig.Pin) {
         ctx.fillStyle = c
         ctx.fillText(text, 0, 0)
     } else if let a = st.a, !a.isEmpty {
-        ART[a]?(ctx, s)
+        drawStickerArt(ctx, a, s)
     } else {
         ctx.font = "\(js(s))px \(EMOJI_FONT)"
         ctx.fillText(text, 0, 0)

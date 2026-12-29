@@ -75,9 +75,18 @@ public struct Devices {
     public var edit: (AppModel) -> any WorkModel
     public var finish: (AppModel) -> any WorkModel
     public var studio: (AppModel, FramesModel.StudioRequest) -> any WorkModel
+    /// 날짜·날씨 도장, for 설정 › 사진과 저장. The same model as in 꾸미기.
+    public var stamp: (AppModel) -> StampModel
     public init(shooting: @escaping (AppModel) -> any ShootingPart, edit: @escaping (AppModel) -> any WorkModel, finish: @escaping (AppModel) -> any WorkModel,
-                studio: @escaping (AppModel, FramesModel.StudioRequest) -> any WorkModel) {
+                studio: @escaping (AppModel, FramesModel.StudioRequest) -> any WorkModel, stamp: ((AppModel) -> StampModel)? = nil) {
         self.shooting = shooting; self.edit = edit; self.finish = finish; self.studio = studio
+        self.stamp = stamp ?? { EditParts(devices: .preview).stamp($0) }
+    }
+    /// The real four. The devices are those that only 촬영, 꾸미기 and 완성 use; `usesTouch`: iPhone and iPad.
+    public init(camera: any CameraDevice, hand: any HandDevice, voice: any VoiceDevice, usesTouch: Bool, edit devices: EditDevices, clock: TogetherClock = .real) {
+        let parts = EditParts(devices: devices, clock: clock)
+        self.init(shooting: ShootModel.maker(camera: camera, hand: hand, voice: voice, usesTouch: usesTouch), edit: parts.edit, finish: parts.finish,
+                  studio: StudioModel.maker(art: devices.stickers), stamp: parts.stamp)
     }
     /// Stand-ins for all four.
     public static var preview: Makers { Makers(shooting: { _ in PreviewShooting() }, edit: { _ in PreviewWork() }, finish: { _ in PreviewWork() }, studio: { _, _ in PreviewWork() }) }
