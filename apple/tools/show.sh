@@ -45,15 +45,15 @@ else
   SIMCTL_CHILD_MC_SHOW=$screens SIMCTL_CHILD_MC_SHOW_DIR=$hand SIMCTL_CHILD_MC_SHOW_LOOK=$look xcrun simctl launch --console "$device" com.shrlak.momentcut >"$out/log.txt" 2>&1 & app=$!
 fi
 # A picture that does not come must not stop the rest.
-wait_for() { for _ in $(seq $(($2 * 20))); do kill -0 $1 2>/dev/null || return 0; sleep 0.05; done; kill -9 $1 2>/dev/null; echo "no picture of $id"; }
+wait_for() { local end=$((SECONDS + $2)); while [ $SECONDS -lt $end ]; do kill -0 $1 2>/dev/null || return 0; sleep 0.05; done; kill -9 $1 2>/dev/null; echo "no picture of $id"; }
 last=$SECONDS patience=240  # A simulator that has just been started takes minutes for the first screen.
 while kill -0 $app 2>/dev/null && [ $((SECONDS - last)) -lt $patience ]; do
   if [ ! -f "$hand/ready" ]; then sleep 0.05; continue; fi
   read -r id window <"$hand/ready" || true
   [ "$id" = end ] && break
-  if [ "$kind" = mac ]; then screencapture -x -o -l "$window" "$hand/a.png"; else xcrun simctl io "$device" screenshot --type=png "$hand/a.png" >/dev/null 2>&1 & wait_for $! 20; fi
+  if [ "$kind" = mac ]; then screencapture -x -o -l "$window" "$hand/a.png"; else xcrun simctl io "$device" screenshot --type=png "$hand/a.png" >/dev/null 2>&1 & wait_for $! 45; fi
   [ -f "$hand/a.png" ] && mv "$hand/a.png" "$hand/taken/$id.png"
-  rm -f "$hand/ready"; last=$SECONDS patience=60
+  rm -f "$hand/ready"; last=$SECONDS patience=120
 done
 # Made smaller only now, four at a time: on a slow machine this took longer than the app waits.
 made=() count=0
