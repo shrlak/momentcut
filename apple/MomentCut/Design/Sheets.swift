@@ -7,7 +7,8 @@ import SwiftUI
 
 /// What the content of a sheet needs. It goes up through the environment, because a NavigationStack stands in between.
 @MainActor @Observable final class SheetFit {
-    var content: CGFloat = 0, foot: CGFloat = 0
+    var content: CGFloat = 0
+    var foot: CGFloat = 0
 }
 
 extension EnvironmentValues {
