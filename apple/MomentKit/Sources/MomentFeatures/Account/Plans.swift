@@ -20,8 +20,9 @@ import Observation
     @ObservationIgnored let now: () -> Date
     @ObservationIgnored private var user: User?
     @ObservationIgnored private var lastLoad: Date?
-    /// The first reading after the start is still running: a plan from another device is not known yet.
-    @ObservationIgnored private var isStarting = false
+    /// The server has answered once since the start (or could not be reached). Until then a plan from another device is not known.
+    @ObservationIgnored private var isKnown = false
+    /// How long a paid function waits for that answer.
     @ObservationIgnored var patience: Duration = .seconds(3)
     @ObservationIgnored private var waiting: CheckedContinuation<Void, Never>?
 
@@ -48,7 +49,6 @@ import Observation
     /// Reads both sources again. Call it at the start and when the app comes to the front (then at most every 30 seconds), and with `force` after a change.
     public func refresh(force: Bool = false) async {
         if !force, let lastLoad, now().timeIntervalSince(lastLoad) < 30 { return }
-        isStarting = lastLoad == nil
         lastLoad = now()
         let listed = await store.transactions()
         service.keep(listed: listed)
@@ -57,8 +57,8 @@ import Observation
         user = await session.user
         rebuild()
         if let user, !user.isAnonymous, (try? await service.loadPlans(uid: user.id)) != nil { rebuild() }
-        if isStarting {
-            isStarting = false
+        if !isKnown {
+            isKnown = true
             // Someone was faster than the server, and the plan is there after all.
             if asking != nil, asking != .plans, isFulfilled { close() }
         }
@@ -93,7 +93,7 @@ import Observation
     /// Nobody who has paid sees the paywall because the app has just been opened. Without internet the question comes after three seconds.
     private func started() async {
         let latest = ContinuousClock.now + patience
-        while isStarting, ContinuousClock.now < latest { try? await Task.sleep(for: .milliseconds(30)) }
+        while !isKnown, user != nil || lastLoad != nil, ContinuousClock.now < latest { try? await Task.sleep(for: .milliseconds(30)) }
     }
     /// Opens the plans without a certain wish.
     public func showPlans() async { await show(.plans) }

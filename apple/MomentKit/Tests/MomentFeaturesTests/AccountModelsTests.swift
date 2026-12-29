@@ -13,8 +13,10 @@ private final class AccountServer: HTTPTransport, @unchecked Sendable {
     private var answers: [String: (Int, String)] = [:]
     private(set) var requests: [(name: String, body: Data)] = []
     var offline = false
-    /// How long an answer takes.
-    var slow: [String: Duration] = [:]
+    /// Answers that wait until the test lets them go.
+    private var held: Set<String> = []
+    func hold(_ name: String) { lock.withLock { _ = held.insert(name) } }
+    func release(_ name: String) { lock.withLock { _ = held.remove(name) } }
     subscript(_ name: String) -> String {
         get { lock.withLock { answers[name]?.1 ?? "" } }
         set { lock.withLock { answers[name] = (200, newValue) } }
@@ -23,7 +25,7 @@ private final class AccountServer: HTTPTransport, @unchecked Sendable {
     func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
         let name = request.url!.lastPathComponent
         let hit = lock.withLock { requests.append((name, request.httpBody ?? Data())); return offline ? nil : answers[name] }
-        if let wait = slow[name] { try await Task.sleep(for: wait) }
+        while lock.withLock({ held.contains(name) }) { try await Task.sleep(for: .milliseconds(5)) }
         guard let hit else { throw APIError("network") }
         return (Data(hit.1.utf8), HTTPURLResponse(url: request.url!, statusCode: hit.0, httpVersion: nil, headerFields: nil)!)
     }
@@ -587,14 +589,22 @@ private extension Date { static let start = Date(timeIntervalSince1970: 1_798_50
         await w.signIn()
         let again = World(store: w.store), plans = again.parts.plans
         again.server["entitlements"] = pro
-        again.server.slow["entitlements"] = .milliseconds(150)
+        again.server.hold("entitlements")
+        plans.patience = .seconds(600)
         #expect(plans.plan == .free)
-        async let first: Void = plans.refresh()
-        async let answer = plans.require(.duo)
+        // Even before the app has begun to ask the server.
+        let answer = Task { await plans.require(.duo) }
+        try? await Task.sleep(for: .milliseconds(50))
+        #expect(plans.asking == nil && again.server.count("entitlements") == 0)
+        let first = Task { await plans.refresh() }
         await until { again.server.count("entitlements") == 1 }
+        // Another reading in between changes nothing.
+        await plans.refresh()
+        try? await Task.sleep(for: .milliseconds(50))
         #expect(plans.asking == nil)
-        #expect(await answer && plans.asking == nil)
-        await first
+        again.server.release("entitlements")
+        #expect(await answer.value && plans.asking == nil)
+        await first.value
     }
     /// Slower than anyone waits: the question comes, and goes by itself when the plan is there after all.
     @Test func aPlanThatComesLateClosesThePaywall() async {
@@ -602,12 +612,13 @@ private extension Date { static let start = Date(timeIntervalSince1970: 1_798_50
         await w.signIn()
         let again = World(store: w.store), plans = again.parts.plans
         again.server["entitlements"] = pro
-        again.server.slow["entitlements"] = .milliseconds(300)
-        plans.patience = .milliseconds(20)
+        again.server.hold("entitlements")
+        plans.patience = .zero
         async let first: Void = plans.refresh()
         async let answer = plans.require(.duo)
         await until { plans.asking != nil }
         #expect(plans.asking == .feature(.duo))
+        again.server.release("entitlements")
         #expect(await answer && plans.asking == nil)
         await first
     }
