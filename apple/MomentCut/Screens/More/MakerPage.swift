@@ -61,8 +61,8 @@ struct MakerPage<Preview: View, Tray: View, Action: View>: View {
     }
 
     private var wide: some View {
-        Stage(least: isBroad ? broad : 270) { Title(head) } middle: {
-            preview.frame(width: isBroad ? broad : nil).padding(.top, isBroad ? 80 : 0)
+        Stage(least: isBroad ? broad + 2 * Tokens.Space.l : 270) { Title(head) } middle: {
+            preview.frame(width: isBroad ? broad : nil).padding(.top, isBroad ? 80 : 0).padding(.horizontal, isBroad ? Tokens.Space.l : 0)
         } trail: {
             VStack(spacing: Tokens.Space.xl) {
                 MakerTray { settings }
@@ -76,7 +76,7 @@ struct MakerPage<Preview: View, Tray: View, Action: View>: View {
     private var settings: some View {
         VStack(alignment: .leading, spacing: Tokens.Space.m) { tray }.frame(maxWidth: .infinity, alignment: .leading)
     }
-    private var broad: CGFloat { min(400, max(270, (width - 2 * place.margin) * 0.4)) }
+    private var broad: CGFloat { min(400, max(270, (width - 2 * place.margin) * 0.37)) }
 }
 
 /// As high as its content, and scrolls only when there is less room than that.

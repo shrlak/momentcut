@@ -105,7 +105,7 @@ private struct MarketRow: View {
     var body: some View {
         Button { Task { await app.market.open(id) } } label: {
             HStack(spacing: 14) {
-                AsyncImage(url: picture) { $0.resizable().scaledToFit() } placeholder: { Rectangle().fill(Tokens.Colors.fill).frame(width: 18) }
+                MarketPicture(url: picture, frame: Show.frame(of: id))
                     .frame(width: 34, height: 50)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 1) {

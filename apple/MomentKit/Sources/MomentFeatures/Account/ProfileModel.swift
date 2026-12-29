@@ -100,7 +100,7 @@ import Observation
     // MARK: Hints
 
     public var onceHint: String { L("한 번 저장하면 바꿀 수 없어요.") }
-    public var birthdayHint: String { L("한 번 저장하면 바꿀 수 없어요. 생일마다 {0}를 선물로 드려요.", momentsText(birthdayMoments)) }
+    public var birthdayHint: String { L("생일마다 {0}를 선물로 드려요.", momentsText(birthdayMoments)) }
     public var phoneHint: String { L("적은 경우에만 저장해요. 문자 인증은 하지 않아요.") }
     public var emailExample: String { loginEmail.isEmpty ? "me@example.com" : loginEmail }
 

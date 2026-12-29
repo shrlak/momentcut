@@ -61,9 +61,21 @@ struct ShowRoom: View {
                 try? await Task.sleep(for: .seconds(0.4))
                 await scene.go(app)
                 try? await Task.sleep(for: .seconds(1.3 + scene.rest))
+                await Self.settle()
                 await photograph(scene.id)
             }
             try? Data("end".utf8).write(to: Self.folder.appendingPathComponent("ready"))
+        }
+    }
+
+    /// A slow build still draws while the clock runs on. This waits until the app answers at once a few times in a row, at most eight seconds.
+    private static func settle() async {
+        let clock = ContinuousClock(), end = clock.now + .seconds(8)
+        var calm = 0
+        while calm < 6, clock.now < end {
+            let start = clock.now
+            try? await Task.sleep(for: .milliseconds(50))
+            calm = clock.now - start < .milliseconds(120) ? calm + 1 : 0
         }
     }
 
@@ -132,7 +144,10 @@ extension Devices {
 extension Makers {
     @MainActor static var show: Makers {
         LiveCamera.sample = SamplePhotos.all.first?.cgImage
-        return Makers(camera: LiveCamera(), hand: PreviewHand(), voice: PreviewVoice(), usesTouch: true, edit: .preview)
+        // A simulator and a Mac do not tilt, and the page of the tilting picture says so.
+        var edit = EditDevices.preview
+        edit.motion = LiveMotion()
+        return Makers(camera: LiveCamera(), hand: PreviewHand(), voice: PreviewVoice(), usesTouch: true, edit: edit)
     }
 }
 

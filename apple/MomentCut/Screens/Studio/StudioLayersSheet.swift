@@ -21,6 +21,7 @@ struct StudioLayersSheet: View {
                         .swipeActions(edge: .trailing) {
                             if layer.row.canDel { Button(L("지우기"), systemImage: "trash", role: .destructive) { model.delete(layer.id) } }
                         }
+                        .listRowInsets(EdgeInsets(top: 0, leading: edge, bottom: 0, trailing: edge - 8))
                         .listRowSeparator(.hidden)
                         .listRowBackground(Color.clear)
                 }
@@ -42,10 +43,13 @@ struct StudioLayersSheet: View {
     /// The rows can be sorted, so this is a list of the system, and those do not say how high they are.
     private var height: CGFloat { min(620, CGFloat(model.layers.count) * (place == .mac ? 44 : 58) + 92) }
 
+    /// Where the title and the other sheets have their edge.
+    private var edge: CGFloat { place == .phone ? place.margin : 24 }
+
     private func row(_ layer: StudioModel.Layer) -> some View {
         HStack(spacing: Tokens.Space.xs) {
             Button { model.select(layer.id); dismiss() } label: {
-                Label(layer.name, systemImage: symbol(layer.row)).type(.body).lineLimit(1)
+                Label { Text(layer.name) } icon: { Image(systemName: symbol(layer.row)).rowSymbol() }.type(.body).lineLimit(1)
                     .foregroundStyle(layer.isSelected ? Tokens.Colors.accent : Tokens.Colors.ink)
                     .opacity(layer.row.hidden ? 0.4 : 1)
                     .frame(maxWidth: .infinity, minHeight: place.control, alignment: .leading)

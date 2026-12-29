@@ -51,13 +51,14 @@ struct RootView: View {
     /// A cover takes the place of the page: the buttons of both would stand in the one bar of the window.
     private var window: some View {
         NavigationSplitView(columnVisibility: Binding(get: { app.showsSideBar ? .all : .detailOnly }, set: { _ in })) {
-            SideBar(app: app).navigationSplitViewColumnWidth(208).toolbar(removing: .sidebarToggle)
+            SideBar(app: app).toolbar(removing: .sidebarToggle).navigationSplitViewColumnWidth(min: 208, ideal: 208, max: 208)
         } detail: {
             ZStack {
                 if let cover = app.cover { CoverView(cover: cover).id(cover.id).transition(.opacity) } else { SectionView(section: app.section).id(app.section).transition(.opacity) }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Tokens.Colors.paper.ignoresSafeArea())
+            .toolbar { if app.cover == nil, app.showsSideBar { BarKeeper() } }
         }
         .navigationSplitViewStyle(.balanced)
         .animation(Tokens.Motion.fade, value: app.section)
@@ -100,6 +101,18 @@ extension AppSection {
         }
     }
 }
+
+#if os(macOS)
+/// The bar of the window is lower while nothing stands in it, and then the titles would jump from section to section. This stands in it, unseen.
+private struct BarKeeper: ToolbarContent {
+    var body: some ToolbarContent {
+        if #available(macOS 26, *) { item.sharedBackgroundVisibility(.hidden) } else { item }
+    }
+    private var item: ToolbarItem<(), some View> {
+        ToolbarItem(placement: .principal) { Color.clear.frame(width: 1, height: 28).accessibilityHidden(true) }
+    }
+}
+#endif
 
 /// One section with its pages.
 struct SectionView: View {

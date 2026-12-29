@@ -46,6 +46,8 @@ extension ShowRoom {
             Scene("remote") { app in
                 room("739215", kind: "remote")
                 app.select(.together)
+                // The page opens the remote when it hears of it, so it has to be there first.
+                try? await Task.sleep(for: .seconds(0.6))
                 await app.remoteHost.open()
                 await register(app)
             },
