@@ -4,68 +4,39 @@
 
 ## Figma에서 열기
 
-| 파일 | 내용 |
-|---|---|
-| [00-flow.fig](figma/00-flow.fig) | 사용자 흐름도와 디자인 담당의 유스케이스. 화면은 그림이에요 |
-| [01-shoot.fig](figma/01-shoot.fig) | 촬영: 홈, 전체 프레임, 카메라, 고르기 |
-| [02-edit.fig](figma/02-edit.fig) | 꾸미기 다섯 도구, 완성 |
-| [03-more.fig](figma/03-more.fig) | 움직이는 네컷, 플립북, 카드, 메시지, 선물 링크, 타임캡슐 |
-| [04-frames.fig](figma/04-frames.fig) | 내 프레임, 스튜디오, 마켓 |
-| [05-gallery.fig](figma/05-gallery.fig) | 사진, 앨범, 선물 |
-| [06-together.fig](figma/06-together.fig) | 멀리 있는 친구와 찍기, 릴레이, 리모컨, 행사 |
-| [07-received.fig](figma/07-received.fig) | 링크나 QR로 여는 화면 |
-| [08-settings.fig](figma/08-settings.fig) | 설정 |
-| [09-account.fig](figma/09-account.fig) | 로그인, 계정, 요금제 |
+**파일 하나만 가져오면 돼요: [momentcut.fig](https://github.com/shrlak/momentcut/raw/claude/bold-albattani-iph0r4/design/figma/momentcut.fig)** (누르면 바로 받아져요)
 
-1. 위의 파일 이름을 누르고, 열린 화면 오른쪽의 **Download raw file**(아래 화살표)로 받아요.
-2. Figma의 **파일 목록 화면**(캔버스가 아니라)에서 **Import**를 누르고 받은 파일을 골라요. 파일 목록 위로 끌어다 놓아도 돼요.
-3. 01부터 09까지는 파일마다 페이지가 셋이에요: iPhone, iPad, Mac. 프레임 이름이 화면 이름이에요.
+1. Figma의 **파일 목록 화면**(캔버스가 아니라)에서 **Import**를 누르고 받은 파일을 골라요. 파일 목록 위로 끌어다 놓아도 돼요. 무료 요금제라면 **Drafts**에 넣어요. 팀 프로젝트에는 페이지가 셋까지만 들어가요.
+2. 왼쪽의 페이지 목록에서 영역을 골라요. 한 줄이 화면 하나이고, **iPhone, iPad, Mac이 옆으로 나란히** 있어요. 프레임 이름이 화면 이름이에요.
+3. 처음 한 번만 하면 돼요. 그다음부터는 Figma의 파일 목록에서 바로 열려요.
 
-글자, 색, 간격, 그림을 모두 고칠 수 있어요. 글꼴은 Asta Sans와 Playfair Display이고 둘 다 Figma에 들어 있어요. 색과 크기는 **Variables**(변수)로 묶여 있어서 `accent` 하나를 바꾸면 그 파일의 모든 화면이 함께 바뀌어요.
+| 페이지 | 내용 | 이 영역만 받기 |
+|---|---|---|
+| 1 촬영 | 홈, 전체 프레임, 카메라, 고르기 | [01-shoot.fig](figma/01-shoot.fig) |
+| 2 꾸미기와 완성 | 꾸미기 다섯 도구, 완성 | [02-edit.fig](figma/02-edit.fig) |
+| 3 더 만들기 | 움직이는 네컷, 플립북, 카드, 메시지, 선물 링크, 타임캡슐 | [03-more.fig](figma/03-more.fig) |
+| 4 프레임 | 내 프레임, 스튜디오, 마켓 | [04-frames.fig](figma/04-frames.fig) |
+| 5 갤러리 | 사진, 앨범, 선물 | [05-gallery.fig](figma/05-gallery.fig) |
+| 6 함께 | 멀리 있는 친구와 찍기, 릴레이, 리모컨, 행사 | [06-together.fig](figma/06-together.fig) |
+| 7 받은 링크 | 링크나 QR로 여는 화면 | [07-received.fig](figma/07-received.fig) |
+| 8 설정 | 설정 | [08-settings.fig](figma/08-settings.fig) |
+| 9 계정과 요금제 | 로그인, 계정, 요금제 | [09-account.fig](figma/09-account.fig) |
+| 사용자 흐름도 · 유스케이스 | 화면이 이어지는 순서 25개, 누가 무엇을 하는지 6개 | [00-flow.fig](figma/00-flow.fig) |
 
-## 화면의 순서
+글자, 색, 간격, 그림을 모두 고칠 수 있어요. 글꼴은 Asta Sans와 Playfair Display이고 둘 다 Figma에 들어 있어요. 색과 크기는 **Variables**(변수)로 묶여 있어서 `accent` 하나를 바꾸면 모든 화면이 같이 바뀌어요.
 
-빨간 글자를 누르면 다음 화면으로 넘어가요.
+## 화면의 순서와 쓰임
 
-<details><summary>사용자 흐름도 7개 보기</summary>
-
-**혼자 찍기**
-
-<img src="flow/1-shoot.webp" width="860" alt="혼자 찍기">
-
-**보내기와 더 만들기**
-
-<img src="flow/2-send.webp" width="860" alt="보내기와 더 만들기">
-
-**멀리 있는 친구와 찍기**
-
-<img src="flow/3-duo.webp" width="860" alt="멀리 있는 친구와 찍기">
-
-**내 프레임과 마켓**
-
-<img src="flow/4-frames.webp" width="860" alt="내 프레임과 마켓">
-
-**갤러리**
-
-<img src="flow/5-gallery.webp" width="860" alt="갤러리">
-
-**행사**
-
-<img src="flow/6-event.webp" width="860" alt="행사">
-
-**로그인과 요금제**
-
-<img src="flow/7-account.webp" width="860" alt="로그인과 요금제">
-
-</details>
+- **[사용자 흐름도](user-flow.md):** 화면이 이어지는 순서를 25개로 나눴어요.
+- **[유스케이스](use-cases.md):** 앱을 쓰는 사람 다섯 경우와 디자인을 맡은 친구의 일이에요.
 
 ## 고친 디자인 돌려주기
 
-<img src="flow/use-case.webp" width="640" alt="디자인 담당과 기능 담당이 하는 일">
+<img src="flow/use-6-designer.webp" width="760" alt="디자인을 맡은 친구와 저장소 주인이 하는 일">
 
 처음 한 번은 저장소 주인이 **Settings › Collaborators**에서 초대해야 해요. 초대받지 않으면 파일을 올릴 수 없어요.
 
-1. Figma에서 **File › Save local copy…**로 `.fig` 파일을 저장해요. 이름은 받을 때와 같게 해 주세요 (예: `04-frames.fig`).
+1. Figma에서 **File › Save local copy…**로 `.fig` 파일을 저장해요. 이름은 받을 때와 같게 해 주세요 (`momentcut.fig`, 또는 영역 하나만 고쳤으면 `04-frames.fig`처럼).
 2. GitHub의 [`design/figma`](figma) 폴더에서 **Add file › Upload files**로 올려요.
 3. **Create a new branch … and start a pull request**를 고르고, 무엇을 바꿨는지 한두 줄 적어요. Figma 링크가 있으면 같이 붙여 주세요.
 4. 앱에 옮기는 일은 코드 쪽에서 해요. Figma에서 고친 것이 앱에 저절로 들어가지는 않아요.
@@ -89,7 +60,8 @@
 | `figma/` | 디자인 | Figma 파일 |
 | `tokens.json` | 디자인 → 코드 | 색, 글자, 간격, 움직임. 여기서 앱의 `Tokens.swift`가 만들어져요 |
 | `app/` | 저절로 | 화면 그림 (iPhone, iPad, Mac) |
-| `flow/` | 저절로 | 사용자 흐름도와 유스케이스 그림 |
+| `user-flow.md`, `flow/` | 저절로 | 사용자 흐름도와 그림 |
+| `use-cases.md` | 함께 | 유스케이스 |
 | `source/` | 저절로 | 그림과 Figma 파일을 만드는 곳. [`source/README.md`](source/README.md) |
 | `settings-plan.md` | 함께 | 설정에 무엇이 있고 왜 거기에 있는지 |
 | `web-screens.md`, `web-notes.md`, `screens/`, `thumbs/` | 참고 | 지금 웹사이트의 화면 |

@@ -6,8 +6,9 @@
 node ../tokens/build.mjs      # tokens.json → tokens.css and the app's Tokens.swift
 node tools/strips.mjs         # the real strips and sample photos (drawn by the app's own engine) → assets/
 node build.mjs                # every screen → ../app/**.webp, with layout checks (add an area or a screen id to draw only that)
-node figma.mjs                # → ../figma/*.fig (needs @open-pencil/cli 0.19, see the first lines of the file)
-node flow.mjs --fig          # the user flow and the use case → ../flow/*.webp and ../figma/00-flow.fig (after build.mjs)
+node flow.mjs                 # the user flows and use cases of flow-data.mjs → ../flow/*.webp and ../user-flow.md (after build.mjs)
+node figma.mjs                # → ../figma/NN-*.fig, one per area (needs @open-pencil/cli 0.19, see the first lines of the file)
+node join.mjs                 # all of them in one file → ../figma/momentcut.fig
 node pages.mjs                # the picture tables in ../README.md
 ```
 
