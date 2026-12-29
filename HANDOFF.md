@@ -25,7 +25,6 @@
 - Stripe 실제 결제 켜기 (`server/stripe-setup-mac.sh`).
 - Apple Developer 가입 ($99/년): Apple 로그인, App Store Connect 상품, RevenueCat 키, 소규모 사업자 프로그램.
 - Google Cloud에서 Firebase 웹 키를 Identity Toolkit API·Token Service API로만 제한하고, 깃허브 비밀값 경고를 Won't fix로 닫기.
-- 평생 코드: 두 번째 코드는 2026-12-28에 "shrla" 계정에서 쓰였어요. 새 코드는 `cd server && node scripts/add-promo-code.mjs`.
 
 ## 자주 쓰는 명령
 ```
