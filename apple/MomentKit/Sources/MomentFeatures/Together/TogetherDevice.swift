@@ -2,7 +2,7 @@ import Foundation
 import MomentEngine
 import MomentServices
 
-// What 함께 needs from the device. MomentLive and MomentPlatform implement it; the stand-ins for tests and previews are at the end.
+// What 함께 needs from the device. MomentPlatform implements it; the stand-ins for tests and previews are at the end.
 
 // MARK: connection between two devices
 

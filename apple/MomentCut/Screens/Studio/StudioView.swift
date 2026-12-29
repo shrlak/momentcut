@@ -34,16 +34,9 @@ struct StudioView: View {
 
     #if os(macOS)
     private var tools: some View {
-        HStack(spacing: 0) {
-            List(StudioModel.Tool.allCases, selection: chosen) { tool in
-                Label(tool.name, systemImage: tool.symbol).type(.tab).tag(tool)
-            }
-            .listStyle(.sidebar)
-            .frame(width: 200)
-            NavigationStack { page }
-        }
+        // The tools are the list at the side of the window (SideBar).
+        NavigationStack { page }
     }
-    private var chosen: Binding<StudioModel.Tool?> { Binding(get: { model.tool }, set: { if let tool = $0 { model.show(tool) } }) }
     #else
     private var tools: some View {
         TabView(selection: Binding(get: { model.tool }, set: { model.show($0) })) {
@@ -76,8 +69,7 @@ struct StudioView: View {
             }
         }
         ToolbarItem(placement: saving) {
-            Button(L("저장")) { Task { await model.save() } }
-                .buttonStyle(.borderedProminent).buttonBorderShape(.capsule)
+            BarMain(L("저장")) { Task { await model.save() } }
                 .disabled(model.isSaving)
                 .help(model.statusText)
                 .accessibilityHint(model.statusText)

@@ -85,25 +85,13 @@ struct AddToAlbumSheet: View {
 
     var body: some View {
         NavigationStack {
-            List {
-                Group {
-                    ForEach(albums.items) { row($0) }
-                    Button { later { await albums.newAlbum(with: photo.id) } } label: {
-                        HStack(spacing: Tokens.Space.l) { Image(systemName: "plus").frame(width: 20); Text(L("새 앨범")).type(.body); Spacer(minLength: 0) }
-                            .frame(minHeight: place.row).contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                }
-                .listRowSeparator(.hidden)
-                .listRowBackground(Color.clear)
+            SheetScroll(space: Tokens.Space.xs) {
+                ForEach(albums.items) { row($0) }
+                Button { later { await albums.newAlbum(with: photo.id) } } label: { SheetRow(L("새 앨범"), symbol: "plus") }.buttonStyle(.row)
             }
-            .listStyle(.plain)
-            .scrollContentBackground(.hidden)
-            .background(Tokens.Colors.raised)
             .sheetBar(L("앨범에 넣기")) { dismiss() }
         }
-        .modifier(SheetSize(width: 420, height: 380))
-        .presentationDetents([.medium, .large])
+        .modifier(SheetSize(width: 420, height: 320))
         .sensoryFeedback(.selection, trigger: albums.items.map(\.count))
         .onDisappear { if let afterwards { Task { await afterwards() } } }
     }
@@ -115,19 +103,13 @@ struct AddToAlbumSheet: View {
         return Button {
             if albums.isLocked, !isIn { later { await albums.toggle(photo.id, in: item.id) } } else { Task { await albums.toggle(photo.id, in: item.id) } }
         } label: {
-            HStack(spacing: Tokens.Space.l) {
+            SheetRow(item.album.name, note: L("사진 {0}장", item.count)) {
                 AlbumFront(albums: albums, item: item).frame(width: 20, height: 44)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(item.album.name).type(.body)
-                    Text(L("사진 {0}장", item.count)).type(.small).foregroundStyle(Tokens.Colors.ink2).contentTransition(.numericText())
-                }
-                Spacer(minLength: 0)
+            } end: {
                 if isIn { Image(systemName: "checkmark").fontWeight(.semibold).foregroundStyle(Tokens.Colors.accent).transition(.opacity) }
             }
-            .frame(minHeight: place.row)
-            .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.row)
         .animation(Tokens.Motion.fade, value: isIn)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isIn ? .isSelected : [])

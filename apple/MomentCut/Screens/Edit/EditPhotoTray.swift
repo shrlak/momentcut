@@ -154,10 +154,7 @@ private struct EditSpareSheet: View {
             Group { if model.spareShots.isEmpty { nothing } else { shots } }
                 .sheetBar(L("사진 바꾸기")) { dismiss() }
         }
-        .modifier(SheetSize(width: 460, height: 420))
-        #if os(iOS)
-        .presentationDetents([.medium, .large])
-        #endif
+        .modifier(SheetSize(width: 460, height: 420, phone: [.medium, .large]))
     }
     private var nothing: some View {
         Nothing(head: L("남은 사진이 없어요"), text: L("이 사진만 다시 찍을 수 있어요.")) {
@@ -183,6 +180,7 @@ private struct EditSpareSheet: View {
 /// 순서: the photos as a list that is sorted by dragging, the way lists are sorted everywhere in the system.
 private struct EditOrderSheet: View {
     let model: EditModel
+    @Environment(\.place) private var place
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -201,11 +199,9 @@ private struct EditOrderSheet: View {
             #endif
             .sheetBar(L("사진 순서")) { dismiss() }
         }
-        .modifier(SheetSize(width: 420, height: 460))
-        #if os(iOS)
-        .presentationDetents([.medium, .large])
-        #endif
+        .modifier(SheetSize(width: 420, height: height, phone: [.height(height), .large]))
     }
+    private var height: CGFloat { min(660, CGFloat(model.session.chosen.count) * (place == .mac ? 72 : 84) + 92) }
     private func row(_ place: Int) -> some View {
         HStack(spacing: Tokens.Space.l) {
             EditTile(key: "\(model.session.chosen[place]) \(model.session.frame.filter)") { model.photo(place) }.frame(width: 80, height: 60).editCell(chosen: false)

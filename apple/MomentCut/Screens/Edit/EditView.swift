@@ -16,12 +16,8 @@ struct EditView: View {
         Group {
             switch place {
             case .phone: phone
-            case .wide: stage
-            case .mac:
-                HStack(spacing: 0) {
-                    EditSidebar(model: model)
-                    stage
-                }
+            // On a Mac the tools are the list at the side of the window (SideBar).
+            case .wide, .mac: stage
             }
         }
         .toolbar { bar }
@@ -99,9 +95,7 @@ struct EditView: View {
         if place == .wide { ToolbarItem(placement: .principal) { EditToolBar(model: model, showsSymbols: false) } }
         #endif
         BarEnd {
-            Button { model.finish() } label: { Text(L("완료")).fontWeight(.semibold).foregroundStyle(Tokens.Colors.onAccent) }
-                .buttonStyle(.borderedProminent)
-                .tint(Tokens.Colors.accent)
+            BarMain(L("완료")) { model.finish() }
         }
     }
 }
@@ -160,25 +154,5 @@ private struct EditToolBar: View {
         } else {
             Text(tool.name).type(.tab).lineLimit(1).padding(.horizontal, 20).frame(minHeight: 40)
         }
-    }
-}
-
-/// On a Mac the tools stand where the sections of the app stood.
-private struct EditSidebar: View {
-    let model: EditModel
-
-    var body: some View {
-        List(selection: Binding<EditModel.Tool?>(get: { model.tool }, set: { if let new = $0 { model.tool = new } })) {
-            ForEach(EditModel.Tool.allCases, id: \.self) { tool in
-                Label(tool.name, systemImage: tool.symbol)
-                    .accessibilityLabel(tool == .doodle ? model.doodleLabel : tool.name)
-                    .tag(tool)
-            }
-        }
-        .listStyle(.sidebar)
-        .scrollContentBackground(.hidden)
-        .background(Tokens.Colors.side, in: RoundedRectangle(cornerRadius: 18))
-        .frame(width: 200)
-        .padding(Tokens.Space.s)
     }
 }

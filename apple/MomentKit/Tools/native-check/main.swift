@@ -65,6 +65,8 @@ for one in cases {
         CGImageDestinationAddImage(file, image, [kCGImageDestinationLossyCompressionQuality: 0.85] as CFDictionary); CGImageDestinationFinalize(file)
     }
 }
+// Two people on one background, joined rooms, and side by side.
+await checkDuo(assets, out)
 print("\(cases.count) strips, largest mean difference \((worst * 100).rounded() / 100)")
 #else
 print("only on iPhone and Mac")

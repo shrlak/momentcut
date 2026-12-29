@@ -17,7 +17,10 @@ struct DuoStageView: View {
 
     var body: some View {
         GeometryReader { space in
-            FeedView(isTogether ? stage?.feed : model.myCamera)
+            // After a lost connection the last picture stays, dimmer, until the person has chosen how to go on.
+            FeedView(isTogether || model.lostAs != nil ? stage?.feed : model.myCamera)
+                .opacity(model.lostAs == nil ? 1 : 0.45)
+                .animation(Tokens.Motion.fade, value: model.lostAs == nil)
                 .overlay { if isTogether { names(space.size) } }
                 .overlay { Color.white.opacity(flash).allowsHitTesting(false) }
                 .contentShape(Rectangle())

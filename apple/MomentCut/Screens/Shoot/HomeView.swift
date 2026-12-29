@@ -20,7 +20,7 @@ struct HomeView: View {
         .sheet(isPresented: $showsAll) { FramesSheet(home: home) }
         .toolbar {
             if place != .phone {
-                BarEnd { Button(friend) { app.open(.duo) } }
+                BarEnd { BarWords(friend) { app.open(.duo) } }
             }
         }
     }
@@ -193,12 +193,13 @@ private struct FramesSheet: View {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: place == .phone ? 60 : 130), spacing: place == .phone ? 15 : 18)], spacing: 24) {
                     ForEach(home.choices) { choice in
                         Button { Task { await home.show(choice); dismiss() } } label: {
-                            VStack(spacing: 6) {
+                            VStack(alignment: .leading, spacing: 6) {
                                 StripView(frame: choice.frame).frame(height: place == .phone ? 180 : 216)
                                     .overlay(alignment: .topTrailing) { if choice.isLocked { Lock().scaleEffect(0.8, anchor: .topTrailing) } }
                                     .thumb(chosen: choice.id == home.shown.id)
                                 Text(choice.name).type(.small).lineLimit(1).minimumScaleFactor(0.8)
                             }
+                            .frame(maxWidth: .infinity, alignment: .leading)
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
@@ -214,20 +215,5 @@ private struct FramesSheet: View {
             }
         }
         .modifier(SheetSize(width: 860, height: 650))
-    }
-}
-
-/// Sheets are as high as they need on iPhone, and of one size on iPad and Mac.
-struct SheetSize: ViewModifier {
-    var width: CGFloat = 520
-    var height: CGFloat = 620
-    @Environment(\.place) private var place
-
-    func body(content: Content) -> some View {
-        #if os(macOS)
-        content.frame(width: width, height: height).presentationBackground(Tokens.Colors.paper)
-        #else
-        if place == .phone { content.presentationDragIndicator(.visible) } else { content.frame(minWidth: width, minHeight: height).presentationSizing(.fitted) }
-        #endif
     }
 }

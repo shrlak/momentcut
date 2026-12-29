@@ -97,7 +97,8 @@ extension ButtonStyle where Self == FloatingButton {
     static var floating: FloatingButton { FloatingButton() }
 }
 
-/// Two to four values side by side, one is on. The system's segmented control, as wide as its words unless `full`.
+/// Two to four values side by side, one is on, as wide as its words unless `full`. On iPhone and iPad this is the system's segmented control.
+/// The one of a Mac is small, does not grow with its place and takes the accent colour, so there it is drawn like on the other two.
 struct Segments<Value: Hashable>: View {
     let name: String
     let values: [(Value, String)]
@@ -109,17 +110,58 @@ struct Segments<Value: Hashable>: View {
     }
 
     var body: some View {
+        #if os(macOS)
+        MacSegments(values: values, value: $value, full: full).accessibilityRepresentation { picker }
+        #else
+        picker.controlSize(.large).labelsHidden().fixedSize(horizontal: !full, vertical: false)
+        #endif
+    }
+
+    private var picker: some View {
         Picker(name, selection: $value) {
             ForEach(values, id: \.0) { Text($0.1).tag($0.0) }
         }
         .pickerStyle(.segmented)
-        #if os(iOS)
-        .controlSize(.large)
-        #endif
-        .labelsHidden()
-        .fixedSize(horizontal: !full, vertical: false)
     }
 }
+
+#if os(macOS)
+private struct MacSegments<Value: Hashable>: View {
+    let values: [(Value, String)]
+    @Binding var value: Value
+    let full: Bool
+    @Namespace private var space
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        HStack(spacing: 0) { ForEach(values, id: \.0) { part($0.0, $0.1) } }
+            .padding(2)
+            .background(Tokens.Colors.fill, in: Capsule())
+            .fixedSize(horizontal: !full, vertical: true)
+            .opacity(isEnabled ? 1 : 0.35)
+            .animation(reduceMotion ? nil : Tokens.Motion.spring, value: value)
+    }
+
+    private func part(_ part: Value, _ name: String) -> some View {
+        Button { value = part } label: {
+            Text(name).type(.label).lineLimit(1)
+                .foregroundStyle(part == value ? Tokens.Colors.ink : Tokens.Colors.ink2)
+                .padding(.horizontal, 14)
+                .frame(maxWidth: full ? .infinity : nil, minHeight: 28)
+                .background {
+                    if part == value {
+                        Capsule().fill(scheme == .dark ? Color.white.opacity(0.18) : .white).shadow(color: .black.opacity(scheme == .dark ? 0 : 0.12), radius: 2, y: 1)
+                            .matchedGeometryEffect(id: "on", in: space)
+                    }
+                }
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+    }
+}
+#endif
 
 /// A value that opens a list of values: "4컷 ⌄".
 struct ValueMenu<Content: View>: View {
@@ -148,7 +190,6 @@ struct Line<Control: View>: View {
     let name: String
     var note: String?
     @ViewBuilder let control: Control
-    @Environment(\.place) private var place
 
     var body: some View {
         HStack(spacing: Tokens.Space.l) {
@@ -160,7 +201,8 @@ struct Line<Control: View>: View {
             control
         }
         .type(.body)
-        .frame(minHeight: place.control)
+        // Lines keep their distance on a Mac too, where the controls themselves are smaller.
+        .frame(minHeight: 44)
     }
 }
 
@@ -171,14 +213,13 @@ struct ValueSlider: View {
     var range: ClosedRange<Double> = 0...1
     var editing: (Bool) -> Void = { _ in }
     @ScaledMetric private var width = 76.0
-    @Environment(\.place) private var place
 
     var body: some View {
         HStack(spacing: Tokens.Space.l) {
             Text(name).type(.body).frame(width: width, alignment: .leading)
             Slider(value: $value, in: range, onEditingChanged: editing) { Text(name) }.labelsHidden().tint(Tokens.Colors.accent)
         }
-        .frame(minHeight: place.control)
+        .frame(minHeight: 44)
     }
 }
 

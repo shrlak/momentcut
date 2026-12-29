@@ -31,6 +31,8 @@ struct CameraView: View {
         #if os(iOS)
         .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
         .statusBarHidden(camera.isShooting)
+        #else
+        .background(DarkWindow())
         #endif
         .environment(\.colorScheme, .dark)
         .sheet(isPresented: $showsOptions) { ShootingOptionsSheet(model: model).environment(app) }
@@ -80,7 +82,7 @@ struct CameraView: View {
                     .transition(.opacity)
             } else {
                 Text(camera.isShooting ? camera.label : camera.taken == 0 && camera.retaking == nil ? camera.hint : camera.label)
-                    .type(.body).foregroundStyle(Tokens.Colors.filmInk2).multilineTextAlignment(.center).padding(.horizontal, Tokens.Space.l)
+                    .type(.body).foregroundStyle(Tokens.Colors.filmInk2).multilineTextAlignment(.center).padding(.horizontal, place == .phone ? Tokens.Space.l : 0)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

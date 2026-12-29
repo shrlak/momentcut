@@ -11,13 +11,17 @@ struct RootView: View {
     var body: some View {
         ZStack {
             Tokens.Colors.paper.ignoresSafeArea()
-            sections
+            #if os(macOS)
+            window
+            #else
+            tabs
             if let cover = app.cover {
                 CoverView(cover: cover)
                     .background(Tokens.Colors.paper.ignoresSafeArea())
                     .transition(reduceMotion ? .opacity : .move(edge: .bottom))
                     .zIndex(1)
             }
+            #endif
         }
         .overlay { EventCountdownView(model: app.eventMode) }
         .animation(Tokens.Motion.spring, value: app.cover?.id)
@@ -40,45 +44,46 @@ struct RootView: View {
         .onChange(of: reduceMotion, initial: true) { app.ambience.reduceMotion = reduceMotion }
     }
 
-    @ViewBuilder private var sections: some View {
-        #if os(macOS)
-        // Without tabs the section has the whole window: camera, editor, event mode.
-        if app.showsTabs || app.cover != nil { tabs } else { SectionView(section: app.section).transition(.opacity) }
-        #else
-        tabs
-        #endif
+    #if os(macOS)
+    /// One window with one list at its side. The list goes away for the camera and for event mode, and the page beside it stays the same page.
+    /// A cover takes the place of the page: the buttons of both would stand in the one bar of the window.
+    private var window: some View {
+        NavigationSplitView(columnVisibility: Binding(get: { app.showsSideBar ? .all : .detailOnly }, set: { _ in })) {
+            SideBar(app: app).navigationSplitViewColumnWidth(208).toolbar(removing: .sidebarToggle)
+        } detail: {
+            ZStack {
+                if let cover = app.cover { CoverView(cover: cover).id(cover.id).transition(.opacity) } else { SectionView(section: app.section).id(app.section).transition(.opacity) }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Tokens.Colors.paper.ignoresSafeArea())
+        }
+        .navigationSplitViewStyle(.balanced)
+        .animation(Tokens.Motion.fade, value: app.section)
+        .animation(reduceMotion ? nil : Tokens.Motion.spring, value: app.showsSideBar)
     }
-
-    #if os(iOS)
+    #else
     @Environment(\.horizontalSizeClass) private var width
     /// On iPhone the photos to choose from take the place of the tabs.
     private var showsBar: Bool {
         guard app.showsTabs else { return false }
         return width == .regular || app.section != .shoot || app.shooting.place != .choose
     }
-    #endif
 
     private var tabs: some View {
         TabView(selection: Binding(get: { app.section }, set: { app.select($0) })) {
             ForEach(AppSection.allCases) { section in
                 Tab(value: section) {
-                    SectionView(section: section)
-                        #if os(iOS)
-                        .toolbarVisibility(showsBar ? .automatic : .hidden, for: .tabBar)
-                        #endif
+                    SectionView(section: section).toolbarVisibility(showsBar ? .automatic : .hidden, for: .tabBar)
                 } label: {
                     // Outlines, also for the chosen one: its colour is enough.
                     Label { Text(section.title) } icon: { section.icon.environment(\.symbolVariants, .none) }
                 }
             }
         }
-        #if os(macOS)
-        .tabViewStyle(.sidebarAdaptable)
-        #else
         .tabViewStyle(.tabBarOnly)
-        #endif
         .accessibilityLabel(AppSection.barLabel)
     }
+    #endif
 }
 
 extension AppSection {

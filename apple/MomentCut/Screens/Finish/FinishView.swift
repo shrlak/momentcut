@@ -91,7 +91,7 @@ private struct FinishStart: View {
                 BarStart {
                     Button(L("꾸미기로"), systemImage: "chevron.left") { model.backToEditing() }.labelStyle(.iconOnly)
                 }
-                BarEnd { Button(L("새로 찍기")) { model.startOver() }.disabled(model.isBusy) }
+                BarEnd { BarWords(L("새로 찍기")) { model.startOver() }.disabled(model.isBusy) }
             }
             .onChange(of: model.isKept) { if model.isKept { drops += 1 } }
             .sensoryFeedback(.success, trigger: drops)

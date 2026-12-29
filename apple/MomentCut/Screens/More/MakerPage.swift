@@ -76,7 +76,7 @@ struct MakerPage<Preview: View, Tray: View, Action: View>: View {
     private var settings: some View {
         VStack(alignment: .leading, spacing: Tokens.Space.m) { tray }.frame(maxWidth: .infinity, alignment: .leading)
     }
-    private var broad: CGFloat { min(440, max(270, (width - 2 * place.margin) * 0.42)) }
+    private var broad: CGFloat { min(400, max(270, (width - 2 * place.margin) * 0.4)) }
 }
 
 /// As high as its content, and scrolls only when there is less room than that.

@@ -29,11 +29,12 @@ struct LoginView: View {
                 .padding(.horizontal, Tokens.Space.xl)
                 .padding(.bottom, Tokens.Space.l)
                 .animation(Tokens.Motion.fade, value: model.loginError)
+                .fitsSheet()
             }
             .scrollBounceBehavior(.basedOnSize)
             .sheetBar("") { model.closeLogin() }
         }
-        .modifier(AccountSheet())
+        .modifier(SheetSize(width: 420, height: 400, phone: [.medium, .large]))
     }
 
     private var terms: some View {
@@ -113,10 +114,11 @@ struct AccountDeletionView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(Tokens.Space.xl)
             .animation(Tokens.Motion.fade, value: model.deletion)
+            .fitsSheet()
         }
         .scrollBounceBehavior(.basedOnSize)
         .interactiveDismissDisabled(model.isDeleting)
-        .modifier(AccountSheet(height: 460))
+        .modifier(SheetSize(width: 420, height: 380, phone: [.medium, .large], hasBar: false))
     }
 
     @ViewBuilder private func words(_ step: AccountModel.Deletion) -> some View {
@@ -178,22 +180,10 @@ struct NewsSheet: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(Tokens.Space.xl)
+            .fitsSheet()
         }
         .scrollBounceBehavior(.basedOnSize)
         .interactiveDismissDisabled(model.isSavingSheet)
-        .modifier(AccountSheet())
-    }
-}
-
-/// Half the screen on iPhone, higher with large text; one small window on iPad and Mac.
-private struct AccountSheet: ViewModifier {
-    var height: CGFloat = 400
-
-    func body(content: Content) -> some View {
-        content
-            .modifier(SheetSize(width: 420, height: height))
-            #if os(iOS)
-            .presentationDetents([.medium, .large])
-            #endif
+        .modifier(SheetSize(width: 420, height: 400, phone: [.medium, .large], hasBar: false))
     }
 }

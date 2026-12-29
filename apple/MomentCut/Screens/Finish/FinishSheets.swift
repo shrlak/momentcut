@@ -12,23 +12,17 @@ struct FinishSaveSheet: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: Tokens.Space.xs) {
-                    ForEach(Preferences.SaveFormat.allCases, id: \.self) { format in formatRow(format) }
-                    film
-                    if model.canSaveOriginals { more(model.originalsName) { await model.saveOriginals() } }
-                    if model.hasMark { more(L("워터마크 없애기")) { await model.removeMark() } }
-                }
-                .padding(.horizontal, Tokens.Space.xl)
-            }
-            .scrollBounceBehavior(.basedOnSize)
-            .safeAreaInset(edge: .bottom) {
-                Button(L("사진 저장")) { leave { await model.save() } }.buttonStyle(.main).padding(Tokens.Space.xl)
+            SheetScroll(space: Tokens.Space.xs) {
+                ForEach(Preferences.SaveFormat.allCases, id: \.self) { format in formatRow(format) }
+                film
+                if model.canSaveOriginals { more(model.originalsName) { await model.saveOriginals() } }
+                if model.hasMark { more(L("워터마크 없애기")) { await model.removeMark() } }
+            } foot: {
+                Button(L("사진 저장")) { leave { await model.save() } }.buttonStyle(.main)
             }
             .sheetBar(L("저장")) { dismiss() }
         }
-        .modifier(SheetSize(width: 420, height: 420))
-        .presentationDetents([.medium, .large])
+        .modifier(SheetSize(width: 420, height: 320))
     }
 
     private func formatRow(_ format: Preferences.SaveFormat) -> some View {
@@ -77,8 +71,7 @@ struct FinishQRSheet: View {
             .padding(Tokens.Space.xl)
             .sheetBar(L("QR로 보내기")) { dismiss() }
         }
-        .modifier(SheetSize(width: 440, height: 500))
-        .presentationDetents([.fraction(0.65), .large])
+        .modifier(SheetSize(width: 440, height: 480, phone: [.fraction(0.65), .large]))
     }
 
     private var code: some View {
@@ -131,42 +124,22 @@ struct FinishMoreSheet: View {
     let model: FinishModel
     let then: (@escaping @MainActor () async -> Void) -> Void
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.place) private var place
 
     var body: some View {
         NavigationStack {
-            List {
-                Group {
-                    if model.canCompare { row(L("작년과 나란히 보기"), "square.split.2x1", nil) { await model.openComparison() } }
-                    ForEach(model.extras) { extra in row(extra.name, extra.symbol, model.reason(extra)) { await model.open(extra) } }
-                }
-                .listRowSeparator(.hidden)
-                .listRowBackground(Color.clear)
+            SheetScroll {
+                if model.canCompare { row(L("작년과 나란히 보기"), "square.split.2x1", nil) { await model.openComparison() } }
+                ForEach(model.extras) { extra in row(extra.name, extra.symbol, model.reason(extra)) { await model.open(extra) } }
             }
-            .listStyle(.plain)
-            .scrollBounceBehavior(.basedOnSize)
             .sheetBar(L("더 만들기")) { dismiss() }
         }
-        .modifier(SheetSize(width: 460, height: 480))
-        .presentationDetents([.fraction(0.65), .large])
+        .modifier(SheetSize(width: 460, height: 440))
     }
 
     private func row(_ name: String, _ symbol: String, _ reason: String?, _ action: @escaping @MainActor () async -> Void) -> some View {
         Button { then(action); dismiss() } label: {
-            HStack(spacing: Tokens.Space.l) {
-                Image(systemName: symbol).frame(width: 24).accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(name)
-                    if let reason { Text(reason).type(.small).foregroundStyle(Tokens.Colors.ink2) }
-                }
-                Spacer(minLength: 0)
-                Image(systemName: "chevron.right").imageScale(.small).foregroundStyle(Tokens.Colors.ink2).accessibilityHidden(true)
-            }
-            .type(.body)
-            .frame(minHeight: place.control)
-            .contentShape(Rectangle())
+            SheetRow(name, note: reason) { Image(systemName: symbol) } end: { Onward() }
         }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
+        .buttonStyle(.row)
     }
 }

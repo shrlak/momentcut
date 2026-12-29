@@ -72,9 +72,6 @@ struct PlansSheet: View {
             .sheetBar("") { model.close() }
         }
         .modifier(SheetSize(width: 860, height: 640))
-        #if os(iOS)
-        .presentationDetents([.large])
-        #endif
         .task { await model.load() }
     }
 

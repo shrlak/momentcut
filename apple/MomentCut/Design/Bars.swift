@@ -32,6 +32,41 @@ struct BarStart<Content: View>: ToolbarContent {
     }
 }
 
+/// The main button of a page when it stands in the bar: 완료, 저장.
+struct BarMain: View {
+    let title: String
+    let action: () -> Void
+    init(_ title: String, action: @escaping () -> Void) { self.title = title; self.action = action }
+
+    var body: some View {
+        Button(action: action) {
+            Text(title).fontWeight(.semibold).foregroundStyle(Tokens.Colors.onAccent)
+                #if os(macOS)
+                .fixedSize().padding(.horizontal, 10)
+                #endif
+        }
+        .buttonStyle(.borderedProminent)
+        .buttonBorderShape(.capsule)
+        .tint(Tokens.Colors.accent)
+    }
+}
+
+/// Words in the bar. A Mac draws its round ground close around them.
+struct BarWords: View {
+    let title: String
+    let action: () -> Void
+    init(_ title: String, action: @escaping () -> Void) { self.title = title; self.action = action }
+
+    var body: some View {
+        Button(action: action) {
+            Text(title)
+                #if os(macOS)
+                .fixedSize().padding(.horizontal, 6)
+                #endif
+        }
+    }
+}
+
 extension View {
     /// The bar of a sheet. `lead` stands where the name would be, for a sheet that begins with a choice.
     /// `back`: the step before, in place of ×.

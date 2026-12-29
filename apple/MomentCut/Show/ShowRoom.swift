@@ -40,6 +40,7 @@ struct ShowRoom: View {
             let names = Self.wanted?.split(separator: ",").map(String.init) ?? []
             for scene in Self.scenes where names == ["all"] || names.contains(scene.id) {
                 Show.current = scene.id
+                Self.closeWindows()
                 let app = AppModel(devices: .show(scene), makers: .show)
                 now = (scene, app)
                 try? await Task.sleep(for: .seconds(0.4))
@@ -49,6 +50,15 @@ struct ShowRoom: View {
             }
             try? Data("end".utf8).write(to: Self.folder.appendingPathComponent("ready"))
         }
+    }
+
+    /// A question or a sheet of the screen before would stay open over the next one.
+    private static func closeWindows() {
+        #if os(macOS)
+        for window in NSApp.windows { while let sheet = window.attachedSheet { window.endSheet(sheet); sheet.orderOut(nil) } }
+        #else
+        for case let scene as UIWindowScene in UIApplication.shared.connectedScenes { scene.windows.forEach { $0.rootViewController?.dismiss(animated: false) } }
+        #endif
     }
 
     private func photograph(_ id: String) async {
@@ -74,8 +84,8 @@ extension Devices {
         let library = Library(files: devices.files), tools = devices.images
         library.owner = scene.signedIn ? "u:preview" : Library.local
         for (i, strip) in SamplePhotos.strips.enumerated() {
-            guard let whole = tools.jpeg(strip.image, quality: 0.9), let small = tools.jpeg(tools.fitted(strip.image, side: 900), quality: 0.85) else { continue }
-            _ = try? library.add(whole, thumbnail: small, width: Int(strip.image.pixelWidth), height: Int(strip.image.pixelHeight), layout: strip.frame.layout, edition: "basic", via: i % 2 == 0 ? "save" : "share")
+            let files = SamplePhotos.files[i]
+            _ = try? library.add(files.whole, thumbnail: files.small, width: Int(strip.image.pixelWidth), height: Int(strip.image.pixelHeight), layout: strip.frame.layout, edition: "basic", via: i % 2 == 0 ? "save" : "share")
         }
         let frames = FrameStore(files: devices.files, values: devices.store)
         for (i, name) in ["ink", "claret", "sage", "sky"].enumerated() {
@@ -109,6 +119,11 @@ extension Makers {
         frame.layout = look.1
         let photos = (0..<9).map { all[($0 + i) % all.count] as any CanvasImage }
         return (frameCanvas(frame, photos: photos).bitmap.map { Picture($0) } ?? all[0], frame)
+    }
+    /// The strips as the files of the gallery. Made once for all screens.
+    static let files: [(whole: Data, small: Data)] = strips.map { strip in
+        let tools = LiveImages()
+        return (tools.jpeg(strip.image, quality: 0.9) ?? Data(), tools.jpeg(tools.fitted(strip.image, side: 900), quality: 0.85) ?? Data())
     }
 }
 

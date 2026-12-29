@@ -27,6 +27,8 @@ struct RemoteView: View {
             #if os(iOS)
             .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
             .toolbarColorScheme(.dark, for: .navigationBar)
+            #else
+            .background(DarkWindow())
             #endif
         }
         .environment(\.colorScheme, .dark)

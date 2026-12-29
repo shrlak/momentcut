@@ -49,58 +49,32 @@ struct FrameMenuSheet: View {
     let act: (FrameAction, SavedFrame) -> Void
 
     var body: some View {
-        FrameListSheet(title: frame.name, height: 540, macHeight: 440) {
+        FrameListSheet(title: frame.name, height: 440) {
             ForEach(FrameAction.allCases) { action in
                 Button { act(action, frame) } label: {
-                    Label(action.name, systemImage: action.symbol)
-                        .foregroundStyle(action == .delete ? Tokens.Colors.danger : Tokens.Colors.ink)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .contentShape(Rectangle())
+                    SheetRow(action.name, symbol: action.symbol).foregroundStyle(action == .delete ? Tokens.Colors.danger : Tokens.Colors.ink)
                 }
             }
         }
     }
 }
 
-/// A list of things to do in a sheet: system rows without lines.
+/// A list of things to do in a sheet.
 struct FrameListSheet<Rows: View, Foot: View>: View {
     let title: String
     let height: CGFloat
-    let macHeight: CGFloat
     let rows: Rows
     let foot: Foot
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.place) private var place
 
-    init(title: String, height: CGFloat, macHeight: CGFloat, @ViewBuilder rows: () -> Rows, @ViewBuilder foot: () -> Foot) {
-        self.title = title; self.height = height; self.macHeight = macHeight; self.rows = rows(); self.foot = foot()
-    }
-    init(title: String, height: CGFloat, macHeight: CGFloat, @ViewBuilder rows: () -> Rows) where Foot == EmptyView {
-        self.init(title: title, height: height, macHeight: macHeight, rows: rows, foot: { EmptyView() })
-    }
+    init(title: String, height: CGFloat, @ViewBuilder rows: () -> Rows, @ViewBuilder foot: () -> Foot) { self.title = title; self.height = height; self.rows = rows(); self.foot = foot() }
+    init(title: String, height: CGFloat, @ViewBuilder rows: () -> Rows) where Foot == EmptyView { self.init(title: title, height: height, rows: rows) { EmptyView() } }
 
     var body: some View {
         NavigationStack {
-            List {
-                rows
-                    .type(.body)
-                    .buttonStyle(.plain)
-                    .frame(minHeight: place == .mac ? 32 : 40)
-                    .listRowSeparator(.hidden)
-                    .listRowBackground(Color.clear)
-                foot
-                    .listRowSeparator(.hidden)
-                    .listRowBackground(Color.clear)
-            }
-            .listStyle(.plain)
-            .scrollContentBackground(.hidden)
-            .scrollBounceBehavior(.basedOnSize)
-            .sheetBar(title) { dismiss() }
+            SheetScroll { rows.buttonStyle(.row); foot }.sheetBar(title) { dismiss() }
         }
-        .modifier(SheetSize(width: 440, height: place == .mac ? macHeight : height))
-        #if os(iOS)
-        .presentationDetents(place == .phone ? [.height(height), .large] : [.large])
-        #endif
+        .modifier(SheetSize(width: 440, height: height))
     }
 }
 
@@ -112,13 +86,13 @@ struct NewFrameSheet: View {
     @Environment(AppModel.self) private var app
 
     var body: some View {
-        FrameListSheet(title: L("프레임 만들기"), height: 370, macHeight: 320) {
+        FrameListSheet(title: L("프레임 만들기"), height: 320) {
             row(.current, L("지금 프레임에서 시작"), note: currentName) { StripView(frame: app.shooting.frame).frame(width: 24, height: 44) }
             row(.blank, L("빈 프레임에서 시작")) { Rectangle().fill(.white).frame(width: 15, height: 44).overlay(Rectangle().stroke(Tokens.Colors.line, lineWidth: 1)) }
             row(.file, L("파일이나 그림 불러오기")) { Image(systemName: "square.and.arrow.up") }
             row(.code, L("공유 코드 입력")) { Image(systemName: "link") }
         } foot: {
-            Text(model.placeText ?? model.countText).type(.small).foregroundStyle(Tokens.Colors.ink2)
+            Text(model.placeText ?? model.countText).type(.small).padding(.top, Tokens.Space.m).foregroundStyle(Tokens.Colors.ink2)
         }
     }
 
@@ -126,16 +100,7 @@ struct NewFrameSheet: View {
 
     private func row(_ way: Way, _ name: String, note: String = "", @ViewBuilder lead: () -> some View) -> some View {
         Button { act(way) } label: {
-            HStack(spacing: Tokens.Space.m) {
-                lead().frame(width: 28).accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(name)
-                    if !note.isEmpty { Text(note).type(.small).foregroundStyle(Tokens.Colors.ink2) }
-                }
-                Spacer(minLength: 0)
-                Image(systemName: "chevron.right").imageScale(.small).foregroundStyle(Tokens.Colors.ink2).accessibilityHidden(true)
-            }
-            .contentShape(Rectangle())
+            SheetRow(name, note: note) { lead() } end: { Onward() }
         }
     }
 }

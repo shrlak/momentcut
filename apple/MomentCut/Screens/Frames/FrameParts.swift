@@ -101,19 +101,12 @@ struct SheetPage<Content: View, Action: View>: View {
     @ViewBuilder let content: Content
     @ViewBuilder let action: Action
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.place) private var place
 
     var body: some View {
         NavigationStack {
-            ScrollView { content.frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, Tokens.Space.xl).padding(.top, Tokens.Space.s) }
-                .scrollBounceBehavior(.basedOnSize)
-                .safeAreaInset(edge: .bottom) { action.padding(.horizontal, place == .phone ? 20 : 24).padding(.vertical, Tokens.Space.m) }
-                .sheetBar(title) { dismiss() }
+            SheetScroll { content } foot: { action }.sheetBar(title) { dismiss() }
         }
         .modifier(SheetSize(width: width, height: height))
-        #if os(iOS)
-        .presentationDetents(place == .phone ? [.height(height), .large] : [.large])
-        #endif
     }
 }
 

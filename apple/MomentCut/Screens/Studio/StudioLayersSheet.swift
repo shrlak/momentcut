@@ -36,11 +36,11 @@ struct StudioLayersSheet: View {
             Button(L("취소"), role: .cancel) {}
             Button(L("바꾸기")) { model.rename(layer.id, to: newName) }
         }
-        .modifier(SheetSize(width: 400, height: place == .mac ? 330 : 420))
-        #if os(iOS)
-        .presentationDetents(place == .phone ? [.height(420), .large] : [.large])
-        #endif
+        .modifier(SheetSize(width: 400, height: height, phone: [.height(height), .large]))
     }
+
+    /// The rows can be sorted, so this is a list of the system, and those do not say how high they are.
+    private var height: CGFloat { min(620, CGFloat(model.layers.count) * (place == .mac ? 44 : 58) + 92) }
 
     private func row(_ layer: StudioModel.Layer) -> some View {
         HStack(spacing: Tokens.Space.xs) {

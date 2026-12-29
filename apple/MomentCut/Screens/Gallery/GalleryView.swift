@@ -29,7 +29,7 @@ struct GalleryView: View {
         .animation(Tokens.Motion.fade, value: model.isSelecting)
         .toolbar {
             if place != .phone, canSelect {
-                BarEnd { Button(L("고르기")) { model.startSelecting() } }
+                BarEnd { BarWords(L("고르기")) { model.startSelecting() } }
             }
         }
         #if os(iOS)

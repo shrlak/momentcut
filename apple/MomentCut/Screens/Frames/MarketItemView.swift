@@ -144,10 +144,7 @@ private struct ReviewsSheet: View {
             .listStyle(.plain)
             .sheetBar(model.reviewsTitle) { dismiss() }
         }
-        .modifier(SheetSize(width: 460, height: 520))
-        #if os(iOS)
-        .presentationDetents([.medium, .large])
-        #endif
+        .modifier(SheetSize(width: 460, height: 520, phone: [.medium, .large]))
     }
 
     private var own: some View {

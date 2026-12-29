@@ -143,8 +143,7 @@ private struct SendSheet: View {
             .background(Tokens.Colors.raised)
             .sheetBar(L("QR로 보내기")) { dismiss() }
         }
-        .modifier(SheetSize(width: 420, height: 440))
-        .presentationDetents([.medium, .large])
+        .modifier(SheetSize(width: 420, height: 440, phone: [.height(440), .large]))
         .task { await model.open() }
         .onDisappear { model.end() }
     }

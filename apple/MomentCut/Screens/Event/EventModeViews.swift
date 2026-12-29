@@ -54,23 +54,17 @@ struct EventPinView: View {
 
     var body: some View {
         NavigationStack {
-            VStack(alignment: .leading, spacing: Tokens.Space.l) {
+            SheetScroll(space: Tokens.Space.l) {
                 Text(model.pinPrompt?.message ?? "").type(.body)
                 FormField(L("잠금 번호"), text: Binding(get: { model.pinPrompt?.pin ?? "" }, set: { model.pinPrompt?.pin = String($0.prefix(4)) }), isPin: true).onSubmit { model.confirmPin() }
                 if let error = model.pinPrompt?.error { Text(error).type(.small).foregroundStyle(Tokens.Colors.danger) }
                 Button(L("번호를 잊었어요")) { Task { await model.unlockAsOwner() } }.buttonStyle(.quiet)
-                Spacer(minLength: 0)
             }
-            .padding(Tokens.Space.xl)
             .sheetBar(model.pinPrompt?.title ?? "") { model.cancelPin() } end: {
                 Button(L("확인")) { model.confirmPin() }.disabled((model.pinPrompt?.pin.count ?? 0) < 4)
             }
         }
-        #if os(macOS)
-        .frame(width: 400, height: 300).presentationBackground(Tokens.Colors.paper)
-        #else
-        .presentationDetents([.medium])
-        #endif
+        .modifier(SheetSize(width: 400, height: 260, phone: [.medium]))
     }
 }
 

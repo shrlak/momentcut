@@ -12,8 +12,7 @@ apple/
     MomentEngine           draws frames, stickers, cards, GIFs; music
     MomentServices         server, login, storage, settings
     MomentFeatures         one model per screen: what the screen shows and can do
-    MomentPlatform         camera, Photos, printing, StoreKit, Vision (Apple only)
-    MomentLive             live connection between two devices (Apple only)
+    MomentPlatform         camera, Photos, printing, StoreKit, Vision, friends (Apple only)
   tools/                   checks that run without a Mac
 ```
 
