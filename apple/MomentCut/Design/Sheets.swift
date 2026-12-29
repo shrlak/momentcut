@@ -7,8 +7,21 @@ import SwiftUI
 
 /// What the content of a sheet needs. It goes up through the environment, because a NavigationStack stands in between.
 @MainActor @Observable final class SheetFit {
-    var content: CGFloat = 0
-    var foot: CGFloat = 0
+    private(set) var content: CGFloat = 0
+    private(set) var foot: CGFloat = 0
+
+    /// An iPad asks for the size of a sheet while it lays the sheet out. A new height in that moment would go round in a circle, and the sheet would keep
+    /// the height it opened with, so there it waits for the next turn.
+    func take(content: CGFloat? = nil, foot: CGFloat? = nil) {
+        #if os(iOS)
+        if UIDevice.current.userInterfaceIdiom == .pad { DispatchQueue.main.async { self.set(content, foot) }; return }
+        #endif
+        set(content, foot)
+    }
+    private func set(_ content: CGFloat?, _ foot: CGFloat?) {
+        if let content, content != self.content { self.content = content }
+        if let foot, foot != self.foot { self.foot = foot }
+    }
 }
 
 extension EnvironmentValues {
@@ -49,7 +62,11 @@ struct SheetSize: ViewModifier {
                 .presentationBackground(Tokens.Colors.raised)
         } else {
             // The sheet gets the size, not its content: what is in it always begins at the top.
-            content.environment(\.sheetFit, fit).presentationSizing(SheetExtent(width: isUpright ? min(width, 640) : width, height: min(needed ?? height, 760))).presentationBackground(Tokens.Colors.raised)
+            let size = CGSize(width: isUpright ? min(width, 640) : width, height: min(needed ?? height, 760))
+            content.environment(\.sheetFit, fit)
+                .background(SheetPanel(size: size))
+                .presentationSizing(SheetExtent(width: size.width, height: size.height))
+                .presentationBackground(Tokens.Colors.raised)
         }
     }
     #endif
@@ -59,6 +76,32 @@ struct SheetSize: ViewModifier {
 private struct SheetExtent: PresentationSizing {
     let width: CGFloat, height: CGFloat
     func proposedSize(for root: PresentationSizingRoot, context: PresentationSizingContext) -> ProposedViewSize { ProposedViewSize(width: width, height: height) }
+}
+
+/// A sheet that is already open can keep the size it opened with. This gives it the size of what it shows now.
+private struct SheetPanel: UIViewRepresentable {
+    let size: CGSize
+    func makeUIView(context: Context) -> UIView { let view = UIView(); view.isUserInteractionEnabled = false; return view }
+    func updateUIView(_ view: UIView, context: Context) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { [size] in
+            guard let page = Self.page(of: view) else { return }
+            #if DEBUG
+            if !Show.current.isEmpty { FileHandle.standardError.write(Data("sheet: wants \(size), asks for \(page.preferredContentSize), is \(page.view.bounds.size)\n".utf8)) }
+            #endif
+            guard abs(page.view.bounds.height - size.height) > 1, abs(page.preferredContentSize.height - size.height) > 1 else { return }
+            let grow = { page.preferredContentSize = size; page.presentationController?.containerView?.layoutIfNeeded() }
+            if UIAccessibility.isReduceMotionEnabled { grow() } else { UIView.animate(withDuration: 0.3, delay: 0, options: [.curveEaseInOut, .allowUserInteraction], animations: grow) }
+        }
+    }
+    /// The page that was put up as the sheet; what is in it has pages of its own.
+    private static func page(of view: UIView) -> UIViewController? {
+        var next: UIResponder? = view
+        while let now = next {
+            if let page = now as? UIViewController, page.parent == nil { return page.presentingViewController == nil ? nil : page }
+            next = now.next
+        }
+        return nil
+    }
 }
 #endif
 
@@ -84,7 +127,7 @@ extension View {
 }
 private struct FitsSheet: ViewModifier {
     @Environment(\.sheetFit) private var fit
-    func body(content: Content) -> some View { content.onGeometryChange(for: CGFloat.self) { $0.size.height } action: { fit?.content = $0 } }
+    func body(content: Content) -> some View { content.onGeometryChange(for: CGFloat.self) { $0.size.height } action: { fit?.take(content: $0) } }
 }
 
 /// The content of a sheet, and below it the one main button, which stays when the content scrolls.
@@ -111,7 +154,7 @@ struct SheetScroll<Content: View, Foot: View>: View {
             if Foot.self != EmptyView.self {
                 VStack(spacing: Tokens.Space.s) { foot }
                     .padding(.horizontal, side).padding(.top, Tokens.Space.m).padding(.bottom, place == .phone ? Tokens.Space.m : side)
-                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { fit?.foot = $0 }
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { fit?.take(foot: $0) }
             }
         }
     }

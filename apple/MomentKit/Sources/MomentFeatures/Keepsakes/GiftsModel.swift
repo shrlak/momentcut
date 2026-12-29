@@ -49,10 +49,12 @@ import Observation
         case .capsule(let c): c.title
         }
     }
+    /// Without the year: a link lives for three months at most, and the line stays one line.
     public func detail(_ item: Item) -> String {
-        switch item {
-        case .gift(let g): AppText.day(g.createdAt) + " · " + (g.opened ? L("열어 봤어요") : L("아직 안 열었어요")) + " · " + L("{0}까지", AppText.day(g.expiresAt))
-        case .message(let m): AppText.day(m.createdAt) + " · " + L("{0}까지", AppText.day(m.expiresAt))
+        func day(_ ms: Millis) -> String { AppText.shortDay(Date(millis: ms)) }
+        return switch item {
+        case .gift(let g): day(g.createdAt) + " · " + (g.opened ? L("열어 봤어요") : L("아직 안 열었어요")) + " · " + L("{0}까지", day(g.expiresAt))
+        case .message(let m): day(m.createdAt) + " · " + L("{0}까지", day(m.expiresAt))
         case .capsule(let c): capsules.line(c)
         }
     }

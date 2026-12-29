@@ -1,6 +1,6 @@
 // Puts the files of figma.mjs together into ../figma/momentcut.fig, one page per area: node join.mjs
 // Colours and sizes (Figma's variables) that are the same in several files become one, so a colour is changed once.
-// Also writes ../figma/frames.json: the number of each frame, for links straight to a screen (links.mjs).
+// Also writes ../figma/frames.json: the number of each frame, for links straight to a screen (pages.mjs).
 // OPENPENCIL as for figma.mjs: the code that reads and writes the format comes from there.
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';

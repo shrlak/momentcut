@@ -43,6 +43,8 @@ else for (const name of pages) {
       if (pages[s[0]] !== first) pages[s[0]].appendChild(f);
       f.y = s[1]; f.x = s[2]; f.name = s[3];
     }
+    // Laid out once more, the file says which emoji a text is, and Figma draws its own.
+    for (const p of figma.root.children) for (const t of p.findAll((x) => x.type === 'TEXT' && /\\p{Extended_Pictographic}/u.test(x.characters))) { const { x, y, textAutoResize: how } = t; t.textAutoResize = how === 'NONE' ? 'HEIGHT' : 'NONE'; t.textAutoResize = 'WIDTH_AND_HEIGHT'; t.x = x; t.y = y; }
     return { pages: figma.root.children.map((p) => [p.name, p.children.length]), glass: glass.length, lost, texts: figma.root.children.reduce((n, p) => n + p.findAll((x) => x.type === 'TEXT').length, 0) };`;
   console.log(file, await op('eval', raw, '-c', post, '-o', out, '--json').then((t) => JSON.stringify(JSON.parse(t))));
 };

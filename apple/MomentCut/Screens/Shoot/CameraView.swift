@@ -24,9 +24,11 @@ struct CameraView: View {
         }
         #if os(iOS)
         .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
-        .statusBarHidden(camera.isShooting)
+        // On an iPad the picture would jump when the bar goes away with the first count, so there it is gone from the beginning.
+        .statusBarHidden(camera.isShooting || place != .phone)
         #endif
         .environment(\.colorScheme, .dark)
+        .modifier(DuoLoss(camera: camera, model: app.duo))
         .sheet(isPresented: $showsOptions) { ShootingOptionsSheet(model: model).environment(app) }
         .onChange(of: showsOptions) { camera.isCovered = showsOptions }
         .task { if camera.state == .off { await camera.open() } }

@@ -2,6 +2,10 @@
 
 Moment Cut(웹 네컷 포토부스) 의 **모든 화면과 모든 열리는 상태**(시트, 대화상자, 탭, 편집 패널, 페이월, 로그인 …)를 아이폰 · 아이패드 · 컴퓨터 세 가지 크기로 찍어 모은 재디자인 체크리스트예요.
 
+## Figma에서 고치기
+
+이 가운데 66개 화면을 Figma에서 바로 고칠 수 있어요 (휴대폰과 컴퓨터). [momentcut.fig](https://github.com/shrlak/momentcut/raw/claude/bold-albattani-iph0r4/design/figma/momentcut.fig)의 **10 웹사이트** 페이지예요. 여는 방법과 돌려주는 방법은 [README.md](README.md)에 있어요.
+
 ## 쓰는 법
 
 - 화면 하나를 새로 디자인하면 그 화면의 `- [ ]` 를 `- [x]` 로 바꿔 주세요 (GitHub에서 이 파일을 편집하거나, 이슈/프로젝트에 체크리스트로 옮겨도 돼요).

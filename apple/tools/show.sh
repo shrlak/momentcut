@@ -8,7 +8,7 @@ kind=$1 built=$2 out=${3:-} screens=${4:-all}
 look=; case "$kind" in *-*) look=${kind#*-} kind=${kind%%-*};; esac
 find_device() { xcrun simctl list devices available | grep "$([ "$kind" = ipad ] && echo "iPad Pro 11-inch" || echo "iPhone 17 Pro")" | grep -v Max | tail -1 | grep -oE "[0-9A-F-]{36}"; }
 if [ "$built" = start ]; then xcrun simctl boot "$(find_device)"; exit 0; fi
-mkdir -p "$out"; hand=$(mktemp -d)
+mkdir -p "$out"; hand=$(mktemp -d); mkdir "$hand/taken"
 # The picture of an iPad comes as the screen is built, upright. The app that wants to be sideways stands in the middle of it, smaller, with black above and below.
 shot() {
   local w h; w=$(sips -g pixelWidth "$1" | tail -1 | grep -oE "[0-9]+$") h=$(sips -g pixelHeight "$1" | tail -1 | grep -oE "[0-9]+$")
@@ -52,9 +52,17 @@ while kill -0 $app 2>/dev/null && [ $((SECONDS - last)) -lt $patience ]; do
   read -r id window <"$hand/ready" || true
   [ "$id" = end ] && break
   if [ "$kind" = mac ]; then screencapture -x -o -l "$window" "$hand/a.png"; else xcrun simctl io "$device" screenshot --type=png "$hand/a.png" >/dev/null 2>&1 & wait_for $! 20; fi
+  [ -f "$hand/a.png" ] && mv "$hand/a.png" "$hand/taken/$id.png"
   rm -f "$hand/ready"; last=$SECONDS patience=60
-  [ -f "$hand/a.png" ] && shot "$hand/a.png" "$id"
 done
+# Made smaller only now, four at a time: on a slow machine this took longer than the app waits.
+made=() count=0
+for file in "$hand"/taken/*.png; do
+  [ -f "$file" ] || continue
+  shot "$file" "$(basename "$file" .png)" & made+=($!); count=$((count + 1))
+  [ $((count % 4)) = 0 ] && { wait "${made[@]}"; made=(); }
+done
+[ ${#made[@]} -gt 0 ] && wait "${made[@]}"
 [ "${id:-}" = end ] && echo "all pictures taken in $SECONDS s" || {
   echo "stopped after ${id:-nothing}"; tail -20 "$out/log.txt"; result=1
   # What the app is busy with, when it hangs.

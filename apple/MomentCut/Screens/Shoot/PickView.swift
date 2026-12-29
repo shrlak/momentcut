@@ -47,7 +47,12 @@ struct PickView: View {
             }
         } middle: { strip } trail: {
             VStack(spacing: Tokens.Space.xl) {
-                photos(columns: 2, space: 12).frame(maxHeight: .infinity, alignment: .top)
+                // All of them are seen at once: where there is less height, each picture gets a little lower.
+                GeometryReader { room in
+                    let columns = pick.photos.count > 8 ? 3 : 2, rows = CGFloat((pick.photos.count + columns - 1) / columns), space: CGFloat = 12
+                    let width = (room.size.width - space * CGFloat(columns - 1)) / CGFloat(columns), height = (room.size.height - space * (rows - 1)) / rows
+                    photos(columns: columns, space: space, shape: height > 0 ? min(max(4 / 3, width / height), 2.4) : 4 / 3)
+                }
                 next
             }
         }
@@ -66,12 +71,12 @@ struct PickView: View {
         Button(L("지우기")) { pick.clear() }.disabled(pick.missing == pick.needed)
     }
 
-    private func photos(columns: Int, space: CGFloat) -> some View {
+    private func photos(columns: Int, space: CGFloat, shape: CGFloat = 4 / 3) -> some View {
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: space), count: columns), spacing: space) {
             ForEach(pick.photos) { photo in
                 Button { pick.toggle(photo) } label: {
                     PhotoView(image: photo.shot.image)
-                        .aspectRatio(4 / 3, contentMode: .fit)
+                        .aspectRatio(shape, contentMode: .fit)
                         .clipShape(RoundedRectangle(cornerRadius: Tokens.Radius.cell))
                         .overlay(alignment: .topTrailing) {
                             if let place = photo.place {

@@ -15,13 +15,6 @@ struct DuoCameraView: View {
     var body: some View {
         Arranged(width: nil) { phone } wide: { wide }
             .toolbar { FilmBarName(heading) }
-            .alert(L("친구와 연결이 끊겼어요"), isPresented: Binding(get: { model.lostAs != nil }, set: { if !$0 { model.forgetLoss() } }), presenting: model.lostAs) { role in
-                Button(L("다시 연결하기")) { connectAgain(as: role) }
-                if camera.canChoose {
-                    Button(L("찍은 사진으로 꾸미기")) { model.forgetLoss(); camera.chooseNow() }
-                }
-                Button(L("혼자 찍기"), role: .cancel) { model.forgetLoss() }
-            } message: { Text(lossText($0)) }
     }
 
     private var heading: String { model.isConnected ? L("친구와 찍는 중") : model.role == nil ? L("연결이 끊겼어요") : L("친구를 기다려요") }
@@ -134,8 +127,24 @@ struct DuoCameraView: View {
             .frame(maxWidth: .infinity)
         }
     }
+}
 
-    // MARK: the friend is gone
+/// The question when the friend is gone. It stands outside the dark camera, so that its buttons have the colours of every other question.
+struct DuoLoss: ViewModifier {
+    let camera: CameraModel
+    let model: DuoModel
+    @Environment(AppModel.self) private var app
+
+    func body(content: Content) -> some View {
+        content
+            .alert(L("친구와 연결이 끊겼어요"), isPresented: Binding(get: { model.lostAs != nil }, set: { if !$0 { model.forgetLoss() } }), presenting: model.lostAs) { role in
+                Button(L("다시 연결하기")) { connectAgain(as: role) }
+                if camera.canChoose {
+                    Button(L("찍은 사진으로 꾸미기")) { model.forgetLoss(); camera.chooseNow() }
+                }
+                Button(L("혼자 찍기"), role: .cancel) { model.forgetLoss() }
+            } message: { Text(lossText($0)) }
+    }
 
     /// A closed room gets a new code, so the host has to send a new link.
     private func lossText(_ role: DuoModel.Role) -> String {

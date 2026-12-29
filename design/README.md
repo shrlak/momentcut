@@ -1,13 +1,13 @@
 # Moment Cut 디자인
 
-아이폰 · 아이패드 · 맥 앱의 모든 화면이에요. **디자인은 Figma에서, 기능은 코드에서** 고쳐요. 서로의 파일을 건드리지 않아요.
+아이폰 · 아이패드 · 맥 앱의 모든 화면과 지금 웹사이트의 화면이에요. **디자인은 Figma에서, 기능은 코드에서** 고쳐요. 서로의 파일을 건드리지 않아요.
 
 ## Figma에서 열기
 
 **파일 하나만 가져오면 돼요: [momentcut.fig](https://github.com/shrlak/momentcut/raw/claude/bold-albattani-iph0r4/design/figma/momentcut.fig)** (누르면 바로 받아져요)
 
 1. Figma의 **파일 목록 화면**(캔버스가 아니라)에서 **Import**를 누르고 받은 파일을 골라요. 파일 목록 위로 끌어다 놓아도 돼요. 무료 요금제라면 **Drafts**에 넣어요. 팀 프로젝트에는 페이지가 셋까지만 들어가요.
-2. 왼쪽의 페이지 목록에서 영역을 골라요. 한 줄이 화면 하나이고, **iPhone, iPad, Mac이 옆으로 나란히** 있어요. 프레임 이름이 화면 이름이에요.
+2. 왼쪽의 페이지 목록에서 영역을 골라요. 한 줄이 화면 하나이고, **iPhone, iPad, Mac이 옆으로 나란히** 있어요. 웹사이트 페이지에는 **휴대폰과 컴퓨터**가 나란히 있어요. 프레임 이름이 화면 이름이에요.
 3. 처음 한 번만 하면 돼요. 그다음부터는 Figma의 파일 목록에서 바로 열려요.
 
 | 페이지 | 내용 | 이 영역만 받기 |
@@ -21,9 +21,10 @@
 | 7 받은 링크 | 링크나 QR로 여는 화면 | [07-received.fig](figma/07-received.fig) |
 | 8 설정 | 설정 | [08-settings.fig](figma/08-settings.fig) |
 | 9 계정과 요금제 | 로그인, 계정, 요금제 | [09-account.fig](figma/09-account.fig) |
+| 10 웹사이트 | 지금 웹사이트의 화면 66개 (휴대폰, 컴퓨터) | [10-web.fig](figma/10-web.fig) |
 | 사용자 흐름도 · 유스케이스 | 화면이 이어지는 순서 25개, 누가 무엇을 하는지 6개 | [00-flow.fig](figma/00-flow.fig) |
 
-글자, 색, 간격, 그림을 모두 고칠 수 있어요. 글꼴은 Asta Sans와 Playfair Display이고 둘 다 Figma에 들어 있어요. 색과 크기는 **Variables**(변수)로 묶여 있어서 `accent` 하나를 바꾸면 모든 화면이 같이 바뀌어요.
+글자, 색, 간격, 그림을 모두 고칠 수 있어요. 글꼴은 앱이 Asta Sans와 Playfair Display, 웹사이트가 IBM Plex Sans KR과 Song Myung 등이고 모두 Google Fonts라서 Figma에 들어 있어요. 앱의 색과 크기는 **Variables**(변수)로 묶여 있어서 `accent` 하나를 바꾸면 앱의 모든 화면이 같이 바뀌어요. 웹사이트 페이지에는 변수가 없어서 색을 화면마다 바꿔요. 네컷 사진과 프레임 그림은 그림 한 장으로 들어 있어요.
 
 ## 화면의 순서와 쓰임
 
@@ -64,9 +65,9 @@
 | `use-cases.md` | 함께 | 유스케이스 |
 | `source/` | 저절로 | 그림과 Figma 파일을 만드는 곳. [`source/README.md`](source/README.md) |
 | `settings-plan.md` | 함께 | 설정에 무엇이 있고 왜 거기에 있는지 |
-| `web-screens.md`, `web-notes.md`, `screens/`, `thumbs/` | 참고 | 지금 웹사이트의 화면 |
+| `web-screens.md`, `web-notes.md`, `screens/`, `thumbs/` | 참고 | 지금 웹사이트의 화면. Figma 파일은 `figma/10-web.fig` |
 
-앱의 화면 코드는 [`apple/MomentCut`](../apple/README.md)의 `Design`과 `Screens`에, 기능 코드는 `apple/MomentKit`에 따로 있어요.
+앱의 화면 코드는 [`apple/MomentCut`](../apple/README.md)의 `Design`과 `Screens`에, 기능 코드는 `apple/MomentKit`에 따로 있어요. 웹사이트의 코드는 저장소 맨 위의 `index.html`과 `js/`예요.
 
 ## 모든 화면
 

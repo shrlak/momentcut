@@ -8,6 +8,7 @@ node tools/strips.mjs         # the real strips and sample photos (drawn by the 
 node build.mjs                # every screen → ../app/**.webp, with layout checks (add an area or a screen id to draw only that)
 node flow.mjs                 # the user flows and use cases of flow-data.mjs → ../flow/*.webp and ../user-flow.md (after build.mjs)
 node figma.mjs                # → ../figma/NN-*.fig, one per area (needs @open-pencil/cli 0.19, see the first lines of the file)
+node web.mjs                  # the website as it is online → ../figma/10-web.fig (walks through the real site with a local server, 6 minutes)
 node join.mjs                 # all of them in one file → ../figma/momentcut.fig
 node pages.mjs                # the picture tables in ../README.md
 ```
