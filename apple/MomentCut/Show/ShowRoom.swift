@@ -111,8 +111,8 @@ struct ShowRoom: View {
         let text = "\(id) \(Self.window?.effectiveGeometry.interfaceOrientation.rawValue ?? 0)"
         #endif
         try? Data(text.utf8).write(to: file, options: .atomic)
-        // Longer than the script waits for a slow picture (45 s), or that picture would show the next screen.
-        for _ in 0..<1800 where FileManager.default.fileExists(atPath: file.path) { try? await Task.sleep(for: .seconds(0.05)) }
+        // Longer than the script waits for a slow picture (twice 45 s), or that picture would show the next screen.
+        for _ in 0..<2400 where FileManager.default.fileExists(atPath: file.path) { try? await Task.sleep(for: .seconds(0.05)) }
     }
 }
 

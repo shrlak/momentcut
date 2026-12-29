@@ -51,8 +51,12 @@ while kill -0 $app 2>/dev/null && [ $((SECONDS - last)) -lt $patience ]; do
   if [ ! -f "$hand/ready" ]; then sleep 0.05; continue; fi
   read -r id window <"$hand/ready" || true
   [ "$id" = end ] && break
-  if [ "$kind" = mac ]; then screencapture -x -o -l "$window" "$hand/a.png"; else xcrun simctl io "$device" screenshot --type=png "$hand/a.png" >/dev/null 2>&1 & wait_for $! 45; fi
-  [ -f "$hand/a.png" ] && mv "$hand/a.png" "$hand/taken/$id.png"
+  # A device that has just started can leave the first picture hanging: once more.
+  for _ in 1 2; do
+    if [ "$kind" = mac ]; then screencapture -x -o -l "$window" "$hand/a.png"; else xcrun simctl io "$device" screenshot --type=png "$hand/a.png" >/dev/null 2>&1 & wait_for $! 45; fi
+    [ -s "$hand/a.png" ] && break
+  done
+  [ -s "$hand/a.png" ] && mv "$hand/a.png" "$hand/taken/$id.png"
   rm -f "$hand/ready"; last=$SECONDS patience=120
 done
 # Made smaller only now, four at a time: on a slow machine this took longer than the app waits.

@@ -79,8 +79,8 @@ struct NoticeView: View {
                     .id(notice.id)
             }
         }
-        // Below on iPad, just under the strip.
-        .padding(.top, place == .wide ? 0 : 8)
+        // Below on iPad, a little into the free edge: the strip above it stays whole.
+        .padding(.top, place == .wide ? 0 : 8).padding(.bottom, place == .wide ? -6 : 0)
         .animation(Tokens.Motion.spring, value: notice)
         .onChange(of: notice) { if let text = notice?.text { AccessibilityNotification.Announcement(text).post() } }
     }
