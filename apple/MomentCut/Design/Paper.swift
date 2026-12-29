@@ -39,3 +39,30 @@ struct Stage<Lead: View, Middle: View, Trail: View>: View {
         .padding(.bottom, 40)
     }
 }
+
+/// One page in two arrangements: below each other on iPhone, side by side where it is wide. An iPad held upright is too narrow for three columns and too
+/// wide for buttons from edge to edge. It gets the arrangement of the iPhone, with a larger strip, in the middle under the title of the page.
+struct Arranged<Tall: View, Wide: View>: View {
+    /// Above the page on an upright iPad, when `tall` does not say it.
+    var title: String?
+    /// The widest that words and controls get on an upright iPad; nil: `tall` sees to it.
+    var width: CGFloat? = 600
+    @ViewBuilder let tall: Tall
+    @ViewBuilder let wide: Wide
+    @Environment(\.place) private var place
+    @Environment(\.isUpright) private var isUpright
+
+    var body: some View {
+        if place == .phone {
+            tall
+        } else if isUpright {
+            VStack(spacing: 0) {
+                if let title {
+                    Title(title).animation(Tokens.Motion.fade, value: title).frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, place.margin).padding(.top, 26)
+                }
+                tall.environment(\.place, .phone).frame(maxWidth: width ?? .infinity).frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+        } else { wide }
+    }
+}

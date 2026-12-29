@@ -32,7 +32,6 @@ import UniformTypeIdentifiers
             }
         }
     }
-    diagnose(one)
 }
 
 private func save(_ image: CGImage, _ url: URL) {
@@ -45,40 +44,5 @@ private func pixels(_ image: CGImage, _ w: Int, _ h: Int, fill: Bool) -> [UInt8]
     let k = max(Double(w) / Double(image.width), Double(h) / Double(image.height)), iw = Double(image.width) * k, ih = Double(image.height) * k
     c.draw(image, in: CGRect(x: (Double(w) - iw) / 2, y: (Double(h) - ih) / 2, width: iw, height: ih))
     return data
-}
-
-/// Which step loses the person.
-private func diagnose(_ person: CGImage) {
-    let context = CIContext(options: [.cacheIntermediates: false, .workingColorSpace: NSNull()]), whole = CGRect(x: 0, y: 0, width: 200, height: 200)
-    func at(_ image: CIImage, _ x: Int, _ y: Int) -> [UInt8] {
-        var p = [UInt8](repeating: 0, count: 4)
-        context.render(image, toBitmap: &p, rowBytes: 4, bounds: CGRect(x: x, y: y, width: 1, height: 1), format: .RGBA8, colorSpace: nil)
-        return p
-    }
-    let figure = CIImage(cgImage: person), k = 200 / figure.extent.height, cut = figure.transformed(by: CGAffineTransform(scaleX: k, y: k)), mid = Int(cut.extent.midX)
-    print("diagnose: person", person.alphaInfo.rawValue, at(cut, mid, 60), "corner", at(cut, 2, 198))
-    let alpha = CIVector(x: 0, y: 0, z: 0, w: 1), none = CIVector(x: 0, y: 0, z: 0, w: 0)
-    let laid = cut.composited(over: CIImage(color: .clear).cropped(to: whole)).cropped(to: whole)
-    print("diagnose: laid", at(laid, mid, 60), at(laid, 190, 60))
-    let mask = laid.applyingFilter("CIColorMatrix", parameters: ["inputRVector": alpha, "inputGVector": alpha, "inputBVector": alpha, "inputAVector": none, "inputBiasVector": alpha])
-    print("diagnose: mask", at(mask, mid, 60), at(mask, 190, 60), mask.extent)
-    let red = CIImage(color: .red).cropped(to: whole), blue = CIImage(color: .blue).cropped(to: whole)
-    for name in ["CIBlendWithRedMask", "CIBlendWithMask", "CIBlendWithAlphaMask"] {
-        let used = name == "CIBlendWithAlphaMask" ? laid : mask
-        let both = red.applyingFilter(name, parameters: [kCIInputBackgroundImageKey: blue, kCIInputMaskImageKey: used])
-        print("diagnose:", name, at(both, mid, 60), at(both, 190, 60), CIFilter(name: name)?.inputKeys ?? [])
-    }
-    let white = CIImage(color: .white).cropped(to: whole)
-    print("diagnose: red mask, plain white", at(red.applyingFilter("CIBlendWithRedMask", parameters: [kCIInputBackgroundImageKey: blue, kCIInputMaskImageKey: white]), 50, 50))
-    var one: CVPixelBuffer?
-    CVPixelBufferCreate(nil, 40, 40, kCVPixelFormatType_OneComponent8, [kCVPixelBufferIOSurfacePropertiesKey: [:] as CFDictionary] as CFDictionary, &one)
-    if let one {
-        CVPixelBufferLockBaseAddress(one, []); memset(CVPixelBufferGetBaseAddress(one)!, 255, CVPixelBufferGetBytesPerRow(one) * 40); CVPixelBufferUnlockBaseAddress(one, [])
-        let camera = CIImage(cvPixelBuffer: one, options: [.colorSpace: NSNull()])
-        let soft = camera.clampedToExtent().transformed(by: CGAffineTransform(scaleX: 5, y: 5)).cropped(to: whole)
-            .applyingFilter("CIColorMatrix", parameters: ["inputRVector": CIVector(x: 1.4, y: 0, z: 0, w: 0), "inputGVector": none, "inputBVector": none, "inputBiasVector": CIVector(x: -0.3, y: 0, z: 0, w: 0)])
-            .applyingFilter("CIColorClamp")
-        print("diagnose: camera mask", at(camera, 20, 20), "soft", at(soft, 50, 50), "blend", at(red.applyingFilter("CIBlendWithRedMask", parameters: [kCIInputBackgroundImageKey: blue, kCIInputMaskImageKey: soft]), 50, 50))
-    }
 }
 #endif

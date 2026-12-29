@@ -34,7 +34,6 @@ struct GalleryView: View {
         }
         #if os(iOS)
         .toolbarVisibility(place == .phone && !isOpen ? .hidden : .visible, for: .navigationBar)
-        .toolbarVisibility(place == .phone && isOpen ? .hidden : .automatic, for: .tabBar)
         #endif
         .toolbarTitleDisplayMode(.inline)
         .sheet(item: $adding) { AddToAlbumSheet(albums: app.albums, photo: $0) }

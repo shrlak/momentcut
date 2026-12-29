@@ -56,6 +56,7 @@ import SwiftUI
         let alpha = CIVector(x: 0, y: 0, z: 0, w: 1), none = CIVector(x: 0, y: 0, z: 0, w: 0)
         let mask = cut.composited(over: CIImage(color: .clear).cropped(to: whole)).cropped(to: whole)
             .applyingFilter("CIColorMatrix", parameters: ["inputRVector": alpha, "inputGVector": alpha, "inputBVector": alpha, "inputAVector": none, "inputBiasVector": alpha])
+            .cropped(to: whole)
         self.person.fix(CIImage(cvPixelBuffer: buffer), mask: mask, box: CGRect(x: (1 - wide / whole.width) / 2, y: 0.06, width: wide / whole.width, height: 0.94))
     }
 }

@@ -101,7 +101,7 @@ private struct SheetBar<Lead: View, End: View>: ViewModifier {
         content
             .navigationTitle(title).toolbarTitleDisplayMode(.inline)
             .toolbar {
-                if back != nil { BarStart { backButton } } else if Lead.self != EmptyView.self { ToolbarItem(placement: .topBarLeading) { lead } } else if End.self != EmptyView.self { BarStart { closeButton } }
+                if back != nil { BarStart { backButton } } else if Lead.self != EmptyView.self { BarLead(lead: lead) } else if End.self != EmptyView.self { BarStart { closeButton } }
                 BarEnd { if End.self != EmptyView.self { end } else if back == nil { closeButton } }
             }
         #endif
@@ -109,3 +109,55 @@ private struct SheetBar<Lead: View, End: View>: ViewModifier {
     private var backButton: some View { Button(L("뒤로"), systemImage: "chevron.left") { back?() }.labelStyle(.iconOnly) }
     private var closeButton: some View { Button(L("닫기"), systemImage: "xmark", action: close).labelStyle(.iconOnly) }
 }
+
+// MARK: - The tabs
+
+/// Pages that need the whole screen of an iPhone. While there is one, the tabs of the app are away.
+@MainActor @Observable final class TabRoom {
+    private(set) var pages: Set<UUID> = []
+    func set(_ page: UUID, _ isOpen: Bool) { if isOpen { pages.insert(page) } else { pages.remove(page) } }
+}
+
+extension EnvironmentValues {
+    @Entry var tabRoom: TabRoom?
+}
+
+extension View {
+    /// This page has one main button at the bottom, where the tabs would be.
+    func coversTabs(_ isOn: Bool = true) -> some View { modifier(CoversTabs(isOn: isOn)) }
+}
+private struct CoversTabs: ViewModifier {
+    let isOn: Bool
+    @State private var id = UUID()
+    @State private var isThere = false
+    @Environment(\.tabRoom) private var room
+    @Environment(\.place) private var place
+    func body(content: Content) -> some View {
+        content
+            .onAppear { isThere = true }
+            .onDisappear { isThere = false }
+            .onChange(of: isThere && isOn && place == .phone, initial: true) { _, now in room?.set(id, now) }
+            .onDisappear { room?.set(id, false) }
+    }
+}
+
+/// The space between two groups of buttons at the start of the bar.
+struct BarGap: ToolbarContent {
+    var body: some ToolbarContent {
+        #if os(iOS)
+        if #available(iOS 26, *) { ToolbarSpacer(.fixed, placement: .topBarLeading) }
+        #else
+        if #available(macOS 26, *) { ToolbarSpacer(.fixed, placement: .navigation) }
+        #endif
+    }
+}
+
+#if os(iOS)
+/// A choice at the start of a sheet's bar. It has a ground of its own and needs none from the bar.
+private struct BarLead<Lead: View>: ToolbarContent {
+    let lead: Lead
+    var body: some ToolbarContent {
+        if #available(iOS 26, *) { ToolbarItem(placement: .topBarLeading) { lead }.sharedBackgroundVisibility(.hidden) } else { ToolbarItem(placement: .topBarLeading) { lead } }
+    }
+}
+#endif

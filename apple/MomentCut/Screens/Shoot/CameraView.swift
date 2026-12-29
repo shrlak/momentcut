@@ -15,7 +15,7 @@ struct CameraView: View {
     var body: some View {
         ZStack {
             Tokens.Colors.film.ignoresSafeArea()
-            if hasFailed { problem } else if app.duo.isOnStage { DuoCameraView(shoot: model, camera: camera, model: app.duo) } else if place == .phone { phone } else { wide }
+            if hasFailed { problem } else if app.duo.isOnStage { DuoCameraView(shoot: model, camera: camera, model: app.duo) } else { Arranged(width: nil) { phone } wide: { wide } }
         }
         .foregroundStyle(Tokens.Colors.filmInk)
         .toolbar {
@@ -46,12 +46,12 @@ struct CameraView: View {
         VStack(spacing: 0) {
             countdown.frame(maxHeight: 166)
             CameraPicture(camera: camera)
-            ShotGrid(places: camera.places, columns: camera.places.count > 8 ? 6 : 4, space: 8).padding(.top, 20)
+            ShotGrid(places: camera.places, columns: camera.places.count > 8 ? 6 : 4, space: 8).frame(maxWidth: 520).padding(.top, 20)
             Spacer(minLength: Tokens.Space.m)
-            controls.frame(maxWidth: .infinity)
+            controls.frame(maxWidth: 520)
         }
         .padding(.horizontal, place.margin)
-        .padding(.bottom, Tokens.Space.l)
+        .padding(.bottom, place == .phone ? Tokens.Space.l : 40)
     }
 
     private var wide: some View {

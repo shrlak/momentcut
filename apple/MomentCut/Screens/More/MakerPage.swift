@@ -27,9 +27,7 @@ struct MakerView: View {
                 Button(L("완성으로"), systemImage: "chevron.left") { finish.closeSheet() }.labelStyle(.iconOnly)
             }
         }
-        #if os(iOS)
-        .toolbarVisibility(.hidden, for: .tabBar)
-        #endif
+        .coversTabs()
     }
 }
 
@@ -45,7 +43,10 @@ struct MakerPage<Preview: View, Tray: View, Action: View>: View {
     @Environment(\.place) private var place
 
     var body: some View {
-        if place == .phone { phone } else { wide }
+        Arranged(title: head) { phone } wide: { wide }
+            #if os(iOS)
+            .navigationTitle(place == .phone ? head : "")
+            #endif
     }
 
     private var phone: some View {
@@ -57,7 +58,6 @@ struct MakerPage<Preview: View, Tray: View, Action: View>: View {
         .padding(.horizontal, place.margin)
         .padding(.top, Tokens.Space.l)
         .padding(.bottom, Tokens.Space.m)
-        .navigationTitle(head)
     }
 
     private var wide: some View {

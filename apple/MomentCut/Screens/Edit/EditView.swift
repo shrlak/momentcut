@@ -13,13 +13,8 @@ struct EditView: View {
     @Environment(\.place) private var place
 
     var body: some View {
-        Group {
-            switch place {
-            case .phone: phone
-            // On a Mac the tools are the list at the side of the window (SideBar).
-            case .wide, .mac: stage
-            }
-        }
+        // On a Mac the tools are the list at the side of the window (SideBar), on iPad they are in the bar.
+        Arranged { phone } wide: { stage }
         .toolbar { bar }
         .sensoryFeedback(.selection, trigger: model.tool)
     }
@@ -28,7 +23,7 @@ struct EditView: View {
         VStack(spacing: Tokens.Space.l) {
             EditStrip(model: model).frame(maxWidth: .infinity, maxHeight: .infinity)
             tray.frame(height: isTyping ? 112 : min(trayHeight, 320), alignment: .top)
-            if !isTyping { EditToolBar(model: model, showsSymbols: true).transition(.opacity) }
+            if !isTyping, place == .phone { EditToolBar(model: model, showsSymbols: true).transition(.opacity) }
         }
         .padding(.horizontal, place.margin)
         .padding(.top, Tokens.Space.m)
@@ -74,19 +69,11 @@ struct EditView: View {
 
     // MARK: toolbar
 
-    private var leading: ToolbarItemPlacement {
-        #if os(iOS)
-        return .topBarLeading
-        #else
-        return .navigation
-        #endif
-    }
-
     @ToolbarContentBuilder private var bar: some ToolbarContent {
         BarStart {
             Button(L("사진 고르기"), systemImage: "chevron.left") { model.chooseAgain() }.labelStyle(.iconOnly)
         }
-        if #available(iOS 26.0, macOS 26.0, *) { ToolbarSpacer(.fixed, placement: leading) }
+        BarGap()
         BarStart {
             Button(L("되돌리기"), systemImage: "arrow.uturn.backward") { model.undo() }.labelStyle(.iconOnly).disabled(!model.canUndo)
             Button(L("다시 하기"), systemImage: "arrow.uturn.forward") { model.redo() }.labelStyle(.iconOnly).disabled(!model.canRedo)

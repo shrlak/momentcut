@@ -15,15 +15,15 @@ The screens are not counted here: a function is "tested" as soon as its code is,
 
 | Area | tested | written | next | left out | All |
 |---|---|---|---|---|---|
-| [Shooting and decorating](#shooting-and-decorating) | 125 | 0 | 1 | 4 | 130 |
-| [Photo tools](#photo-tools) | 88 | 0 | 1 | 0 | 89 |
-| [Frames and market](#frames-and-market) | 149 | 0 | 2 | 1 | 152 |
-| [Messages, gifts, time capsules, albums, cards](#messages-gifts-time-capsules-albums-cards) | 88 | 0 | 6 | 1 | 95 |
-| [Together with friends](#together-with-friends) | 115 | 0 | 1 | 1 | 117 |
-| [Events](#events) | 81 | 0 | 1 | 0 | 82 |
-| [Account, plans, Moments](#account-plans-moments) | 69 | 0 | 1 | 12 | 82 |
-| [App shell, gallery, settings](#app-shell-gallery-settings) | 114 | 0 | 4 | 13 | 131 |
-| **All** | 829 | 0 | 17 | 32 | 878 |
+| [Shooting and decorating](#shooting-and-decorating) | 125 | 1 | 0 | 4 | 130 |
+| [Photo tools](#photo-tools) | 88 | 1 | 0 | 0 | 89 |
+| [Frames and market](#frames-and-market) | 149 | 2 | 0 | 1 | 152 |
+| [Messages, gifts, time capsules, albums, cards](#messages-gifts-time-capsules-albums-cards) | 88 | 6 | 0 | 1 | 95 |
+| [Together with friends](#together-with-friends) | 115 | 1 | 0 | 1 | 117 |
+| [Events](#events) | 81 | 1 | 0 | 0 | 82 |
+| [Account, plans, Moments](#account-plans-moments) | 69 | 1 | 0 | 12 | 82 |
+| [App shell, gallery, settings](#app-shell-gallery-settings) | 114 | 4 | 0 | 13 | 131 |
+| **All** | 829 | 17 | 0 | 32 | 878 |
 
 ## Shooting and decorating
 
@@ -290,7 +290,7 @@ Code: MomentFeatures/Market, MomentFeatures/Studio, MomentServices/Market, drawi
 | frames-import-code | 공유 코드로 불러오기 | 내 프레임 › + | `FramesModel.importCode`, `ShareCode.read` | tested |
 | frames-studio | 프레임 스튜디오 | 프레임 스튜디오 | `FramesModel.studio`, `StudioModel.start/maker` | tested |
 | frames-tool-switch | 도구 고르기 | 프레임 스튜디오 | `StudioModel.tool/show/part` | tested |
-| frames-tool-collapse | 도구 접기·펴기 | 프레임 스튜디오 |  | next (only a view). The height of the tool sheet. |
+| frames-tool-collapse | 도구 접기·펴기 | 프레임 만들기, the line above the tools | `StudioPage.handle` | written. Only a view. |
 | frames-name | 프레임 이름 적기 | 프레임 스튜디오 | `StudioModel.rename/suggestedName` | tested |
 | frames-status | 저장 상태 표시 | 프레임 스튜디오 | `StudioModel.status/statusText` | tested |
 | frames-undo | 되돌리기 | 프레임 스튜디오 | `StudioModel.undo/canUndo` | tested |

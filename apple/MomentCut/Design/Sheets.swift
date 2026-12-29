@@ -26,6 +26,7 @@ struct SheetSize: ViewModifier {
     var hasBar = true
     @State private var fit = SheetFit()
     @Environment(\.place) private var place
+    @Environment(\.isUpright) private var isUpright
 
     private var needed: CGFloat? { fit.content > 0 ? (fit.content + fit.foot + (hasBar ? Self.bar : 0)).rounded(.up) : nil }
 
@@ -41,8 +42,10 @@ struct SheetSize: ViewModifier {
             content.environment(\.sheetFit, fit)
                 .presentationDetents(needed.map { [.height($0), .large] } ?? phone)
                 .presentationDragIndicator(.visible)
+                // Words are read on it, so nothing shines through.
+                .presentationBackground(Tokens.Colors.raised)
         } else {
-            content.environment(\.sheetFit, fit).frame(width: width, height: min(needed ?? height, 760)).presentationSizing(.fitted)
+            content.environment(\.sheetFit, fit).frame(width: isUpright ? min(width, 640) : width, height: min(needed ?? height, 760)).presentationSizing(.fitted).presentationBackground(Tokens.Colors.raised)
         }
     }
     #endif

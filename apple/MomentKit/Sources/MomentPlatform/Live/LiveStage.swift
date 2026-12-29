@@ -142,7 +142,8 @@ final class StageEngine: @unchecked Sendable {
                 let room = Self.placed(side.picture, place, size.height, tone)
                 image = place.fade.map { Self.blend(room, Self.ramp($0), over: image) } ?? room.composited(over: image)
             case .person(let place):
-                guard let side = sides[place.who], let mask = side.mask else { continue }
+                // A filter that adds something also adds it outside of the mask, which then has no end and no place of its own.
+                guard let side = sides[place.who], let mask = side.mask?.cropped(to: side.picture.extent) else { continue }
                 image = Self.blend(Self.placed(side.picture, place, size.height, tones[place.who]), Self.placed(mask, place, size.height, nil), over: image)
             }
         }

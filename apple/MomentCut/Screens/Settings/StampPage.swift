@@ -56,7 +56,7 @@ struct StampPage: View {
     }
 
     @ViewBuilder private var typed: some View {
-        if model.showsCity { SettingsField(name: L("도시"), text: $city) }
+        if model.showsCity { SettingsEntry(name: L("도시"), text: $city) }
         if model.showsWeather {
             Line(name: L("하늘")) {
                 ValueMenu(text: StampModel.name(model.sky)) {
@@ -67,7 +67,7 @@ struct StampPage: View {
                     .pickerStyle(.inline)
                 }
             }
-            SettingsField(name: L("온도 (°C)"), text: $temperature, keys: .number)
+            SettingsEntry(name: L("온도 (°C)"), text: $temperature, keys: .number)
         }
         SettingsNote(model.typedText)
     }

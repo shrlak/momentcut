@@ -7,16 +7,17 @@ struct PickView: View {
     let model: ShootModel
     let pick: PickModel
     @Environment(\.place) private var place
+    @Environment(\.isUpright) private var isUpright
 
     var body: some View {
-        Group { if place == .phone { phone } else { wide } }
+        Arranged { phone } wide: { wide }
             .toolbar {
                 BarStart {
                     Button(L("카메라로"), systemImage: "chevron.left") { Task { await model.backToCamera() } }.labelStyle(.iconOnly)
                 }
                 BarEnd {
                     Menu(L("한 번에 고르기"), systemImage: "ellipsis") {
-                        if place == .phone { quick }
+                        if place == .phone || isUpright { quick }
                         Button(L("전부 다시 찍기"), systemImage: "arrow.counterclockwise", role: .destructive) { Task { await pick.retakeAll() } }
                     }
                 }

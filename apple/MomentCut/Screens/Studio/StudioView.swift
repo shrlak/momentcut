@@ -28,7 +28,7 @@ struct StudioView: View {
             }
             .task(id: ObjectIdentifier(model)) {
                 await model.start()
-                if Show.is("studio-layers") { model.showsLayers = true }
+                if Show.is("studio-layers") { try? await Task.sleep(for: .seconds(0.8)); model.showsLayers = true }
             }
     }
 
@@ -41,7 +41,9 @@ struct StudioView: View {
     private var tools: some View {
         TabView(selection: Binding(get: { model.tool }, set: { model.show($0) })) {
             ForEach(StudioModel.Tool.allCases) { tool in
-                Tab(tool.name, systemImage: tool.symbol, value: tool) { NavigationStack { page } }
+                Tab(value: tool) { NavigationStack { page } } label: {
+                    Label { Text(tool.name) } icon: { Image(systemName: tool.symbol).environment(\.symbolVariants, .none) }
+                }
             }
         }
         .tabViewStyle(.tabBarOnly)
@@ -61,6 +63,7 @@ struct StudioView: View {
         BarStart {
             Button(L("닫기"), systemImage: "xmark") { Task { await app.closeCover() } }.labelStyle(.iconOnly)
         }
+        BarGap()
         BarStart { steps }
         BarEnd {
             Button(L("레이어"), systemImage: "square.3.layers.3d") { model.showsLayers = true }.labelStyle(.iconOnly)
@@ -104,23 +107,51 @@ extension StudioModel.Tool {
 private struct StudioPage: View {
     let model: StudioModel
     @ScaledMetric private var tray = 226.0
+    /// The controls are folded away and the frame has the whole page.
+    @State private var isFolded = false
     @Environment(\.place) private var place
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        if place == .phone { phone } else { wide }
+        Arranged { phone } wide: { wide }
     }
 
     private var phone: some View {
         VStack(spacing: Tokens.Space.l) {
             StudioPreview(model: model).padding(.top, Tokens.Space.l).padding(.bottom, Tokens.Space.s)
-            ScrollView {
-                StudioTools(model: model).padding(.horizontal, place.margin).frame(maxWidth: .infinity, minHeight: tray, alignment: .bottom)
+            if place != .phone { HStack(spacing: Tokens.Space.l) { shapes; photos } }
+            VStack(spacing: Tokens.Space.s) {
+                handle
+                if !isFolded {
+                    ScrollView {
+                        StudioTools(model: model).padding(.horizontal, place.margin).frame(maxWidth: .infinity, minHeight: tray, alignment: .bottom)
+                    }
+                    .scrollBounceBehavior(.basedOnSize)
+                    .scrollDismissesKeyboard(.interactively)
+                    .frame(height: tray)
+                    .transition(.opacity)
+                }
             }
-            .scrollBounceBehavior(.basedOnSize)
-            .scrollDismissesKeyboard(.interactively)
-            .frame(height: tray)
             .padding(.bottom, Tokens.Space.s)
         }
+        .animation(reduceMotion ? Tokens.Motion.fade : Tokens.Motion.spring, value: isFolded)
+        // Another tool was chosen to be used.
+        .onChange(of: model.tool) { isFolded = false }
+    }
+
+    /// Pulled down or tapped, the controls fold; pulled up or tapped again, they come back.
+    private var handle: some View {
+        Capsule().fill(Tokens.Colors.line).frame(width: 36, height: 5)
+            .frame(maxWidth: .infinity).frame(height: 13)
+            .contentShape(Rectangle().inset(by: -14))
+            .onTapGesture { isFolded.toggle() }
+            .gesture(DragGesture(minimumDistance: 8).onEnded { move in
+                if abs(move.translation.height) > 16 { isFolded = move.translation.height > 0 }
+            })
+            .accessibilityElement()
+            .accessibilityLabel(L("도구 접기·펴기"))
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction { isFolded.toggle() }
     }
 
     private var wide: some View {

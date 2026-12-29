@@ -13,7 +13,7 @@ struct DuoCameraView: View {
     @Environment(\.place) private var place
 
     var body: some View {
-        Group { if place == .phone { phone } else { wide } }
+        Arranged(width: nil) { phone } wide: { wide }
             .toolbar { ToolbarItem(placement: .principal) { Text(heading).type(.label).lineLimit(1) } }
             .alert(L("친구와 연결이 끊겼어요"), isPresented: Binding(get: { model.lostAs != nil }, set: { if !$0 { model.forgetLoss() } }), presenting: model.lostAs) { role in
                 Button(L("다시 연결하기")) { connectAgain(as: role) }
@@ -30,12 +30,12 @@ struct DuoCameraView: View {
         VStack(spacing: 0) {
             count.frame(maxHeight: 110)
             stage
-            VStack(spacing: 18) { choices }.padding(.top, Tokens.Space.xl)
+            VStack(spacing: 18) { choices }.frame(maxWidth: 520).padding(.top, Tokens.Space.xl)
             Spacer(minLength: Tokens.Space.m)
-            controls.frame(maxWidth: .infinity)
+            controls.frame(maxWidth: 520)
         }
         .padding(.horizontal, place.margin)
-        .padding(.bottom, Tokens.Space.l)
+        .padding(.bottom, place == .phone ? Tokens.Space.l : 40)
     }
 
     private var wide: some View {

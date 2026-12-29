@@ -19,7 +19,7 @@ struct ReceivedPage<Middle: View, Note: View, Actions: View>: View {
     }
 
     private var page: some View {
-        Group { if place == .phone { phone } else { wide } }
+        Arranged(title: title) { phone } wide: { wide }
             .toolbar {
                 BarStart {
                     Button(L("닫기"), systemImage: "xmark") { Task { if isInside { await app.goHome() } else { await app.closeCover() } } }.labelStyle(.iconOnly)

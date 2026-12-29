@@ -159,7 +159,8 @@ struct OfficialTile: View {
     let height: CGFloat
 
     var body: some View {
-        FrameTile(name: frame.title, note: model.officialTag(frame), height: height) {
+        // "설날 · 복주머니": under a small picture only what makes it different fits.
+        FrameTile(name: frame.title.components(separatedBy: " · ").last ?? frame.title, note: model.officialTag(frame), height: height) {
             StripView(frame: frame.config.sanitized()).overlay(Rectangle().stroke(Tokens.Colors.line, lineWidth: 0.5))
         }
     }
@@ -257,36 +258,38 @@ extension View {
 /// A page about one frame: the print large, words and one button beside it (below it on iPhone).
 struct FramePage<Print: View, About: View, Action: View>: View {
     let title: String
-    /// Height of the print on iPhone; nil: what is left.
-    var phoneHeight: CGFloat?
+    /// The least height of the print where the page is narrow. It takes what words and button leave, and with large text or a keyboard the page scrolls.
+    var least: CGFloat = 260
     @ViewBuilder let print: Print
     @ViewBuilder let about: About
     @ViewBuilder let action: Action
+    @State private var rest: CGFloat = 220
     @Environment(\.place) private var place
 
     var body: some View {
-        Group { if place == .phone { phone } else { wide } }
+        Arranged(title: title) { phone } wide: { wide }
             .toolbarTitleDisplayMode(.inline)
             #if os(iOS)
             .navigationTitle(place == .phone ? title : "")
             .toolbarVisibility(.visible, for: .navigationBar)
-            .toolbarVisibility(place == .phone ? .hidden : .automatic, for: .tabBar)
             #endif
+            .coversTabs()
     }
 
-    @ViewBuilder private var phone: some View {
-        if let phoneHeight {
-            ScrollView { VStack(spacing: Tokens.Space.xxl) { print.paper().frame(height: phoneHeight); lines }.padding(.horizontal, place.margin).padding(.top, Tokens.Space.l) }
-                .scrollDismissesKeyboard(.interactively)
-                .safeAreaInset(edge: .bottom) { action.padding(.horizontal, place.margin).padding(.vertical, Tokens.Space.s) }
-        } else {
-            // Large text needs more room than the screen has; then the page scrolls.
-            ViewThatFits(in: .vertical) {
-                VStack(spacing: Tokens.Space.xxl) { print.paper().frame(minHeight: 260, maxHeight: 460).frame(maxHeight: .infinity); lines; action }
-                ScrollView { VStack(spacing: Tokens.Space.xxl) { print.paper().frame(height: 300); lines; action }.padding(.vertical, Tokens.Space.s) }
+    private var phone: some View {
+        GeometryReader { space in
+            ScrollView {
+                VStack(spacing: 28) {
+                    print.paper().frame(maxWidth: .infinity).frame(height: max(least, space.size.height - rest - 28 - 28))
+                    VStack(spacing: Tokens.Space.l) { lines; action }
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { rest = $0 }
+                }
+                .padding(.horizontal, place.margin)
+                .padding(.top, Tokens.Space.l)
+                .padding(.bottom, Tokens.Space.m)
             }
-            .padding(.horizontal, place.margin)
-            .padding(.vertical, Tokens.Space.s)
+            .scrollBounceBehavior(.basedOnSize)
+            .scrollDismissesKeyboard(.interactively)
         }
     }
     private var lines: some View { VStack(alignment: .leading, spacing: Tokens.Space.m) { about }.frame(maxWidth: .infinity, alignment: .leading) }

@@ -35,12 +35,15 @@ enum Place {
 
 extension EnvironmentValues {
     @Entry var place: Place = .phone
+    /// An iPad held upright, or a window that is as narrow: too little width for three columns.
+    @Entry var isUpright = false
 }
 
 /// Reads the size class once, at the top of the app, and hands the place down.
 struct PlaceReader: ViewModifier {
     #if os(iOS)
     @Environment(\.horizontalSizeClass) private var width
+    @State private var isTall = false
     #endif
 
     func body(content: Content) -> some View {
@@ -48,6 +51,9 @@ struct PlaceReader: ViewModifier {
         content.environment(\.place, .mac)
         #else
         content.environment(\.place, width == .regular ? .wide : .phone)
+            .environment(\.isUpright, width == .regular && isTall)
+            // Measured behind the keyboard, which must not turn the page around.
+            .background { Color.clear.ignoresSafeArea().onGeometryChange(for: Bool.self) { $0.size.width < max(950, $0.size.height) } action: { isTall = $0 } }
         #endif
     }
 }

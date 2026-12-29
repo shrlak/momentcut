@@ -9,7 +9,7 @@ import SwiftUI
 /// The names are those of the drawn screens in `design/app`.
 ///
 /// Started with MC_SHOW="all" or MC_SHOW="home,gallery" and MC_SHOW_DIR, a folder. For each screen the app writes `ready` (the name, and on a
-/// Mac the number of its window) into the folder and goes on when the script has taken the file away.
+/// Mac the number of its window) into the folder and goes on when the script has taken the file away. MC_SHOW_LOOK is "dark" or "upright" (iPad).
 struct ShowRoom: View {
     /// A screen and what a person does to get there.
     struct Scene {
@@ -24,6 +24,7 @@ struct ShowRoom: View {
     }
 
     static let wanted = ProcessInfo.processInfo.environment["MC_SHOW"]
+    private static let look = ProcessInfo.processInfo.environment["MC_SHOW_LOOK"] ?? ""
     private static let folder = URL(fileURLWithPath: ProcessInfo.processInfo.environment["MC_SHOW_DIR"] ?? NSTemporaryDirectory())
     @MainActor static var scenes: [Scene] { shoot + edit + frames + gallery + received + together + settings + account }
 
@@ -31,16 +32,20 @@ struct ShowRoom: View {
 
     var body: some View {
         ZStack {
-            if let now { RootView(app: now.app).id(now.scene.id).preferredColorScheme(now.scene.isDark ? .dark : .light) }
+            if let now { RootView(app: now.app).id(now.scene.id).preferredColorScheme(now.scene.isDark || Self.look == "dark" ? .dark : .light) }
         }
         .task {
             #if os(macOS)
             NSApp.activate(ignoringOtherApps: true)
             #endif
+            #if os(iOS)
+            await Self.turn()
+            #endif
             let names = Self.wanted?.split(separator: ",").map(String.init) ?? []
             for scene in Self.scenes where names == ["all"] || names.contains(scene.id) {
                 Show.current = scene.id
                 Self.closeWindows()
+                PreviewServer.changed = [:]
                 let app = AppModel(devices: .show(scene), makers: .show)
                 now = (scene, app)
                 try? await Task.sleep(for: .seconds(0.4))
@@ -61,12 +66,25 @@ struct ShowRoom: View {
         #endif
     }
 
+    #if os(iOS)
+    private static var window: UIWindowScene? { UIApplication.shared.connectedScenes.first { $0 is UIWindowScene } as? UIWindowScene }
+    /// The drawn iPad is held sideways.
+    private static func turn() async {
+        guard UIDevice.current.userInterfaceIdiom == .pad, let window else { return }
+        let isUpright = Self.look == "upright"
+        func say(_ text: String) { FileHandle.standardError.write(Data("orientation: \(text)\n".utf8)) }
+        window.requestGeometryUpdate(.iOS(interfaceOrientations: isUpright ? .portrait : .landscape)) { error in say(error.localizedDescription) }
+        for _ in 0..<50 where window.effectiveGeometry.interfaceOrientation.isPortrait != isUpright { try? await Task.sleep(for: .seconds(0.1)) }
+        say("\(window.effectiveGeometry.interfaceOrientation.rawValue) \(window.effectiveGeometry.coordinateSpace.bounds.size)")
+    }
+    #endif
+
     private func photograph(_ id: String) async {
         let file = Self.folder.appendingPathComponent("ready")
         #if os(macOS)
         let text = "\(id) \(NSApp.windows.first { $0.isVisible && $0.styleMask.contains(.titled) }?.windowNumber ?? 0)"
         #else
-        let text = id
+        let text = "\(id) \(Self.window?.effectiveGeometry.interfaceOrientation.rawValue ?? 0)"
         #endif
         try? Data(text.utf8).write(to: file, options: .atomic)
         for _ in 0..<200 where FileManager.default.fileExists(atPath: file.path) { try? await Task.sleep(for: .seconds(0.05)) }

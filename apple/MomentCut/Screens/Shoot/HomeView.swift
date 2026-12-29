@@ -14,7 +14,7 @@ struct HomeView: View {
 
     var body: some View {
         Group {
-            if place == .phone { phone } else { wide }
+            Arranged(width: nil) { phone } wide: { wide }
         }
         .background { Falling(ambience: app.ambience).ignoresSafeArea() }
         .sheet(isPresented: $showsAll) { FramesSheet(home: home) }
@@ -35,17 +35,19 @@ struct HomeView: View {
                 all
             }
             .padding(.horizontal, place.margin)
-            FrameCarousel(home: home).padding(.top, 18).padding(.bottom, 14)
+            .padding(.top, place == .phone ? 0 : 26)
+            FrameCarousel(home: home).padding(.top, place == .phone ? 18 : 32).padding(.bottom, place == .phone ? 14 : 40)
             VStack(spacing: Tokens.Space.m) {
                 HStack { editions; Spacer(minLength: Tokens.Space.s); menus }
                 start
-                Button(friend) { app.open(.duo) }.buttonStyle(.quiet)
+                if place == .phone { Button(friend) { app.open(.duo) }.buttonStyle(.quiet) }
             }
+            .frame(maxWidth: 520)
             .padding(.horizontal, place.margin)
-            .padding(.bottom, Tokens.Space.s)
+            .padding(.bottom, place == .phone ? Tokens.Space.s : 40)
         }
         #if os(iOS)
-        .toolbarVisibility(.hidden, for: .navigationBar)
+        .toolbarVisibility(place == .phone ? .hidden : .automatic, for: .navigationBar)
         #endif
     }
 

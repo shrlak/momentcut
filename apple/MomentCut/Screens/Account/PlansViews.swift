@@ -67,11 +67,12 @@ struct PlansSheet: View {
                 }
                 .padding(.horizontal, place == .phone ? place.margin : Tokens.Space.xl)
                 .padding(.bottom, Tokens.Space.l)
+                .fitsSheet()
             }
             .scrollBounceBehavior(.basedOnSize)
             .sheetBar("") { model.close() }
         }
-        .modifier(SheetSize(width: 860, height: 640))
+        .modifier(SheetSize(width: model.isFrameSale ? 480 : 860, height: 640))
         .task { await model.load() }
     }
 
@@ -90,10 +91,11 @@ private struct PlanShop: View {
     let isPage: Bool
     @State private var picked: ProductID?
     @Environment(\.place) private var place
+    @Environment(\.isUpright) private var isUpright
 
     var body: some View {
         VStack(spacing: 18) {
-            if place == .phone || isPage {
+            if isBelow {
                 VStack(spacing: Tokens.Space.m) { cards }
             } else {
                 HStack(alignment: .top, spacing: 14) { cards }.fixedSize(horizontal: false, vertical: true)
@@ -110,6 +112,8 @@ private struct PlanShop: View {
         .disabled(model.work != nil)
     }
 
+    /// The cards stand below each other; one card alone has nothing beside it.
+    private var isBelow: Bool { place == .phone || isPage || isUpright || model.isFrameSale }
     private var offers: [PlansModel.Offer] {
         let all = model.offers
         // As drawn: the two subscriptions, then the pass.
@@ -123,7 +127,7 @@ private struct PlanShop: View {
 
     private var cards: some View {
         ForEach(offers) { offer in
-            PlanCard(offer: offer, isWide: place != .phone && !isPage, isChosen: offer.id == chosen?.id) {
+            PlanCard(offer: offer, isWide: !isBelow, isChosen: offer.id == chosen?.id) {
                 withAnimation(Tokens.Motion.fade) { picked = offer.id }
             }
         }

@@ -4,10 +4,16 @@ import SwiftUI
 // The shared controls. Their texts arrive translated: L("…"). A screen is built from these and from the system's own parts (List, Toggle, Picker, Menu, sheet, toolbar).
 // They are the same parts as in design/source/kit.mjs, where the designer's files come from.
 
+extension EnvironmentValues {
+    /// Beside the words of a main button. A button that stands alone in the middle needs more.
+    @Entry var buttonSide: CGFloat = Tokens.Space.l
+}
+
 /// The one main button of a screen. `.plain` stands beside it, `.risk` deletes something.
 struct MainButton: ButtonStyle {
     enum Kind { case main, plain, risk }
     var kind = Kind.main
+    @Environment(\.buttonSide) private var side
     @Environment(\.place) private var place
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -17,7 +23,7 @@ struct MainButton: ButtonStyle {
             .type(.headline)
             .lineLimit(1)
             .minimumScaleFactor(0.75)
-            .padding(.horizontal, Tokens.Space.l)
+            .padding(.horizontal, side)
             .frame(maxWidth: .infinity, minHeight: place.button)
             .foregroundStyle(ink)
             .background(fill, in: Capsule())
@@ -113,7 +119,7 @@ struct Segments<Value: Hashable>: View {
         #if os(macOS)
         MacSegments(values: values, value: $value, full: full).accessibilityRepresentation { picker }
         #else
-        picker.controlSize(.large).labelsHidden().fixedSize(horizontal: !full, vertical: false)
+        Roomy(isOn: !full, more: CGFloat(values.count) * 14) { picker.controlSize(.large).labelsHidden() }
         #endif
     }
 
@@ -124,6 +130,22 @@ struct Segments<Value: Hashable>: View {
         .pickerStyle(.segmented)
     }
 }
+
+#if os(iOS)
+/// As wide as it wants to be and a little more, so that the words of a segmented control do not touch its ends.
+private struct Roomy: Layout {
+    let isOn: Bool, more: CGFloat
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard let view = subviews.first else { return .zero }
+        guard isOn else { return view.sizeThatFits(proposal) }
+        let own = view.sizeThatFits(.unspecified)
+        return CGSize(width: min(own.width + more, max(own.width, proposal.width ?? .infinity)), height: own.height)
+    }
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(at: bounds.origin, proposal: ProposedViewSize(bounds.size))
+    }
+}
+#endif
 
 #if os(macOS)
 private struct MacSegments<Value: Hashable>: View {
@@ -279,7 +301,7 @@ struct Nothing<Action: View>: View {
         VStack(spacing: 6) {
             Text(head).type(.headline).accessibilityAddTraits(.isHeader)
             if let text { Text(text).type(.body).foregroundStyle(Tokens.Colors.ink2).frame(maxWidth: 300) }
-            action.fixedSize().padding(.top, 18)
+            action.environment(\.buttonSide, 28).fixedSize().padding(.top, 18)
         }
         .multilineTextAlignment(.center)
         .frame(maxWidth: .infinity, maxHeight: .infinity)

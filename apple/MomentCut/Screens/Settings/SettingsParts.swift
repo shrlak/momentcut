@@ -227,20 +227,37 @@ struct AccountFace: View {
 
 enum SettingsKeys { case words, name, mail, phone, number }
 
+/// A short value to type at the end of a row. Its name stays in view, unlike that of a field, which goes away with the first letter.
+struct SettingsEntry: View {
+    let name: String
+    @Binding var text: String
+    var keys = SettingsKeys.words
+    @Environment(\.place) private var place
+
+    var body: some View {
+        Line(name: name) { SettingsField(name: name, text: $text, keys: keys, isShort: true).frame(maxWidth: 180) }.frame(minHeight: place.row)
+    }
+}
+
 /// A field to type in. While the cursor stands in it, the keys belong to the text and not to the app.
 struct SettingsField: View {
     let name: String
     @Binding var text: String
     var keys = SettingsKeys.words
+    /// At the end of a row: without its ground, and with the value at the edge.
+    var isShort = false
     @FocusState private var isFocused: Bool
     @Environment(AppModel.self) private var app
 
     var body: some View {
-        TextField(name, text: $text)
+        Group {
+            if isShort {
+                TextField("", text: $text, prompt: Text(verbatim: "–")).multilineTextAlignment(.trailing).foregroundStyle(Tokens.Colors.ink2).type(.body)
+                    .modifier(Keyboard(keys: keys)).accessibilityLabel(name)
+            } else { TextField(name, text: $text).modifier(Keyboard(keys: keys)).modifier(SettingsBox()) }
+        }
             .textFieldStyle(.plain)
             .focused($isFocused)
-            .modifier(Keyboard(keys: keys))
-            .modifier(SettingsBox())
             .contentShape(Rectangle())
             .onTapGesture { isFocused = true }
             .onChange(of: isFocused) { app.isTyping = isFocused }

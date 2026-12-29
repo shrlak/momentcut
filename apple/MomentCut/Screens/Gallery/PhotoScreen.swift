@@ -19,7 +19,8 @@ struct PhotoScreen: View {
     private struct Sending: Identifiable { let id: String, model: QRSendModel }
 
     var body: some View {
-        Group { if place == .phone { phone } else { wide } }
+        Arranged(title: day) { phone } wide: { wide }
+            .coversTabs()
             .toolbar {
                 BarStart {
                     Button(L("갤러리"), systemImage: "chevron.left") { model.close() }.labelStyle(.iconOnly)

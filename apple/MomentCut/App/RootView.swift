@@ -7,6 +7,7 @@ struct RootView: View {
     let app: AppModel
     @Environment(\.scenePhase) private var phase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var room = TabRoom()
 
     var body: some View {
         ZStack {
@@ -29,6 +30,7 @@ struct RootView: View {
         .modifier(Windows(app: app))
         .modifier(Keys(app: app))
         .environment(app)
+        .environment(\.tabRoom, room)
         #if os(macOS)
         .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
         #endif
@@ -63,10 +65,10 @@ struct RootView: View {
     }
     #else
     @Environment(\.horizontalSizeClass) private var width
-    /// On iPhone the photos to choose from take the place of the tabs.
+    /// On iPhone the photos to choose from take the place of the tabs, and so does the main button of a page.
     private var showsBar: Bool {
         guard app.showsTabs else { return false }
-        return width == .regular || app.section != .shoot || app.shooting.place != .choose
+        return width == .regular || room.pages.isEmpty && (app.section != .shoot || app.shooting.place != .choose)
     }
 
     private var tabs: some View {

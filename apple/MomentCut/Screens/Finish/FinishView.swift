@@ -86,7 +86,10 @@ private struct FinishStart: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        Group { if place == .phone { phone } else { wide } }
+        Arranged(title: L("완성")) { phone } wide: { wide }
+            #if os(iOS)
+            .navigationTitle(place == .phone ? L("완성") : "")
+            #endif
             .toolbar {
                 BarStart {
                     Button(L("꾸미기로"), systemImage: "chevron.left") { model.backToEditing() }.labelStyle(.iconOnly)
@@ -115,7 +118,6 @@ private struct FinishStart: View {
         .padding(.horizontal, place.margin)
         .padding(.top, Tokens.Space.l)
         .padding(.bottom, Tokens.Space.s)
-        .navigationTitle(L("완성"))
     }
 
     private var wide: some View {

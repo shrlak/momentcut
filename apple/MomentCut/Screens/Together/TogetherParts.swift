@@ -18,8 +18,9 @@ struct StepPage<Preview: View, Tray: View, Action: View>: View {
 
     var body: some View {
         Group {
-            if isSheet || place == .phone { narrow } else { wide }
+            if isSheet { narrow } else { Arranged(title: title) { narrow } wide: { wide } }
         }
+        .coversTabs(!isSheet)
         .modifier(PageName(title: isSheet ? nil : place == .phone ? title : ""))
     }
 

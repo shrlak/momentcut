@@ -31,7 +31,9 @@ struct MomentCutApp: App {
             let face = UIFontDescriptor(fontAttributes: [.family: Tokens.Fonts.family, .traits: [UIFontDescriptor.TraitKey.weight: weight]])
             return UIFontMetrics(forTextStyle: style).scaledFont(for: UIFont(descriptor: face, size: size))
         }
-        UISegmentedControl.appearance().setTitleTextAttributes([.font: font(15, .medium, .callout)], for: .normal)
+        let words = font(15, .medium, .callout)
+        UISegmentedControl.appearance().setTitleTextAttributes([.font: words, .foregroundColor: UIColor(Tokens.Colors.ink2)], for: .normal)
+        UISegmentedControl.appearance().setTitleTextAttributes([.font: words, .foregroundColor: UIColor(Tokens.Colors.ink)], for: .selected)
         UINavigationBar.appearance().titleTextAttributes = [.font: font(17, .semibold, .headline)]
     }
     #endif

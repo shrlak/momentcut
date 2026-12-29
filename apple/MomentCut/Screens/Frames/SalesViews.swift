@@ -1,3 +1,4 @@
+import MomentEngine
 import MomentFeatures
 import MomentServices
 import SwiftUI
@@ -16,7 +17,7 @@ struct SalesView: View {
             if let text = model.emptyText { Text(text).type(.body).foregroundStyle(Tokens.Colors.ink2) }
             ForEach(model.listings) { listing in
                 Button { Task { await model.open(listing) } } label: {
-                    FrameHistoryRow(url: model.pictureURL(listing), name: listing.title, note: model.priceText(listing)) {
+                    FrameHistoryRow(url: model.pictureURL(listing), frame: Show.frame(of: listing.id), name: listing.title, note: model.priceText(listing)) {
                         Text(model.resultText(listing)).type(.small).foregroundStyle(Tokens.Colors.ink2)
                     }
                 }
@@ -67,7 +68,7 @@ struct OwnedFramesView: View {
                          signIn: { await model.signIn() }, load: { await model.load() }) {
             Text(model.message.isEmpty ? model.note : model.message).type(.small).foregroundStyle(Tokens.Colors.ink2).padding(.bottom, Tokens.Space.s)
             ForEach(model.state.value ?? []) { item in
-                FrameHistoryRow(url: model.pictureURL(item), name: item.title, note: model.lineText(item)) {
+                FrameHistoryRow(url: model.pictureURL(item), frame: Show.frame(of: item.id), name: item.title, note: model.lineText(item)) {
                     if model.adding == item.id { ProgressView() } else {
                         Button(L("넣기")) { Task { await model.addToMine(item) } }.buttonStyle(.quiet).disabled(model.adding != nil).accessibilityLabel(L("{0}, 내 프레임에 넣기", item.title))
                     }
@@ -129,13 +130,14 @@ private struct FrameHistoryPage<Rows: View>: View {
 /// A small print, a name, a line and something at the right.
 private struct FrameHistoryRow<Trail: View>: View {
     let url: URL?
+    let frame: FrameConfig?
     let name: String
     let note: String
     @ViewBuilder let trail: Trail
 
     var body: some View {
         HStack(spacing: Tokens.Space.m) {
-            MarketPicture(url: url).frame(width: 44, height: 64).accessibilityHidden(true)
+            MarketPicture(url: url, frame: frame).frame(width: 44, height: 64).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 1) {
                 Text(name).type(.body)
                 Text(note).type(.small).foregroundStyle(Tokens.Colors.ink2)

@@ -66,6 +66,13 @@ for one in cases {
     }
 }
 // Two people on one background, joined rooms, and side by side.
+// A slider of 보정 draws the photo again and again on the main thread; 16 ms is one picture of the screen.
+let retouch = PhotoEditor(photos[0])
+for skin in [40.0, 41, 42] {
+    let start = Date()
+    _ = retouch.picture(PhotoEdit(skin: skin))
+    print("retouch, skin \(Int(skin)): \(Int(Date().timeIntervalSince(start) * 1000)) ms for \(photos[0].width)x\(photos[0].height)")
+}
 await checkDuo(assets, out)
 print("\(cases.count) strips, largest mean difference \((worst * 100).rounded() / 100)")
 #else

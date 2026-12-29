@@ -22,7 +22,7 @@ struct MarketUploadView: View {
     }
 
     private var form: some View {
-        FramePage(title: model.editing == nil ? L("마켓에 올리기") : L("마켓 프레임 고치기"), phoneHeight: 330) { picture } about: { fields } action: { send }
+        FramePage(title: model.editing == nil ? L("마켓에 올리기") : L("마켓 프레임 고치기"), least: 200) { picture } about: { fields } action: { send }
             .sheet(isPresented: $asksSeller) { SellerSheet(model: model) }
             // The account can sell now; what is left to say stands on the page.
             .onChange(of: model.needsSeller) { if !model.needsSeller { asksSeller = false } }

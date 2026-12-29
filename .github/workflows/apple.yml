@@ -12,7 +12,7 @@ jobs:
       group: apple-${{ matrix.name }}-${{ github.ref }}
       cancel-in-progress: false
     runs-on: macos-26
-    timeout-minutes: 25
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -44,6 +44,14 @@ jobs:
           grep -q "BUILD SUCCEEDED" build.log
       - name: Pictures of every screen
         run: apple/tools/show.sh ${{ matrix.device }} "build/Build/Products/${{ matrix.products }}" "pictures/${{ matrix.device }}"
+      - name: iPhone, dark and with very large text
+        if: matrix.device == 'iphone' && !cancelled()
+        run: |
+          some=home,pick,edit-frame,edit-photo-light,edit-text,finish,finish-more,gallery,photo,together,duo-start,duo-one,settings,settings-shoot,account,profile-new,paywall,login,market,market-item,market-upload,card,studio-background,event-frame,relay-new
+          for look in dark large; do apple/tools/show.sh iphone-$look "build/Build/Products/${{ matrix.products }}" "pictures/iphone-$look" $some; done
+      - name: The iPad held upright
+        if: matrix.device == 'ipad' && !cancelled()
+        run: apple/tools/show.sh ipad-upright "build/Build/Products/${{ matrix.products }}" "pictures/ipad-upright" home,frames-all,camera-ready,pick,edit-frame,edit-deco,edit-text,finish,capsule,photo,gallery,market,market-item,market-upload,studio-text,duo-one,event-frame,settings,settings-shoot,plan-free,paywall
       - uses: actions/upload-artifact@v5
         if: always()
         with:
