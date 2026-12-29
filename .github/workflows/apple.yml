@@ -36,13 +36,10 @@ jobs:
         run: |
           sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
           xcodebuild -version
-      - name: Start the device while the app is built
-        if: matrix.device != 'mac'
-        run: apple/tools/show.sh ${{ matrix.device }} start
       - name: Build
         run: |
           set -o pipefail
-          xcodebuild build -project apple/MomentCut.xcodeproj -scheme MomentCut -destination '${{ matrix.destination }}' -derivedDataPath build -IDEBuildingContinueBuildingAfterErrors=YES ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO 2>&1 | tee build.log | grep -E "error:|warning: (var|unused)|BUILD|^\*\*" || true
+          xcodebuild build -project apple/MomentCut.xcodeproj -scheme MomentCut -destination '${{ matrix.destination }}' -derivedDataPath build -IDEBuildingContinueBuildingAfterErrors=YES ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO OTHER_SWIFT_FLAGS='$(inherited) -Xfrontend -warn-long-function-bodies=3000 -Xfrontend -warn-long-expression-type-checking=3000' 2>&1 | tee build.log | grep -E "error:|warning: (var|unused|expression took|instance method .* took|.*took [0-9]+ms)|BUILD|^\*\*" || true
           grep -E "(error|fatal error):" build.log | sort -u | head -9 | while IFS= read -r line; do echo "::error::${line#$PWD/}"; done || true
           grep -q "BUILD SUCCEEDED" build.log
       - name: Pictures of every screen
