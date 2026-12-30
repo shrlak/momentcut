@@ -1,0 +1,30 @@
+flowchart LR
+  app([앱 열기]) --> home
+  subgraph shoot[촬영]
+    home[홈: 일반, 생일] --> camera[카메라] --> pick[고르기] --> edit[꾸미기] --> finish[완성]
+  end
+  finish --> save[저장, 공유, 인쇄]
+  finish --> qr[QR로 보내기]
+  finish --> more[더 만들기]
+  more --> keep[움직이는 네컷, 플립북, 카드, 타임캡슐]
+  more --> send[메시지, 선물 링크]
+  save --> gallery
+  app --> frames[프레임]
+  frames --> studio[스튜디오]
+  frames --> market[마켓]
+  studio --> home
+  market --> home
+  app --> gallery[갤러리: 사진, 앨범, 선물]
+  app --> together[함께]
+  together --> duo[멀리 있는 친구와 찍기] --> pick
+  together --> relay[릴레이, 리모컨]
+  together --> play[포즈 미션, 반려동물]
+  together --> event[행사 모드, 손님 폰, 온라인 앨범]
+  app --> settings[설정]
+  settings --> language[언어 16개]
+  settings --> account[로그인, 프로필, 초대, 소식]
+  settings --> plan[요금제]
+  lock{{잠긴 기능}} -.-> plan
+  qr -.-> received
+  send -.-> received
+  link([받은 링크나 QR]) --> received[받은 사진, 선물, 메시지]
