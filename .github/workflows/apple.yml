@@ -50,6 +50,12 @@ jobs:
         run: |
           some=home,pick,edit-frame,edit-photo-light,edit-text,finish,finish-more,gallery,photo,together,duo-start,duo-one,settings,settings-shoot,account,profile-new,paywall,login,market,market-item,market-upload,card,studio-background,event-frame,relay-new
           for look in dark large; do apple/tools/show.sh iphone-$look "build/Build/Products/${{ matrix.products }}" "pictures/iphone-$look" $some; done
+      # German and Russian are long, Japanese has other lines, Thai is tall.
+      - name: iPhone in other languages
+        if: matrix.device == 'iphone' && !cancelled() && steps.build.outcome == 'success'
+        run: |
+          some=home,camera-ready,pick,edit-frame,edit-photo-light,edit-text,edit-deco,finish,finish-more,gallery,photo,together,duo-start,duo-one,settings,settings-language,settings-shoot,account,plan-free,paywall,login,market,market-item,event-frame
+          for look in de ja th ru; do apple/tools/show.sh iphone-$look "build/Build/Products/${{ matrix.products }}" "pictures/iphone-$look" $some; done
       - name: The iPad held upright
         if: matrix.device == 'ipad' && !cancelled() && steps.build.outcome == 'success'
         run: apple/tools/show.sh ipad-upright "build/Build/Products/${{ matrix.products }}" "pictures/ipad-upright" home,frames-all,camera-ready,pick,edit-frame,edit-deco,edit-text,finish,capsule,photo,gallery,market,market-item,market-upload,studio-text,duo-one,event-frame,settings,settings-shoot,plan-free,paywall

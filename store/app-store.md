@@ -4,7 +4,7 @@
 
 **쓰는 법:** 회색 칸의 글을 그대로 붙여 넣으면 돼요. `[오너 결정]`은 직접 정해야 하는 것, `[제출 화면에서 확인]`은 App Store Connect 화면에서 한 번 더 볼 것이에요. 글자 수는 `python3 store/check.py`로 세요.
 
-- 기본 언어: **한국어**. 영어(U.S.)는 현지화로 추가해요. 앱은 한국어와 영어로 보이고, 설정 › 언어에서 바꿔요.
+- 기본 언어: **한국어**. 영어(U.S.)는 현지화로 추가해요. 앱은 16개 언어로 보여요(한국어, 영어, 일본어, 중국어(간체·번체), 베트남어, 태국어, 인도네시아어, 힌디어, 스페인어, 포르투갈어(브라질), 프랑스어, 독일어, 이탈리아어, 튀르키예어, 러시아어). 처음에는 기기의 언어를 따르고, 설정 › 언어의 메뉴에서 바꿔요. 이용약관, 개인정보 처리방침, 사진에 찍히는 기본 문구는 한국어와 영어로 있어요.
 - 요금제: 베이직 월 구독 ₩9,900 / $9.99 · 행사 7일 이용권 ₩12,900 / $12.99 (자동 갱신 없음) · 프로 월 구독 ₩15,000 / $14.99 · 내 프레임 1개 ₩4,900 / $4.99. 유럽 가격은 아직 임시예요.
 
 ---
@@ -36,7 +36,8 @@ Photo strips, near or far
 | Secondary category (선택) | Entertainment |
 | Bundle ID | `com.shrlak.momentcut` (앱에 들어 있는 값이에요. 빌드를 올린 뒤에는 못 바꿔요) |
 | SKU | `momentcut-001` |
-| 플랫폼 | iOS(iPhone·iPad)와 macOS를 **같은 앱**에 추가해요. 한 번 산 것을 두 곳에서 써요 |
+| 나라 | **프랑스를 뺀** 모든 나라 (2026-12-30 결정, 이유는 5절) |
+| 플랫폼 | iOS(iPhone·iPad)와 macOS를 **같은 앱**에 추가하고 **함께 출시해요** (2026-12-30 결정). 한 번 산 것을 두 곳에서 써요 |
 | Support URL | https://shrlak.github.io/momentcut/support.html |
 | Marketing URL | https://shrlak.github.io/momentcut/ |
 | Privacy Policy URL | https://shrlak.github.io/momentcut/privacy.html |
@@ -46,7 +47,7 @@ Photo strips, near or far
 - **글꼴과 라이브러리:** 글꼴 8종(Asta Sans, Dancing Script, Gaegu, IBM Plex Sans KR, Jua, Nanum Brush Script, Playfair Display, Song Myung)은 SIL OFL 1.1, Mountains of Christmas는 Apache 2.0, WebRTC는 BSD예요. 라이선스 글은 앱 안 `Resources/Fonts`와 `Resources/Licences`에 들어 있어요.
 
 ### 사용 권한 문구
-앱의 `ko.lproj`·`en.lproj`에 한국어와 영어로 들어 있어요. 앱이 묻는 것: 카메라, 마이크, 음성 인식, 사진 추가, 사진 보관함, 위치(사용 중), 캘린더(추가만), 로컬 네트워크. 모두 그 기능을 처음 쓸 때 물어요.
+앱의 `ko.lproj`, `en.lproj` 같은 폴더에 16개 언어로 들어 있어요. 앱이 묻는 것: 카메라, 마이크, 음성 인식, 사진 추가, 사진 보관함, 위치(사용 중), 캘린더(추가만), 로컬 네트워크. 모두 그 기능을 처음 쓸 때 물어요.
 
 ---
 
@@ -100,6 +101,9 @@ Moment Cut은 아이폰, 아이패드, 맥으로 찍는 네컷 포토부스예�
 광고, 분석 도구, 추적이 없어요. 로그인하지 않아도 찍고 꾸미고 저장할 수 있어요. 사진은 기기에 저장되고, 온라인 앨범이나 선물 링크처럼 직접 올린 것만 정해진 기간 동안 서버에 있어요.
 온라인 앨범과 프레임 마켓을 쓰려면 Google이나 카카오로 로그인해요. 계정은 앱 안에서 지울 수 있어요.
 
+■ 16개 언어
+한국어, English, 日本語, 简体中文, 繁體中文, Tiếng Việt, ไทย, Bahasa Indonesia, हिन्दी, Español, Português, Français, Deutsch, Italiano, Türkçe, Русский
+
 ■ 요금제
 · 무료: 촬영, 꾸미기, 저장, 공유. 사진에 작은 Moment Cut 표시가 들어가고, 프레임과 스티커의 절반을 쓸 수 있어요.
 · 베이직(월 ₩9,900): 표시 없이, 모든 프레임과 스티커
@@ -151,6 +155,9 @@ Scan the code on the screen with another phone, and the photo and video go strai
 No ads, no analytics, no tracking. You can shoot, decorate and save without signing in. Photos are kept on your device. Only what you choose to upload, such as an online album or a gift link, is on our server, for a set time.
 Online albums and the frame market need a Google or Kakao sign-in. You can delete your account in the app.
 
+■ 16 languages
+한국어, English, 日本語, 简体中文, 繁體中文, Tiếng Việt, ไทย, Bahasa Indonesia, हिन्दी, Español, Português, Français, Deutsch, Italiano, Türkçe, Русский
+
 ■ Plans
 · Free: shoot, decorate, save and share. Photos carry a small Moment Cut mark, and half of the frames and stickers are open.
 · Basic ($9.99 a month): no mark, every frame and sticker
@@ -196,16 +203,15 @@ Source: https://developer.apple.com/help/app-store-connect/reference/app-informa
 | Age Assurance | No | 나이를 확인하지 않아요 |
 | Unrestricted Web Access | No | 앱 안에서 웹을 돌아다닐 수 없어요 |
 | User-Generated Content | **Yes** | 프레임 마켓에서 이용자가 만든 프레임을 누구나 봐요. 신고, 판매자 숨기기, 신고 5번이면 자동으로 숨김, 운영자 차단이 있어요 |
-| Social Media | **Yes** 권장 `[오너 결정]` | 아래 설명 |
+| Social Media | **Yes** | 아래 설명 (2026-12-30 결정) |
 | Messaging and Chat | **Yes** | 멀리 있는 친구와 찍을 때 서로의 영상이 보이고(소리 없음), 목소리·영상 메시지를 링크로 보내요. 모르는 사람과 이어지지 않아요 |
 | Shared Location | No | 날씨 도장에 도시 이름을 찍을 뿐, 다른 사람에게 위치를 실시간으로 알리지 않아요 |
 | Advertising | No | 광고가 없어요 |
 | Contests, Gambling, Loot Boxes | None / No | 없어요 |
 | 나머지 (욕설, 공포, 술·담배, 데이트, 의료, 성적 표현, 폭력, 무기) | None / No | 없어요 |
 
-**Social Media를 정하는 법.** Apple은 "피드나 비슷한 발견 방식으로 이용자가 만든 것을 많은 사람에게 퍼뜨리고, 좋아요나 댓글로 반응하는 기능"이라고 설명해요. 프레임 마켓에는 인기순, 좋아요, 후기가 있어서 이 설명에 닿아요.
-- **Yes (권장):** 등급이 **13+** 가 돼요. 나중에 답을 바꾸라는 요구를 받을 일이 적어요.
-- **No:** 등급이 **4+** 가 돼요. 프레임을 고르는 상점이지 사람들이 글을 올리는 피드가 아니라는 근거를 댈 수 있지만, 심사에서 다르게 볼 수 있어요.
+**결과: 13+.** Social Media에 Yes라고 답해서 이 등급이 돼요. Apple은 "피드나 비슷한 발견 방식으로 이용자가 만든 것을 많은 사람에게 퍼뜨리고, 좋아요나 댓글로 반응하는 기능"이라고 설명해요. 프레임 마켓에는 인기순, 좋아요, 후기가 있어서 이 설명에 닿아요.
+Yes라고 답하면 나중에 답을 바꾸라는 요구를 받을 일이 적어요.
 
 한국, 호주, 브라질, 베트남은 등급이 따로 나와요 `[제출 화면에서 확인]`. Kids 카테고리는 고르지 않아요.
 
@@ -242,11 +248,12 @@ Source: https://developer.apple.com/help/app-store-connect/reference/app-informa
 
 ## 5. 암호화 (Export Compliance)
 
-앱에는 `ITSAppUsesNonExemptEncryption = NO`가 들어 있어서 올릴 때마다 묻지 않아요. 이 값이 맞는지는 배포할 나라에 달려 있어요. `[오너 결정]`
+앱에는 `ITSAppUsesNonExemptEncryption = NO`가 들어 있어서 올릴 때마다 묻지 않아요. **프랑스에 내지 않는 동안** 이 값이 맞아요.
 
 - 이 앱은 iOS에 들어 있는 HTTPS 말고도 **앱에 넣은 WebRTC**로 영상과 사진을 암호화해요(DTLS·SRTP, 널리 쓰는 표준 방식). Apple은 이런 앱을 "운영체제가 아닌, 업계 표준 암호화"로 나눠요.
 - 이 경우 Apple이 요구하는 서류는 **프랑스에서 배포할 때의 프랑스 암호화 신고**뿐이에요. 미국 CCATS는 필요 없어요.
-- **권장:** 첫 출시에서 **프랑스를 빼요.** 그러면 지금 값 그대로 올릴 수 있어요. 프랑스에 내려면 먼저 신고하고, App Store Connect › App Encryption Documentation에 서류를 올린 뒤, 받은 코드를 앱에 넣어야 해요.
+- **첫 출시에서 프랑스를 빼요** (2026-12-30 결정). App Store Connect › Pricing and Availability에서 나라 목록을 열고 France의 선택을 풀어요 `[제출 화면에서 확인]`. iPhone·iPad 앱과 Mac 앱에 함께 적용돼요. 앱의 프랑스어는 캐나다, 벨기에, 스위스에서 써요.
+- 나중에 프랑스에 내려면 먼저 신고하고, App Store Connect › App Encryption Documentation에 서류를 올린 뒤, 받은 코드를 앱에 넣어야 해요.
 - 미국 상무부(BIS)에 해마다 하는 자가분류 보고 대상일 수 있어요 `[전문가 확인 권장]`.
 
 Source: https://developer.apple.com/help/app-store-connect/reference/app-information/export-compliance-documentation-for-encryption/ · https://developer.apple.com/documentation/security/complying-with-encryption-export-regulations
@@ -369,7 +376,7 @@ Moment Cut
 | iPhone 6.9" (Pro Max, Air, Plus) | **1320 × 2868** (또는 1290 × 2796, 1260 × 2736) | 대표 크기 |
 | iPhone 6.3" (Dynamic Island, 보통 크기) | **1206 × 2622** (또는 1179 × 2556) | 필수로 적혀 있어요 |
 | iPad 13" | **2064 × 2752** (또는 2048 × 2732) | 필수 |
-| Mac | **2880 × 1800** (또는 2560 × 1600, 1440 × 900, 1280 × 800) | Mac 앱에 필수 |
+| Mac | **2880 × 1800** (또는 2560 × 1600, 1440 × 900, 1280 × 800) | 필수 (Mac도 함께 출시) |
 | iPhone Duo | 바깥 1398 × 2034, 안쪽 2007 × 2853 | 2027년 4월부터, iOS 27.1 SDK 이상으로 만든 앱에 필수 |
 
 ### 6장 구성 (모든 기기에서 같은 순서)

@@ -97,7 +97,7 @@ public struct SignHold: Sendable {
     }
 }
 
-/// Whether someone said "김치" or "치즈" (or kimchi, cheese).
+/// Whether someone said "김치" or "치즈", or the word of another language for it.
 public func saidCheese(_ transcript: String) -> Bool {
-    transcript.range(of: "김치|김\\s?치|치즈|kimchi|cheese", options: [.regularExpression, .caseInsensitive]) != nil
+    transcript.range(of: "김치|김\\s?치|치즈|kimchi|cheese|チーズ|茄子|patata|сыр", options: [.regularExpression, .caseInsensitive]) != nil
 }

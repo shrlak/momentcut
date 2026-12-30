@@ -114,7 +114,7 @@ import Observation
     public init(devices: Devices, makers: Makers, clock: TogetherClock = .real, announcements: Announcements? = nil) {
         self.devices = devices; self.makers = makers; self.clock = clock
         self.announcements = announcements ?? Announcements()
-        preferences = Preferences(store: devices.store, deviceLanguage: devices.deviceLanguage)
+        preferences = Preferences(store: devices.store, deviceLanguages: devices.deviceLanguages)
         session = AuthSession(transport: devices.transport, secrets: devices.secrets)
         api = APIClient(transport: devices.transport, session: session)
         outbox = Outbox(files: devices.files); library = Library(files: devices.files); albumStore = AlbumStore(store: devices.store, library: library)

@@ -47,21 +47,21 @@ public struct Devices {
     public var canVibrate: Bool
     /// "ios" or "macos"; the server notes it for a purchase
     public var platform: String
-    /// The first preferred language of the device: "ko-KR"
-    public var deviceLanguage: String
+    /// The preferred languages of the device, the first one first: "ko-KR"
+    public var deviceLanguages: [String]
 
     public init(transport: any HTTPTransport, store: any KeyValueStore, secrets: any SecretStore, files: FileStore, cache: FileStore, connection: any ConnectionDevice,
                 images: any ImageTools, keepsakeDrawing: any KeepsakeDrawing, eventDrawing: EventDrawing, frameDrawing: FrameDrawing, relayDrawing: RelayDrawing, duoPainter: any DuoPainter,
                 system: any SystemDevice, sharing: any SharingDevice, photos: any PhotosDevice, printer: any PrinterDevice, sound: any SoundDevice, music: any MusicDevice,
                 loginPage: any LoginDevice, appStore: any StoreDevice, recorder: any RecorderDevice, player: any PlayerDevice, reminders: any ReminderDevice, kiosk: any KioskDevice,
                 network: any PeerNetwork, cutCamera: any CutCamera, version: String, canVibrate: Bool, platform: String = "ios",
-                deviceLanguage: String = Locale.preferredLanguages.first ?? "ko") {
+                deviceLanguages: [String] = Locale.preferredLanguages) {
         self.transport = transport; self.store = store; self.secrets = secrets; self.files = files; self.cache = cache; self.connection = connection
         self.images = images; self.keepsakeDrawing = keepsakeDrawing; self.eventDrawing = eventDrawing; self.frameDrawing = frameDrawing; self.relayDrawing = relayDrawing; self.duoPainter = duoPainter
         self.system = system; self.sharing = sharing; self.photos = photos; self.printer = printer; self.sound = sound; self.music = music
         self.loginPage = loginPage; self.appStore = appStore; self.recorder = recorder; self.player = player; self.reminders = reminders; self.kiosk = kiosk
         self.network = network; self.cutCamera = cutCamera
-        self.version = version; self.canVibrate = canVibrate; self.platform = platform; self.deviceLanguage = deviceLanguage
+        self.version = version; self.canVibrate = canVibrate; self.platform = platform; self.deviceLanguages = deviceLanguages
     }
 }
 

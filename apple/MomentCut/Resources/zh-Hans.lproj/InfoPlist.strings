@@ -1,0 +1,9 @@
+/* What the system shows when it asks for a permission. The Korean texts are in Config/Info.plist. */
+"NSCalendarsWriteOnlyAccessUsageDescription" = "需要权限，才能将时间胶囊的开启日期添加到日历。";
+"NSCameraUsageDescription" = "拍摄四格照需要使用相机。";
+"NSLocalNetworkUsageDescription" = "需要权限，才能直接连接同一Wi-Fi下好友的设备。不允许也可通过互联网连接。";
+"NSLocationWhenInUseUsageDescription" = "需要位置信息，才能在日期天气印章上显示当前城市和天气。仅在开启时询问。";
+"NSMicrophoneUsageDescription" = "录制语音或视频留言、用语音拍照需要使用麦克风。";
+"NSPhotoLibraryAddUsageDescription" = "需要权限，才能将拍好的四格照和视频存到“照片”App。";
+"NSPhotoLibraryUsageDescription" = "需要权限，才能在“照片”App中创建“Moment Cut”相簿并存放照片。";
+"NSSpeechRecognitionUsageDescription" = "聆听你的声音，在你说“茄子”时拍照。仅在开启时询问。";

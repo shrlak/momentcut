@@ -646,7 +646,7 @@ private extension Date { static let start = Date(timeIntervalSince1970: 1_798_50
     private final class Shelf { var photos = 128, frames = 2, bought = ["눈꽃"], fails = false }
     private func settings(_ w: World, _ shelf: Shelf, canVibrate: Bool = true) -> SettingsModel {
         struct Broken: Error {}
-        return SettingsModel(preferences: Preferences(store: w.store, deviceLanguage: "ko-KR"), account: w.parts,
+        return SettingsModel(preferences: Preferences(store: w.store, deviceLanguages: ["ko-KR"]), account: w.parts,
                              storage: LocalStorage(photoCount: { shelf.photos }, bytes: { shelf.photos * 1_000_000 }, frameCount: { shelf.frames }, boughtFrames: { shelf.bought },
                                                    clearGallery: { if shelf.fails { throw Broken() }; shelf.photos = 0 }, clearFrames: { shelf.frames = 0; shelf.bought = [] }),
                              system: w.system, announcer: w.talk, version: "1.0.0 (1)", canVibrate: canVibrate)

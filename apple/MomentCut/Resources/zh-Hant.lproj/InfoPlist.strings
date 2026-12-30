@@ -1,0 +1,9 @@
+/* What the system shows when it asks for a permission. The Korean texts are in Config/Info.plist. */
+"NSCalendarsWriteOnlyAccessUsageDescription" = "需要許可權，才能將時間膠囊的開啟日期新增到日曆。";
+"NSCameraUsageDescription" = "拍攝四格照需要使用相機。";
+"NSLocalNetworkUsageDescription" = "需要許可權，才能直接連線同一Wi-Fi下朋友的裝置。不允許也可透過網路連線。";
+"NSLocationWhenInUseUsageDescription" = "需要位置資訊，才能在日期天氣印章上顯示當前城市和天氣。僅在開啟時詢問。";
+"NSMicrophoneUsageDescription" = "錄製語音或影片留言、用語音拍照需要使用麥克風。";
+"NSPhotoLibraryAddUsageDescription" = "需要許可權，才能將拍好的四格照和影片存到「照片」App。";
+"NSPhotoLibraryUsageDescription" = "需要許可權，才能在「照片」App中建立「Moment Cut」相簿並存放照片。";
+"NSSpeechRecognitionUsageDescription" = "聆聽你的聲音，在你說「茄子」時拍照。僅在開啟時詢問。";

@@ -1,0 +1,9 @@
+/* What the system shows when it asks for a permission. The Korean texts are in Config/Info.plist. */
+"NSCalendarsWriteOnlyAccessUsageDescription" = "टाइम कैप्सूल खुलने का दिन कैलेंडर में जोड़ने के लिए अनुमति चाहिए।";
+"NSCameraUsageDescription" = "फ़ोटो स्ट्रिप लेने के लिए कैमरा चाहिए।";
+"NSLocalNetworkUsageDescription" = "उसी Wi-Fi पर दोस्त के डिवाइस से सीधे जुड़ने के लिए अनुमति चाहिए। अनुमति के बिना भी इंटरनेट से जुड़ सकते हैं।";
+"NSLocationWhenInUseUsageDescription" = "तारीख-मौसम की मोहर में आपका शहर और मौसम डालने के लिए लोकेशन चाहिए। चालू करने पर ही पूछा जाता है।";
+"NSMicrophoneUsageDescription" = "वॉइस या वीडियो मैसेज रिकॉर्ड करने और बोलकर फ़ोटो लेने के लिए माइक्रोफ़ोन चाहिए।";
+"NSPhotoLibraryAddUsageDescription" = "आपकी फ़ोटो और वीडियो Photos ऐप में सेव करने के लिए अनुमति चाहिए।";
+"NSPhotoLibraryUsageDescription" = "Photos ऐप में \"Moment Cut\" एल्बम बनाकर फ़ोटो रखने के लिए अनुमति चाहिए।";
+"NSSpeechRecognitionUsageDescription" = "\"cheese\" कहने पर फ़ोटो लेने के लिए आवाज़ सुनी जाती है। चालू करने पर ही पूछा जाता है।";

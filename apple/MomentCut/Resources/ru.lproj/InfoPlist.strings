@@ -1,0 +1,9 @@
+/* What the system shows when it asks for a permission. The Korean texts are in Config/Info.plist. */
+"NSCalendarsWriteOnlyAccessUsageDescription" = "Чтобы добавить в календарь день открытия капсулы времени.";
+"NSCameraUsageDescription" = "Чтобы снимать ваши фотополоски.";
+"NSLocalNetworkUsageDescription" = "Чтобы напрямую подключаться к устройству друга в той же сети Wi-Fi. Без этого можно через интернет.";
+"NSLocationWhenInUseUsageDescription" = "Чтобы добавить ваш город и погоду на штамп с датой. Запрос появляется, только когда вы это включаете.";
+"NSMicrophoneUsageDescription" = "Чтобы записывать голосовые и видеопослания и снимать по голосовой команде.";
+"NSPhotoLibraryAddUsageDescription" = "Чтобы сохранять ваши фото и видео в приложение «Фото».";
+"NSPhotoLibraryUsageDescription" = "Чтобы создать в приложении «Фото» альбом «Moment Cut» и складывать в него снимки.";
+"NSSpeechRecognitionUsageDescription" = "Чтобы делать снимок, когда вы говорите «сыр». Запрос появляется, только когда вы это включаете.";

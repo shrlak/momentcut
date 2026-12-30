@@ -62,11 +62,17 @@ struct PlaceReader: ViewModifier {
 
 private struct TypeModifier: ViewModifier {
     let type: Tokens.TypeStyle
+    /// How much 100 points have grown with the text size.
+    @ScaledMetric private var grown: CGFloat
     @Environment(\.place) private var place
+
+    init(type: Tokens.TypeStyle) { self.type = type; _grown = ScaledMetric(wrappedValue: 100, relativeTo: type.values.style) }
 
     func body(content: Content) -> some View {
         let v = type.values, size = place == .phone ? v.phone : place == .wide ? v.wide : v.mac
-        content.font(.custom(Tokens.Fonts.family, size: size, relativeTo: v.style).weight(v.weight))
+        // Our font has Korean and plain Latin letters. The other languages would get theirs from here and there; the system's font has them all.
+        let isOurs = Localizer.shared.language.printed == Localizer.shared.language
+        content.font(isOurs ? .custom(Tokens.Fonts.family, size: size, relativeTo: v.style).weight(v.weight) : .system(size: size * grown / 100, weight: v.weight))
     }
 }
 

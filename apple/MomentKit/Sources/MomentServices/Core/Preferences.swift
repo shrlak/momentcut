@@ -58,16 +58,18 @@ import Observation
     @ObservationIgnored private let localizer: Localizer
     private static let key = "momentcut:preferences", languageKey = "momentcut:lang"
 
-    public init(store: any KeyValueStore, deviceLanguage: String = Locale.preferredLanguages.first ?? "ko", localizer: Localizer = .shared) {
+    public init(store: any KeyValueStore, deviceLanguages: [String] = Locale.preferredLanguages, localizer: Localizer = .shared) {
         self.store = store; self.localizer = localizer
         values = store.value(Values.self, Self.key) ?? Values()
-        language = store.value(AppLanguage.self, Self.languageKey) ?? (deviceLanguage.hasPrefix("ko") ? .ko : .en)
+        language = store.value(AppLanguage.self, Self.languageKey) ?? .best(for: deviceLanguages)
         apply()
     }
-    /// The engine writes default texts into photos in the app's language; a localizer of its own (tests) leaves it alone.
+    /// The engine writes its ready-made words into photos in Korean or English; a localizer of its own (tests) leaves it alone.
     private func apply() {
         let localizer = localizer
         localizer.language = language
-        if localizer === Localizer.shared { Engine.language = language.rawValue; Engine.translate = { localizer.text($0, []) } }
+        guard localizer === Localizer.shared else { return }
+        Engine.language = language.printed.rawValue
+        Engine.translate = { localizer.language == .ko ? $0 : Localizer.english($0) }
     }
 }

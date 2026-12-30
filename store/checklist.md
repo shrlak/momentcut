@@ -8,9 +8,9 @@
 - [x] 요금제·가격 (2026-12-26 결정): 베이직 **월 구독** ₩9,900 / $9.99 · 행사 **7일 이용권** ₩12,900 / $12.99 (자동 갱신 없음) · 프로 **월 구독** ₩15,000 / $14.99 · 내 프레임 1개 ₩4,900 / $4.99. 바꿀 때는 `js/config.js`의 `PRICES`, `server/src/billing.js`의 `PRODUCTS`, 스토어 가격을 같이 고쳐요.
 - [ ] 유럽 가격 확정: 지금 €9.99 / €12.99 / €14.99 / €4.99는 **임시**예요(같은 세 곳).
 - [ ] Bundle ID는 `com.shrlak.momentcut`이에요. 올린 뒤에는 못 바꾸니 바꾸려면 지금 말해 주세요.
-- [ ] **Mac 앱도 처음부터 같이 낼지.** 같이 내면 Mac 스크린샷이 필요해요. 나중에 추가해도 돼요.
-- [ ] **프랑스를 뺄지** (권장: 처음엔 빼기). 앱에 넣은 WebRTC의 암호화 때문에 프랑스는 신고 서류가 필요해요. `store/app-store.md` 5절.
-- [ ] **연령 등급의 Social Media 답** (권장: Yes, 13+). `store/app-store.md` 3절.
+- [x] Mac 앱 (2026-12-30 결정): iPhone·iPad와 **함께 내요.** 그래서 Mac 스크린샷이 꼭 필요해요(6번).
+- [x] 나라 (2026-12-30 결정): 첫 출시에서 **프랑스를 빼요.** 앱에 넣은 WebRTC의 암호화 때문에 프랑스는 신고 서류가 필요해요. `store/app-store.md` 5절.
+- [x] 연령 등급 (2026-12-30 결정): **13+** (Social Media에 Yes). `store/app-store.md` 3절.
 - [ ] 심사용 Google 계정 하나 만들기 (2단계 인증 없이, 심사에만 쓰기). 비밀번호는 App Store Connect에만 적고 GitHub에는 적지 않아요.
 - [ ] "Moment Cut" 상표 충돌 확인 (특허청 KIPRIS, 미국 USPTO 검색) `[권장, 법률 자문 아님]`.
 
@@ -39,6 +39,7 @@ Source: https://developer.apple.com/help/account/membership/program-enrollment/ 
 ## 4. 앱·상품 만들기 (2–3시간)
 - [ ] Certificates, Identifiers & Profiles에서 Bundle ID `com.shrlak.momentcut` 등록 (In-App Purchase 기능 켜기).
 - [ ] App Store Connect에 앱 생성 (기본 언어 한국어, SKU `momentcut-001`, 플랫폼 iOS와 macOS).
+- [ ] Pricing and Availability에서 나라 목록을 열고 **France의 선택을 풀기** (`store/app-store.md` 5절).
 - [ ] 자동 갱신 구독 `basic_monthly`·`pro_monthly` (하나의 구독 그룹 `Moment Cut`, 1개월, 프로가 레벨 1) + 비갱신 구독 `pass_event_7d` + 소모성 `custom_frame` 만들기 → 이름·설명·가격은 `store/app-store.md` 6절. 예전 `pass_basic_7d`·`pass_pro_7d`·`plus_monthly`는 만들지 않아요.
 - [ ] 각 상품의 심사용 스크린샷(페이월 화면) 업로드.
 - [ ] RevenueCat: 프로젝트 만들고 iOS 앱 연결 (App Store Connect의 In-App Purchase Key 업로드), 엔타이틀먼트 `basic` ← `basic_monthly`, `pro` ← `pro_monthly` (필수), `event` ← `pass_event_7d`(선택), `default` Offering에 상품 4개. **비갱신 행사 7일권은 RevenueCat이 만료를 안 붙여요 → 앱이 구매일+7일로 처리해요** (이미 구현). RevenueCat 요금: 월 매출 일정 금액까지 무료 `[금액 미확인 — revenuecat.com/pricing 확인]`.
@@ -49,11 +50,12 @@ Source: https://developer.apple.com/help/account/membership/program-enrollment/ 
 - [ ] RevenueCat 공개 키를 `BillingService.revenueCatKey`에 넣기. 없으면 아무것도 살 수 없어요.
 - [ ] Product › Archive를 두 번: iPhone·iPad용(Any iOS Device)과 Mac용(Any Mac). 각각 App Store Connect로 올려요.
 - [ ] TestFlight로 **실제 기기에서** 확인: 카메라, 저장, 인쇄, QR 전송(와이파이와 LTE), 멀리 있는 친구와 찍기(기기 두 대), 손짓과 "김치" 셔터, 목소리 메시지, 위치로 날씨 넣기, 행사 모드 잠금, 샌드박스 구매와 복원, iPad 가로와 세로.
+- [ ] 설정 › 언어에서 아는 언어를 골라 화면을 읽어 보기. 새 언어 14개는 사람이 아니라 컴퓨터가 옮긴 글이라, 그 언어를 쓰는 사람이 한 번 보면 좋아요.
 - [ ] Mac에서 확인: 카메라와 마이크 허용, 파일로 저장, 사진 앱에 저장, 인쇄, QR 전송.
 - [ ] 멀리 있는 친구와 찍기를 녹화 → `store/review-notes.md`의 `{{DUO_DEMO_VIDEO_URL}}`.
 
 ## 6. 스크린샷 (반나절)
-- [ ] iPhone 6.9" **1320×2868** 6장, iPhone 6.3" **1206×2622**(필수 표시라 같이), iPad 13" **2064×2752** 6장, Mac도 내면 **2880×1800** 6장. 알파 채널 없는 PNG/JPEG, 기기당 1–10장.
+- [ ] iPhone 6.9" **1320×2868** 6장, iPhone 6.3" **1206×2622**(필수 표시라 같이), iPad 13" **2064×2752** 6장, Mac **2880×1800** 6장. 알파 채널 없는 PNG/JPEG, 기기당 1–10장.
 - [ ] 6.5"(1284×2778)는 6.9"를 올리면 생략 가능.
 - [ ] 사진 속 인물은 촬영·게시 동의를 받은 사람만.
 Source: https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/

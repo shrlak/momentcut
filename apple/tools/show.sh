@@ -2,7 +2,7 @@
 # Takes pictures of the app's screens: apple/tools/show.sh <iphone|ipad|mac> <folder of the built app> <folder for the pictures> [screens]
 # The app shows its screens one after the other (MomentCut/Show/ShowRoom.swift); this script waits for each and takes the picture.
 # "show.sh iphone start" only starts the device, so that it is ready later. An iPad is held sideways as in design/app.
-# Looks: "ipad-upright" holds it upright, "iphone-dark" and "iphone-large" show the dark app and very large text.
+# Looks: "ipad-upright" holds it upright, "iphone-dark" and "iphone-large" show the dark app and very large text, "iphone-de" shows it in German.
 set -u
 kind=$1 built=$2 out=${3:-} screens=${4:-all}
 look=; case "$kind" in *-*) look=${kind#*-} kind=${kind%%-*};; esac

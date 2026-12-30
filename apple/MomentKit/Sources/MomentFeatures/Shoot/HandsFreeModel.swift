@@ -17,7 +17,7 @@ import Observation
     }
     enum Press { case shot, started, busy }
     static let pause = SignHold.cooldownMs / 1000, doneTime = 1.3
-    static let words = ["김치", "치즈", "kimchi", "cheese"]
+    static let words = ["김치", "치즈", "kimchi", "cheese", "チーズ", "茄子", "patata", "сыр"]
 
     public private(set) var hint = Hint.none
     /// The rows are hidden when the device cannot do it.
@@ -57,7 +57,7 @@ import Observation
         let wantsVoice = isOpen && preferences.values.voiceShutter && voice.isAvailable && !voiceGaveUp
         if wantsVoice, !voiceRuns {
             voiceRuns = true; phrases = []
-            voice.start(language: Localizer.shared.language == .ko ? "ko-KR" : "en-US", words: Self.words) { [weak self] in self?.heard($0) }
+            voice.start(language: Localizer.shared.language.listens, words: Self.words) { [weak self] in self?.heard($0) }
         } else if !wantsVoice, voiceRuns { voiceRuns = false; voice.stop() }
         if case .done = hint, isOpen { return }
         wait()
@@ -119,6 +119,21 @@ import Observation
             voiceRuns = false; voiceGaveUp = true; voice.stop()
             announcer.say(L("지금은 말을 알아듣지 못해요. 버튼으로 찍어 주세요."))
             wait()
+        }
+    }
+}
+
+extension AppLanguage {
+    /// What the recogniser listens in. The texts of the other languages ask for "cheese".
+    var listens: String {
+        switch self {
+        case .ko: "ko-KR"
+        case .ja: "ja-JP"
+        case .zhHans: "zh-CN"
+        case .zhHant: "zh-TW"
+        case .es: "es-ES"
+        case .ru: "ru-RU"
+        default: "en-US"
         }
     }
 }

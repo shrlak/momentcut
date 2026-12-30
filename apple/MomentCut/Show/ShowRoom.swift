@@ -9,7 +9,7 @@ import SwiftUI
 /// The names are those of the drawn screens in `design/app`.
 ///
 /// Started with MC_SHOW="all" or MC_SHOW="home,gallery" and MC_SHOW_DIR, a folder. For each screen the app writes `ready` (the name, and on a
-/// Mac the number of its window) into the folder and goes on when the script has taken the file away. MC_SHOW_LOOK is "dark" or "upright" (iPad).
+/// Mac the number of its window) into the folder and goes on when the script has taken the file away. MC_SHOW_LOOK is "dark", "upright" (iPad) or a language ("de").
 struct ShowRoom: View {
     /// A screen and what a person does to get there.
     struct Scene {
@@ -59,6 +59,7 @@ struct ShowRoom: View {
                 Self.closeWindows()
                 PreviewServer.changed = [:]
                 let app = AppModel(devices: .show(scene), makers: .show)
+                if let language = AppLanguage(rawValue: Self.look) { app.preferences.language = language }
                 now = (scene, app)
                 try? await Task.sleep(for: .seconds(0.4))
                 // On a slow machine the plan can come later than a paid function waits for it, and the paywall would stand there and wait for a person.

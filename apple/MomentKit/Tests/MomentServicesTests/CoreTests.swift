@@ -87,11 +87,11 @@ final class FakeServer: HTTPTransport, @unchecked Sendable {
     @Test func keepsPreferencesAndUnknownValuesFallBack() {
         // A localizer of its own: other tests read the shared one at the same time.
         let store = MemoryStore(), texts = Localizer()
-        let first = Preferences(store: store, deviceLanguage: "ko-KR", localizer: texts)
+        let first = Preferences(store: store, deviceLanguages: ["ko-KR"], localizer: texts)
         first.values.timer = 10
         first.values.shapes[4] = "wide"
         first.language = .en
-        let second = Preferences(store: store, deviceLanguage: "ko-KR", localizer: texts)
+        let second = Preferences(store: store, deviceLanguages: ["ko-KR"], localizer: texts)
         #expect(second.values == first.values && second.language == .en)
         store.set(Data(#"{"timer":3,"pose":"dance"}"#.utf8), for: "momentcut:preferences")
         let third = Preferences(store: store, localizer: texts)
@@ -100,5 +100,26 @@ final class FakeServer: HTTPTransport, @unchecked Sendable {
         #expect(texts.locale.identifier == "en_US")
         first.language = .ko
         #expect(texts.locale.identifier == "ko_KR" && texts.text("언어", []) == "언어" && L("언어") == "언어")
+    }
+    @Test func theAppStartsInTheLanguageOfTheDevice() {
+        for (wanted, language) in [(["ko-KR"], AppLanguage.ko), (["zh-Hant-TW"], .zhHant), (["zh-HK"], .zhHant), (["zh-Hans-HK"], .zhHans), (["zh"], .zhHans), (["pt-PT"], .ptBR), (["es-419"], .es),
+                                   (["nl-NL", "de-DE"], .de), (["sv-SE"], .en), ([], .en)] {
+            #expect(AppLanguage.best(for: wanted) == language, "\(wanted)")
+        }
+        #expect(Preferences(store: MemoryStore(), deviceLanguages: ["fr-CA", "en-CA"], localizer: Localizer()).language == .fr)
+        // The value is stored and handed on: it must never change.
+        #expect(AppLanguage.allCases.map(\.rawValue) == ["ko", "en", "ja", "zh-Hans", "zh-Hant", "vi", "th", "id", "hi", "es", "pt-BR", "fr", "de", "it", "tr", "ru"])
+    }
+    /// The Gregorian year everywhere, in Thailand too, and Western digits.
+    @Test func writesDatesInEveryLanguage() {
+        let date = Day.calendar.date(from: DateComponents(year: 2026, month: 12, day: 29, hour: 15, minute: 5))!
+        #expect(AppText.day(date, language: .ja) == "2026年12月29日" && AppText.day(date, language: .de).hasPrefix("29. Dez") && AppText.day(date, language: .fr) == "29 déc. 2026")
+        for language in AppLanguage.allCases { #expect(AppText.day(date, language: language).contains("2026") && AppText.day(date, language: language).contains("29"), "\(language)") }
+    }
+    @Test func aMissingTextIsEnglish() {
+        let texts = Localizer()
+        texts.language = .ja
+        #expect(texts.text("언어", []) == "言語" && texts.text("이런 글은 없어요", []) == "이런 글은 없어요")
+        #expect(texts.text("이런 글은 없어요", english: "No such text") == "No such text")
     }
 }

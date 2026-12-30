@@ -18,32 +18,39 @@ public enum AppText {
 
     private static let months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
     private static func parts(_ date: Date) -> DateComponents { Day.calendar.dateComponents([.year, .month, .day, .hour, .minute, .second], from: date) }
+    /// Korean and English are written as on the website, the other languages as the system writes them.
+    private static func written(_ date: Date, _ language: AppLanguage, ko: (DateComponents) -> String, en: (DateComponents) -> String, _ style: (Date.FormatStyle) -> Date.FormatStyle) -> String {
+        switch language {
+        case .ko: ko(parts(date))
+        case .en: en(parts(date))
+        default: date.formatted(style(Date.FormatStyle(locale: language.locale, calendar: Day.calendar, timeZone: Day.calendar.timeZone)))
+        }
+    }
+    private static var language: AppLanguage { Localizer.shared.language }
 
     /// "2026년 12월 29일" / "Dec 29, 2026"
     public static func day(_ date: Date, language: AppLanguage = Localizer.shared.language) -> String {
-        let p = parts(date)
-        return language == .ko ? "\(p.year!)년 \(p.month!)월 \(p.day!)일" : "\(months[p.month! - 1]) \(p.day!), \(p.year!)"
+        written(date, language, ko: { "\($0.year!)년 \($0.month!)월 \($0.day!)일" }, en: { "\(months[$0.month! - 1]) \($0.day!), \($0.year!)" }) { $0.year().month(.abbreviated).day() }
     }
     public static func day(_ ms: Millis) -> String { day(Date(millis: ms)) }
     /// "12월 29일" / "Dec 29"
     public static func shortDay(_ date: Date) -> String {
-        let p = parts(date)
-        return Localizer.shared.language == .ko ? "\(p.month!)월 \(p.day!)일" : "\(months[p.month! - 1]) \(p.day!)"
+        written(date, language, ko: { "\($0.month!)월 \($0.day!)일" }, en: { "\(months[$0.month! - 1]) \($0.day!)" }) { $0.month(.abbreviated).day() }
     }
     /// "2026년 12월" / "Dec 2026"
     public static func month(_ date: Date) -> String {
-        let p = parts(date)
-        return Localizer.shared.language == .ko ? "\(p.year!)년 \(p.month!)월" : "\(months[p.month! - 1]) \(p.year!)"
+        written(date, language, ko: { "\($0.year!)년 \($0.month!)월" }, en: { "\(months[$0.month! - 1]) \($0.year!)" }) { $0.year().month(.abbreviated) }
     }
     /// "2026년 12월 29일 오후 3:05" / "Dec 29, 2026, 3:05 PM"
     public static func dayAndTime(_ date: Date) -> String {
-        let p = parts(date), h = p.hour! % 12 == 0 ? 12 : p.hour! % 12, time = "\(h):" + pad(p.minute!), late = p.hour! >= 12
-        return Localizer.shared.language == .ko ? "\(day(date)) \(late ? "오후" : "오전") \(time)" : "\(day(date)), \(time) \(late ? "PM" : "AM")"
+        func time(_ p: DateComponents) -> String { "\(p.hour! % 12 == 0 ? 12 : p.hour! % 12):" + pad(p.minute!) }
+        return written(date, language, ko: { "\(day(date)) \($0.hour! >= 12 ? "오후" : "오전") \(time($0))" }, en: { "\(day(date)), \(time($0)) \($0.hour! >= 12 ? "PM" : "AM")" }) {
+            $0.year().month(.abbreviated).day().hour().minute()
+        }
     }
     /// "2026. 12. 29.", in English "12/29/2026"
     public static func numbers(_ date: Date) -> String {
-        let p = parts(date)
-        return Localizer.shared.language == .ko ? "\(p.year!). \(p.month!). \(p.day!)." : "\(p.month!)/\(p.day!)/\(p.year!)"
+        written(date, language, ko: { "\($0.year!). \($0.month!). \($0.day!)." }, en: { "\($0.month!)/\($0.day!)/\($0.year!)" }) { $0.year().month(.defaultDigits).day() }
     }
     /// "20261229-150507", the time stamp in file names.
     public static func stamp(_ date: Date) -> String {
