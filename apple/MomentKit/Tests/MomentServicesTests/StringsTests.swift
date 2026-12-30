@@ -102,4 +102,11 @@ import Testing
             #expect(names.filter { table[$0]?.components(separatedBy: " · ").count != 2 } == [], "\(language)")
         }
     }
+
+    /// " · 다음 촬영에 바로 쓰여요" is put behind another text and brings its own space.
+    @Test func textsThatFollowOthersKeepTheirSpace() {
+        for language in AppLanguage.allCases where language != .ko && language != .ja {
+            #expect(Localizer.table(language).filter { $0.key.hasPrefix(" ") != $0.value.hasPrefix(" ") }.map(\.key) == [], "\(language)")
+        }
+    }
 }

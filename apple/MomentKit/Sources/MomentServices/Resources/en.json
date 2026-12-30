@@ -3218,7 +3218,7 @@
 "인쇄를 시작하지 못했어요":"Couldn't start printing",
 "인쇄하면 QR이 약":"Printed, the QR is about",
 "인쇄하면 QR이 약 {0}cm예요.":"Printed, the QR is about {0} cm.",
-"인쇄하면 QR이 약 {0}cm예요. 잘 안 찍히면 “크게”를 골라 주세요.":"The QR is about {0} cm wide in print. If it doesn't scan well, choose “Large”.",
+"인쇄하면 QR이 약 {0}cm예요. 잘 안 찍히면 “크게”를 골라 주세요.":"The QR is about {0} cm wide in print. If it doesn't scan well, choose “Bigger”.",
 "인쇄하지 못했어요. 다시 해 주세요":"Couldn't print. Please try again",
 "인쇄할 사진을 만들지 못했어요":"Couldn't make the photo to print",
 "인터넷 연결을 확인하고 다시 시도해 주세요.":"Please check your internet connection and try again.",
