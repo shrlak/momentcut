@@ -8,7 +8,8 @@
   - 테스트 스크립트는 `app/tools/test/` 아래에 있지만, 일부는 이 세션의 /tmp 도구(크로미움, 글꼴)를 전제로 해요.
 - **디자인 넘기기**: `design/README.md`(134개 화면 × 아이폰·아이패드·데스크톱 스크린샷 체크리스트), 이슈 #1–#12, 마일스톤 4개(임시 일정).
 - **디자인 토큰**: `design/tokens/tokens.json`(Tokens Studio 형식) → `node app/tools/tokens-to-css.mjs` → `app/src/styles/tokens.css`. 설명은 `design/tokens/README.md`.
-- **Figma 파일**: 아직 없어요. Figma 커넥터가 연결되지 않았고, 화면을 Figma 레이어로 내보내는 작업은 중간에 멈췄어요.
+- **SwiftUI 앱** (`apple/`): 아이폰·아이패드·Mac 앱. 새 디자인으로 만들고 있어요. 구조는 `apple/README.md`, 지금 웹의 기능 878개가 앱의 어디에 있는지는 `apple/FUNCTIONS.md`.
+- **Figma 파일**: `design/figma/`에 9개(새 디자인 112개 화면). 여는 법은 `design/README.md`. 새 앱의 색·글자·간격은 `design/tokens.json`, `design/tokens/tokens.json`은 React 버전용이에요.
 
 ## 남은 일
 1. **React를 라이브로**
@@ -17,7 +18,7 @@
    - 저장소 `.gitignore`에 `_site/` 추가.
    - 배포 뒤 실제 주소에서 확인 (GitHub Pages 캐시로 최대 10분 늦을 수 있음).
 2. **iOS 앱 (Capacitor)**: `mobile/scripts/copy-web.mjs`를 `app/tools/copy-web.proposed.mjs`로 바꾸고 `npx cap sync ios` 후 Xcode에서 빌드. SwiftUI로 새로 만들면 건너뛰어도 돼요.
-3. **Figma**: Figma 커넥터를 연결해 화면을 파일로 만들거나, 플러그인 html.to.design으로 라이브 주소 가져오기. Tokens Studio를 `design/tokens/tokens.json`과 GitHub 동기화.
+3. **Figma**: `design/figma/`의 파일을 Figma로 가져와 고치고, 고친 파일을 다시 올리기 (`design/README.md`).
 4. **깃허브 프로젝트**: Mac에서 `bash design/setup-project.sh` 한 번. React(또는 SwiftUI)로 바꾼 뒤 각 이슈의 파일 위치 고치기.
 5. **SwiftUI 전환**: 서버 API(`server/src/*.js`의 `/v1/*` 라우트)와 데이터 형식은 그대로 쓰면 돼요. 화면 목록과 동작 기준은 `design/screens.json`과 `app/PARITY.md`.
 

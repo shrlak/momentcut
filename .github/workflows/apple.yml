@@ -1,0 +1,126 @@
+# Builds the SwiftUI app and tests its function code whenever something in apple/ changes.
+name: Apple app
+on:
+  pull_request:
+    paths: ['apple/**', '.github/workflows/apple.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  app:
+    concurrency:
+      group: apple-${{ matrix.name }}-${{ github.ref }}
+      cancel-in-progress: false
+    runs-on: macos-26
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: iPhone
+            destination: generic/platform=iOS Simulator
+            products: Debug-iphonesimulator
+            device: iphone
+          - name: iPad
+            destination: generic/platform=iOS Simulator
+            products: Debug-iphonesimulator
+            device: ipad
+          - name: Mac
+            destination: generic/platform=macOS
+            products: Debug
+            device: mac
+    name: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Newest Xcode
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
+          xcodebuild -version
+      - name: Build
+        id: build
+        run: |
+          set -o pipefail
+          xcodebuild build -project apple/MomentCut.xcodeproj -scheme MomentCut -destination '${{ matrix.destination }}' -derivedDataPath build -IDEBuildingContinueBuildingAfterErrors=YES ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO OTHER_SWIFT_FLAGS='$(inherited) -Xfrontend -warn-long-function-bodies=3000 -Xfrontend -warn-long-expression-type-checking=3000' 2>&1 | tee build.log | grep -E "error:|warning: (var|unused|expression took|instance method .* took|.*took [0-9]+ms)|BUILD|^\*\*" || true
+          grep -E "(error|fatal error):" build.log | sort -u | head -9 | while IFS= read -r line; do echo "::error::${line#$PWD/}"; done || true
+          grep -q "BUILD SUCCEEDED" build.log
+      - name: Pictures of every screen
+        run: apple/tools/show.sh ${{ matrix.device }} "build/Build/Products/${{ matrix.products }}" "pictures/${{ matrix.device }}"
+      - name: iPhone, dark and with very large text
+        if: matrix.device == 'iphone' && !cancelled() && steps.build.outcome == 'success'
+        run: |
+          some=home,pick,edit-frame,edit-photo-light,edit-text,finish,finish-more,gallery,photo,together,duo-start,duo-one,settings,settings-shoot,account,profile-new,paywall,login,market,market-item,market-upload,card,studio-background,event-frame,relay-new
+          for look in dark large; do apple/tools/show.sh iphone-$look "build/Build/Products/${{ matrix.products }}" "pictures/iphone-$look" $some; done
+      - name: The iPad held upright
+        if: matrix.device == 'ipad' && !cancelled() && steps.build.outcome == 'success'
+        run: apple/tools/show.sh ipad-upright "build/Build/Products/${{ matrix.products }}" "pictures/ipad-upright" home,frames-all,camera-ready,pick,edit-frame,edit-deco,edit-text,finish,capsule,photo,gallery,market,market-item,market-upload,studio-text,duo-one,event-frame,settings,settings-shoot,plan-free,paywall
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: screens-${{ matrix.device }}
+          path: pictures
+          if-no-files-found: ignore
+  release:
+    name: Release for real devices
+    concurrency:
+      group: apple-release-${{ github.ref }}
+      cancel-in-progress: false
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - name: Newest Xcode
+        run: sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
+      - name: Build as it goes to the store, without signing
+        run: |
+          for place in iOS macOS; do
+            xcodebuild build -project apple/MomentCut.xcodeproj -scheme MomentCut -configuration Release -destination "generic/platform=$place" -derivedDataPath build CODE_SIGNING_ALLOWED=NO >"$place.log" 2>&1 || true
+            grep -E "(error|fatal error):" "$place.log" | sort -u | head -9 | while IFS= read -r line; do echo "::error::$place ${line#$PWD/}"; done || true
+            grep -q "BUILD SUCCEEDED" "$place.log" && echo "$place: built" || failed=1
+          done
+          # The connection between two devices comes as a framework that has to lie in the app.
+          ls -d build/Build/Products/Release-iphoneos/MomentCut.app/Frameworks/WebRTC.framework build/Build/Products/Release/MomentCut.app/Contents/Frameworks/WebRTC.framework || failed=1
+          # The App Store refuses an app without it.
+          ls build/Build/Products/Release-iphoneos/MomentCut.app/PrivacyInfo.xcprivacy build/Build/Products/Release/MomentCut.app/Contents/Resources/PrivacyInfo.xcprivacy || failed=1
+          du -sh build/Build/Products/Release-iphoneos/MomentCut.app build/Build/Products/Release/MomentCut.app
+          exit ${failed:-0}
+  functions:
+    name: Function code and drawing
+    concurrency:
+      group: apple-functions-${{ github.ref }}
+      cancel-in-progress: false
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - name: Newest Xcode
+        run: sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
+      - name: Tests
+        working-directory: apple/MomentKit
+        run: |
+          set -o pipefail
+          swift test 2>&1 | tee test.log | tail -40 || failed=1
+          grep -E "error:|recorded an issue" test.log | sort -u | tee all.log | head -9 | while IFS= read -r line; do echo "::error::$line"; done || true
+          tail -n +10 all.log | cut -c1-600
+          exit ${failed:-0}
+      - name: Strips drawn by iPhone and Mac code beside those of the website
+        if: always()
+        working-directory: apple/MomentKit
+        run: |
+          swift run -c release native-check ../../design/source/assets ../MomentCut/Resources/Fonts "$RUNNER_TEMP/strips" | tee strips.txt
+          echo "::notice title=Native drawing::$(tail -1 strips.txt)"
+          { echo '```'; cat strips.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Two devices find each other, app with app and app with website
+        if: always()
+        working-directory: apple/MomentKit
+        run: |
+          # The connection server is a public one: a second try before it counts as an error.
+          for try in 1 2; do
+            swift run -c release peer-check ../../lib/peerjs.min.js "$RUNNER_TEMP/strips" 2>&1 | tee peers.log | grep -vE "^\[|warning:|^Building|^Build " || true
+            grep -q "all ways work" peers.log && exit 0
+          done
+          echo "::error::Connections: $(grep FAILED peers.log | head -3 | tr '\n' ';')"; exit 1
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: strips
+          path: ${{ runner.temp }}/strips

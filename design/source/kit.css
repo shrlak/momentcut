@@ -1,0 +1,199 @@
+/* The shared parts of every screen. Values come from ../tokens/tokens.css (made from ../tokens.json).
+   Use flex, never grid: flex becomes auto layout in Figma. Nothing here may need filter, mask or clip-path, Figma would lose it. */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font: var(--type-body); -webkit-font-smoothing: antialiased; word-break: keep-all; letter-spacing: -.01em; }
+button { font: inherit; color: inherit; letter-spacing: inherit; background: none; border: 0; display: flex; align-items: center; white-space: nowrap; text-align: left; }
+img { display: block; }
+svg.i { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+svg.i.s { width: 18px; height: 18px; stroke-width: 1.9; }
+.mac svg.i { width: 18px; height: 18px; stroke-width: 1.8; }
+.mac svg.i.s { width: 14px; height: 14px; stroke-width: 2.2; }
+
+.film > *:not(.over) { --ink: var(--film-ink); --ink-2: rgba(255,255,255,.68); --fill: rgba(255,255,255,.14); --raised: rgba(255,255,255,.22); }
+.dark .tabbar .on { background: rgba(255,255,255,.03); }
+
+/* helpers */
+.row { display: flex; align-items: center; }
+.col { display: flex; flex-direction: column; }
+.between { display: flex; align-items: center; justify-content: space-between; }
+.grow { flex: 1; min-width: 0; min-height: 0; }
+.center { align-items: center; justify-content: center; text-align: center; }
+.wrap { display: flex; flex-wrap: wrap; }
+.second { color: var(--ink-2); }
+.accent { color: var(--accent); }
+.danger { color: var(--danger); }
+.off { opacity: .35; }
+.t-title { font: var(--type-title); letter-spacing: -.035em; }
+.t-head { font: var(--type-headline); }
+.t-body { font: var(--type-body); }
+.t-label { font: var(--type-label); }
+.t-small { font: var(--type-small); }
+
+/* device canvas */
+.screen { position: relative; display: flex; flex-direction: column; overflow: hidden; background: var(--paper); color: var(--ink); font: var(--type-body); }
+.screen.iphone { width: 402px; height: 874px; }
+.screen.ipad { width: 1210px; height: 834px; }
+.screen.mac { width: 1280px; height: 832px; flex-direction: row; border-radius: 22px; }
+.screen.film { background: var(--film); color: var(--film-ink); }
+.main { flex: 1; min-width: 0; display: flex; flex-direction: column; position: relative; }
+
+/* system bars */
+.status { flex: none; display: flex; justify-content: space-between; align-items: center; font: 600 17px/22px Inter, sans-serif; letter-spacing: -.02em; }
+.status svg { display: block; fill: currentColor; }
+.iphone > .status { height: 62px; }
+.status .clock { width: 138px; text-align: center; padding-top: 6px; }
+.status .island { width: 126px; height: 37px; margin-top: 2px; border-radius: 19px; background: #000; }
+.status .sys { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.iphone .status .sys { width: 138px; padding-top: 6px; }
+.ipad > .status { height: 34px; padding: 5px 40px 0; font-size: 14px; line-height: 20px; }
+.ipad .status .clock { display: flex; gap: 8px; width: auto; padding: 0; }
+.homebar { position: absolute; left: 50%; bottom: 8px; width: 144px; height: 5px; margin-left: -72px; border-radius: 3px; background: var(--ink); }
+.ipad .homebar { width: 300px; margin-left: -150px; bottom: 7px; }
+.film > .homebar { background: var(--film-ink); }
+
+/* glass: the layer of controls that floats. Named "glass" in Figma, where it gets a background blur. */
+.glass { background: rgba(255,255,255,.78); -webkit-backdrop-filter: blur(24px) saturate(1.8); backdrop-filter: blur(24px) saturate(1.8); box-shadow: 0 0 0 .5px rgba(20,20,22,.08), 0 1px 2px rgba(20,20,22,.04), 0 6px 20px -4px rgba(20,20,22,.10); border-radius: 999px; }
+.dark .glass { background: rgba(44,44,48,.78); box-shadow: 0 0 0 .5px rgba(255,255,255,.14), 0 6px 20px -4px rgba(0,0,0,.4); }
+.film .glass { background: rgba(255,255,255,.15); box-shadow: 0 0 0 .5px rgba(255,255,255,.16); }
+.gbtn { height: 44px; min-width: 44px; justify-content: center; gap: 8px; font: var(--type-label); flex: none; }
+.gbtn.txt { padding: 0 18px; }
+.gbtn.prime { background: var(--accent); color: var(--on-accent); font-weight: 600; box-shadow: none; }
+.gpair { display: flex; height: 44px; flex: none; }
+.gpair button { width: 46px; height: 44px; justify-content: center; }
+.mac .gbtn { height: 32px; min-width: 32px; }
+.mac .gbtn.txt { padding: 0 14px; }
+.mac .gpair { height: 32px; }
+.mac .gpair button { width: 34px; height: 32px; }
+
+/* the bar of five: sections in the app, tools in the editor. Always in the platform's own place. */
+.tabbar { flex: none; display: flex; padding: 4px; }
+.tabbar button { justify-content: center; color: var(--ink); }
+.tabbar .on { color: var(--accent); background: var(--fill); }
+.iphone .tabbar { position: absolute; left: var(--margin); right: var(--margin); bottom: 20px; height: 62px; }
+.iphone .tabbar button { flex: 1; flex-direction: column; gap: 2px; height: 54px; border-radius: 27px; font: var(--type-tab); letter-spacing: 0; }
+.ipad .tabbar { height: 48px; }
+.ipad .tabbar button { height: 40px; padding: 0 20px; border-radius: 20px; font: var(--type-tab); }
+.tabbar .on { font-weight: 600 !important; }
+
+/* top row: leading things, middle, trailing things */
+.top { flex: none; display: flex; align-items: center; padding: 0 var(--margin); height: 44px; }
+.top .lead, .top .trail { flex: 1 1 0; display: flex; align-items: center; gap: 10px; min-width: 0; }
+.top .trail { justify-content: flex-end; }
+.ipad .top { height: 48px; margin-top: 6px; }
+.mac .top { height: 60px; }
+
+/* Mac window */
+.side { flex: none; width: 208px; margin: 8px 0 8px 8px; padding: 0 10px; border-radius: 16px; display: flex; flex-direction: column; background: var(--side); box-shadow: 0 0 0 .5px rgba(20,20,22,.10); }
+.lights { height: 44px; display: flex; align-items: center; gap: 9px; padding-left: 6px; flex: none; }
+.lights i { width: 14px; height: 14px; border-radius: 50%; }
+.lights i:nth-child(1) { background: #ff5f57; }
+.lights i:nth-child(2) { background: #febc2e; }
+.lights i:nth-child(3) { background: #28c840; }
+.side nav { display: flex; flex-direction: column; gap: 2px; padding-top: 8px; }
+.side nav button { height: 34px; padding: 0 10px; gap: 10px; border-radius: 9px; font: var(--type-label); }
+.side nav .on { background: var(--fill); color: var(--accent); font-weight: 600; }
+
+/* page: title line, then content */
+.titleline { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.iphone .titleline { height: 52px; padding: 0 var(--margin); }
+.ipad .titleline, .mac .titleline { height: 52px; }
+.page { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.iphone .page { padding: 16px var(--margin) 98px; }
+.ipad .page { padding: 26px var(--margin) 40px; }
+.mac .page { padding: 12px var(--margin) 40px; }
+
+/* wide sheet: left column, strip, right column, all between one top line and one bottom line */
+.sheet3 { flex: 1; min-height: 0; display: flex; gap: var(--gutter); padding: 26px var(--margin) 40px; }
+.mac .sheet3 { padding-top: 12px; }
+.sheet3 > .a, .sheet3 > .c { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; }
+.sheet3 .t-title { white-space: nowrap; }
+.sheet3 > .b { flex: none; width: 270px; display: flex; justify-content: center; align-items: flex-start; }
+/* wide list and page, side by side */
+.sheet2 { flex: 1; min-height: 0; display: flex; gap: 72px; padding: 26px var(--margin) 40px; }
+.mac .sheet2 { padding-top: 12px; gap: 56px; }
+.sheet2 > .a { flex: none; width: 380px; display: flex; flex-direction: column; }
+.mac .sheet2 > .a { width: 320px; }
+.sheet2 > .c { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+/* controls */
+.primary { width: 100%; height: var(--size-button); flex: none; justify-content: center; gap: 8px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font: var(--type-headline); }
+.primary.plain { background: var(--fill); color: var(--ink); }
+.primary.risk { background: var(--danger); color: #fff; }
+.mac .primary { height: var(--size-button-mac); }
+.quiet { height: var(--size-touch); min-width: var(--size-touch); justify-content: center; font: var(--type-label); gap: 8px; flex: none; }
+.quiet svg.i { width: 22px; height: 22px; }
+.mac .quiet, .mac .menu { min-width: var(--size-touch-mac); }
+.mac .quiet { height: var(--size-touch-mac); }
+.mac .quiet svg.i { width: 17px; height: 17px; }
+.menu { height: var(--size-touch); min-width: var(--size-touch); font: var(--type-label); gap: 4px; flex: none; }
+.menu svg.i { width: 16px; height: 16px; stroke-width: 2; color: var(--ink-2); }
+.mac .menu { height: var(--size-touch-mac); }
+.mac .menu svg.i { width: 13px; height: 13px; }
+.menus { display: flex; gap: 18px; }
+.seg { display: flex; flex: none; height: 44px; padding: 3px; border-radius: 22px; background: var(--fill); }
+.seg button { flex: 1 1 auto; justify-content: center; padding: 0 16px; border-radius: 19px; font: var(--type-label); color: var(--ink-2); }
+.seg .on { background: var(--raised); color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(20,20,22,.10), 0 3px 8px -2px rgba(20,20,22,.10); }
+.dark .seg .on { background: #48484d; }
+.seg.full { width: 100%; }
+.seg.full button { flex: 1 1 0; padding: 0 4px; }
+.mac .seg { height: 32px; border-radius: 16px; padding: 2px; }
+.mac .seg button { padding: 0 13px; border-radius: 14px; }
+.toggle { width: 60px; height: 28px; border-radius: 14px; background: rgba(120,120,128,.24); padding: 2px; display: flex; flex: none; }
+.toggle i { width: 36px; height: 24px; border-radius: 12px; background: #fff; box-shadow: 0 1px 3px rgba(20,20,22,.18); }
+.toggle.on { background: var(--accent); justify-content: flex-end; }
+.mac .toggle { width: 44px; height: 20px; border-radius: 10px; }
+.mac .toggle i { width: 26px; height: 16px; border-radius: 8px; }
+.field { height: 52px; border-radius: 16px; background: var(--fill); padding: 0 16px; display: flex; align-items: center; gap: 10px; font: var(--type-body); width: 100%; flex: none; }
+.field .hint { color: var(--ink-2); }
+.mac .field { height: 40px; border-radius: 12px; padding: 0 12px; }
+
+/* lists: no lines, only space. A selected row has a quiet fill. */
+.list { display: flex; flex-direction: column; }
+.li { display: flex; align-items: center; gap: 14px; min-height: var(--size-row); width: 100%; flex: none; white-space: normal; }
+.li .txt { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1; }
+.li .val { flex: none; display: flex; align-items: center; gap: 4px; color: var(--ink-2); white-space: nowrap; font: var(--type-body); }
+.li .val svg.i { width: 16px; height: 16px; stroke-width: 2; }
+.li.pickable { padding: 0 14px; margin: 0 -14px; width: auto; border-radius: var(--radius-row); }
+.li.pickable.on { background: var(--fill); font-weight: 600; }
+.mac .li { min-height: var(--size-row-mac); gap: 12px; }
+.group { display: flex; flex-direction: column; }
+.group > .name { font: var(--type-small); color: var(--ink-2); height: 28px; display: flex; align-items: center; }
+.groups { display: flex; flex-direction: column; gap: 20px; }
+.face { flex: none; border-radius: 50%; overflow: hidden; background: var(--fill); display: flex; align-items: center; justify-content: center; }
+
+/* paper: what you look at is cut square and lies on the page */
+.strip { flex: none; box-shadow: 0 0 0 .5px rgba(20,20,22,.10), 0 1px 2px rgba(20,20,22,.14), 0 6px 14px -4px rgba(20,20,22,.14), 0 26px 40px -18px rgba(20,20,22,.24); }
+.thumb { flex: none; box-shadow: 0 0 0 .5px rgba(20,20,22,.16); }
+.cell { flex: none; padding: 3px; border: 2px solid transparent; border-radius: 4px; }
+.cell.on { border-color: var(--accent); }
+.thumbs { display: flex; }
+
+/* camera */
+.pic { flex: none; object-fit: cover; border-radius: var(--radius-picture); }
+.shot { flex: none; border-radius: var(--radius-cell); background: var(--film-cell); overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.shot.now { border: 2px solid var(--film-accent); background: none; }
+.count { font: 700 200px/150px var(--face, 'Asta Sans'), sans-serif; letter-spacing: -.02em; }
+.shutter { width: 80px; height: 80px; border-radius: 50%; border: 4px solid var(--film-ink); padding: 4px; flex: none; justify-content: center; }
+.shutter i { width: 100%; height: 100%; border-radius: 50%; background: var(--film-ink); display: flex; align-items: center; justify-content: center; }
+.shutter.run i { background: none; }
+.shutter.run b { width: 30px; height: 30px; border-radius: 7px; background: var(--film-accent); }
+
+/* sheets and questions, over a dimmed screen */
+.dim { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: rgba(0,0,0,.28); }
+.over { position: absolute; background: var(--raised); color: var(--ink); display: flex; flex-direction: column; box-shadow: 0 20px 60px -10px rgba(0,0,0,.28); }
+.iphone .over { left: 8px; right: 8px; bottom: 8px; border-radius: 46px; padding: 8px 20px 26px; }
+.iphone .over.full { left: 0; right: 0; bottom: 0; top: 70px; border-radius: 38px 38px 0 0; padding-bottom: 40px; }
+.ipad .over, .mac .over { left: 50%; top: 50%; border-radius: 34px; padding: 20px 28px 28px; }
+.mac .over { border-radius: 20px; padding: 14px 22px 22px; }
+.grab { width: 36px; height: 5px; border-radius: 3px; background: rgba(120,120,128,.4); align-self: center; margin-bottom: 4px; flex: none; }
+.sheethead { display: flex; align-items: center; height: 52px; flex: none; }
+.sheethead > :first-child, .sheethead > :last-child { flex: 1 1 0; display: flex; }
+.sheethead > :last-child { justify-content: flex-end; }
+.sheethead b { font: var(--type-headline); }
+.ask { display: flex; flex-direction: column; gap: 6px; padding: 14px 4px 20px; }
+.toast { position: absolute; left: 50%; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px; font: var(--type-label); }
+
+/* empty and error: one sentence, one action */
+.empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; }
+.empty p { color: var(--ink-2); max-width: 300px; }
+.empty .primary { width: auto; padding: 0 28px; margin-top: 18px; }
