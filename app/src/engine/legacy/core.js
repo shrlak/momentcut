@@ -1398,7 +1398,8 @@ function drawMcBrand(ctx,L,cfg){const f=L.footer,k=L.k,cx=L.W/2,lt=isLight(cfg)|
   const ink=lt?(cfg.titleColor&&/^#[0-9a-f]{6}$/i.test(cfg.titleColor)?cfg.titleColor:'#1f1c2b'):'#fbf6ec',paper=lt?'#fbf6ec':(cfg.bg==='mcb_claret'?'#7e2230':cfg.bg==='mcb_black'?'#141414':'#1f1c2b');
   const heart=lt?'#8a2433':(cfg.bg==='mcb_claret'?'#f3c7c9':'#d9727f');
   const date=cfg.dateOn?dateStr(cfg.dateFmt):'',wide=f.h<L.H*0.11;
-  let fs=Math.min(34*k,f.h*(wide?0.34:0.24));const font=s=>`italic 700 ${s}px 'Playfair Display', 'Song Myung', serif`;   // not the watermark's font stack (js/billing.js drawMark)ctx.font=font(fs);
+  let fs=Math.min(34*k,f.h*(wide?0.34:0.24));const font=s=>`italic 700 ${s}px 'Playfair Display', 'Song Myung', serif`;   // not the watermark's font stack (js/billing.js drawMark)
+  ctx.font=font(fs);
   let tw=ctx.measureText('Moment Cut').width;const maxW=L.W*0.7;if(tw+fs*1.3>maxW){fs*=maxW/(tw+fs*1.3);ctx.font=font(fs);tw=ctx.measureText('Moment Cut').width}
   const mh=fs*1.35,gap=fs*0.42,gw=mh*0.56+gap+tw,x0=cx-gw/2,y=f.y+f.h*(date?(wide?0.42:0.44):0.52);
   ctx.save();drawMcMark(ctx,x0+mh*0.28,y-fs*0.32,mh,ink,paper,heart);
