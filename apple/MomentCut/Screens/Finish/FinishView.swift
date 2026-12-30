@@ -80,6 +80,7 @@ private struct FinishStart: View {
     /// Counts the times the picture left the app.
     @State private var drops = 0
     @Environment(\.place) private var place
+    @Environment(\.isUpright) private var isUpright
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -111,6 +112,7 @@ private struct FinishStart: View {
                 }
                 .buttonStyle(.quiet)
             }
+            .frame(minHeight: isUpright ? UnderStrip.height - 32 : nil, alignment: .bottom)
         }
         .padding(.horizontal, place.margin)
         .padding(.top, Tokens.Space.l)

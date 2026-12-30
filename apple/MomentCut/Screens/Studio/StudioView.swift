@@ -119,7 +119,7 @@ private struct StudioPage: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        Arranged { phone } wide: { wide }
+        Arranged(title: model.tool.name) { phone } wide: { wide }
     }
 
     private var phone: some View {

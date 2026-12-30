@@ -14,6 +14,7 @@ struct PhotoScreen: View {
     @State private var edge: Edge?
     @Environment(AppModel.self) private var app
     @Environment(\.place) private var place
+    @Environment(\.isUpright) private var isUpright
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private struct Sending: Identifiable { let id: String, model: QRSendModel }
@@ -44,8 +45,11 @@ struct PhotoScreen: View {
     private var phone: some View {
         VStack(spacing: Tokens.Space.m) {
             picture.frame(maxWidth: .infinity, maxHeight: .infinity).padding(.bottom, Tokens.Space.xl)
-            ways
-            save
+            VStack(spacing: Tokens.Space.m) {
+                ways
+                save
+            }
+            .frame(minHeight: isUpright ? UnderStrip.height - 48 : nil, alignment: .bottom)
         }
         .padding(.horizontal, place.margin)
         .padding(.top, Tokens.Space.l)

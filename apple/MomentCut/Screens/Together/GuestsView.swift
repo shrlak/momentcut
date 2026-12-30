@@ -7,6 +7,7 @@ struct GuestsView: View {
     let model: GuestsHostModel
     @Environment(AppModel.self) private var app
     @Environment(\.place) private var place
+    @Environment(\.isUpright) private var isUpright
 
     var body: some View {
         Group { if place == .phone { phone } else { wide } }
@@ -40,8 +41,9 @@ struct GuestsView: View {
                     Spacer(minLength: Tokens.Space.l)
                     save.frame(width: 160)
                 }
-                HStack(alignment: .top, spacing: 64) {
-                    invitation.frame(width: 280)
+                let sides = isUpright ? AnyLayout(VStackLayout(alignment: .leading, spacing: 48)) : AnyLayout(HStackLayout(alignment: .top, spacing: 64))
+                sides {
+                    invitation.frame(width: 280).frame(maxWidth: isUpright ? .infinity : nil).padding(.top, isUpright ? Tokens.Space.l : 0)
                     VStack(alignment: .leading, spacing: 14) {
                         heading
                         LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: 20, alignment: .top)], alignment: .leading, spacing: 20) { pictures(height: place == .mac ? 280 : 300) }

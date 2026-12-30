@@ -9,7 +9,7 @@ import SwiftUI
 /// The names are those of the drawn screens in `design/app`.
 ///
 /// Started with MC_SHOW="all" or MC_SHOW="home,gallery" and MC_SHOW_DIR, a folder. For each screen the app writes `ready` (the name, and on a
-/// Mac the number of its window) into the folder and goes on when the script has taken the file away. MC_SHOW_LOOK is "dark", "upright" (iPad) or a language ("de").
+/// Mac the number of its window) into the folder and goes on when the script has taken the file away. MC_SHOW_LOOK is "dark" or a language ("de").
 struct ShowRoom: View {
     /// A screen and what a person does to get there.
     struct Scene {
@@ -98,13 +98,12 @@ struct ShowRoom: View {
 
     #if os(iOS)
     private static var window: UIWindowScene? { UIApplication.shared.connectedScenes.first { $0 is UIWindowScene } as? UIWindowScene }
-    /// The drawn iPad is held sideways.
+    /// The iPad is always upright.
     private static func turn() async {
         guard UIDevice.current.userInterfaceIdiom == .pad, let window else { return }
-        let isUpright = Self.look == "upright"
         func say(_ text: String) { FileHandle.standardError.write(Data("orientation: \(text)\n".utf8)) }
-        window.requestGeometryUpdate(.iOS(interfaceOrientations: isUpright ? .portrait : .landscape)) { error in say(error.localizedDescription) }
-        for _ in 0..<50 where window.effectiveGeometry.interfaceOrientation.isPortrait != isUpright { try? await Task.sleep(for: .seconds(0.1)) }
+        window.requestGeometryUpdate(.iOS(interfaceOrientations: .portrait)) { error in say(error.localizedDescription) }
+        for _ in 0..<50 where !window.effectiveGeometry.interfaceOrientation.isPortrait { try? await Task.sleep(for: .seconds(0.1)) }
         say("\(window.effectiveGeometry.interfaceOrientation.rawValue) \(window.screen.bounds.size)")
     }
     #endif

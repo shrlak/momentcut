@@ -62,7 +62,7 @@ struct SheetSize: ViewModifier {
                 .presentationBackground(Tokens.Colors.raised)
         } else {
             // The sheet gets the size, not its content: what is in it always begins at the top.
-            let size = CGSize(width: isUpright ? min(width, 640) : width, height: min(needed ?? height, 760))
+            let size = CGSize(width: isUpright ? min(width, 640) : width, height: min(needed ?? height, isUpright ? 960 : 760))
             content.environment(\.sheetFit, fit).environment(\.place, screen)
                 .background(SheetPanel(size: size))
                 .presentationSizing(SheetExtent(width: size.width, height: size.height))

@@ -4,7 +4,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const here = fileURLToPath(new URL('.', import.meta.url)), [, , mode, file, branch = 'main', ids] = process.argv;
-const DEV = [['iphone', 'iPhone'], ['ipad', 'iPad'], ['mac', 'Mac']], W = { iphone: 120, ipad: 240, mac: 250 };
+const DEV = [['iphone', 'iPhone'], ['ipad', 'iPad'], ['mac', 'Mac']], W = { iphone: 120, ipad: 170, mac: 250 };
 const areas = [];
 for (const f of readdirSync(here + 'screens').filter((n) => n.endsWith('.mjs'))) areas.push((await import(`./screens/${f}`)).default);
 areas.sort((a, b) => (a.file < b.file ? -1 : 1));

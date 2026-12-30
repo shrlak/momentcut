@@ -10,7 +10,7 @@ struct PickView: View {
     @Environment(\.isUpright) private var isUpright
 
     var body: some View {
-        Arranged { phone } wide: { wide }
+        Arranged(title: pick.title) { phone } wide: { wide }
             .toolbar {
                 BarStart {
                     Button(L("카메라로"), systemImage: "chevron.left") { Task { await model.backToCamera() } }.labelStyle(.iconOnly)
@@ -28,8 +28,8 @@ struct PickView: View {
         VStack(spacing: Tokens.Space.xl) {
             strip.frame(maxHeight: .infinity)
             VStack(alignment: .leading, spacing: Tokens.Space.m) {
-                Text(pick.title).type(.label).contentTransition(.opacity).animation(Tokens.Motion.fade, value: pick.title)
-                photos(columns: pick.photos.count > 8 ? 5 : 4, space: 8)
+                if !isUpright { Text(pick.title).type(.label).contentTransition(.opacity).animation(Tokens.Motion.fade, value: pick.title) }
+                photos(columns: pick.photos.count > 8 ? 5 : 4, space: isUpright ? 12 : 8)
             }
             next
         }

@@ -69,6 +69,9 @@ struct Arranged<Tall: View, Wide: View>: View {
     }
 }
 
+/// Under the strip on an upright iPad, down to the edge: with it the strip has one place and size on home, in the editor, on the finish screen and in the gallery.
+enum UnderStrip { static let height: CGFloat = 254 }
+
 extension String {
     /// "4장" stays together at the end of a line.
     var keepingCounts: String { replacing(#/(\d)(\p{Hangul})/#) { "\($0.output.1)\u{2060}\($0.output.2)" } }
