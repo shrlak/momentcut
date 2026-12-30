@@ -23,9 +23,6 @@ var calendar = Calendar(identifier: .gregorian)
 calendar.timeZone = TimeZone(identifier: "Asia/Seoul")!
 Engine.calendar = calendar
 Engine.now = { Date(timeIntervalSince1970: 1_798_521_600) }   // 2026-12-29 14:20 in Seoul, the browser uses the same moment
-// The web app draws "Moment Cut" in the footer in the wrong font; repeat it here to compare everything else.
-// `run.mjs --footer` repairs the web side instead and compares the footer the app really draws.
-Engine.webFooterBug = ProcessInfo.processInfo.environment["ENGINE_WEB_FOOTER_BUG"] != "0"
 
 registerCoreHelpers()
 registerBackgroundsHelpers()

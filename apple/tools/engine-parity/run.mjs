@@ -1,6 +1,5 @@
 // Compares the Swift drawing engine with the web app, pixel by pixel. Needs Node, Playwright (Chromium) and Swift; works on Linux and macOS.
-//   node run.mjs [--only <text>[,<text>…]] [--package <MomentKit folder>] [--keep <folder>] [--fn] [--footer]
-//   --footer: repairs the footer mistake of the web app (drawMcBrand) in the served copy and compares with the footer the Swift app really draws
+//   node run.mjs [--only <text>[,<text>…]] [--package <MomentKit folder>] [--keep <folder>] [--fn]
 // The Swift probe writes every canvas call down; this script plays the calls on a real canvas and compares the result with what
 // the web app draws for the same case. Text widths come from the browser (second pass), so both sides use the same fonts.
 import { createServer } from 'node:http';
@@ -15,14 +14,13 @@ const { chromium } = createRequire('/')('playwright');
 
 const HERE = fileURLToPath(new URL('.', import.meta.url)), ROOT = normalize(join(HERE, '../../..'));
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i < 0 ? d : (process.argv[i + 1] || true); };
-const ONLY = arg('only', ''), PKG = resolve(arg('package', join(ROOT, 'apple/MomentKit'))), KEEP = arg('keep', ''), FN = process.argv.includes('--fn'), FOOTER = process.argv.includes('--footer');
+const ONLY = arg('only', ''), PKG = resolve(arg('package', join(ROOT, 'apple/MomentKit'))), KEEP = arg('keep', ''), FN = process.argv.includes('--fn');
 const OUT = KEEP ? resolve(KEEP) : join(tmpdir(), 'engine-parity-' + process.pid);
 await rm(OUT, { recursive: true, force: true }); await mkdir(OUT, { recursive: true });
 
 // the engine module of the web app with every top-level name reachable, for the helper cases; served beside core.js so that its relative imports resolve
 async function engineAll() {
-  let src = await readFile(join(ROOT, 'app/src/engine/legacy/core.js'), 'utf8');
-  if (FOOTER) { const t = src.replace('drawMark)ctx.font=font(fs);', 'drawMark)\nctx.font=font(fs);'); if (t === src) throw new Error('drawMcBrand has changed, --footer finds nothing to repair'); src = t; }
+  const src = await readFile(join(ROOT, 'app/src/engine/legacy/core.js'), 'utf8');
   const names = [...new Set([...src.matchAll(/^(?:async )?(?:function|const|let) ([A-Za-z_$][\w$]*)/gm)].map((m) => m[1]))];
   return src + `\nwindow.__E={${names.map((n) => `get ${n}(){return ${n}}`).join(',')}};`;
 }
@@ -100,7 +98,7 @@ async function loadFonts(list) {
 let missing = [];
 for (let pass = 0; pass < 60; pass++) {
   await writeFile(join(OUT, 'widths.json'), JSON.stringify(widths));
-  const log = execFileSync(bin, [join(OUT, 'cases.json'), join(OUT, 'widths.json'), OUT], { maxBuffer: 1 << 28, env: { ...process.env, ENGINE_WEB_FOOTER_BUG: FOOTER ? '0' : '1' } }).toString().trim(); if (pass === 0) console.log(log);
+  const log = execFileSync(bin, [join(OUT, 'cases.json'), join(OUT, 'widths.json'), OUT], { maxBuffer: 1 << 28 }).toString().trim(); if (pass === 0) console.log(log);
   missing = JSON.parse(await readFile(join(OUT, '_unmeasured.json'), 'utf8'));
   if (!missing.length) break;
   await loadFonts(missing.map((k) => { const i = k.indexOf('|'); return [k.slice(0, i), k.slice(i + 1)]; }));
