@@ -200,8 +200,4 @@ public enum Engine {
     nonisolated(unsafe) public static var makeCanvas: (_ width: Int, _ height: Int) -> Canvas2D = { Canvas2D(width: $0, height: $1) }
     /// A stored picture (frame overlay, by id) or a decoded data URL (logo). nil while it is not there.
     nonisolated(unsafe) public static var picture: (String) -> (any CanvasImage)? = { _ in nil }
-    /// Only the comparison with the web app (Tools/engine-probe) sets this to true. In the web app's `drawMcBrand` the line
-    /// `ctx.font=font(fs)` hangs behind a `//` comment, so the footer "Moment Cut" is drawn in the canvas default font, 10px sans-serif.
-    /// The app draws it in the intended font and size; with `true` the engine repeats the mistake, so that the pictures can be compared.
-    nonisolated(unsafe) public static var webFooterBug = false
 }

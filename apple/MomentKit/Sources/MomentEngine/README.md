@@ -45,4 +45,3 @@ compose(canvas, cfgFromPreset("mc_ivory", "basic"), photos, scale: 2, stickers: 
 ## Before you change a drawing
 
 Change the web app too, or the strips differ between web and app. Then run the comparison: `apple/tools/engine-parity/README.md`.
-`Engine.webFooterBug` belongs to that comparison only; the app leaves it `false`.
