@@ -11,10 +11,11 @@ struct EditView: View {
     /// The strip and the tray share the screen, so the tray grows with the text only up to a point and scrolls inside.
     @ScaledMetric private var trayHeight: CGFloat = 222
     @Environment(\.place) private var place
+    @Environment(\.isUpright) private var isUpright
 
     var body: some View {
         // On a Mac the tools are the list at the side of the window (SideBar), on iPad they are in the bar.
-        Arranged { phone } wide: { stage }
+        Arranged(title: title) { phone } wide: { stage }
         .toolbar { bar }
         .sensoryFeedback(.selection, trigger: model.tool)
     }
@@ -26,7 +27,7 @@ struct EditView: View {
             if !isTyping, place == .phone { EditToolBar(model: model, showsSymbols: true).transition(.opacity) }
         }
         .padding(.horizontal, place.margin)
-        .padding(.top, Tokens.Space.m)
+        .padding(.top, isUpright ? Tokens.Space.l : Tokens.Space.m)
         .padding(.bottom, Tokens.Space.s)
         .animation(Tokens.Motion.fade, value: isTyping)
     }
@@ -108,7 +109,7 @@ private struct EditToolBar: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            ForEach(EditModel.Tool.allCases, id: \.self) { tool in button(tool) }
+            ForEach(model.tools, id: \.self) { tool in button(tool) }
         }
         .padding(4)
         .glass()

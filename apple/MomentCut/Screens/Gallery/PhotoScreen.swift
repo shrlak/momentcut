@@ -14,6 +14,7 @@ struct PhotoScreen: View {
     @State private var edge: Edge?
     @Environment(AppModel.self) private var app
     @Environment(\.place) private var place
+    @Environment(\.isUpright) private var isUpright
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private struct Sending: Identifiable { let id: String, model: QRSendModel }
@@ -44,8 +45,11 @@ struct PhotoScreen: View {
     private var phone: some View {
         VStack(spacing: Tokens.Space.m) {
             picture.frame(maxWidth: .infinity, maxHeight: .infinity).padding(.bottom, Tokens.Space.xl)
-            ways
-            save
+            VStack(spacing: Tokens.Space.m) {
+                ways
+                save
+            }
+            .frame(minHeight: isUpright ? UnderStrip.height - 48 : nil, alignment: .bottom)
         }
         .padding(.horizontal, place.margin)
         .padding(.top, Tokens.Space.l)
@@ -111,12 +115,7 @@ struct PhotoScreen: View {
     }
 
     private var ways: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 0) { share; Spacer(minLength: Tokens.Space.s); qr; Spacer(minLength: Tokens.Space.s); print }
-            VStack(alignment: .leading, spacing: 0) { share; qr; print }
-        }
-        .buttonStyle(.quiet)
-        .disabled(model.isBusy)
+        Ways { share; qr; print }.disabled(model.isBusy)
     }
     private var share: some View { Button(L("공유"), systemImage: "square.and.arrow.up") { Task { await model.shareOpen() } } }
     private var qr: some View { Button(L("QR로 보내기"), systemImage: "qrcode") { sending = Sending(id: photo.id, model: app.qrSend(photo)) } }

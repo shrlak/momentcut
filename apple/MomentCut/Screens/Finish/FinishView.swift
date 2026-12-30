@@ -80,6 +80,7 @@ private struct FinishStart: View {
     /// Counts the times the picture left the app.
     @State private var drops = 0
     @Environment(\.place) private var place
+    @Environment(\.isUpright) private var isUpright
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -111,6 +112,7 @@ private struct FinishStart: View {
                 }
                 .buttonStyle(.quiet)
             }
+            .frame(minHeight: isUpright ? UnderStrip.height - 32 : nil, alignment: .bottom)
         }
         .padding(.horizontal, place.margin)
         .padding(.top, Tokens.Space.l)
@@ -141,20 +143,27 @@ private struct FinishStart: View {
     }
 
     private var ways: some View {
-        HStack(spacing: Tokens.Space.s) {
+        Ways {
             Button(L("공유"), systemImage: "square.and.arrow.up") { Task { await model.share() } }
-            Spacer(minLength: 0)
             Button(L("QR로 보내기"), systemImage: "qrcode") { Task { await model.openQR() } }
-            Spacer(minLength: 0)
             Button(L("인쇄"), systemImage: "printer") { Task { await model.print() } }
         }
-        .buttonStyle(.quiet)
         // Three beside each other: larger words would not fit any more.
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .disabled(model.isBusy)
     }
 
-    private var save: some View { Button(L("사진 저장")) { model.openSaving() }.buttonStyle(.main).disabled(model.isBusy) }
+    @ViewBuilder private var save: some View {
+        if let guest = model.guest {
+            VStack(spacing: Tokens.Space.s) {
+                Text(guest.sendingText).type(.small).foregroundStyle(Tokens.Colors.ink2).multilineTextAlignment(.center).contentTransition(.numericText()).accessibilityAddTraits(.updatesFrequently)
+                Button(guest.sendButton) { Task { await model.sendToHost() } }.buttonStyle(.main).disabled(model.isBusy || guest.isBusy)
+                Button(L("사진 저장")) { model.openSaving() }.buttonStyle(.main(.plain)).disabled(model.isBusy)
+            }
+        } else {
+            Button(L("사진 저장")) { model.openSaving() }.buttonStyle(.main).disabled(model.isBusy)
+        }
+    }
 
     /// The first six; all of them are behind the words above.
     @ViewBuilder private var more: some View {
@@ -166,9 +175,9 @@ private struct FinishStart: View {
             .foregroundStyle(Tokens.Colors.ink2)
         }
         .buttonStyle(.quiet)
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Tokens.Space.s, alignment: .leading), count: 3), alignment: .leading, spacing: Tokens.Space.xs) {
+        EvenColumns(most: 3) {
             ForEach(model.extras.prefix(6)) { extra in
-                Button(extra.name, systemImage: extra.symbol) { Task { await model.open(extra) } }.minimumScaleFactor(0.75)
+                Button(extra.name, systemImage: extra.symbol) { Task { await model.open(extra) } }.minimumScaleFactor(0.75).frame(maxWidth: .infinity, alignment: .leading)
             }
         }
         .buttonStyle(.quiet)

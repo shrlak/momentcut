@@ -30,7 +30,7 @@ iPad and Mac: list left, page right, 계정 open first. Mac also ⌘, .
 - 완성하면 사진첩에 바로 저장 (NEW, off)
 - 날짜·날씨 도장 (off; opens style, city, weather)
 **소리와 진동**: 카운트다운 소리 (on) · 배경 음악 (NEW switch, on as today) · 찍힐 때 진동 (NEW switch, on as today; iPhone only)
-**언어**: 한국어 · English. Footnote "사진에 직접 적은 글자는 바뀌지 않아요."
+**언어**: 앱 언어, a drop-down menu with 16 languages, each by its own name (한국어, English, 日本語, 简体中文, 繁體中文, Tiếng Việt, ไทย, Bahasa Indonesia, हिन्दी, Español, Português (Brasil), Français, Deutsch, Italiano, Türkçe, Русский). At first the language of the device, or English. Footnote "사진에 직접 적은 글자는 바뀌지 않아요."
 **저장 공간**: 갤러리 사진 (count, size) · 내 프레임 (count) · 갤러리 비우기 · 내 프레임 모두 지우기 (both confirm with the number; bought frames are named in the question)
 **정보**: 버전 · 고객 지원 · 앱 권한 (opens the system settings) · Moment Cut 소개 · 개인정보처리방침 · 이용약관
 

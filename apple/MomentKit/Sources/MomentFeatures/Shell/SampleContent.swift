@@ -101,6 +101,6 @@ extension Devices {
             relayDrawing: .preview, duoPainter: PreviewDuoPainter(),
             system: PreviewSystem(), sharing: PreviewSharing(), photos: PreviewPhotos(), printer: PreviewPrinter(), sound: PreviewSound(), music: PreviewMusic(),
             loginPage: PreviewLogin(), appStore: PreviewStoreDevice(), recorder: PreviewRecorder(), player: PreviewPlayer(), reminders: PreviewReminders(), kiosk: PreviewKiosk(),
-            network: PreviewNetwork(), cutCamera: PreviewCutCamera(), version: "1.0 (1)", canVibrate: true, deviceLanguage: "ko")
+            network: PreviewNetwork(), cutCamera: PreviewCutCamera(), version: "1.0 (1)", canVibrate: true, deviceLanguages: ["ko"])
     }
 }

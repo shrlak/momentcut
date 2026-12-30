@@ -24,8 +24,11 @@ export const ratioOf = (name) => {
   for (let i = 2; i < b.length; i += 2 + b.readUInt16BE(i + 2)) if (b[i + 1] >= 0xc0 && b[i + 1] <= 0xc3) return (ratios[name] = b.readUInt16BE(i + 7) / b.readUInt16BE(i + 5));
   throw new Error(`no size in ${name}.jpg`);
 };
-/** The place and the size of the strip never change between home, editor and finish. */
-export const STRIP = { iphone: 476, tray: 408, wide: 680 };
+/** The place and the size of the strip never change between home, editor and finish. `pad`: iPad, upright; `padTask` where more controls stand under it. */
+export const STRIP = { iphone: 476, tray: 408, wide: 680, pad: 748, padTask: 640 };
+/** The strip in the main way (home, editor, finish), and on a page with more controls. */
+export const mainStrip = (dev) => ({ iphone: STRIP.iphone, ipad: STRIP.pad, mac: STRIP.wide })[dev];
+export const taskStrip = (dev) => ({ iphone: STRIP.tray, ipad: STRIP.padTask, mac: STRIP.wide })[dev];
 export const photo = (n, width, height, cls = 'shot') => `<img class="${cls}" src="assets/photos/${typeof n === 'number' ? `photo-${n}.jpg` : n}" alt="" style="width:${width}px;height:${height}px;object-fit:cover">`;
 /** Frames to choose from. `on` is the index of the chosen one. */
 export const thumbs = (height, { on = 0, list = FRAMES.map((f) => `strip-${f[0]}`), gap = 10, wrap = false } = {}) => `<div class="thumbs" style="gap:${gap}px${wrap ? ';flex-wrap:wrap' : ''}">${list.map((n, i) => `<button class="cell${i === on ? ' on' : ''}" aria-label="프레임">${strip(n, height, 'thumb')}</button>`).join('')}</div>`;
@@ -73,11 +76,13 @@ export const toast = (text, bottom, name = 'check', width = 200) => `<div class=
 /** iPhone: status bar, body, and the bar of five when `tabs` is given. */
 export const phone = (body, { tabs = null, items = SECTIONS, film = false, dark = false, over = '' } = {}) => `<div class="screen iphone${film ? ' film' : ''}${dark ? ' dark' : ''}">${status('iphone')}${body}${tabs === null ? '' : tabbar('iphone', items, tabs)}<i class="homebar"></i>${over}</div>`;
 /** iPad: the bar stands in the top row between leading and trailing things. */
-export const pad = (body, { tabs = null, items = SECTIONS, lead = '', trail = '', film = false, dark = false, over = '' } = {}) => `<div class="screen ipad${film ? ' film' : ''}${dark ? ' dark' : ''}">${status('ipad')}<div class="top"><div class="lead">${lead}</div>${tabs === null ? '' : tabbar('ipad', items, tabs)}<div class="trail">${trail}</div></div>${body}<i class="homebar"></i>${over}</div>`;
+export const pad = (body, { tabs = null, items = SECTIONS, lead = '', mid = '', trail = '', film = false, dark = false, over = '' } = {}) => `<div class="screen ipad${film ? ' film' : ''}${dark ? ' dark' : ''}">${status('ipad')}<div class="top"><div class="lead">${lead}</div>${tabs === null ? mid : tabbar('ipad', items, tabs)}<div class="trail">${trail}</div></div>${body}<i class="homebar"></i>${over}</div>`;
 /** Mac: sidebar at the left, a toolbar row above the content. Without `tabs` there is no sidebar (camera, studio). */
 export const mac = (body, { tabs = null, items = SECTIONS, lead = '', trail = '', film = false, dark = false, over = '' } = {}) => `<div class="screen mac${film ? ' film' : ''}${dark ? ' dark' : ''}">${tabs === null ? '' : sidebar(items, tabs)}<div class="main"><div class="top"${tabs === null ? ' style="padding-left:20px"' : ''}><div class="lead">${tabs === null ? '<div class="lights" style="padding:0;margin-right:10px"><i></i><i></i><i></i></div>' : ''}${lead}</div><div class="trail">${trail}</div></div>${body}</div>${over}</div>`;
 /** Title left, strip in the middle, controls right. The strip has this place and size on every wide screen. */
 export const sheet3 = (a, b, c) => `<main class="sheet3"><section class="a">${a}</section><section class="b">${b}</section><section class="c">${c}</section></main>`;
+/** iPad: title (and something beside it), what you look at, and the controls under it. */
+export const tall = (head, middle, controls, side = '') => `<main class="tall">${title(head, side)}<div class="b">${middle}</div><div class="c">${controls}</div></main>`;
 export const sheet2 = (a, c) => `<main class="sheet2"><section class="a">${a}</section><section class="c">${c}</section></main>`;
 /** A sheet over the screen behind it. `width` and `height` are for iPad and Mac; `full` covers an iPhone up to the status bar. */
 export const sheet = (dev, { head = '', left = '', right = gbtn('x', { label: '닫기' }), width = 520, height = 560, full = false }, body) => `<div class="dim"></div><section class="over${full ? ' full' : ''}"${dev === 'iphone' ? '' : ` style="width:${width}px;height:${height}px;margin-left:-${width / 2}px;margin-top:-${height / 2}px"`}>${dev === 'iphone' ? '<i class="grab"></i>' : ''}${head || right || left ? `<div class="sheethead"><div>${left}</div><b>${head}</b><div>${right}</div></div>` : ''}${body}</section>`;
@@ -97,6 +102,7 @@ export const section = (dev, { head, side = '', tabs, trail = '', lead = '', ove
 /** One thing you make or change: what it looks like in the middle, its few controls, one main button. */
 export const task = (dev, { head, preview, note = '', tray = '', action = '', lead = gbtn('chevron-left', { label: '뒤로' }), trail = '', tabs = null, items = SECTIONS, over = '', film = false, mid = 270, gap = 12 }) => dev === 'iphone'
   ? phone(`<div class="top"><div class="lead">${lead}</div><b class="t-head">${head}</b><div class="trail">${trail}</div></div><div class="row" style="justify-content:center;padding-top:26px">${preview}</div><div class="col" style="position:absolute;left:20px;right:20px;bottom:${tabs === null ? 42 : 98}px;gap:${gap}px">${tray}${action}</div>`, { tabs, items, over, film })
+  : dev === 'ipad' ? pad(tall(head, preview, `<div class="col" style="gap:${gap}px;padding-bottom:${tray && action ? gap + 4 : 0}px">${note}${tray}</div>${action}`), { tabs, items, lead, trail, over, film })
   : shell[dev](sheet3(`${title(head)}${note}`, preview, `<div class="col" style="gap:${gap + 4}px;padding-top:4px">${tray}</div>${action}`).replace('class="b"', `class="b" style="width:${mid}px"`), { tabs, items, lead, trail, over, film });
 /** The same screen on all three devices with little difference: `each((dev) => …)` */
 export const each = (draw) => ({ iphone: () => draw('iphone'), ipad: () => draw('ipad'), mac: () => draw('mac') });

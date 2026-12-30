@@ -87,6 +87,7 @@ struct SettingsRow: View {
                     Text(name).foregroundStyle(isRisk ? Tokens.Colors.danger : Tokens.Colors.ink)
                     if let note { Text(note).type(.small).foregroundStyle(Tokens.Colors.ink2) }
                 }
+                .padding(.vertical, 5)
                 Spacer(minLength: Tokens.Space.m)
                 if !value.isEmpty { Text(value).foregroundStyle(Tokens.Colors.ink2) }
                 if opens { SettingsArrow().padding(.leading, -Tokens.Space.xs) }
@@ -172,7 +173,7 @@ struct SettingsNote: View {
 
     var body: some View {
         if !text.isEmpty {
-            Text(text).type(.small).foregroundStyle(Tokens.Colors.ink2).fixedSize(horizontal: false, vertical: true)
+            Text(AppText.flowing(text)).type(.small).foregroundStyle(Tokens.Colors.ink2).fixedSize(horizontal: false, vertical: true)
                 .contentTransition(.opacity).animation(Tokens.Motion.fade, value: text)
         }
     }

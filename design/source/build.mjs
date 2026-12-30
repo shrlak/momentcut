@@ -8,8 +8,8 @@ const { chromium } = createRequire('/')('playwright');
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const args = process.argv.slice(2), only = args.filter((a) => !a.startsWith('--')), CHECK = args.includes('--check'), SHEET = args.includes('--sheet');
-const DEV = { iphone: [402, 874], ipad: [1210, 834], mac: [1280, 832] };
-export const FONTS = 'https://fonts.googleapis.com/css2?family=Asta+Sans:wght@400..800&family=Inter:wght@500;600&family=Playfair+Display:ital,wght@1,600&display=swap';
+const DEV = { iphone: [402, 874], ipad: [834, 1210], mac: [1280, 832] };
+export const FONTS = 'https://fonts.googleapis.com/css2?family=Asta+Sans:wght@400..800&family=Inter:wght@500;600&family=Noto+Sans+Devanagari&family=Noto+Sans+Thai&family=Playfair+Display:ital,wght@1,600&display=swap';
 const page = (body, base) => `<!doctype html><html lang="ko"><head><meta charset="utf-8"><base href="${base}"><link rel="stylesheet" href="${FONTS}"><link rel="stylesheet" href="../tokens/tokens.css"><link rel="stylesheet" href="kit.css"><style>body{background:transparent}</style></head><body>${body}</body></html>`;
 
 const areas = [];

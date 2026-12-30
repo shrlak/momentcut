@@ -8,11 +8,12 @@ struct TogetherView: View {
     @State private var game: Game? = Show.is("mission") ? .mission : Show.is("pet") ? .pet : nil
     @Environment(AppModel.self) private var app
     @Environment(\.place) private var place
+    @Environment(\.isUpright) private var isUpright
 
     enum Game: String, Hashable, Identifiable { case mission, pet; var id: String { rawValue } }
 
     var body: some View {
-        ScrollView { if place == .phone { phone } else { wide } }
+        ScrollView { if place == .phone { phone } else if isUpright { upright } else { wide } }
             .scrollBounceBehavior(.basedOnSize)
             .navigationDestination(item: $game) { game in
                 if let shoot = app.shooting as? ShootModel {
@@ -44,24 +45,44 @@ struct TogetherView: View {
         VStack(alignment: .leading, spacing: Tokens.Space.xl) {
             Title(L("함께"))
             HStack(alignment: .top, spacing: 56) {
-                VStack(spacing: 20) {
-                    TogetherPicture()
-                    HStack(spacing: Tokens.Space.l) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(L("멀리 있는 친구와 찍기")).type(.headline).accessibilityAddTraits(.isHeader)
-                            Text(L("서로 다른 곳에 있어도 한 배경에 나란히 서요")).type(.body).foregroundStyle(Tokens.Colors.ink2)
-                        }
-                        Spacer(minLength: 0)
-                        Button(L("방 만들기")) { app.open(AppSheet.duo) }.buttonStyle(.main).frame(width: 150)
-                    }
-                }
-                .frame(maxWidth: 640).layoutPriority(1)
+                far.frame(maxWidth: 640).layoutPriority(1)
                 VStack(alignment: .leading, spacing: 22) { friends(all: false); event; games }.frame(minWidth: 280, maxWidth: .infinity)
             }
         }
         .padding(.horizontal, place.margin)
         .padding(.top, place == .mac ? 12 : 26)
         .padding(.bottom, place.margin)
+    }
+
+    /// iPad: the picture has the whole width, and the rows stand in two columns under it.
+    private var upright: some View {
+        VStack(alignment: .leading, spacing: Tokens.Space.xl) {
+            Title(L("함께"))
+            far
+            HStack(alignment: .top, spacing: 48) {
+                VStack(alignment: .leading, spacing: Tokens.Space.xl) { friends(all: false); games }
+                event
+            }
+            .padding(.top, Tokens.Space.m)
+        }
+        .padding(.horizontal, place.margin)
+        .padding(.top, 26)
+        .padding(.bottom, place.margin)
+    }
+
+    /// Two people in two places: what this page is for.
+    private var far: some View {
+        VStack(spacing: 20) {
+            TogetherPicture(ratio: isUpright ? 2 : 4 / 3)
+            HStack(spacing: Tokens.Space.l) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(L("멀리 있는 친구와 찍기")).type(.headline).accessibilityAddTraits(.isHeader)
+                    Text(L("서로 다른 곳에 있어도 한 배경에 나란히 서요")).type(.body).foregroundStyle(Tokens.Colors.ink2)
+                }
+                Spacer(minLength: 0)
+                Button(L("방 만들기")) { app.open(AppSheet.duo) }.buttonStyle(.main).frame(width: L("방 만들기").count > 12 ? 200 : 150)
+            }
+        }
     }
 
     private func friends(all: Bool) -> some View {
@@ -115,6 +136,7 @@ struct EntryRow: View {
                     Text(note).type(.small).foregroundStyle(Tokens.Colors.ink2)
                 }
                 .multilineTextAlignment(.leading)
+                .padding(.vertical, 5)
                 Spacer(minLength: Tokens.Space.s)
                 if isLocked { Image(systemName: "lock.fill").imageScale(.small).foregroundStyle(Tokens.Colors.ink2).accessibilityLabel(L("요금제가 필요해요")) }
                 Image(systemName: "chevron.right").imageScale(.small).foregroundStyle(Tokens.Colors.ink2).accessibilityHidden(true)

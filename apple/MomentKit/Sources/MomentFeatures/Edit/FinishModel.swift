@@ -206,6 +206,17 @@ import Observation
         if await app.stripPrint.print(layout: photo.layout, picture: { photo.image }) { left(photo, .print) } else { done() }
     }
 
+    // MARK: 손님 폰으로 찍기
+
+    /// This phone is a guest of an event: the big button sends the strip to the host's screen.
+    public var guest: GuestModel? { app.guest.isGuest ? app.guest : nil }
+    /// 행사 갤러리로 보내기
+    public func sendToHost() async {
+        guard let guest, !guest.isBusy, let photo = await photo() else { return }
+        await guest.send { app.devices.images.png(photo.image) }
+        if guest.sending == .sent { left(photo, .share) }
+    }
+
     // MARK: QR로 보내기
 
     /// One code for the whole time these photos are worked on: it also works after the window was closed, and always sends the strip as it is then.

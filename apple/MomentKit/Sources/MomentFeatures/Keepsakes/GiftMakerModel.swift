@@ -80,7 +80,7 @@ struct GiftOptions: Codable {
         state = .makingFile
         await Task.yield()
         guard let small = images.giftJPEG(photo.image, maxBytes: 900 * 1024, width: 1400) else { state = .failed(L("사진이 너무 커서 파일을 만들지 못했어요.")); return }
-        let page = GiftFile.html(jpeg: small.data, width: small.width, height: small.height, cover: cover, note: note, from: from, english: Localizer.shared.language == .en)
+        let page = GiftFile.html(jpeg: small.data, width: small.width, height: small.height, cover: cover, note: note, from: from, english: Localizer.shared.language.printed == .en)
         guard let file = try? outbox.only(page, name: "momentcut-선물.html", type: "text/html") else { state = .failed(L("파일을 만들지 못했어요.")); return }
         let result = await sharing.deliver([file], title: L("Moment Cut 선물"))
         state = result == .failed ? .failed(L("파일을 만들지 못했어요.")) : before

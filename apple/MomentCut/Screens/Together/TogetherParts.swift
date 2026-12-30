@@ -169,8 +169,12 @@ struct BundlePicture: View {
 
 /// The two people of 함께 in one picture.
 struct TogetherPicture: View {
+    /// Wider than the picture is: it loses something above and below.
+    var ratio: CGFloat = 4 / 3
     var body: some View {
-        BundlePicture(name: "together-duo").aspectRatio(4 / 3, contentMode: .fit).clipShape(RoundedRectangle(cornerRadius: Tokens.Radius.picture)).accessibilityHidden(true)
+        Color.clear.aspectRatio(ratio, contentMode: .fit)
+            .overlay { BundlePicture(name: "together-duo").aspectRatio(4 / 3, contentMode: .fill) }
+            .clipShape(RoundedRectangle(cornerRadius: Tokens.Radius.picture)).accessibilityHidden(true)
     }
 }
 

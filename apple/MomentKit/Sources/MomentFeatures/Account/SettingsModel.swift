@@ -164,7 +164,11 @@ public struct LocalStorage {
     public static func name(_ pose: Preferences.PoseHelp) -> String { switch pose { case .off: L("끄기"); case .guide: L("따라 하기"); case .mission: L("미션") } }
     /// "PNG" with "선명하게", "JPG" with "용량이 작게"
     public static func note(_ format: Preferences.SaveFormat) -> String { format == .png ? L("선명하게") : L("용량이 작게") }
-    public static var languageNote: String { L("사진에 직접 적은 글자는 바뀌지 않아요.") }
+    /// The engine writes its ready-made words in Korean or English only.
+    public static var languageNote: String {
+        let note = L("사진에 직접 적은 글자는 바뀌지 않아요."), language = Localizer.shared.language
+        return language == .ko || language == .en ? note : note + " " + L("사진에 들어가는 기본 문구는 영어로 나와요.")
+    }
 
     public func switches(_ group: OptionSwitch.Group) -> [OptionSwitch] { OptionSwitch.allCases.filter { $0.group == group && ($0 != .haptics || canVibrate) } }
     public func isOn(_ option: OptionSwitch) -> Bool { preferences.values[keyPath: option.path] }

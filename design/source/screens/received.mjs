@@ -1,7 +1,7 @@
 // What opens from a link or a QR code of someone else.
-import { at, each, empty, field, gbtn, icon, li, phone, photo, primary, quiet, row, seg, shell, stack, strip, STRIP, task } from '../kit.mjs';
+import { mainStrip, at, each, empty, field, gbtn, icon, li, phone, photo, primary, quiet, row, seg, shell, stack, strip, STRIP, task } from '../kit.mjs';
 
-const H = (d) => (d === 'iphone' ? STRIP.iphone : STRIP.wide);
+const H = mainStrip;
 const open = (dev, head, o) => task(dev, { head, lead: gbtn('x', { label: '닫기' }), ...o });
 const wave = `<div class="row" style="gap:4px;height:56px;justify-content:center">${[10, 18, 30, 44, 26, 38, 52, 40, 22, 34, 48, 54, 42, 28, 46, 30, 18, 36, 24, 14, 26, 40, 20, 12].map((h, i) => `<i style="width:5px;height:${h}px;border-radius:3px;background:${i < 7 ? 'var(--accent)' : 'var(--fill)'}"></i>`).join('')}</div>`;
 const remote = (dev) => shell[dev]((dev === 'iphone' ? `<div class="between" style="padding:0 20px;height:44px;flex:none">${gbtn('x', { label: '연결 끊기' })}<span class="t-label">iPad와 연결됨</span><span style="width:44px"></span></div>` : '') + `<main class="col grow center" style="gap:36px;padding-bottom:${dev === 'iphone' ? 60 : 40}px"><button aria-label="찍기" class="row center" style="width:236px;height:236px;border-radius:118px;border:6px solid var(--film-ink)"><i style="width:204px;height:204px;border-radius:102px;background:var(--film-ink)"></i></button><p class="t-head">누르면 5초 뒤에 찍어요</p>${seg(['수동', '3초', '5초', '10초'], 2)}</main>`, { film: true, lead: gbtn('x', { label: '연결 끊기' }) });

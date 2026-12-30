@@ -260,7 +260,7 @@ extension TogetherModelTests { @MainActor @Suite(.serialized) struct TogetherDuo
         quiet.cancelJoin()
         #expect(quiet.state == .off && quiet.status.isEmpty && c.announcer.said.isEmpty)
         quiet.open(code: "004213")
-        #expect(quiet.typedCode == "004213" && quiet.status == "친구가 보낸 코드예요. 연결하기를 눌러 주세요." && c.booth.log.isEmpty)
+        #expect(quiet.typedCode == "004213" && quiet.status == "친구가 보낸 코드예요. 들어가기를 눌러 주세요." && c.booth.log.isEmpty)
     }
 
     @Test func aHugeLogoNeverBreaksTheConnection() async {

@@ -32,7 +32,7 @@ svg.i.s { width: 18px; height: 18px; stroke-width: 1.9; }
 /* device canvas */
 .screen { position: relative; display: flex; flex-direction: column; overflow: hidden; background: var(--paper); color: var(--ink); font: var(--type-body); }
 .screen.iphone { width: 402px; height: 874px; }
-.screen.ipad { width: 1210px; height: 834px; }
+.screen.ipad { width: 834px; height: 1210px; }
 .screen.mac { width: 1280px; height: 832px; flex-direction: row; border-radius: 22px; }
 .screen.film { background: var(--film); color: var(--film-ink); }
 .main { flex: 1; min-width: 0; display: flex; flex-direction: column; position: relative; }
@@ -108,11 +108,17 @@ svg.i.s { width: 18px; height: 18px; stroke-width: 1.9; }
 .sheet3 > .a, .sheet3 > .c { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; }
 .sheet3 .t-title { white-space: nowrap; }
 .sheet3 > .b { flex: none; width: 270px; display: flex; justify-content: center; align-items: flex-start; }
+/* iPad, always upright: title, the thing you look at, and its controls in a column of 600 above the lower edge */
+.tall { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 26px var(--margin) 40px; }
+.tall > .b { flex: none; display: flex; justify-content: center; align-items: flex-start; padding-top: 16px; }
+.tall > .c { width: 600px; flex: 1; min-height: 0; align-self: center; display: flex; flex-direction: column; justify-content: flex-end; }
 /* wide list and page, side by side */
 .sheet2 { flex: 1; min-height: 0; display: flex; gap: 72px; padding: 26px var(--margin) 40px; }
 .mac .sheet2 { padding-top: 12px; gap: 56px; }
 .sheet2 > .a { flex: none; width: 380px; display: flex; flex-direction: column; }
 .mac .sheet2 > .a { width: 320px; }
+.ipad .sheet2 { gap: 44px; }
+.ipad .sheet2 > .a { width: 264px; }
 .sheet2 > .c { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 
 /* controls */

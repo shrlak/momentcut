@@ -56,8 +56,8 @@ struct FrameTile<Print: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 1) {
             print.frame(maxWidth: .infinity, alignment: .leading).frame(height: height, alignment: .bottomLeading).padding(.bottom, 6)
-            Text(name).type(.label).lineLimit(1).minimumScaleFactor(0.8)
-            Text(note).type(.small).foregroundStyle(Tokens.Colors.ink2).lineLimit(1).minimumScaleFactor(0.8)
+            SteadyLine(name, .label)
+            SteadyLine(note, .small).foregroundStyle(Tokens.Colors.ink2)
         }
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)

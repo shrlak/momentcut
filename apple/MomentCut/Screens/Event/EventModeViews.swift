@@ -74,12 +74,13 @@ struct EventStartView: View {
     let model: EventModeModel
     @Environment(AppModel.self) private var app
     @Environment(\.place) private var place
+    @Environment(\.isUpright) private var isUpright
 
     var body: some View {
         VStack(spacing: Tokens.Space.xl) {
             Button { Task { await shoot.start() } } label: {
                 VStack(spacing: 28) {
-                    StripView(frame: shoot.home.shownFrame, background: shoot.session.background as? Picture).frame(maxHeight: place == .phone ? 420 : 480).paper()
+                    StripView(frame: shoot.home.shownFrame, background: shoot.session.background as? Picture).frame(maxHeight: place == .phone ? 420 : isUpright ? 720 : 480).paper()
                     VStack(spacing: 6) {
                         Title(name)
                         Text(L("화면을 누르면 시작해요")).type(.body).foregroundStyle(Tokens.Colors.ink2)

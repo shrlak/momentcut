@@ -22,6 +22,8 @@ import Observation
     @ObservationIgnored var friend: () -> DuoModel? = { nil }
     @ObservationIgnored var remote: () -> RemoteHostModel? = { nil }
     @ObservationIgnored var event: () -> EventModeModel? = { nil }
+    /// This phone, when it is a guest of someone else's event.
+    @ObservationIgnored var guest: () -> GuestModel? = { nil }
     /// A new shoot has begun: its first finished photo is a new one for the gallery.
     @ObservationIgnored var begins: () -> Void = {}
     @ObservationIgnored private lazy var booth = ShootBooth(self)
@@ -57,6 +59,7 @@ import Observation
             model.friend = { [unowned app] in app.duo }
             model.remote = { [unowned app] in app.remoteHost }
             model.event = { [unowned app] in app.eventMode }
+            model.guest = { [unowned app] in app.guest.isGuest ? app.guest : nil }
             model.begins = { [unowned app] in app.keeper.startSession() }
             return model
         }
@@ -67,8 +70,11 @@ import Observation
         if new != .camera, new != place { if friend()?.role == nil { camera.close() } else { camera.cancel() } }
         returnsToEditor = false
         if new != .edit, new != .finish { work = nil; finishedStrip = nil }
+        let old = place
         place = new
         remote()?.cameraChanged()
+        // A new frame of the host waits until the guest is back at the start.
+        if old == .start, new != .start { guest()?.roundStarted() } else if old != .start, new == .start { guest()?.roundEnded() }
     }
 
     // MARK: forward

@@ -49,7 +49,7 @@ final class StepClock: @unchecked Sendable {
         let store = old ?? MemoryStore()
         self.store = store
         Localizer.shared.language = .ko
-        preferences = Preferences(store: store, deviceLanguage: "ko")
+        preferences = Preferences(store: store, deviceLanguages: ["ko"])
         session = ShootSession(memory: FrameMemory(store: store), preferences: preferences, images: images)
         saved = FrameStore(files: files, values: store)
         events = EventStore(store: store, secrets: MemoryStore(), files: files)

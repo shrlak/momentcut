@@ -33,18 +33,16 @@ struct MessageMakerPage: View {
         case .choosing, .starting, .recording: recorder
         case .review:
             wave
-            HStack { listen; Spacer(minLength: 0); again { model.recordAgain() } }.buttonStyle(.quiet)
+            Ways { listen; again { model.recordAgain() } }
             place
             MakerNote(text: model.hint)
         case .attached:
             place
-            HStack {
-                if model.attached?.hasRecording == true { listen; Spacer(minLength: 0) }
+            Ways {
+                if model.attached?.hasRecording == true { listen }
                 again { Task { await model.replace() } }
-                Spacer(minLength: 0)
                 Button(L("빼기"), systemImage: "trash") { Task { await model.detach() } }
             }
-            .buttonStyle(.quiet)
             MakerNote(text: model.statusText, isProblem: model.attached?.status == .failed)
         }
     }

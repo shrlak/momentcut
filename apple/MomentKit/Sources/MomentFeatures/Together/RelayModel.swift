@@ -25,10 +25,7 @@ enum RelayText {
         default: L("잠시 문제가 생겼어요. 다시 해 주세요.")
         }
     }
-    static func day(_ date: Date) -> String {
-        let c = Day.calendar.dateComponents([.month, .day], from: date)
-        return L("{0}월 {1}일", c.month!, c.day!)
-    }
+    static func day(_ date: Date) -> String { monthDay(date) }
     static func fileName(_ date: Date) -> String {
         let c = Day.calendar.dateComponents([.year, .month, .day], from: date)
         return String(format: "momentcut-relay-%04d-%02d-%02d.jpg", c.year!, c.month!, c.day!)

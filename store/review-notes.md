@@ -4,7 +4,7 @@ Paste the block below into App Store Connect › App Review Information › Note
 
 ```
 WHAT THE APP DOES
-Moment Cut is a 4-cut photo booth for iPhone, iPad and Mac. Pick a frame, take a few photos, keep the best ones, decorate, then save, share or print. The app is written in SwiftUI. It is in Korean and English (Settings › Language).
+Moment Cut is a 4-cut photo booth for iPhone, iPad and Mac. Pick a frame, take a few photos, keep the best ones, decorate, then save, share or print. The app is written in SwiftUI. It has 16 languages (Settings › Language).
 
 SIGN-IN
 Shooting, decorating, saving, sharing and QR transfer need no account. Event mode, online albums, and getting, liking, reviewing, reporting or uploading frames in the Frame market need a sign-in with Google or Kakao. The demo account is in the Sign-In Information fields above. An account can be deleted in Settings › Account › Delete account.

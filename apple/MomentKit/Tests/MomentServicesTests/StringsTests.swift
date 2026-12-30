@@ -58,17 +58,55 @@ import Testing
     }
     /// Names that go through a variable, `L(preset.name)`.
     @Test func everyNameFromACatalogHasEnglish() {
+        #expect(Self.catalogNames.filter { !Localizer.shared.hasEnglish($0) }.sorted() == [])
+    }
+    static var catalogNames: Set<String> {
         var names = LAYOUTS.map(\.name) + PRESETS.map(\.name) + FILTERS.map(\.name) + TITLE_FONTS.map(\.name) + SCENES.map(\.name) + POSES.flatMap { [$0.name, $0.cap] } + MISSIONS.flatMap { [$0.name, $0.cap] } + SONGS.map(\.name) + PET_STICKERS.map(\.name)
         // The official frames bring their English name themselves.
         names += BGS.filter { officialFrame($0.id) == nil }.map(\.name)
         names += (TOPS + CORNERS + BOTTOMS + BORDERS).map(\.name)
         names += CardKind.allCases.flatMap { CardTemplate.all($0).flatMap { [$0.korean, $0.title, $0.line, $0.message] } }
         names += EventKind.allCases.flatMap { [$0.korean] + EventKind.phraseKeys[$0]! }
-        #expect(Set(names).filter { $0.contains { ("가"..."힣").contains($0) } && !Localizer.shared.hasEnglish($0) }.sorted() == [])
+        return Set(names).filter { $0.contains { ("가"..."힣").contains($0) } }
     }
     /// A number that is missing in the translation would silently disappear.
     @Test func everyValueIsInBothLanguages() {
         func values(_ text: String) -> [Int] { (0...9).filter { text.contains("{\($0)}") } }
-        #expect(Localizer.english.filter { values($0.key) != values($0.value) }.map(\.key).sorted() == [])
+        for language in AppLanguage.allCases where language != .ko {
+            #expect(Localizer.table(language).filter { values($0.key) != values($0.value) }.map(\.key).sorted() == [], "\(language)")
+        }
+    }
+    /// A new text may be there in Korean and English first, but only a few: node tools/strings/languages.mjs lists them.
+    @Test func everyLanguageIsThere() throws {
+        var texts = Self.catalogNames
+        for file in Self.sources { texts.formUnion(Self.texts(in: try String(contentsOf: file, encoding: .utf8))) }
+        for language in AppLanguage.allCases where language.printed != language {
+            let table = Localizer.table(language)
+            #expect(texts.filter { table[$0] == nil }.count < 40, "\(language)")
+            #expect(table.filter { $0.value.isEmpty || $0.value.contains { ("가"..."힣").contains($0) } }.map(\.key) == [], "\(language)")
+        }
+    }
+    /// The app cuts these off at the length of their field.
+    @Test func readyMadeTextsFitTheirFields() {
+        for language in AppLanguage.allCases where language != .ko {
+            let table = Localizer.table(language)
+            #expect(EventKind.phraseKeys.values.flatMap { $0 }.filter { (table[$0] ?? "").utf16.count > 28 } == [], "\(language)")
+        }
+    }
+    /// "기본 · 아이보리": under a picture stands only what comes after the dot.
+    @Test func namesOfFramesHaveTheirTwoParts() {
+        let names = (officialFrames.map(\.name) + PRESETS.map(\.name)).filter { $0.contains(" · ") }
+        #expect(names.count > 20)
+        for language in AppLanguage.allCases where language.printed != language {
+            let table = Localizer.table(language)
+            #expect(names.filter { table[$0]?.components(separatedBy: " · ").count != 2 } == [], "\(language)")
+        }
+    }
+
+    /// " · 다음 촬영에 바로 쓰여요" is put behind another text and brings its own space.
+    @Test func textsThatFollowOthersKeepTheirSpace() {
+        for language in AppLanguage.allCases where language != .ko && language != .ja {
+            #expect(Localizer.table(language).filter { $0.key.hasPrefix(" ") != $0.value.hasPrefix(" ") }.map(\.key) == [], "\(language)")
+        }
     }
 }

@@ -1,18 +1,15 @@
 #!/bin/bash
 # Takes pictures of the app's screens: apple/tools/show.sh <iphone|ipad|mac> <folder of the built app> <folder for the pictures> [screens]
 # The app shows its screens one after the other (MomentCut/Show/ShowRoom.swift); this script waits for each and takes the picture.
-# "show.sh iphone start" only starts the device, so that it is ready later. An iPad is held sideways as in design/app.
-# Looks: "ipad-upright" holds it upright, "iphone-dark" and "iphone-large" show the dark app and very large text.
+# "show.sh iphone start" only starts the device, so that it is ready later. An iPad is upright, as in design/app.
+# Looks: "iphone-dark" and "iphone-large" show the dark app and very large text, "iphone-de" and "mac-de" show it in German.
 set -u
 kind=$1 built=$2 out=${3:-} screens=${4:-all}
 look=; case "$kind" in *-*) look=${kind#*-} kind=${kind%%-*};; esac
 find_device() { xcrun simctl list devices available | grep "$([ "$kind" = ipad ] && echo "iPad Pro 11-inch" || echo "iPhone 17 Pro")" | grep -v Max | tail -1 | grep -oE "[0-9A-F-]{36}"; }
 if [ "$built" = start ]; then xcrun simctl boot "$(find_device)"; exit 0; fi
 mkdir -p "$out"; hand=$(mktemp -d); mkdir "$hand/taken"
-# The picture of an iPad comes as the screen is built, upright. The app that wants to be sideways stands in the middle of it, smaller, with black above and below.
 shot() {
-  local w h; w=$(sips -g pixelWidth "$1" | tail -1 | grep -oE "[0-9]+$") h=$(sips -g pixelHeight "$1" | tail -1 | grep -oE "[0-9]+$")
-  if [ "$kind" = ipad ] && [ "$look" != upright ] && [ "$w" -lt "$h" ]; then sips -c $((w * 834 / 1210)) "$w" "$1" >/dev/null; fi
   sips -s format jpeg -s formatOptions 80 "$1" --out "$out/$2.jpg" >/dev/null; rm -f "$1"
 }
 if [ "$kind" = mac ]; then
@@ -33,7 +30,7 @@ SWIFT
   /usr/libexec/PlistBuddy -c "Add :$open array" -c "Add :$open:0 string $(cd "$hand" && pwd -P)/" "$rights"
   find "$bundle/Contents" \( -name "*.dylib" -o -name "*.framework" \) -prune -exec codesign --force --sign - {} \; 2>/dev/null
   codesign --force --sign - --entitlements "$rights" "$bundle" || exit 1
-  MC_SHOW=$screens MC_SHOW_DIR=$hand "$bundle/Contents/MacOS/MomentCut" >"$out/log.txt" 2>&1 & app=$!
+  MC_SHOW=$screens MC_SHOW_DIR=$hand MC_SHOW_LOOK=$look "$bundle/Contents/MacOS/MomentCut" >"$out/log.txt" 2>&1 & app=$!
 else
   device=$(find_device)
   xcrun simctl bootstatus "$device" -b >/dev/null; echo "device ready after $SECONDS s"
@@ -41,12 +38,6 @@ else
   xcrun simctl ui "$device" content_size "$([ "$look" = large ] && echo accessibility-large || echo large)"
   xcrun simctl ui "$device" appearance "$([ "$look" = dark ] && echo dark || echo light)"
   bundle=$built/MomentCut.app
-  if [ "$kind" = ipad ] && [ "$look" != upright ]; then
-    # In the windows of iPadOS 26 an app cannot turn the iPad. A copy that wants the whole screen, sideways, can; the app itself stays as it is.
-    cp -R "$bundle" "$hand/MomentCut.app"; bundle=$hand/MomentCut.app
-    plutil -replace UIRequiresFullScreen -bool YES "$bundle/Info.plist"
-    plutil -replace "UISupportedInterfaceOrientations~ipad" -json '["UIInterfaceOrientationLandscapeRight","UIInterfaceOrientationLandscapeLeft"]' "$bundle/Info.plist"
-  fi
   xcrun simctl install "$device" "$bundle"
   SIMCTL_CHILD_MC_SHOW=$screens SIMCTL_CHILD_MC_SHOW_DIR=$hand SIMCTL_CHILD_MC_SHOW_LOOK=$look xcrun simctl launch --console "$device" com.shrlak.momentcut >"$out/log.txt" 2>&1 & app=$!
 fi
@@ -65,6 +56,8 @@ while kill -0 $app 2>/dev/null && [ $((SECONDS - last)) -lt $patience ]; do
   [ -s "$hand/a.png" ] && mv "$hand/a.png" "$hand/taken/$id.png"
   rm -f "$hand/ready"; last=$SECONDS patience=120
 done
+# Has the app ended by itself (then a report follows below, if it was a crash), or does it hang?
+kill -0 $app 2>/dev/null && how="the app hangs" || how="the app has ended"; after=$((SECONDS - last))
 # Made smaller only now, four at a time: on a slow machine this took longer than the app waits.
 made=() count=0
 for file in "$hand"/taken/*.png; do
@@ -74,7 +67,7 @@ for file in "$hand"/taken/*.png; do
 done
 [ ${#made[@]} -gt 0 ] && wait "${made[@]}"
 [ "${id:-}" = end ] && echo "all pictures taken in $SECONDS s" || {
-  echo "stopped after ${id:-nothing}"; tail -20 "$out/log.txt"; result=1
+  echo "stopped after ${id:-nothing}: $how, $after s after the last picture"; memory_pressure -Q 2>/dev/null | tail -1; tail -20 "$out/log.txt"; result=1
   # What the app is busy with, when it hangs.
   sample "$(pgrep -n MomentCut)" 2 -file "$out/hang.txt" >/dev/null 2>&1; grep -A60 "Call graph" "$out/hang.txt" 2>/dev/null | cut -c1-200
 }
@@ -85,7 +78,7 @@ if [ "$kind" = mac ]; then
   [ -n "${GITHUB_ACTIONS:-}" ] && log show --last "$((SECONDS / 60 + 1))m" --style compact --predicate 'sender == "Sandbox" AND eventMessage CONTAINS "MomentCut"' 2>/dev/null |
     grep -oE "deny.*" | sed -E "s/[0-9A-F]{8}-[0-9A-F-]{27}/…/g" | sort | uniq -c | sort -rn | head -30
 fi
-[ "$kind" = mac ] || { [ -n "${result:-}" ] && ls -t ~/Library/Logs/DiagnosticReports 2>/dev/null | head -3; xcrun simctl terminate "$device" com.shrlak.momentcut 2>/dev/null
+[ "$kind" = mac ] || { [ -n "${result:-}" ] && sleep 10 && ls -t ~/Library/Logs/DiagnosticReports 2>/dev/null | head -3; xcrun simctl terminate "$device" com.shrlak.momentcut 2>/dev/null
   # The next look needs it again; a person's Mac gets its memory back.
   [ -n "${GITHUB_ACTIONS:-}" ] || xcrun simctl shutdown "$device"; }
 ls "$out" | wc -l

@@ -42,7 +42,7 @@ enum MarketTexts {
     }
     /// "1,200 Moments", "1 Moment"
     static func moments(_ n: Int) -> String { number(n) + " " + (n == 1 ? String(AppConfig.moneyName.dropLast()) : AppConfig.moneyName) }
-    static func number(_ n: Int) -> String { n.formatted(.number.locale(Locale(identifier: "ko_KR"))) }
+    static func number(_ n: Int) -> String { n.formatted(.number.locale(Localizer.shared.locale)) }
     /// "4.5", and "4" for a whole number
     static func rating(_ r: Double) -> String { r == r.rounded() ? String(Int(r)) : String(r) }
     static func line(_ parts: [String]) -> String { parts.filter { !$0.isEmpty }.joined(separator: " · ") }
@@ -65,12 +65,11 @@ extension MarketItem {
 }
 
 extension OfficialFrame {
-    private var english: Bool { Localizer.shared.language == .en }
     /// Name in the language of the app; the frame is saved under it.
-    public var title: String { english ? nameEn : name }
+    public var title: String { Localizer.shared.text(name, english: nameEn) }
     /// "음력 1월 1일"
-    public var day: String { english ? whenEn : when }
-    public var about: String { english ? descEn : desc }
+    public var day: String { Localizer.shared.text(when, english: whenEn) }
+    public var about: String { Localizer.shared.text(desc, english: descEn) }
     /// The frame as in frames/official/<id>.momentcut-frame.json.
     public var config: FrameConfig {
         let usual = EDDEF(edition)
@@ -82,6 +81,6 @@ extension OfficialFrame {
         return c
     }
     func matches(_ search: String) -> Bool {
-        search.isEmpty || ([name, nameEn, desc, descEn, when, whenEn, "moment cut", "공식"] + tags).contains { $0.lowercased().contains(search.lowercased()) }
+        search.isEmpty || ([title, about, name, nameEn, desc, descEn, when, whenEn, "moment cut", "공식"] + tags).contains { $0.lowercased().contains(search.lowercased()) }
     }
 }

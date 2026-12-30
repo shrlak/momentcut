@@ -145,13 +145,14 @@ private struct PlanShop: View {
 
     private var links: some View {
         ViewThatFits(in: .horizontal) {
-            HStack(spacing: 20) { linkButtons }
-            VStack(spacing: 0) { linkButtons }
+            HStack(spacing: 20) { restore; papers }
+            VStack(spacing: 0) { restore; HStack(spacing: 20) { papers } }
+            VStack(spacing: 0) { restore; papers }
         }
         .buttonStyle(.quiet)
     }
-    @ViewBuilder private var linkButtons: some View {
-        Button(L("구매 복원")) { Task { await model.restore() } }
+    private var restore: some View { Button(L("구매 복원")) { Task { await model.restore() } } }
+    @ViewBuilder private var papers: some View {
         Button(L("이용약관")) { model.openTerms() }
         Button(L("개인정보처리방침")) { model.openPrivacy() }
     }

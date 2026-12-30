@@ -137,7 +137,7 @@ public enum VoiceEvent: Equatable, Sendable {
     /// False when there is no recogniser for the language; the option is hidden then.
     var isAvailable: Bool { get }
     /// Asks for microphone and speech recognition when needed and listens (`SFSpeechRecognizer`, on the device where that is supported, partial results,
-    /// `contextualStrings` = `words`). `language`: "ko-KR" or "en-US". Starts again by itself 400 ms after the recogniser ended a phrase; after five
+    /// `contextualStrings` = `words`). `language`: "ko-KR", "en-US" … Starts again by itself 400 ms after the recogniser ended a phrase; after five
     /// failures without a result it sends `.failed`. Shares the audio session with countdown sounds and music.
     func start(language: String, words: [String], _ report: @escaping (VoiceEvent) -> Void)
     func stop()

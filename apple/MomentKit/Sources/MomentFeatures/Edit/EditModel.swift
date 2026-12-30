@@ -60,6 +60,9 @@ import Observation
 
     // MARK: tools
 
+    /// The host of an event has fixed the frame: guests decorate everything else.
+    public var isFrameFixed: Bool { shoot.event()?.isFrameLocked ?? false }
+    public var tools: [Tool] { isFrameFixed ? Tool.allCases.filter { $0 != .frame } : Tool.allCases }
     public var tool = Tool.frame {
         didSet {
             guard tool != oldValue else { return }
@@ -99,6 +102,7 @@ import Observation
     func opened() {
         work.settle(); work.endStep(); work.findMissingPeople(); work.rest()
         cancelStroke()
+        if !tools.contains(tool) { tool = tools[0] }
         if let i = selectedPhoto, i >= session.needed { selectedPhoto = 0 }
     }
 

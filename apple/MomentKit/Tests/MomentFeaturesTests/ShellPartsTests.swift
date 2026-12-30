@@ -127,7 +127,7 @@ struct SameRandom: RandomNumberGenerator, Sendable {
 }
 
 @MainActor @Suite struct ShellAmbienceTests {
-    let music = PreviewMusic(), gate = Gate(), preferences = Preferences(store: MemoryStore(), deviceLanguage: "ko")
+    let music = PreviewMusic(), gate = Gate(), preferences = Preferences(store: MemoryStore(), deviceLanguages: ["ko"])
     func model() -> AmbienceModel { AmbienceModel(device: music, preferences: preferences, sleep: gate.sleep) }
     func frame(_ edition: String) -> FrameConfig { cfgFromPreset(MomentEngine.edition(edition).first, edition) }
 

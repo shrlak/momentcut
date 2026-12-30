@@ -75,7 +75,7 @@ import Observation
             return
         }
         search = .asking
-        guard let answer = await service.look(latitude: place.latitude, longitude: place.longitude, language: Localizer.shared.language, now: now()) else {
+        guard let answer = await service.look(latitude: place.latitude, longitude: place.longitude, language: Localizer.shared.language.printed, now: now()) else {
             search = .failed(L("날씨를 가져오지 못했어요. 잠시 뒤 다시 하거나 직접 입력해 주세요."), isDenied: false)
             return
         }

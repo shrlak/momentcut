@@ -92,13 +92,20 @@ private struct SoundPage: View {
 
 private struct LanguagePage: View {
     let preferences: Preferences
+    @Environment(\.place) private var place
 
     var body: some View {
         SettingsBody(SettingsPage.language.title) {
             SettingsRows {
-                ForEach(AppLanguage.allCases, id: \.self) { language in
-                    SettingsChoice(name: language.name, isChosen: preferences.language == language) { preferences.language = language }
+                Line(name: L("앱 언어")) {
+                    ValueMenu(text: preferences.language.name) {
+                        Picker(L("앱 언어"), selection: Binding(get: { preferences.language }, set: { preferences.language = $0 })) {
+                            ForEach(AppLanguage.allCases, id: \.self) { Text(verbatim: $0.name).tag($0) }
+                        }
+                        .pickerStyle(.inline)
+                    }
                 }
+                .frame(minHeight: place.row)
             }
             SettingsNote(SettingsModel.languageNote)
         }

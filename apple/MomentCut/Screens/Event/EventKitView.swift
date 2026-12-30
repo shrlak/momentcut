@@ -53,14 +53,32 @@ struct EventKitView: View {
     }
 
     private var kinds: some View {
-        HStack(spacing: Tokens.Space.xs) {
+        // Six equal places. With a long word all six get smaller together; at last a name of two words takes two lines.
+        ViewThatFits(in: .horizontal) {
+            kindRow(1)
+            kindRow(0.82)
+            kindRow(0.82, isTall: true)
+        }
+        // Six beside each other, like the tabs of the app
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+        .sensoryFeedback(.selection, trigger: model.form.kind)
+    }
+    private func kindRow(_ scale: CGFloat, isTall: Bool = false) -> some View {
+        EvenColumns(most: 6, least: 6, gap: Tokens.Space.xs) {
             ForEach(Self.order) { kind in
-                let isChosen = model.form.kind == kind
+                let isChosen = model.form.kind == kind, name = Self.short(kind)
                 Button { withAnimation(Tokens.Motion.fade) { model.form.choose(kind) } } label: {
                     VStack(spacing: 4) {
                         Image(systemName: Self.symbol(kind)).imageScale(.large).frame(height: 24)
-                        Text(Self.short(kind)).type(.small).fontWeight(isChosen ? .semibold : .regular).lineLimit(1).minimumScaleFactor(0.7)
+                        ZStack(alignment: .top) {
+                            if isTall { Text(verbatim: "\n").hidden() }
+                            Text(isTall ? name.replacingOccurrences(of: " ", with: "\n") : name).fontWeight(isChosen ? .semibold : .regular).lineLimit(isTall ? 2 : 1).minimumScaleFactor(0.7)
+                        }
+                        .type(.small, scale: scale)
+                        .multilineTextAlignment(.center)
                     }
+                    .padding(.horizontal, 3)
+                    .padding(.vertical, isTall ? 6 : 0)
                     .frame(maxWidth: .infinity, minHeight: 62)
                     .background(isChosen ? Tokens.Colors.fill : .clear, in: RoundedRectangle(cornerRadius: 14))
                     .contentShape(RoundedRectangle(cornerRadius: 14))
@@ -70,9 +88,6 @@ struct EventKitView: View {
                 .accessibilityAddTraits(isChosen ? .isSelected : [])
             }
         }
-        // Six beside each other, like the tabs of the app
-        .dynamicTypeSize(...DynamicTypeSize.xLarge)
-        .sensoryFeedback(.selection, trigger: model.form.kind)
     }
     private static let order: [EventKind] = [.wedding, .birthday, .company, .church, .club, .other]
     private static func symbol(_ kind: EventKind) -> String {

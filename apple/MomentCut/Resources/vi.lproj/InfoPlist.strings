@@ -1,0 +1,9 @@
+/* What the system shows when it asks for a permission. The Korean texts are in Config/Info.plist. */
+"NSCalendarsWriteOnlyAccessUsageDescription" = "Cần quyền này để thêm ngày mở hộp thời gian vào Lịch của bạn.";
+"NSCameraUsageDescription" = "Cần camera để chụp ảnh 4 cut của bạn.";
+"NSLocalNetworkUsageDescription" = "Cần quyền này để kết nối thẳng với thiết bị của bạn bè trên cùng Wi-Fi. Không cho phép vẫn kết nối được qua Internet.";
+"NSLocationWhenInUseUsageDescription" = "Cần vị trí để đưa thành phố và thời tiết hiện tại vào dấu ngày. Chỉ hỏi khi bạn bật.";
+"NSMicrophoneUsageDescription" = "Cần micrô để ghi lời nhắn thoại hoặc video và để chụp ảnh bằng giọng nói.";
+"NSPhotoLibraryAddUsageDescription" = "Cần quyền này để lưu ảnh và video vào ứng dụng Ảnh.";
+"NSPhotoLibraryUsageDescription" = "Cần quyền này để tạo album “Moment Cut” trong ứng dụng Ảnh và giữ ảnh của bạn ở đó.";
+"NSSpeechRecognitionUsageDescription" = "Nghe giọng bạn để chụp ảnh khi bạn nói “cheese”. Chỉ hỏi khi bạn bật.";

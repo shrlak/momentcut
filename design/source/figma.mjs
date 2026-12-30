@@ -23,7 +23,7 @@ const page = (file) => readFileSync(`${here}.build/${file}.html`, 'utf8'), body 
 const make = async (file, name, screens) => {
   // Where each frame goes: page, y, x, name.
   const text = page(file), spots = {}, pages = screens ? [name] : ['사용자 흐름도', '유스케이스'], style = screens ? css : css + text.match(/<style>([\s\S]*?)<\/style>/)[1];
-  if (screens) screens.forEach((s, row) => Object.entries(DEVICES).forEach(([d, n], col) => { if (s[d]) spots[`${s.id}-${d}`] = [name, row * 1040, [0, 560, 1930][col], `${s.name} · ${n}`]; }));
+  if (screens) screens.forEach((s, row) => Object.entries(DEVICES).forEach(([d, n], col) => { if (s[d]) spots[`${s.id}-${d}`] = [name, row * 1400, [0, 560, 1554][col], `${s.name} · ${n}`]; }));
 else for (const name of pages) {
     // A row for each part of the app, two use cases in a row.
     const all = [...text.matchAll(/class="lane" id="([^"]+)" data-name="([^"]+)" data-row="(\d+)" style="width:(\d+)px;height:(\d+)px"/g)].filter(([, id]) => id.startsWith('use-') === (name === pages[1])); let y = 0;
