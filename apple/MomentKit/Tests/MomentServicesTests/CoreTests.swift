@@ -36,6 +36,17 @@ final class FakeServer: HTTPTransport, @unchecked Sendable {
         #expect(await again.user == User(id: "u1", isAnonymous: true))
     }
 
+    /// The keychain outlives the app. After a new installation nobody is signed in; after a restart the login is still there.
+    @Test func aNewInstallationForgetsTheLoginOfTheOldOne() {
+        let secrets = MemoryStore(), store = MemoryStore()
+        secrets.setSecret(Data("old".utf8), for: "login"); secrets.setSecret(Data("1234".utf8), for: "pin")
+        secrets.forgetEarlierInstallation(store)
+        #expect(secrets.secret("login") == nil && secrets.secret("pin") == nil)
+        secrets.setSecret(Data("new".utf8), for: "login")
+        secrets.forgetEarlierInstallation(store)
+        #expect(secrets.secret("login") == Data("new".utf8))
+    }
+
     @Test func renewsAnExpiredLoginOnce() async throws {
         let server = FakeServer()
         server.on("accounts:signUp", 200, #"{"idToken":"T1","refreshToken":"R1","expiresIn":"3600","localId":"u1"}"#)

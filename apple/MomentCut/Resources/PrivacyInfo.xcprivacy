@@ -2,7 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!-- What the app reads and what it sends. The App Store refuses an app that uses UserDefaults without this file.
      The list of collected data follows what the code sends to the server; the answers in App Store Connect have to say the same.
-     OtherDataTypes is the birthday. CoarseLocation is the rounded place for the weather stamp, sent only when 내 위치로 is on. -->
+     OtherDataTypes is the birthday. CoarseLocation is the rounded place for the weather stamp, sent only when 내 위치로 is on, and the
+     country RevenueCat takes from the IP address of a purchase and keeps with the customer. -->
 <plist version="1.0">
 <dict>
 	<key>NSPrivacyTracking</key>
@@ -145,12 +146,13 @@
 			<key>NSPrivacyCollectedDataType</key>
 			<string>NSPrivacyCollectedDataTypeCoarseLocation</string>
 			<key>NSPrivacyCollectedDataTypeLinked</key>
-			<false/>
+			<true/>
 			<key>NSPrivacyCollectedDataTypeTracking</key>
 			<false/>
 			<key>NSPrivacyCollectedDataTypePurposes</key>
 			<array>
 				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+				<string>NSPrivacyCollectedDataTypePurposeAnalytics</string>
 			</array>
 		</dict>
 	</array>

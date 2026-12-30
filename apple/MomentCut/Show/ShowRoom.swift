@@ -45,6 +45,8 @@ struct ShowRoom: View {
         .task {
             #if os(macOS)
             NSApp.activate(ignoringOtherApps: true)
+            // In the sandbox this is a folder of its own; the script looks for it.
+            FileHandle.standardError.write(Data("home: \(NSHomeDirectory())\n".utf8))
             #endif
             #if os(iOS)
             await Self.turn()

@@ -14,6 +14,16 @@ extension KeyValueStore {
 public protocol SecretStore: AnyObject, Sendable {
     func secret(_ key: String) -> Data?
     func setSecret(_ data: Data?, for key: String)
+    func removeSecrets()
+}
+extension SecretStore {
+    /// The keychain keeps its entries when the app is deleted, `store` does not. So the first start after an installation removes the login
+    /// that an earlier copy of the app has left: who deletes the app has deleted everything on the device.
+    public func forgetEarlierInstallation(_ store: any KeyValueStore) {
+        let key = "momentcut:installed"
+        guard store.data(key) == nil else { return }
+        removeSecrets(); store.set(Data([1]), for: key)
+    }
 }
 
 public final class MemoryStore: KeyValueStore, SecretStore, @unchecked Sendable {
@@ -24,6 +34,7 @@ public final class MemoryStore: KeyValueStore, SecretStore, @unchecked Sendable 
     public func set(_ data: Data?, for key: String) { lock.withLock { values[key] = data } }
     public func secret(_ key: String) -> Data? { data(key) }
     public func setSecret(_ data: Data?, for key: String) { set(data, for: key) }
+    public func removeSecrets() { lock.withLock { values = [:] } }
 }
 
 public final class DefaultsStore: KeyValueStore, @unchecked Sendable {

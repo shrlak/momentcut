@@ -89,7 +89,7 @@ private extension Date { static let start = Date(timeIntervalSince1970: 1_798_50
         w.parts.onPersonChange = { people.append($0?.id) }
         async let answer = w.parts.account.requireLogin(reason: "이유")
         await until { w.parts.account.showsLogin }
-        #expect(w.parts.account.loginReason == "이유" && w.parts.cardNote == "갤러리와 이용권을 다른 기기에서도 써요" && w.parts.displayName == "로그인")
+        #expect(w.parts.account.loginReason == "이유" && w.parts.cardNote == "구독과 이용권을 다른 기기에서도 써요" && w.parts.displayName == "로그인")
         await w.signIn()
         #expect(await answer)
         #expect(!w.parts.account.showsLogin && w.parts.account.isSignedIn && w.parts.account.signingIn == nil && w.parts.account.signedInText == "Google로 로그인했어요")

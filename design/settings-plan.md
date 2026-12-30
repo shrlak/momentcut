@@ -7,7 +7,7 @@ Rules
 - The whole 설정 list fits one iPhone screen without scrolling. Light/dark, text size and reduced motion follow the system; no own switches for them.
 
 ## 설정 list
-1. Account card: photo, name, plan, Moments. Signed out: "로그인" with one line "갤러리와 이용권을 다른 기기에서도 써요". Opens 계정.
+1. Account card: photo, name, plan, Moments. Signed out: "로그인" with one line "구독과 이용권을 다른 기기에서도 써요". Opens 계정.
 2. 요금제 · value: current plan
 3. 촬영 · value: "5초"
 4. 사진과 저장 · value: "PNG"

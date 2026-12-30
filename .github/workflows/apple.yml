@@ -70,10 +70,12 @@ jobs:
       - uses: actions/checkout@v5
       - name: Newest Xcode
         run: sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
-      - name: Build as it goes to the store, without signing
+      - name: Build as it goes to the store
         run: |
           for place in iOS macOS; do
-            xcodebuild build -project apple/MomentCut.xcodeproj -scheme MomentCut -configuration Release -destination "generic/platform=$place" -derivedDataPath build CODE_SIGNING_ALLOWED=NO >"$place.log" 2>&1 || true
+            # The Mac app is signed for this machine only: so its permissions are inside and can be looked at.
+            sign=CODE_SIGNING_ALLOWED=NO; [ $place = macOS ] && sign="CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=-"
+            xcodebuild build -project apple/MomentCut.xcodeproj -scheme MomentCut -configuration Release -destination "generic/platform=$place" -derivedDataPath build $sign >"$place.log" 2>&1 || true
             grep -E "(error|fatal error):" "$place.log" | sort -u | head -9 | while IFS= read -r line; do echo "::error::$place ${line#$PWD/}"; done || true
             grep -q "BUILD SUCCEEDED" "$place.log" && echo "$place: built" || failed=1
           done
@@ -81,6 +83,11 @@ jobs:
           ls -d build/Build/Products/Release-iphoneos/MomentCut.app/Frameworks/WebRTC.framework build/Build/Products/Release/MomentCut.app/Contents/Frameworks/WebRTC.framework || failed=1
           # The App Store refuses an app without it.
           ls build/Build/Products/Release-iphoneos/MomentCut.app/PrivacyInfo.xcprivacy build/Build/Products/Release/MomentCut.app/Contents/Resources/PrivacyInfo.xcprivacy || failed=1
+          # The Mac App Store refuses an app outside the sandbox or without a category.
+          mac=build/Build/Products/Release/MomentCut.app
+          codesign --verify --deep --strict "$mac" && codesign -d --entitlements - --xml "$mac" 2>/dev/null | plutil -convert xml1 -o - - | tee rights.xml | grep "<key>" || failed=1
+          grep -q app-sandbox rights.xml && ! grep -q temporary-exception rights.xml || { echo "::error::The Mac app has no sandbox"; failed=1; }
+          plutil -extract LSApplicationCategoryType raw "$mac/Contents/Info.plist" || failed=1
           du -sh build/Build/Products/Release-iphoneos/MomentCut.app build/Build/Products/Release/MomentCut.app
           exit ${failed:-0}
   functions:

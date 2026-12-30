@@ -4,7 +4,7 @@ Moment Cut(웹 네컷 포토부스) 의 **모든 화면과 모든 열리는 상�
 
 ## Figma에서 고치기
 
-이 가운데 66개 화면을 Figma에서 바로 고칠 수 있어요 (휴대폰과 컴퓨터). [momentcut.fig](https://github.com/shrlak/momentcut/raw/claude/bold-albattani-iph0r4/design/figma/momentcut.fig)의 **10 웹사이트** 페이지예요. 여는 방법과 돌려주는 방법은 [README.md](README.md)에 있어요.
+이 가운데 66개 화면을 Figma에서 바로 고칠 수 있어요 (휴대폰과 컴퓨터). [momentcut.fig](https://github.com/shrlak/momentcut/raw/main/design/figma/momentcut.fig)의 **10 웹사이트** 페이지예요. 여는 방법과 돌려주는 방법은 [README.md](README.md)에 있어요.
 
 ## 쓰는 법
 

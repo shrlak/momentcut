@@ -23,6 +23,14 @@ public final class Keychain: SecretStore, @unchecked Sendable {
             SecItemAdd(query(key).merging(values) { $1 } as CFDictionary, nil)
         }
     }
+    public func removeSecrets() {
+        var all: [CFString: Any] = [kSecClass: kSecClassGenericPassword, kSecAttrService: "com.shrlak.momentcut"]
+        #if os(macOS)
+        // Without this the file-based keychain of the Mac deletes only the first entry.
+        all[kSecMatchLimit] = kSecMatchLimitAll
+        #endif
+        SecItemDelete(all as CFDictionary)
+    }
 }
 
 @MainActor public final class LiveConnection: ConnectionDevice {
