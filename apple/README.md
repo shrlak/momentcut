@@ -35,11 +35,13 @@ Things that only the owner of the account can do or decide:
 
 - **RevenueCat**: put the public key into `BillingService.revenueCatKey`. Without it nothing can be bought.
 - **App Store Connect**: create the products of `store/app-store.md` and switch on In-App Purchase for `com.shrlak.momentcut`.
+- **Texts, privacy answers, age rating**: ready to paste in `store/app-store.md`, the notes for App Review in `store/review-notes.md`, every step in
+  `store/checklist.md`. Part 4 of the first one and `Resources/PrivacyInfo.xcprivacy` say the same; change both together.
 - **Encryption**: `ITSAppUsesNonExemptEncryption` is `false` in `Config/Info.plist`. WebRTC brings its own copy of the standard encryption
-  (DTLS and SRTP), it is no longer only the one of the system. Confirm the answer in App Store Connect.
-- **Privacy**: `Resources/PrivacyInfo.xcprivacy` lists what the app sends today (name, birthday, e-mail, phone number, photos and voice messages in links
-  and albums, market frames, purchases). The answers in `store/app-store.md`, part 4, are older than the accounts and say less.
+  (DTLS and SRTP), so this is right as long as the app is not offered in France (`store/app-store.md`, part 5).
 - **Links**: links to `shrlak.github.io/momentcut` open the website. For the app to take them it needs the entitlement "Associated Domains", and the file
   `.well-known/apple-app-site-association` at the root of `shrlak.github.io`. Links that begin with `momentcut://` work already.
 - **Sign in with Apple** is off. App Review may ask for it, because the app offers Google and Kakao (rule 4.8).
-- **Mac**: to give the Mac app to others it needs the sandbox and its permissions, or signing with a Developer ID.
+- **Signing**: choose your team in Xcode, target MomentCut › Signing & Capabilities. The Mac app runs in the sandbox with the permissions of
+  `Config/MomentCut-macOS.entitlements`; `tools/show.sh mac` walks through every screen in that sandbox. A new function of the Mac app that uses
+  something new of the computer (a folder, a device) needs its permission there.

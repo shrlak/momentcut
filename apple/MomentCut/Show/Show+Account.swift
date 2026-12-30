@@ -6,7 +6,7 @@ import MomentServices
 extension ShowRoom {
     @MainActor static var account: [Scene] {
         [
-            Scene("login", signedIn: false) { $0.account.account.openLogin(reason: L("갤러리와 이용권을 다른 기기에서도 써요")) },
+            Scene("login", signedIn: false) { $0.account.account.openLogin(reason: L("구독과 이용권을 다른 기기에서도 써요")) },
             Scene("signed-out", signedIn: false) { app in
                 await runs(app, plan: .free)
                 app.select(.settings)

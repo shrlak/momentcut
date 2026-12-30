@@ -1,51 +1,51 @@
 # App Review notes — Moment Cut
 
-Paste the block below into App Store Connect › App Review Information › Notes (limit 4,000 characters, per Apple's In-App Purchase information reference: "Review Notes: No more than 4,000 characters").
-Replace the `{{…}}` placeholders and check button names against the final build (Duo/Gallery/Event UI is still being built; names marked † are provisional).
+Paste the block below into App Store Connect › App Review Information › Notes (limit 4,000 characters; `python3 store/check.py` counts them). Rewritten on 2026-12-30 for the native app in `apple/`. The button names are those of the app in English; the app opens in English when the device is in English. Replace every `{{…}}`.
 
 ```
-NO LOGIN NEEDED
-Moment Cut has no accounts. Everything works right after launch; no demo account is required.
-
 WHAT THE APP DOES
-A holiday 4-cut photo booth (Christmas and Korean Lunar New Year editions). Pick a frame, take 8 photos with the device camera, pick 4, decorate (backgrounds, hand-drawn stickers, text, fonts, date), then save to Photos, share or print. A short session video is recorded on the device from the camera only (no microphone). Background music is synthesized in the app from public-domain melodies and original tunes.
+Moment Cut is a 4-cut photo booth for iPhone, iPad and Mac. Pick a frame, take a few photos, keep the best ones, decorate, then save, share or print. The app is written in SwiftUI. It is in Korean and English (Settings › Language).
 
-NATIVE FEATURES (beyond a website)
-- Live camera with a camera picker (front/back), countdown timer, mirror and grid
-- On-device video recording of the session
-- Save photo and video to the Photos library (add-only permission)
-- Share sheet and AirPrint
-- In-app purchases with StoreKit (via RevenueCat), Restore Purchases
-- Device-to-device transfer over WebRTC (QR code) and a two-device live "Duo" mode
-- Event (kiosk) mode with PIN lock and auto-reset, for use on an iPad at parties
+SIGN-IN
+Shooting, decorating, saving, sharing and QR transfer need no account. Event mode, online albums, and getting, liking, reviewing, reporting or uploading frames in the Frame market need a sign-in with Google or Kakao. The demo account is in the Sign-In Information fields above. An account can be deleted in Settings › Account › Delete account.
 
-NO CAMERA? DEMO MODE
-If the camera is unavailable or permission is denied (e.g. Simulator), the start screen shows "카메라 없이 체험해 보기" (Try without a camera). Tap it: a built-in animated demo camera (labelled "데모 카메라") replaces the live camera, so the whole flow (shoot 8, pick 4, decorate, save) can be tested.
+NO CAMERA? (Simulator, or permission denied)
+Shoot › choose a frame › the camera screen offers "Try without a camera". A drawn demo picture replaces the camera, so the whole flow can be tested.
 
-PURCHASES (sandbox)
-Products: basic_monthly "Basic" and pro_monthly "Pro" (auto-renewable, 1 month, one subscription group "Moment Cut"; Pro is the higher level), pass_event_7d "Event Pass" (non-renewing, 7 days; it never renews) and custom_frame (consumable, one per self-made frame). The paywall and 설정 › 요금제† show the price, period and auto-renewal before purchase, with Terms of Use and Privacy Policy links; subscriptions are managed and cancelled in Settings › Apple Account › Subscriptions.
-To test: tap any locked feature, a frame or sticker with a lock, or "워터마크 없애기"† in the editor, choose a plan, confirm with your sandbox Apple Account. The features unlock at once. The full plan table is at 설정 › 요금제† and "요금제 자세히 보기"† on the paywall. "Restore Purchases"† is on the same screen. Terms of Use and Privacy Policy links are on the paywall.
-Free: shooting, decorating, saving and sharing, with a small "Moment Cut" watermark and half of each edition's frames and stickers. Basic (monthly): no watermark, all frames and stickers. Event pass (7 days): + logo frame, Event mode, Guest phone gallery. Pro (monthly): everything, + Duo, Relay 4-cut, phone remote shutter, albums. Event mode appears after signing in; the Duo group in the 함께† tab appears with Pro. Custom frame: 프레임 tab › 만들기 › 저장† asks for one custom_frame purchase per new frame. No ads.
+PERMISSIONS, each asked the first time it is needed
+- Camera: taking photos.
+- Microphone: only a voice or video "Message in the photo", and the voice shutter (say "cheese"). The session video has no sound from the surroundings.
+- Speech recognition: the voice shutter. On the device where supported.
+- Location: only "Use my location" for the weather stamp, rounded to about 1 km.
+- Calendar (add only): a reminder for a time capsule.
+- Photos: saving, and putting strips into an album.
+- Local network: a direct connection to the other device.
 
-HOW TO TEST EACH PAID FEATURE
-1. Event mode (one device, Event pass): 함께 › "행사 모드"† › set any 4-digit PIN › the app locks into the start screen and resets after each guest. To exit, tap the corner lock and enter the PIN.
-2. Logo frame (one device): in the editor, Frame tab › "로고 넣기"† › choose any image. The logo is stored only on the device.
-3. Guest phone gallery (one device + any phone or computer browser): on the host, "손님 폰 갤러리"† shows a QR. Scan it with another phone's camera; it opens the web receiver page, and photos sent from there appear on the host. Works on Wi-Fi or cellular.
-4. Duo "멀리 있는 친구와 같이 찍기" (needs two devices): Device A › Duo › "방 만들기"† shows a 6-digit code. Device B › Duo › "코드로 들어가기"† › enter the code. Both live camera views (video only, no audio) appear side by side in one frame; tap Shoot and the merged photos go through the normal pick-4/decorate flow. Either side can end the session at any time ("연결 끊기"†). Only the host device needs the Pro pass.{{CONFIRM}}
-   If you have only one device, a screen recording of the full Duo flow is here: {{DUO_DEMO_VIDEO_URL}}
+PURCHASES
+basic_monthly and pro_monthly (auto-renewable, 1 month, one group), pass_event_7d (non-renewing, 7 days), custom_frame (consumable, one saved frame each). See them in Settings › Plans, or tap a locked frame, sticker or function. Prices, periods, renewal terms, Restore purchases, Terms and Privacy Policy are on that screen.
+Free: everything needed for a finished strip, with a small mark and half of the frames and stickers. Basic: no mark, all frames and stickers. Event pass: also logo frames, Event mode and guests' phones. Pro: everything, also shooting with a friend far away, Relay 4-cut, Phone as remote and albums.
 
-PRIVACY / NETWORK
-There are no developer servers. Photos and videos are created and stored on the device. QR transfer and Duo use WebRTC peer-to-peer (DTLS/SRTP encrypted). The public PeerJS signalling server (0.peerjs.com) only exchanges connection IDs; a Metered.ca TURN relay may forward encrypted packets when a direct connection fails. Duo connects only people who share a code with each other; there is no stranger matching, profiles, public posting or chat text. Purchases are verified by RevenueCat with an anonymous ID. No analytics, no tracking, no ATT prompt.
+HOW TO TEST THE SHARED FUNCTIONS (tab "Together")
+1. Shoot with a friend far away (Pro; the invited person joins free). Tap "Create a room": a 6-digit code, a QR and a link appear. The second device can be another iPhone, iPad or Mac, or a computer browser at https://shrlak.github.io/momentcut/. Both people appear in front of one shared background. Video only, no sound. Either side can leave at any time. Recording of the whole flow: {{DUO_DEMO_VIDEO_URL}}
+2. Shoot on guests' phones (Event pass). Scan the QR with any phone; the web page opens and the photos arrive in the app.
+3. Event mode (Event pass, signed in). Set a 4-digit lock number. The booth starts over for each guest; the number is needed to end it.
 
-Encryption: only standard HTTPS/TLS and the OS/WebKit WebRTC stack (ITSAppUsesNonExemptEncryption = NO).
+USER-GENERATED CONTENT
+Frames › Market shows frames uploaded by users. Each frame has Report (with a reason) and "Hide this seller". A frame with 5 reports is hidden automatically until we have looked at it, and we can remove frames and block accounts. Uploaders accept terms that forbid offensive or infringing content. Contact: Settings › Support.
+Rooms, relays, messages, gift links and online albums open only with a code or link the user hands out. There is no matching with strangers and no public chat.
+
+PRIVACY AND NETWORK
+Photos are made and kept on the device. Only what a user uploads (online album, relay, message, gift link, market frame) is stored on our server (Cloudflare) for a limited time. QR transfer and shooting together go from device to device over WebRTC, encrypted; a relay may pass on the encrypted packets. Purchases are verified by RevenueCat. No ads, no analytics, no tracking.
 
 Contact: {{CONTACT_EMAIL}}
 ```
 
 ## Notes for the owner (not for Apple)
-- Products to create before review: `basic_monthly`, `pro_monthly` (same subscription group), `pass_event_7d`, `custom_frame` — store/app-store.md §6. Old ids (`pass_basic_7d`, `pass_pro_7d`, `plus_monthly`) are not created.
-- `{{CONFIRM}}`: the code (js/duo.js) only asks the host for a pass (MC.requirePro('duo') → 프로 월 구독); the guest joins free. Keep the sentence, remove `{{CONFIRM}}`.
-- `{{DUO_DEMO_VIDEO_URL}}`: record both screens (e.g. iPhone + iPad side by side) and upload as an unlisted video, or attach it under App Review Information › Attachment. Apple Guideline 2.3.1(a): "All new features, functionality, and product changes must be described with specificity in the Notes for Review section" — https://developer.apple.com/app-store/review/guidelines/
-- Guideline 4.2 ("features, content, and UI that elevate it beyond a repackaged website") is the main risk for a web-view based app; the "NATIVE FEATURES" list answers it. Make sure each listed item really is native in the final build (Photos save, share sheet, StoreKit, haptics if any), and delete any line that is not.
-- Guideline 1.2 (UGC/chat: report, block, contact info): Duo is private and code-based. Having a visible "연결 끊기" button and the support link in the app helps if the reviewer asks.
-- Before submitting, run the notes through a character count (must stay ≤ 4,000).
+
+- **`{{CONTACT_EMAIL}}`**: the support address that is on `support.html`.
+- **Demo account**: App Review must be able to try the functions that need a sign-in (Guideline 2.1). Make a Google account only for this, without two-step verification, sign in once in the app, and write the address and password into *App Review Information › Sign-In Information*. Never into this repository: it is public.
+- **Plans for the reviewer**: purchases in the sandbox cost nothing, so the reviewer can buy each plan. Nothing can be bought until the RevenueCat key is in the app and the products exist (`store/app-store.md`, part 6).
+- **`{{DUO_DEMO_VIDEO_URL}}`**: record both screens and upload the video as unlisted, or attach it under *App Review Information › Attachment*.
+- **Sign in with Apple** (Guideline 4.8): the app offers Google and Kakao and not Apple. App Review may refuse the app for this.
+- **User-generated content** (Guideline 1.2) asks for a filter, a way to report, a way to block, and a contact. The app has reports, hiding a seller, hiding after 5 reports, and the support page. Somebody has to look at the reports soon after they arrive; Apple's reviewers ask about that.
+- **Buying without an account** (Guideline 5.1.1(v)): works. Without a sign-in the purchase belongs to a random ID, and Restore purchases brings a subscription back.

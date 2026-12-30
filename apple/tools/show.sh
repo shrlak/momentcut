@@ -27,7 +27,13 @@ if let mode = modes.first(where: { $0.width >= 1600 && $0.height >= 1000 }) ?? m
     CGBeginDisplayConfiguration(&change); CGConfigureDisplayWithDisplayMode(change, screen, mode, nil); CGCompleteDisplayConfiguration(change, .forSession)
 }
 SWIFT
-  MC_SHOW=$screens MC_SHOW_DIR=$hand "$built/MomentCut.app/Contents/MacOS/MomentCut" >"$out/log.txt" 2>&1 & app=$!
+  # A copy, signed on this Mac, runs in the sandbox with the app's own permissions. Only the folder of this script comes on top.
+  bundle=$hand/MomentCut.app rights=$hand/rights.plist open=com.apple.security.temporary-exception.files.absolute-path.read-write
+  cp -R "$built/MomentCut.app" "$bundle"; cp "$(dirname "$0")/../Config/MomentCut-macOS.entitlements" "$rights"
+  /usr/libexec/PlistBuddy -c "Add :$open array" -c "Add :$open:0 string $(cd "$hand" && pwd -P)/" "$rights"
+  find "$bundle/Contents" \( -name "*.dylib" -o -name "*.framework" \) -prune -exec codesign --force --sign - {} \; 2>/dev/null
+  codesign --force --sign - --entitlements "$rights" "$bundle" || exit 1
+  MC_SHOW=$screens MC_SHOW_DIR=$hand "$bundle/Contents/MacOS/MomentCut" >"$out/log.txt" 2>&1 & app=$!
 else
   device=$(find_device)
   xcrun simctl bootstatus "$device" -b >/dev/null; echo "device ready after $SECONDS s"
@@ -73,6 +79,12 @@ done
   sample "$(pgrep -n MomentCut)" 2 -file "$out/hang.txt" >/dev/null 2>&1; grep -A60 "Call graph" "$out/hang.txt" 2>/dev/null | cut -c1-200
 }
 kill $app 2>/dev/null
+if [ "$kind" = mac ]; then
+  grep -q "^home: .*/Library/Containers/" "$out/log.txt" && echo "ran in the sandbox" || { echo "the app did not run in the sandbox"; result=1; }
+  # What the sandbox has refused: a permission may be missing in Config/MomentCut-macOS.entitlements.
+  [ -n "${GITHUB_ACTIONS:-}" ] && log show --last "$((SECONDS / 60 + 1))m" --style compact --predicate 'sender == "Sandbox" AND eventMessage CONTAINS "MomentCut"' 2>/dev/null |
+    grep -oE "deny.*" | sed -E "s/[0-9A-F]{8}-[0-9A-F-]{27}/…/g" | sort | uniq -c | sort -rn | head -30
+fi
 [ "$kind" = mac ] || { [ -n "${result:-}" ] && ls -t ~/Library/Logs/DiagnosticReports 2>/dev/null | head -3; xcrun simctl terminate "$device" com.shrlak.momentcut 2>/dev/null
   # The next look needs it again; a person's Mac gets its memory back.
   [ -n "${GITHUB_ACTIONS:-}" ] || xcrun simctl shutdown "$device"; }

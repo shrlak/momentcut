@@ -9,13 +9,14 @@ import UIKit
 extension Devices {
     /// The real device.
     @MainActor public static var live: Devices {
-        let store = DefaultsStore(), manager = FileManager.default
+        let store = DefaultsStore(), secrets = Keychain(), manager = FileManager.default
+        secrets.forgetEarlierInstallation(store)
         let files = FileStore(root: manager.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("MomentCut"))
         let cache = FileStore(root: manager.urls(for: .cachesDirectory, in: .userDomainMask)[0].appendingPathComponent("MomentCut"))
         let sound = LiveSound(), info = Bundle.main.infoDictionary ?? [:]
         let vibrates = { Preferences(store: store, localizer: Localizer()).values.haptics }
         return Devices(
-            transport: URLSessionTransport(), store: store, secrets: Keychain(), files: files, cache: cache, connection: LiveConnection(),
+            transport: URLSessionTransport(), store: store, secrets: secrets, files: files, cache: cache, connection: LiveConnection(),
             images: LiveImages(), keepsakeDrawing: LiveKeepsakeDrawing(), eventDrawing: .live, frameDrawing: .live, relayDrawing: .live,
             duoPainter: LiveDuoPainter(),
             system: LiveSystem(vibrates: vibrates), sharing: LiveSharing(), photos: LivePhotos(),

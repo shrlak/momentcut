@@ -4,7 +4,7 @@
 
 ## Figma에서 열기
 
-**파일 하나만 가져오면 돼요: [momentcut.fig](https://github.com/shrlak/momentcut/raw/claude/bold-albattani-iph0r4/design/figma/momentcut.fig)** (누르면 바로 받아져요)
+**파일 하나만 가져오면 돼요: [momentcut.fig](https://github.com/shrlak/momentcut/raw/main/design/figma/momentcut.fig)** (누르면 바로 받아져요)
 
 1. Figma의 **파일 목록 화면**(캔버스가 아니라)에서 **Import**를 누르고 받은 파일을 골라요. 파일 목록 위로 끌어다 놓아도 돼요. 무료 요금제라면 **Drafts**에 넣어요. 팀 프로젝트에는 페이지가 셋까지만 들어가요.
 2. 왼쪽의 페이지 목록에서 영역을 골라요. 한 줄이 화면 하나이고, **iPhone, iPad, Mac이 옆으로 나란히** 있어요. 웹사이트 페이지에는 **휴대폰과 컴퓨터**가 나란히 있어요. 프레임 이름이 화면 이름이에요.

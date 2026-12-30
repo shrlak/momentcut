@@ -44,8 +44,9 @@
      Cloudflare Realtime TURN through the Worker (the Metered fallback is used only while js/backend-config.js is not configured),
      rooms kept ≤ 24 h + 1 day, rate limits with salted IP / uid hashes ≈ 1 day, deleted_users 2 days,
      PeerJS cloud signalling (0.peerjs.com), STUN stun.cloudflare.com / stun.l.google.com, RevenueCat (app user id = account ID when signed in),
-     Stripe (test mode; customer metadata = account ID), native app: iOS only (App Store, since 2026-12-28), MET Norway, BigDataCloud, GitHub Pages, Google Fonts,
-     no analytics/ads/tracking, microphone only for 사진 속 메시지 recordings, account deletion server/src/index.js delete-account
+     Stripe (test mode; customer metadata = account ID), native app: iPhone, iPad and Mac (SwiftUI, apple/), MET Norway, BigDataCloud, GitHub Pages, Google Fonts,
+     no analytics/ads/tracking, microphone only for 사진 속 메시지 recordings and the voice shutter (speech recognition: app = SFSpeechRecognizer, on the device where supported, else Apple;
+     website = SpeechRecognition of the browser), calendar entry of a time capsule is only written on the device, account deletion server/src/index.js delete-account
      (+ each module's deleteUser; payment records kept 5 years under a keyed pseudonym). Retention as in wrangler.toml [vars]. -->
 <div class="wrap">
 <header>
@@ -63,7 +64,7 @@
     <li>로그인하지 않아도 촬영·꾸미기·저장은 모두 할 수 있어요. 로그인은 Google·카카오 등 이용자가 고른 계정으로 하며, 구독·이용권·크레딧을 여러 기기에서 쓰거나 온라인 기능을 쓸 때 필요해요.</li>
     <li>사진과 촬영 영상은 기기 안에서 만들어지고 저장돼요. 온라인 앨범, 사진 속 메시지, 릴레이 네컷, 선물 링크처럼 이용자가 직접 올리기로 한 것만 서버에 정해진 기간 동안 보관돼요.</li>
     <li>광고·분석 도구·추적을 쓰지 않아요.</li>
-    <li>카메라는 촬영할 때, 마이크는 '사진 속 메시지'를 녹음할 때만 써요.</li>
+    <li>카메라는 촬영할 때, 마이크는 '사진 속 메시지'를 녹음할 때와, 켜 두면 "김치"라는 말에 찍는 '김치' 셔터에만 써요. 기본은 꺼져 있어요.</li>
     <li>QR 전송과 '멀리 있는 친구와 같이 찍기'는 기기끼리 직접(P2P) 암호화해서 주고받아요.</li>
     <li>설정 › 계정에서 언제든 계정과 서버에 있는 내 정보를 지울 수 있어요.</li>
   </ul>
@@ -88,12 +89,14 @@
 <ul>
   <li>카메라 영상, 찍은 사진, 촬영 영상, 꾸미기에 쓴 글자·스티커·날짜</li>
   <li>로고 프레임에 넣은 로고 이미지, 배경으로 고른 사진</li>
-  <li>설정(타이머, 좌우반전, 소리 등)과 저장한 프레임, 구매한 내 프레임 표시, 웹 테스트 결제 기록(실제 결제 아님) — 기기 저장소(localStorage)</li>
-  <li>촬영 중인 사진의 임시 복구본 — 기기 저장소(IndexedDB). 새 촬영을 시작하면 지워집니다.</li>
+  <li>설정(타이머, 좌우반전, 소리 등)과 저장한 프레임, 구매한 내 프레임 표시, 웹 테스트 결제 기록(실제 결제 아님) — 기기 저장소(웹은 localStorage, 앱은 앱의 저장 공간)</li>
+  <li>앱의 갤러리, 우리 앨범, 타임캡슐에 넣은 사진 — 앱의 저장 공간. 타임캡슐을 여는 날을 캘린더에 넣으면 그 일정은 이용자의 캘린더에만 적혀요.</li>
+  <li>촬영 중인 사진의 임시 복구본 — 기기 저장소(웹은 IndexedDB, 앱은 앱의 저장 공간). 새 촬영을 시작하면 지워집니다.</li>
   <li>행사 모드 PIN — 기기 안에만 저장</li>
-  <li>로그인 상태(로그인 토큰) — 기기 저장소(IndexedDB·localStorage). 로그아웃하거나 계정을 삭제하면 지워집니다.</li>
+  <li>로그인 상태(로그인 토큰) — 기기 저장소(웹은 IndexedDB·localStorage, 앱은 키체인). 로그아웃하거나 계정을 삭제하면 지워집니다.</li>
   <li>가격을 알맞은 통화(원·달러·유로)로 보여 주기 위한 기기의 시간대·언어 설정 — 기기 안에서만 확인</li>
 </ul>
+<p><b>'김치' 셔터</b>(선택, 기본은 꺼짐): 켜 두고 촬영하는 동안 마이크 소리에서 "김치"나 "치즈"라는 말을 찾습니다. 소리와 알아들은 말은 저장하지 않고 개발자에게 보내지 않습니다. 말을 알아듣는 일은 앱에서는 되도록 기기 안에서 하고, 기기가 지원하지 않으면 Apple의 음성 인식 서버가 합니다. 웹에서는 브라우저의 음성 인식을 쓰므로 소리가 브라우저 회사(Chrome은 Google, Safari는 Apple)의 서버로 갈 수 있습니다. 손짓 셔터는 카메라 화면을 기기 안에서만 봅니다.</p>
 <p>이용자가 '사진 앱에 저장', '공유', '인쇄'를 누르면 이용자가 고른 곳(사진 앱, 공유 대상 앱, 프린터)으로 전달됩니다.</p>
 
 <h3>2. 로그인과 계정</h3>
@@ -219,12 +222,12 @@
   <tr><td>BigDataCloud Pty Ltd (api.bigdatacloud.net)</td><td>호주 등</td><td>약 1km 단위로 줄인 위치, IP 주소</td><td>날짜·날씨 도장에 넣을 도시 이름 (위와 같은 때만)</td><td>각 회사 정책, 개발자는 저장하지 않음</td></tr>
 </table>
 <p><b>로그인 서비스</b>: Google LLC, 주식회사 카카오(와 Apple 로그인을 제공하는 경우 Apple Inc.)는 이용자가 그 서비스에 로그인할 때 자체 개인정보 처리방침에 따라 처리하며, 개발자는 제2조 2항의 항목만 받습니다.</p>
-<p><b>결제</b>: 인앱 결제(iPhone·iPad 앱)는 Apple Inc.(App Store)가 자체 개인정보 처리방침에 따라 처리합니다. 개발자는 결제 수단 정보를 받지 않습니다.</p>
+<p><b>결제</b>: 인앱 결제(iPhone·iPad·Mac 앱)는 Apple Inc.(App Store)가 자체 개인정보 처리방침에 따라 처리합니다. 개발자는 결제 수단 정보를 받지 않습니다.</p>
 
 <h2>제6조 개인정보의 파기</h2>
 <ul>
   <li>보유 기간이 끝나거나 목적을 달성하면 지체 없이 파기합니다. 기간이 정해진 서버 기록은 매일 한 번 자동으로 지웁니다.</li>
-  <li>찍은 사진은 앱 안의 '처음부터 다시'로, 꾸미기 설정은 '꾸미기 초기화'로 지울 수 있고, 기기 안의 모든 정보는 브라우저의 사이트 데이터 삭제 또는 앱 삭제로 지워집니다.</li>
+  <li>찍은 사진은 앱 안의 '처음부터 다시'로, 꾸미기 설정은 '꾸미기 초기화'로 지울 수 있고, 기기 안의 모든 정보는 브라우저의 사이트 데이터 삭제 또는 앱 삭제로 지워집니다. Mac은 앱을 지워도 앱의 저장 공간이 남을 수 있으니, 지우기 전에 설정 › 저장 공간에서 갤러리와 프레임을 지우고 로그아웃해 주세요.</li>
   <li>계정과 서버의 내 정보는 제7조의 '계정 삭제'로 지웁니다.</li>
   <li>RevenueCat의 구매 기록은 요청을 받으면 RevenueCat 관리 화면에서 해당 고객 기록을 삭제합니다. 전자 파일은 복구할 수 없는 방법으로 지웁니다.</li>
 </ul>
@@ -252,7 +255,7 @@
 </ul>
 
 <h2>제9조 자동 수집 장치</h2>
-<p>개발자는 쿠키, 광고 식별자(IDFA·광고 ID), 분석 도구를 사용하지 않습니다. 기기 저장소(localStorage·IndexedDB)는 위 제2조의 정보와 로그인 상태를 기기 안에 보관하는 용도로만 씁니다. Google 등 로그인 서비스의 로그인 화면은 그 회사의 쿠키를 쓸 수 있습니다.</p>
+<p>개발자는 쿠키, 광고 식별자(IDFA·광고 ID), 분석 도구를 사용하지 않습니다. 기기 저장소(웹의 localStorage·IndexedDB, 앱의 저장 공간·키체인)는 위 제2조의 정보와 로그인 상태를 기기 안에 보관하는 용도로만 씁니다. Google 등 로그인 서비스의 로그인 화면은 그 회사의 쿠키를 쓸 수 있습니다.</p>
 
 <h2>제10조 아동의 개인정보</h2>
 <p>로그인 없이도 서비스를 쓸 수 있습니다. 만 14세 미만 아동이 로그인하거나 개인 페이지 정보를 적으려면 법정대리인의 동의가 필요하며, 동의 없이 수집된 사실을 알게 되면 지체 없이 삭제합니다. 만 14세 미만 아동이 유료 구매를 하려면 보호자의 동의가 필요하며, 스토어의 가족 공유·구매 승인 기능을 이용할 수 있습니다.</p>
@@ -282,7 +285,7 @@
   <tr><td>로그인·계정, 구독·이용권·크레딧·내 프레임 제공, 기기 간 연결, 이용자가 고른 온라인 기능(앨범·메시지·릴레이·선물), 프레임 마켓 거래</td><td>계약 이행(제6조 제1항 (b))</td></tr>
   <tr><td>요청 횟수 제한, 부정 이용·남용 방지, 오류 확인, 신고 처리</td><td>정당한 이익(제6조 제1항 (f)): 서비스를 안전하게 유지하고 다른 이용자를 보호하는 것</td></tr>
   <tr><td>결제·거래 기록 보관</td><td>법적 의무(제6조 제1항 (c))</td></tr>
-  <tr><td>마이크 녹음(사진 속 메시지), 날씨 도장의 위치, 이벤트·새 기능 안내</td><td>동의(제6조 제1항 (a)). 언제든 철회할 수 있으며, 철회 전 처리에는 영향이 없습니다.</td></tr>
+  <tr><td>마이크(사진 속 메시지 녹음, '김치' 셔터), 날씨 도장의 위치, 이벤트·새 기능 안내</td><td>동의(제6조 제1항 (a)). 언제든 철회할 수 있으며, 철회 전 처리에는 영향이 없습니다.</td></tr>
 </table>
 <h3>이용자의 권리</h3>
 <p>열람, 정정, 삭제, 처리 제한, 처리 반대(정당한 이익에 근거한 처리), 개인정보 이동(내 정보를 기계가 읽을 수 있는 형식으로 받기), 동의 철회를 요구할 수 있습니다. 제11조의 이메일로 요청하면 1개월 안에 답합니다. 이용자가 사는 나라의 개인정보 감독기관에 불만을 제기할 수도 있습니다.</p>
@@ -310,7 +313,7 @@
     <li>You can shoot, decorate and save without signing in. You sign in with an account you choose, such as Google or Kakao; it is needed to use subscriptions, passes and credits on several devices and for the online features.</li>
     <li>Photos and session videos are created and stored on your device. Only what you choose to upload, such as online albums, messages in photos, relay 4-cuts and gift links, is kept on our servers, for a set time.</li>
     <li>No ads, no analytics, no tracking.</li>
-    <li>The camera is used for shooting; the microphone only to record a "message in the photo".</li>
+    <li>The camera is used for shooting; the microphone only to record a "message in the photo" and for the voice shutter, which takes the photo when you say "cheese" and is off until you turn it on.</li>
     <li>QR transfer and "Shoot together from far away" send data directly between devices (peer-to-peer), encrypted.</li>
     <li>You can delete your account and your data on our servers at any time in Settings › Account.</li>
   </ul>
@@ -334,10 +337,12 @@
 <ul>
   <li>Camera picture, photos, session videos, text, stickers and dates you add.</li>
   <li>Logo images for the logo frame and photos you pick as a background.</li>
-  <li>Settings, saved frames, which saved frames are paid custom frames, and web test-payment records (no real payment) (localStorage); a temporary recovery copy of the photos being taken (IndexedDB), deleted when you start a new session; the Event mode PIN.</li>
-  <li>Your sign-in state (sign-in token) (IndexedDB, localStorage), removed when you sign out or delete your account.</li>
+  <li>Settings, saved frames, which saved frames are paid custom frames, and web test-payment records (no real payment) (localStorage on the website, the app's own storage in the app); a temporary recovery copy of the photos being taken (IndexedDB on the website, the app's own storage in the app), deleted when you start a new session; the Event mode PIN.</li>
+  <li>Photos in the app's gallery, in Our albums and in time capsules (the app's own storage). If you add the opening day of a time capsule to your calendar, the entry is written only to your calendar.</li>
+  <li>Your sign-in state (sign-in token) (IndexedDB and localStorage on the website, the keychain in the app), removed when you sign out or delete your account.</li>
   <li>Your device's time zone and language settings, checked on the device only, to show prices in the right currency (KRW, USD or EUR).</li>
 </ul>
+<p><b>Voice shutter</b> (optional, off by default): while it is on and you are shooting, the app listens to the microphone for the words "cheese" or "kimchi". The sound and the recognized words are not stored and not sent to the developer. In the app the words are recognized on your device where it supports that, otherwise by Apple's speech recognition servers. The website uses the speech recognition of your browser, so the sound may go to the servers of the browser's maker (Google for Chrome, Apple for Safari). The hand-sign shutter looks at the camera picture only on your device.</p>
 <p>When you tap Save, Share or Print, the result goes where you choose (Photos, the app you share to, your printer).</p>
 <h3>Sign-in and accounts</h3>
 <ul>
@@ -449,10 +454,10 @@
   <tr><td>BigDataCloud Pty Ltd (api.bigdatacloud.net)</td><td>Australia and others</td><td>Location rounded to about 1 km, IP address</td><td>City name for the date &amp; weather stamp (same as above)</td></tr>
 </table>
 <p><b>Sign-in services</b>: Google LLC, Kakao Corp. (and Apple Inc. where Apple sign-in is offered) handle your sign-in on their own side under their own privacy policies; we receive only the items listed under "Sign-in and accounts".</p>
-<p><b>Payments</b> in the iPhone and iPad app are processed by Apple Inc. (App Store) under its own privacy policy. You can avoid these transfers by not using sign-in, purchases, device-to-device or online features, but those features will not work.</p>
+<p><b>Payments</b> in the iPhone, iPad and Mac app are processed by Apple Inc. (App Store) under its own privacy policy. You can avoid these transfers by not using sign-in, purchases, device-to-device or online features, but those features will not work.</p>
 
 <h2>6. Deletion</h2>
-<p>Data is destroyed promptly when its retention period ends or its purpose is met; timed server records are cleared automatically once a day. Photos you took are cleared with "처음부터 다시" (Start over) and decoration settings with "꾸미기 초기화" (Reset decoration); all on-device data is removed by clearing the site data in your browser or by deleting the app. Your account and your data on our servers are removed with Delete account (see 7). On request we delete your customer record in RevenueCat.</p>
+<p>Data is destroyed promptly when its retention period ends or its purpose is met; timed server records are cleared automatically once a day. Photos you took are cleared with "처음부터 다시" (Start over) and decoration settings with "꾸미기 초기화" (Reset decoration); all on-device data is removed by clearing the site data in your browser or by deleting the app. On a Mac the app's storage may stay after you delete the app, so before that, clear the gallery and the frames in Settings › Storage and sign out. Your account and your data on our servers are removed with Delete account (see 7). On request we delete your customer record in RevenueCat.</p>
 
 <h2>7. Your rights</h2>
 <p>You may ask to access, correct or delete your information, or to stop its processing. You can view and edit your personal page yourself in Settings › Account › My info; for anything else, email us. If you bought something without signing in, please include the order number or purchase time from your store receipt so we can find your purchase record. A parent or guardian may act for a child. We answer within 10 days.</p>
@@ -471,7 +476,7 @@
 <p>All transfers are encrypted (HTTPS, WebRTC DTLS/SRTP). Our server checks the sign-in token (Firebase) on every request, and server secrets are kept only as server secrets, never in the app. Photos and videos are stored on our servers only when you choose to upload them, and uploads open only through unguessable random links. Rate limits store an unidentifiable value instead of IP addresses. The RevenueCat admin account is protected with two-factor authentication.</p>
 
 <h2>9. Cookies and tracking</h2>
-<p>We use no cookies, advertising identifiers (IDFA / Advertising ID) or analytics tools. On-device storage (localStorage, IndexedDB) is used only to keep the information in 2 and your sign-in state on your device. The sign-in screens of Google and other sign-in services may use those companies' own cookies.</p>
+<p>We use no cookies, advertising identifiers (IDFA / Advertising ID) or analytics tools. On-device storage (localStorage and IndexedDB on the website, the app's own storage and the keychain in the app) is used only to keep the information in 2 and your sign-in state on your device. The sign-in screens of Google and other sign-in services may use those companies' own cookies.</p>
 
 <h2>10. Children</h2>
 <p>The Service can be used without signing in. Children under 14 need a parent's or guardian's consent to sign in or to fill in a personal page; if we learn that such information was collected without that consent, we delete it promptly. Children under 14 need a parent's consent to make purchases; store family sharing and purchase approval features can help.</p>
@@ -501,7 +506,7 @@
   <tr><td>Sign-in and accounts; providing subscriptions, passes, credits and custom frames; device-to-device connections; the online features you choose (albums, messages, relays, gifts); Frame market transactions</td><td>Performance of a contract (Art. 6(1)(b))</td></tr>
   <tr><td>Rate limits, preventing fraud and abuse, finding errors, handling reports</td><td>Legitimate interests (Art. 6(1)(f)): keeping the Service secure and protecting other users</td></tr>
   <tr><td>Keeping payment and transaction records</td><td>Legal obligation (Art. 6(1)(c))</td></tr>
-  <tr><td>Microphone recordings (message in the photo), location for the weather stamp, news about events and features</td><td>Consent (Art. 6(1)(a)). You can withdraw it at any time; this does not affect processing before you withdraw.</td></tr>
+  <tr><td>Microphone (recording a message in the photo, the voice shutter), location for the weather stamp, news about events and features</td><td>Consent (Art. 6(1)(a)). You can withdraw it at any time; this does not affect processing before you withdraw.</td></tr>
 </table>
 <h3>Your rights</h3>
 <p>You have the right to access, correct and delete your data, to restrict processing, to object to processing based on legitimate interests, to data portability (receiving your data in a machine-readable format) and to withdraw consent. Email us at the address in 11 and we will answer within one month. You can also complain to the data protection authority in the country where you live.</p>

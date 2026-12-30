@@ -23,7 +23,7 @@ struct AccountPage: View {
                 await parts.news.load()
             }
         } else {
-            Nothing(head: L("로그인하면 이어서 쓸 수 있어요"), text: L("갤러리와 이용권을 다른 기기에서도 써요")) {
+            Nothing(head: L("로그인하면 이어서 쓸 수 있어요"), text: L("구독과 이용권을 다른 기기에서도 써요")) {
                 Button(L("로그인")) { parts.account.openLogin() }.buttonStyle(.main)
             }
         }

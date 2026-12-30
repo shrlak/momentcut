@@ -59,7 +59,7 @@ import Observation
     public var initial: String { account.isSignedIn ? displayName.first.map { String($0).uppercased() } ?? "" : "" }
     /// "프로 월 구독 · 12 Moments"; signed out: what a login is good for.
     public var cardNote: String {
-        guard account.isSignedIn else { return L("갤러리와 이용권을 다른 기기에서도 써요") }
+        guard account.isSignedIn else { return L("구독과 이용권을 다른 기기에서도 써요") }
         return [offers.currentName, moments.balanceText].filter { !$0.isEmpty }.joined(separator: " · ")
     }
     /// Reads what the card and the page 계정 show.

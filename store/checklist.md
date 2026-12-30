@@ -1,19 +1,22 @@
 # Moment Cut 출시 체크리스트 (오너가 직접 할 일)
 
-작성일: 2026-12-26 · 2026-12-28: **앱은 App Store(iPhone·iPad)에만 내요.** Android 폰은 웹사이트로 써요(Google Play 단계는 뺐어요). · 위에서부터 순서대로 하면 돼요. `[미확인]`은 공식 문서로 확인하지 못한 내용이에요. 금액은 2026-12 기준.
+고친 날: 2026-12-30 · **앱은 App Store에 iPhone·iPad·Mac용으로 내요.** Android 폰은 웹사이트로 써요. · 위에서부터 순서대로 하면 돼요. `[미확인]`은 공식 문서로 확인하지 못한 내용이에요. 금액은 2026-12 기준.
 
 ## 0. 먼저 정할 것
 - [ ] **어디 거주자로 등록할지** (한국 / 미국). 세금 양식, 한국 준수 정보(사업자등록번호), 수익 신고가 이걸로 갈려요.
 - [ ] **개인 계정**으로 갈지 (권장, D-U-N-S 불필요) / 사업자(법인)로 갈지.
 - [x] 요금제·가격 (2026-12-26 결정): 베이직 **월 구독** ₩9,900 / $9.99 · 행사 **7일 이용권** ₩12,900 / $12.99 (자동 갱신 없음) · 프로 **월 구독** ₩15,000 / $14.99 · 내 프레임 1개 ₩4,900 / $4.99. 바꿀 때는 `js/config.js`의 `PRICES`, `server/src/billing.js`의 `PRODUCTS`, 스토어 가격을 같이 고쳐요.
 - [ ] 유럽 가격 확정: 지금 €9.99 / €12.99 / €14.99 / €4.99는 **임시**예요(같은 세 곳).
-- [ ] Bundle ID / 패키지 이름 확정 (제안 `io.github.shrlak.momentcut`). 올린 뒤에는 못 바꿔요.
-- [ ] 지원용 이메일 하나 만들기 → `{{CONTACT_EMAIL}}`, 이름 → `{{DEVELOPER_NAME}}`.
+- [ ] Bundle ID는 `com.shrlak.momentcut`이에요. 올린 뒤에는 못 바꾸니 바꾸려면 지금 말해 주세요.
+- [ ] **Mac 앱도 처음부터 같이 낼지.** 같이 내면 Mac 스크린샷이 필요해요. 나중에 추가해도 돼요.
+- [ ] **프랑스를 뺄지** (권장: 처음엔 빼기). 앱에 넣은 WebRTC의 암호화 때문에 프랑스는 신고 서류가 필요해요. `store/app-store.md` 5절.
+- [ ] **연령 등급의 Social Media 답** (권장: Yes, 13+). `store/app-store.md` 3절.
+- [ ] 심사용 Google 계정 하나 만들기 (2단계 인증 없이, 심사에만 쓰기). 비밀번호는 App Store Connect에만 적고 GitHub에는 적지 않아요.
 - [ ] "Moment Cut" 상표 충돌 확인 (특허청 KIPRIS, 미국 USPTO 검색) `[권장, 법률 자문 아님]`.
 
-## 1. 웹 페이지 마무리 (30분)
-- [ ] `privacy.html`, `terms.html`, `support.html`의 `{{DEVELOPER_NAME}}`, `{{CONTACT_EMAIL}}` 바꾸기 (시행일 2027-01-01도 실제 날짜로).
-- [ ] GitHub Pages에 올리고 네 주소가 열리는지 확인: https://shrlak.github.io/momentcut/privacy.html · /terms.html · /support.html · /pricing.html
+## 1. 웹 페이지 확인 (10분)
+- [ ] 네 주소가 열리고 내용이 맞는지 읽기: https://shrlak.github.io/momentcut/privacy.html · /terms.html · /support.html · /pricing.html
+- [ ] 개인정보 처리방침의 시행일(2027-01-01)이 출시일보다 늦지 않은지 보기.
 
 ## 2. Apple Developer Program 가입 — **US$99/년 (현지 통화로 청구)**
 - [ ] Apple 계정에 이중 인증 켜기, 법적 성인 나이일 것.
@@ -34,44 +37,46 @@ Source: https://developer.apple.com/help/account/membership/program-enrollment/ 
 - [ ] **EU DSA 판매자(trader) 여부** 선언: 유료로 팔면 trader일 가능성이 높고, 그러면 주소·연락처가 EU 제품 페이지에 공개돼요. 원치 않으면 처음엔 EU 국가를 배포에서 빼는 방법도 있어요. Source: https://developer.apple.com/help/app-store-connect/reference/app-information/app-information/ ("If you're a trader, the DSA requires that you provide… your address and contact details")
 
 ## 4. 앱·상품 만들기 (2–3시간)
-- [ ] Certificates, Identifiers & Profiles에서 Bundle ID 등록 (In-App Purchase 기능 켜기).
-- [ ] App Store Connect에 앱 생성 (기본 언어 한국어, SKU `momentcut-ios-001`).
+- [ ] Certificates, Identifiers & Profiles에서 Bundle ID `com.shrlak.momentcut` 등록 (In-App Purchase 기능 켜기).
+- [ ] App Store Connect에 앱 생성 (기본 언어 한국어, SKU `momentcut-001`, 플랫폼 iOS와 macOS).
 - [ ] 자동 갱신 구독 `basic_monthly`·`pro_monthly` (하나의 구독 그룹 `Moment Cut`, 1개월, 프로가 레벨 1) + 비갱신 구독 `pass_event_7d` + 소모성 `custom_frame` 만들기 → 이름·설명·가격은 `store/app-store.md` 6절. 예전 `pass_basic_7d`·`pass_pro_7d`·`plus_monthly`는 만들지 않아요.
 - [ ] 각 상품의 심사용 스크린샷(페이월 화면) 업로드.
-- [ ] RevenueCat: 프로젝트 만들고 iOS 앱 연결 (App Store Connect의 In-App Purchase Key 업로드), 엔타이틀먼트 `basic` ← `basic_monthly`, `pro` ← `pro_monthly` (필수), `event` ← `pass_event_7d`(선택), `default` Offering에 상품 4개. **비갱신 행사 7일권은 RevenueCat이 만료를 안 붙여요 → 앱(js/billing.js)이 구매일+7일로 처리해요** (이미 구현). RevenueCat 요금: 월 매출 일정 금액까지 무료 `[금액 미확인 — revenuecat.com/pricing 확인]`.
+- [ ] RevenueCat: 프로젝트 만들고 iOS 앱 연결 (App Store Connect의 In-App Purchase Key 업로드), 엔타이틀먼트 `basic` ← `basic_monthly`, `pro` ← `pro_monthly` (필수), `event` ← `pass_event_7d`(선택), `default` Offering에 상품 4개. **비갱신 행사 7일권은 RevenueCat이 만료를 안 붙여요 → 앱이 구매일+7일로 처리해요** (이미 구현). RevenueCat 요금: 월 매출 일정 금액까지 무료 `[금액 미확인 — revenuecat.com/pricing 확인]`.
 - [ ] Users and Access › Sandbox에서 샌드박스 테스터 계정 만들기.
 
-## 5. 빌드·테스트 (네이티브 셸 담당과)
-- [ ] Info.plist: 카메라 문구, 사진 추가 문구, `ITSAppUsesNonExemptEncryption = NO`. 마이크 문구 없음.
-- [ ] Privacy Manifest(`PrivacyInfo.xcprivacy`) 포함.
-- [ ] 최신 Xcode/SDK로 빌드 (Apple은 주기적으로 최소 SDK를 올려요 `[현재 최소 버전 미확인 — 업로드 시 경고 확인]`).
-- [ ] TestFlight 내부 테스트: 카메라, 저장, QR 전송(와이파이/LTE), 듀오(두 기기), 샌드박스 구매·복원, 행사 모드 PIN, iPad 가로/세로.
-- [ ] 듀오 데모 영상 녹화 → review-notes.md `{{DUO_DEMO_VIDEO_URL}}`.
+## 5. 빌드·테스트 (Xcode)
+- [ ] `apple/MomentCut.xcodeproj`를 Xcode로 열고, 대상 MomentCut › Signing & Capabilities에서 **내 팀**을 골라요. 나머지는 이미 들어 있어요: 권한 문구, 개인정보 목록(`PrivacyInfo.xcprivacy`), 암호화 답, Mac 앱의 샌드박스 권한(`Config/MomentCut-macOS.entitlements`).
+- [ ] RevenueCat 공개 키를 `BillingService.revenueCatKey`에 넣기. 없으면 아무것도 살 수 없어요.
+- [ ] Product › Archive를 두 번: iPhone·iPad용(Any iOS Device)과 Mac용(Any Mac). 각각 App Store Connect로 올려요.
+- [ ] TestFlight로 **실제 기기에서** 확인: 카메라, 저장, 인쇄, QR 전송(와이파이와 LTE), 멀리 있는 친구와 찍기(기기 두 대), 손짓과 "김치" 셔터, 목소리 메시지, 위치로 날씨 넣기, 행사 모드 잠금, 샌드박스 구매와 복원, iPad 가로와 세로.
+- [ ] Mac에서 확인: 카메라와 마이크 허용, 파일로 저장, 사진 앱에 저장, 인쇄, QR 전송.
+- [ ] 멀리 있는 친구와 찍기를 녹화 → `store/review-notes.md`의 `{{DUO_DEMO_VIDEO_URL}}`.
 
 ## 6. 스크린샷 (반나절)
-- [ ] iPhone 6.9" **1320×2868** 6장, iPhone 6.3" **1206×2622**(필수 표시라 같이), iPad 13" **2064×2752** 6장. 알파 채널 없는 PNG/JPEG, 기기당 1–10장.
+- [ ] iPhone 6.9" **1320×2868** 6장, iPhone 6.3" **1206×2622**(필수 표시라 같이), iPad 13" **2064×2752** 6장, Mac도 내면 **2880×1800** 6장. 알파 채널 없는 PNG/JPEG, 기기당 1–10장.
 - [ ] 6.5"(1284×2778)는 6.9"를 올리면 생략 가능.
 - [ ] 사진 속 인물은 촬영·게시 동의를 받은 사람만.
 Source: https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/
 
 ## 7. App Store 제출
 - [ ] `store/app-store.md` 내용 입력: 이름·부제·프로모션 텍스트·설명·키워드·URL·카테고리(Photo & Video)·저작권.
-- [ ] 연령 등급 설문(예상 4+), 앱 개인정보(구매 기록·대략적 위치, 연결 안 됨, 추적 없음), 콘텐츠 권리, 수출 규정.
-- [ ] App Review 정보: 로그인 불필요 체크, 연락처, `store/review-notes.md` 붙여 넣기.
-- [ ] 버전 페이지에서 **인앱 상품 3개를 같이 선택**해 제출 `[첫 IAP는 버전과 함께 심사]`.
+- [ ] 연령 등급(3절), 앱 개인정보(4절의 표 그대로: 10가지, 모두 연결됨, 추적 없음), 콘텐츠 권리(1절), 암호화(5절).
+- [ ] App Review 정보: **Sign-in required 체크**하고 심사용 계정 적기, 연락처, `store/review-notes.md` 붙여 넣기.
+- [ ] 버전 페이지에서 **인앱 상품 4개를 같이 선택**해 제출 `[첫 IAP는 버전과 함께 심사]`.
 - [ ] 심사 제출 → 결과는 보통 1–3일 `[Apple 공식 수치 미확인]`. 반려되면 Resolution Center에서 답변.
 
 ## 8. 출시 후
 - [ ] 수익 신고: 한국 거주자면 해외(Apple) 수익도 종합소득세 신고 대상 `[세무 상담 권장]`.
-- [ ] Metered TURN 무료 한도·PeerJS 공개 서버 안정성 점검 (사용자가 늘면 유료 플랜 또는 자체 서버 검토). TURN 계정 정보가 공개 JS에 들어 있으니 사용량 알림 설정 권장.
-- [ ] 1월 말 설날(2027-02-06 `[날짜 확인]`) 전에 설날 에디션 홍보 스크린샷으로 바꾸기 (프로모션 텍스트는 심사 없이 수정 가능).
+- [ ] 마켓 신고를 날마다 보기. 신고 5번이면 저절로 숨겨지고, 그다음은 사람이 정해요.
+- [ ] Cloudflare 사용량(서버, 중계)과 PeerJS 공개 서버가 잘 되는지 보기.
+- [ ] 설날(2027-02-06)과 크리스마스 전에 프로모션 텍스트를 바꾸기. 심사 없이 언제든 바꿀 수 있어요.
 
 ## 비용 요약
 | 항목 | 금액 | 주기 |
 |---|---|---|
 | Apple Developer Program | US$99 (현지 통화) | 매년 |
 | RevenueCat | 초기 무료 구간 `[요금 미확인]` | 월 |
-| Metered TURN | 현재 무료 계정 `[한도 미확인]` | 월 |
+| Cloudflare (서버, 중계) | 무료 구간 `[한도 확인]` | 월 |
 | 사업자등록(한국) | 무료 | 1회 |
 | 수수료 | Apple 15%(Small Business) · 웹은 Stripe 수수료 | 판매마다 |
 
