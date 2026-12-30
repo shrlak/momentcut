@@ -72,7 +72,7 @@ private struct TypeModifier: ViewModifier {
         let v = type.values, size = place == .phone ? v.phone : place == .wide ? v.wide : v.mac
         // Our font has Korean and plain Latin letters. The other languages would get theirs from here and there; the system's font has them all.
         let isOurs = Localizer.shared.language.printed == Localizer.shared.language
-        content.font(isOurs ? .custom(Tokens.Fonts.family, size: size, relativeTo: v.style).weight(v.weight) : .system(size: size * grown / 100, weight: v.weight))
+        content.font(isOurs ? Font.custom(Tokens.Fonts.family, size: size, relativeTo: v.style).weight(v.weight) : Font.system(size: size * grown / 100, weight: v.weight))
     }
 }
 
