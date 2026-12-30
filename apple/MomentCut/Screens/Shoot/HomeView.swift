@@ -11,6 +11,7 @@ struct HomeView: View {
     @State private var showsAll = Show.is("frames-all")
     @Environment(AppModel.self) private var app
     @Environment(\.place) private var place
+    @Environment(\.isUpright) private var isUpright
 
     var body: some View {
         Group {
@@ -19,13 +20,15 @@ struct HomeView: View {
         .background { Falling(ambience: app.ambience).ignoresSafeArea() }
         .sheet(isPresented: $showsAll) { FramesSheet(home: home) }
         .toolbar {
-            if place != .phone {
+            if place != .phone, !isBelow {
                 BarEnd { BarWords(friend) { app.open(.duo) } }
             }
         }
     }
 
     private var friend: String { L("멀리 있는 친구와 찍기") }
+    /// On an upright iPad long words would go behind the five sections in the bar, so they stand under the main button as on iPhone.
+    private var isBelow: Bool { place == .phone || isUpright && friend.count > 14 }
 
     private var phone: some View {
         VStack(spacing: 0) {
@@ -44,7 +47,7 @@ struct HomeView: View {
                     VStack(spacing: Tokens.Space.xs) { editions; menus }
                 }
                 start
-                if place == .phone { Button(friend) { app.open(.duo) }.buttonStyle(.quiet) }
+                if isBelow { Button(friend) { app.open(.duo) }.buttonStyle(.quiet) }
             }
             .frame(maxWidth: 600)
             .frame(minHeight: place == .phone ? nil : UnderStrip.height - 40, alignment: .bottom)
@@ -193,11 +196,14 @@ private struct FramesSheet: View {
     let home: HomeModel
     @Environment(\.dismiss) private var dismiss
     @Environment(\.place) private var place
+    @Environment(\.isUpright) private var isUpright
+    /// Upright iPad: five in a row, and as high as the rows need, so that nothing has to be scrolled.
+    private var height: CGFloat { isUpright ? 104 + CGFloat((home.choices.count + 4) / 5) * 270 : 650 }
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: place == .phone ? 60 : 130), spacing: place == .phone ? 15 : 18)], spacing: 24) {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: place == .phone ? 60 : isUpright ? 100 : 130), spacing: place == .phone ? 15 : 18)], spacing: 24) {
                     ForEach(home.choices) { choice in
                         Button { Task { await home.show(choice); dismiss() } } label: {
                             VStack(alignment: .leading, spacing: 6) {
@@ -221,6 +227,6 @@ private struct FramesSheet: View {
                 Segments(L("종류"), HomeModel.editions.map { ($0, HomeModel.name(edition: $0)) }, value: Binding(get: { home.edition }, set: { home.choose(edition: $0) })).fixedSize()
             }
         }
-        .modifier(SheetSize(width: 860, height: 650))
+        .modifier(SheetSize(width: 860, height: height))
     }
 }

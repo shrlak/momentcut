@@ -56,6 +56,8 @@ while kill -0 $app 2>/dev/null && [ $((SECONDS - last)) -lt $patience ]; do
   [ -s "$hand/a.png" ] && mv "$hand/a.png" "$hand/taken/$id.png"
   rm -f "$hand/ready"; last=$SECONDS patience=120
 done
+# Has the app ended by itself (then a report follows below, if it was a crash), or does it hang?
+kill -0 $app 2>/dev/null && how="the app hangs" || how="the app has ended"; after=$((SECONDS - last))
 # Made smaller only now, four at a time: on a slow machine this took longer than the app waits.
 made=() count=0
 for file in "$hand"/taken/*.png; do
@@ -65,7 +67,7 @@ for file in "$hand"/taken/*.png; do
 done
 [ ${#made[@]} -gt 0 ] && wait "${made[@]}"
 [ "${id:-}" = end ] && echo "all pictures taken in $SECONDS s" || {
-  echo "stopped after ${id:-nothing}"; tail -20 "$out/log.txt"; result=1
+  echo "stopped after ${id:-nothing}: $how, $after s after the last picture"; memory_pressure -Q 2>/dev/null | tail -1; tail -20 "$out/log.txt"; result=1
   # What the app is busy with, when it hangs.
   sample "$(pgrep -n MomentCut)" 2 -file "$out/hang.txt" >/dev/null 2>&1; grep -A60 "Call graph" "$out/hang.txt" 2>/dev/null | cut -c1-200
 }
@@ -76,7 +78,7 @@ if [ "$kind" = mac ]; then
   [ -n "${GITHUB_ACTIONS:-}" ] && log show --last "$((SECONDS / 60 + 1))m" --style compact --predicate 'sender == "Sandbox" AND eventMessage CONTAINS "MomentCut"' 2>/dev/null |
     grep -oE "deny.*" | sed -E "s/[0-9A-F]{8}-[0-9A-F-]{27}/…/g" | sort | uniq -c | sort -rn | head -30
 fi
-[ "$kind" = mac ] || { [ -n "${result:-}" ] && ls -t ~/Library/Logs/DiagnosticReports 2>/dev/null | head -3; xcrun simctl terminate "$device" com.shrlak.momentcut 2>/dev/null
+[ "$kind" = mac ] || { [ -n "${result:-}" ] && sleep 10 && ls -t ~/Library/Logs/DiagnosticReports 2>/dev/null | head -3; xcrun simctl terminate "$device" com.shrlak.momentcut 2>/dev/null
   # The next look needs it again; a person's Mac gets its memory back.
   [ -n "${GITHUB_ACTIONS:-}" ] || xcrun simctl shutdown "$device"; }
 ls "$out" | wc -l

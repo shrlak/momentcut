@@ -65,9 +65,12 @@ jobs:
           few=home,finish,edit-frame,edit-photo-light,studio-background,message-place,gift,duo-one,together,settings-shoot,news,market,paywall,event-frame
           show ru all; for look in de ja th; do show $look $some,studio-background,message-place,gift,news; done
           for look in es fr hi id it pt-BR tr vi zh-Hans zh-Hant; do show $look $few; done; exit ${failed:-0}
+      - name: iPad in English
+        if: matrix.device == 'ipad' && !cancelled() && steps.build.outcome == 'success'
+        run: apple/tools/show.sh ipad-en "build/Build/Products/${{ matrix.products }}" pictures/ipad-en home,frames-all,edit-text,finish,photo,together,settings-shoot,paywall
       - name: iPad and Mac in Russian
         if: (matrix.device == 'ipad' || matrix.device == 'mac') && !cancelled() && steps.build.outcome == 'success'
-        run: apple/tools/show.sh ${{ matrix.device }}-ru "build/Build/Products/${{ matrix.products }}" "pictures/${{ matrix.device }}-ru" home,edit-frame,edit-deco,finish,gallery,photo,together,duo-one,settings,settings-shoot,plan-free,market,event-frame
+        run: apple/tools/show.sh ${{ matrix.device }}-ru "build/Build/Products/${{ matrix.products }}" "pictures/${{ matrix.device }}-ru" home,frames-all,edit-frame,edit-deco,finish,gallery,photo,together,duo-one,settings,settings-shoot,plan-free,market,event-frame
       - uses: actions/upload-artifact@v5
         if: always()
         with:
