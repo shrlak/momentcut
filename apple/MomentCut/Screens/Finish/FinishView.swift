@@ -151,7 +151,17 @@ private struct FinishStart: View {
         .disabled(model.isBusy)
     }
 
-    private var save: some View { Button(L("사진 저장")) { model.openSaving() }.buttonStyle(.main).disabled(model.isBusy) }
+    @ViewBuilder private var save: some View {
+        if let guest = model.guest {
+            VStack(spacing: Tokens.Space.s) {
+                Text(guest.sendingText).type(.small).foregroundStyle(Tokens.Colors.ink2).multilineTextAlignment(.center).contentTransition(.numericText()).accessibilityAddTraits(.updatesFrequently)
+                Button(guest.sendButton) { Task { await model.sendToHost() } }.buttonStyle(.main).disabled(model.isBusy || guest.isBusy)
+                Button(L("사진 저장")) { model.openSaving() }.buttonStyle(.main(.plain)).disabled(model.isBusy)
+            }
+        } else {
+            Button(L("사진 저장")) { model.openSaving() }.buttonStyle(.main).disabled(model.isBusy)
+        }
+    }
 
     /// The first six; all of them are behind the words above.
     @ViewBuilder private var more: some View {

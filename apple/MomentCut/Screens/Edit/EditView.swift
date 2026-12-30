@@ -108,7 +108,7 @@ private struct EditToolBar: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            ForEach(EditModel.Tool.allCases, id: \.self) { tool in button(tool) }
+            ForEach(model.tools, id: \.self) { tool in button(tool) }
         }
         .padding(4)
         .glass()

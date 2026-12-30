@@ -118,7 +118,7 @@ import Observation
     public var status: String {
         if let problem { return problem }
         return switch state {
-        case .off: cameWithLink ? L("친구가 보낸 코드예요. 연결하기를 눌러 주세요.") : ""
+        case .off: cameWithLink ? L("친구가 보낸 코드예요. 들어가기를 눌러 주세요.") : ""
         case .makingRoom: L("방을 만드는 중…")
         case .waiting: L("친구를 기다리는 중이에요…")
         case .searching: L("친구의 방을 찾는 중…")
@@ -256,7 +256,7 @@ import Observation
     /// Opened from a link: the code is filled in and waits for the tap.
     public func open(code: String) { guard state == .off else { return }; typedCode = code; cameWithLink = true; problem = nil }
 
-    /// 연결하기
+    /// 들어가기
     public func join() async {
         guard state == .off else { return }
         guard TogetherLink.isCode(typedCode) else { problem = L("6자리 숫자 코드를 입력해 주세요."); return }

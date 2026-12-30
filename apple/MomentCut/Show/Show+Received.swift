@@ -64,15 +64,22 @@ extension ShowRoom {
         await app.open(TogetherLink.relay(id: relayID).url.absoluteString)
     }
 
+    /// This phone is a guest, with the frame of the host.
+    @MainActor private static func guest(_ app: AppModel) async {
+        var frame = cfgFromPreset("mc_ivory", "basic")
+        frame.titleText = "민지 ♥ 지우"
+        await app.open(TogetherLink.gallery(host: "sample-host", edition: "basic").url.absoluteString)
+        await farEnd(app)?.send(GalleryMessage.frame(GuestFrame(edition: "basic", frame: frame)).text)
+    }
+
     @MainActor static var received: [Scene] {
         [
             Scene("receive") { await receive($0, whole: true) },
             Scene("receive-wait") { await receive($0, whole: false) },
-            Scene("guest") { app in
-                var frame = cfgFromPreset("mc_ivory", "basic")
-                frame.titleText = "민지 ♥ 지우"
-                await app.open(TogetherLink.gallery(host: "sample-host", edition: "basic").url.absoluteString)
-                await farEnd(app)?.send(GalleryMessage.frame(GuestFrame(edition: "basic", frame: frame)).text)
+            Scene("guest") { await guest($0) },
+            Scene("guest-finish", rest: 0.5) { app in
+                await guest(app)
+                finish(app)
             },
             Scene("remote-phone") { app in
                 await app.open(TogetherLink.remote(peerID: TogetherLink.newRemoteID()).url.absoluteString)

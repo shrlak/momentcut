@@ -13,7 +13,7 @@ struct SideBar: View {
             if case .studio(let work) = app.cover, let studio = work as? StudioModel {
                 rows(StudioModel.Tool.allCases, studio.tool, name: \.name) { Image(systemName: $0.symbol) } choose: { studio.show($0) }
             } else if let editor {
-                rows(EditModel.Tool.allCases, editor.tool, name: \.name, spoken: { $0 == .doodle ? editor.doodleLabel : $0.name }) { Image(systemName: $0.symbol) } choose: { editor.tool = $0 }
+                rows(editor.tools, editor.tool, name: \.name, spoken: { $0 == .doodle ? editor.doodleLabel : $0.name }) { Image(systemName: $0.symbol) } choose: { editor.tool = $0 }
             } else {
                 rows(AppSection.allCases, app.section, name: \.title) { $0.icon } choose: { app.select($0) }
             }

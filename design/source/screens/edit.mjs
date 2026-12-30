@@ -40,6 +40,12 @@ const doodleTool = (dev) => { const h = cutHeight(dev); return withStrip(editor(
 
 const MORE = [['film', '움직이는 네컷'], ['book-open', '플립북'], ['mail', '카드'], ['mic', '메시지'], ['gift', '선물 링크'], ['hourglass', '타임캡슐']];
 const send = `<div class="between">${quiet('공유', 'share')}${quiet('QR로 보내기', 'qr-code')}${quiet('인쇄', 'printer')}</div>`;
+// 손님 폰: the big button sends the strip to the screen of the event.
+const toHost = `<p class="t-small second" style="text-align:center">다 꾸몄으면 눌러서 보내 주세요</p>${primary('행사 갤러리로 보내기')}${primary('사진 저장', 'plain')}`;
+const guestFinish = (dev) => dev === 'iphone'
+  ? phone(`<div class="top"><div class="lead">${gbtn('chevron-left', { label: '꾸미기로' })}</div><b class="t-head">완성</b><div class="trail">${gbtn('', { text: '새로 찍기' })}</div></div>
+    <div class="row" style="justify-content:center;padding-top:22px">${strip('strip-ivory', 440)}</div><div class="col" style="position:absolute;left:20px;right:20px;bottom:34px;gap:8px">${send}${toHost}<button class="quiet between"><span>더 만들기</span>${icon('chevron-right', true)}</button></div>`)
+  : shell[dev](sheet3(`${title('완성')}<div class="col" style="gap:4px"><p class="t-small second">더 만들기</p>${[0, 3].map((i) => `<div class="row">${MORE.slice(i, i + 3).map(([n, t]) => `<div class="row" style="flex:1 1 0">${quiet(t, n)}</div>`).join('')}</div>`).join('')}</div>`, strip('strip-ivory', 680), `<span></span><div class="col" style="gap:8px">${send}${toHost}</div>`), { tabs: null, lead: gbtn('chevron-left', { label: '꾸미기로' }), trail: gbtn('', { text: '새로 찍기' }) });
 export const finish = (dev, over = '') => dev === 'iphone'
   ? phone(`<div class="top"><div class="lead">${gbtn('chevron-left', { label: '꾸미기로' })}</div><b class="t-head">완성</b><div class="trail">${gbtn('', { text: '새로 찍기' })}</div></div>
     <div class="row" style="justify-content:center;padding-top:26px">${strip('strip-ivory', 476)}</div><div class="col" style="position:absolute;left:20px;right:20px;bottom:90px;gap:4px">${send}${primary('사진 저장')}<button class="quiet between"><span>더 만들기</span>${icon('chevron-right', true)}</button></div>`, { tabs: 0, over })
@@ -64,6 +70,7 @@ export default {
     { id: 'edit-sticker', name: '꾸미기: 스티커', ...each(stickerTool) },
     { id: 'edit-doodle', name: '꾸미기: 낙서', ...each(doodleTool) },
     { id: 'finish', name: '완성', ...each((d) => finish(d)) },
+    { id: 'guest-finish', name: '손님 폰: 완성', ...each(guestFinish) },
     { id: 'finish-save', name: '저장 형식', ...each((d) => finish(d, saveSheet(d))) },
     { id: 'finish-qr', name: 'QR로 보내기', ...each((d) => finish(d, qrSheet(d))) },
     { id: 'finish-more', name: '더 만들기', ...each((d) => finish(d, moreSheet(d))) },

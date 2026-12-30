@@ -16,29 +16,29 @@ for (const f of readdirSync(here + 'screens').filter((n) => n.endsWith('.mjs')))
 
 // One file of ./flows for each part of the app: the ways get numbers in this order, and their pictures the number in the name.
 const parts = [], cases = [];
-for (const f of readdirSync(here + 'flows').filter((n) => /^\d.*\.mjs$/.test(n)).sort()) { const m = await import(`./flows/${f}`); if (m.ways) parts.push({ name: m.name, about: m.about || '', ways: m.ways }); cases.push(...(m.cases || [])); }
-const order = parts.flatMap((p) => p.ways.map((w) => w.id)), numberOf = (id) => { const n = order.indexOf(id) + 1; if (!n) throw new Error('no way ' + id); return n; }, fileOf = (id) => `${String(numberOf(id)).padStart(2, '0')}-${id}`;
+for (const f of readdirSync(here + 'flows').filter((n) => /^\d.*\.mjs$/.test(n)).sort()) { const m = await import(`./flows/${f}`); if (m.ways) parts.push({ name: m.name, about: m.about || '', cover: m.cover, ways: m.ways }); cases.push(...(m.cases || [])); }
+const order = parts.flatMap((p) => p.ways.map((w) => w.id)), numberOf = (id) => { const n = order.indexOf(id) + 1; if (!n) throw new Error('no way ' + id); return n; }, fileOf = (id) => `${String(numberOf(id)).padStart(3, '0')}-${id}`;
 if (new Set(order).size < order.length) throw new Error('two ways with the same id');
 
 /* ---------- drawing ---------- */
-const W = 170, H = Math.round(W * 874 / 402), GAP = 188, SIDE = 64, TOP = 148, NAME = 60, NEXT = 44, LOW = 92, RED = '#8A2433', GREY = '#67676D';
+const W = 170, H = Math.round(W * 874 / 402), GAP = 188, SIDE = 64, TOP = 148, NAME = 60, NEXT = 44, RED = '#8A2433', GREY = '#67676D';
 const pic = {}, T = (x, y, w, text, css) => `<p style="left:${x}px;top:${y}px;width:${w}px;${css}">${text}</p>`;
 const titles = Object.fromEntries(parts.flatMap((p) => p.ways.map((w, i) => [w.id, w.name])));
 const across = (x1, x2, y, c) => `<i style="left:${x1}px;top:${y - 1}px;width:${x2 - x1}px;height:2px;background:${c}"></i>`, down = (x, y1, y2, c) => `<i style="left:${x - 1}px;top:${y1}px;width:2px;height:${y2 - y1}px;background:${c}"></i>`;
 const head = (x, y, c) => `<svg style="left:${x - 18}px;top:${y - 11}px" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l6 6-6 6"/></svg>`;
 const LEGEND = (w) => `<b style="left:${w - 372}px;top:62px;width:12px;height:12px;border-radius:6px;background:${RED}"></b>${T(w - 352, 53, 90, '누르면', 'font:500 18px/30px var(--f)')}<b style="left:${w - 276}px;top:62px;width:12px;height:12px;border-radius:6px;background:${GREY}"></b>${T(w - 256, 53, 200, '저절로, 또는 이럴 때', 'font:500 18px/30px var(--f)')}`;
 const lane = (way) => {
-  // The first way on stays in the row, each further one begins a row below.
-  const nodes = [], links = []; let last = 0;
-  const place = (n, col, row) => {
-    const me = { ...n, col, row }; nodes.push(me); last = Math.max(last, row);
-    (n.ways || []).forEach((v, k) => links.push([me, place(v.to, col + 1, k ? last + 1 : row), v]));
-    return me;
+  // The first way on stays in the line, each further one begins a line below, as high up as the columns to its right leave room.
+  const nodes = [], links = [], low = [], up = (n) => (n.screen ? H / 2 : 52), under = (n) => (n.screen ? H / 2 + NAME : 38);
+  const place = (n, col) => {
+    const line = []; for (let m = n; m; m = m.ways?.[0]?.to) line.push({ ...m, col: col + line.length });
+    const mid = Math.max(...line.map((m) => (low[m.col] === undefined ? TOP : low[m.col] + NEXT) + up(m)));
+    line.forEach((m, i) => { m.mid = mid; low[m.col] = mid + under(m); nodes.push(m); if (i) links.push([line[i - 1], m, line[i - 1].ways[0]]); });
+    for (const m of [...line].reverse()) for (const v of (m.ways || []).slice(1)) links.push([m, place(v.to, m.col + 1), v]);
+    return line[0];
   };
-  place(way.tree, 0, 0);
-  const tall = Array.from({ length: last + 1 }, (_, r) => nodes.some((n) => n.row === r && n.screen)), tops = []; let y = TOP;
-  for (const t of tall) { tops.push(y); y += (t ? H + NAME : LOW) + NEXT; }
-  const X = (n) => SIDE + n.col * (W + GAP), M = (n) => tops[n.row] + (tall[n.row] ? H : LOW) / 2, cols = Math.max(...nodes.map((n) => n.col)) + 1, w = Math.max(2 * SIDE + cols * W + (cols - 1) * GAP, 1050), out = [];
+  place(way.tree, 0);
+  const X = (n) => SIDE + n.col * (W + GAP), M = (n) => n.mid, cols = low.length, y = Math.max(...low) + NEXT, w = Math.max(2 * SIDE + cols * W + (cols - 1) * GAP, 1050), out = [];
   out.push(T(SIDE, 40, w - 460, `${numberOf(way.id)}. ${way.name}`, 'font:700 36px/48px var(--f)'), LEGEND(w));
   for (const n of nodes) {
     const x = X(n), m = M(n);
@@ -55,6 +55,17 @@ const lane = (way) => {
   return { id: fileOf(way.id), name: `${numberOf(way.id)}. ${way.name}`, w, h: y - NEXT + 36, html: out.join('') };
 };
 
+/** All ways on one page: a column for each part, under the screen it begins with. */
+const index = () => {
+  const CW = 300, STEP = 34, first = (n) => (n.screen ? n.screen : (n.ways || []).map((v) => first(v.to)).find(Boolean)), out = [T(SIDE, 40, 900, '한눈에 보기', 'font:700 36px/48px var(--f)')], w = 2 * SIDE + parts.length * CW - 40, h = TOP + H + 100 + Math.max(...parts.map((g) => g.ways.length)) * STEP + 40;
+  parts.forEach((g, i) => {
+    const x = SIDE + i * CW, y = TOP + H + 24;
+    out.push(`<img src="${pic[g.cover || first(g.ways[0].tree)]}" alt="" style="left:${x}px;top:${TOP}px;width:${W}px;height:${H}px">`, T(x, y, CW - 40, g.name, 'font:700 24px/34px var(--f)'));
+    g.ways.forEach((v, k) => out.push(T(x, y + 52 + k * STEP, 34, String(numberOf(v.id)), `font:600 16px/24px var(--f);color:${RED}`), T(x + 38, y + 52 + k * STEP, CW - 58, v.name, 'font:500 16px/24px var(--f)')));
+  });
+  return { id: '000-index', name: '한눈에 보기', w, h, html: out.join('') };
+};
+
 /** Who does what: people at the sides, what they do in the middle. */
 const useCase = (u, k) => {
   const w = 1600, X = 400, BW = 800, OW = 480, OH = 76, STEP = 92, y0 = 214, h = y0 + u.what.length * STEP + 84, cx = X + BW / 2, out = [], links = [];
@@ -69,7 +80,7 @@ const useCase = (u, k) => {
 
 /* ---------- files ---------- */
 const browser = await chromium.launch(), p = await browser.newPage({ deviceScaleFactor: 1 });
-const used = new Set(), walk = (n) => { if (n.screen) used.add(n.screen); (n.ways || []).forEach((v) => walk(v.to)); }; for (const g of parts) for (const w of g.ways) walk(w.tree);
+const used = new Set(parts.map((g) => g.cover).filter(Boolean)), walk = (n) => { if (n.screen) used.add(n.screen); (n.ways || []).forEach((v) => walk(v.to)); }; for (const g of parts) for (const w of g.ways) walk(w.tree);
 for (const id of used) {
   if (!places[id]) throw new Error('no screen ' + id);
   // small, with the round corners and the thin edge of a phone
@@ -96,7 +107,7 @@ const map = (g) => { // how the ways of one part lead to each other and to other
 };
 const overview = readFileSync(here + 'flows/overview.mmd', 'utf8').trim();
 const REPO = 'https://github.com/shrlak/momentcut', RAW = 'https://raw.githubusercontent.com/shrlak/momentcut/main/design/flow/', FOOT = '\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_\n', FIG = `**Figma 파일:** [momentcut.fig 받기](${REPO}/raw/main/design/figma/momentcut.fig)`;
-const picture = (id, name, wide) => `<a href="${REPO}/blob/main/design/flow/${id}.webp"><img src="${RAW}${id}.webp" width="${wide}" alt="${name}"></a>`;
+const picture = (id, name, wide) => `<img src="${RAW}${id}.webp" width="${wide}" alt="${name}">`;
 writeFileSync(here + '../user-flow.md', `# 사용자 흐름도
 
 화면이 어떤 순서로 이어지는지 ${order.length}개로 나눴어요. ${intro}
@@ -107,12 +118,14 @@ Figma에서는 [momentcut.fig](figma/momentcut.fig)의 **사용자 흐름도** �
 ${overview}
 \`\`\`
 
+<img src="flow/000-index.webp" width="820" alt="한눈에 보기">
+
 ${parts.map((g) => `- **${g.name}:** ${g.ways.map((w) => `[${numberOf(w.id)}. ${w.name}](#${fileOf(w.id)})`).join(' · ')}`).join('\n')}
 
 ${parts.map((g) => `## ${g.name}\n\n${g.about}\n\n${map(g)}\n\n${g.ways.map((w) => `<a name="${fileOf(w.id)}"></a>\n### ${numberOf(w.id)}. ${w.name}\n\n<img src="flow/${fileOf(w.id)}.webp" width="820" alt="${w.name}">\n\n${words(w)}`).join('\n\n')}`).join('\n\n')}
 `);
 const title = (u) => `${cases.indexOf(u) + 1}. ${u.name}`, line = (list) => list.map(([n, t]) => `**${n}** (${t})`).join(', ');
-const table = (u) => { const by = u.rows.some((r) => r.by); return `${line([...u.left, ...u.right])}\n\n${u.before ? u.before + '\n\n' : ''}| 하고 싶은 일 |${by ? ' 누가 |' : ''} 순서 | 다른 경우 | 끝나면 |\n|---|${by ? '---|' : ''}---|---|---|\n${u.rows.map((r) => { const plan = u.what.find((x) => x.text === r.do)?.plan; return `| **${r.do}**${plan ? `<br>_${plan}_` : ''} |${by ? ` ${r.by} |` : ''} ${r.steps} | ${r.other} | ${r.end} |`; }).join('\n')}`; };
+const table = (u, isShort) => { const by = u.rows.some((r) => r.by); return `${line([...u.left, ...u.right])}\n\n${u.before ? u.before + '\n\n' : ''}| 하고 싶은 일 |${by ? ' 누가 |' : ''} 순서 |${isShort ? '' : ' 다른 경우 |'} 끝나면 |\n|---|${by ? '---|' : ''}---|${isShort ? '' : '---|'}---|\n${u.rows.map((r) => { const plan = u.what.find((x) => x.text === r.do)?.plan; return `| **${r.do}**${plan ? `<br>_${plan}_` : ''} |${by ? ` ${r.by} |` : ''} ${r.steps} |${isShort ? '' : ` ${r.other} |`} ${r.end} |`; }).join('\n')}`; };
 const LEVELS = '빨간 작은 글자는 필요한 요금제예요. **베이직 ⊂ 행사 7일 ⊂ 프로** 순서로 더 많이 열려요. 회색 작은 글자는 가장 중요한 다른 경우예요.', app = cases.filter((u) => u.id !== 'use-designer'), own = cases.find((u) => u.id === 'use-designer');
 writeFileSync(here + '../use-cases.md', `# 유스케이스
 
@@ -136,6 +149,8 @@ ${FIG} · 페이지 **사용자 흐름도** · 단계를 글로 보기: [user-fl
 ${overview}
 \`\`\`
 
+${picture('000-index', '한눈에 보기', 820)}
+
 ## 자세히
 
 ${parts.map((g) => `<details><summary><b>${g.name}</b> (${g.ways.length}): ${g.ways.map((w) => `${numberOf(w.id)}. ${w.name}`).join(' · ')}</summary>\n\n${g.about}\n\n${map(g)}\n\n${g.ways.map((w) => `### ${numberOf(w.id)}. ${w.name}\n\n${picture(fileOf(w.id), w.name, 820)}\n\n[단계를 글로 보기](${REPO}/blob/main/design/user-flow.md#user-content-${fileOf(w.id)})`).join('\n\n')}\n\n</details>`).join('\n\n')}${FOOT}`);
@@ -155,9 +170,9 @@ ${table(own)}
 
 ${LEVELS}
 
-${app.map((u) => `<details><summary><b>${title(u)}</b></summary>\n\n${picture(u.id, u.name, 760)}\n\n${table(u)}\n\n</details>`).join('\n\n')}${FOOT}`);
+${app.map((u) => `<details><summary><b>${title(u)}</b></summary>\n\n${picture(u.id, u.name, 760)}\n\n${table(u, true)}\n\n[다른 경우까지 모두 보기](${REPO}/blob/main/design/use-cases.md#user-content-${u.id})\n\n</details>`).join('\n\n')}${FOOT}`);
 for (const f of ['card-flow', 'card-cases']) { const n = readFileSync(`${here}.build/${f}.md`, 'utf8').length; if (n > 65000) console.log(`${f} is too long for a card: ${n}`); }
-const all = [...parts.flatMap((g, row) => g.ways.map((w) => ({ ...lane(w), row }))), ...cases.map((u, k) => ({ ...useCase(u, k), row: Math.floor(k / 2) }))], left = Object.keys(names).filter((id) => !used.has(id));
+const all = [{ ...index(), row: 0 }, ...parts.flatMap((g, row) => g.ways.map((w) => ({ ...lane(w), row: row + 1 }))), ...cases.map((u, k) => ({ ...useCase(u, k), row: Math.floor(k / 2) }))], left = Object.keys(names).filter((id) => !used.has(id));
 if (left.length) console.log('screens in no way:', left.join(', '));
 rmSync(here + '../flow', { recursive: true, force: true }); mkdirSync(here + '../flow', { recursive: true }); mkdirSync(here + '.build', { recursive: true });
 writeFileSync(here + '.build/00-flow.html', page(all));

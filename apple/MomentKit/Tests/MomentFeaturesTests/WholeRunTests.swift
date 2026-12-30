@@ -363,4 +363,48 @@ private struct FileImages: ImageTools {
         await w.wait { s.leaving != nil }; s.answer(.leave); await task.value
         #expect(app.cover == nil)
     }
+
+    /// 손님 폰으로 찍기: the strip goes to the host's screen from 완성, and the host's new frame waits for the next round.
+    @Test func aGuestSendsTheStripToTheHost() async throws {
+        let w = WholeApp(), app = w.app, network = try #require(app.devices.network as? PreviewNetwork)
+        var frame = cfgFromPreset("mc_ivory", "basic"); frame.titleText = "민지 ♥ 지우"
+        await app.start()
+        await app.open(TogetherLink.gallery(host: "sample-host", edition: "basic").url.absoluteString)
+        await w.wait { !network.links.isEmpty }
+        let host = try #require(network.links.last)
+        if !host.isOpen { host.open() }
+        await w.wait { app.guest.state == .connected }
+        host.send(GalleryMessage.frame(GuestFrame(edition: "basic", frame: frame)).text)
+        await w.wait { w.session.frame.titleText == "민지 ♥ 지우" }
+        app.preferences.values.timer = 3
+        await w.takePhotos()
+        frame.titleText = "새 프레임"
+        host.send(GalleryMessage.frame(GuestFrame(edition: "basic", frame: frame)).text)
+        await w.wait { app.guest.frame?.titleText == "새 프레임" }
+        #expect(w.session.frame.titleText == "민지 ♥ 지우")
+        for i in 0..<4 { w.shoot.pick.toggle(w.shoot.pick.photos[i]) }
+        app.perform(.next)
+        let finish = try #require(app.finishModel() as? FinishModel)
+        w.shoot.openFinish()
+        #expect(finish.guest === app.guest && !finish.isKept)
+        host.onEvent = { event in if case .text(let text) = event, case .end = GalleryMessage(text) { host.send(GalleryMessage.ok.text) } }
+        await finish.sendToHost()
+        #expect(app.guest.sending == .sent && finish.isKept)
+        finish.startOver()
+        #expect(w.shoot.place == .start && w.session.frame.titleText == "새 프레임" && app.guest.sending == .idle)
+        app.guest.leave()
+        #expect(finish.guest == nil)
+    }
+    /// 지금 프레임으로 고정: guests decorate everything but the frame.
+    @Test func aFixedFrameHasNoFrameTool() async throws {
+        let w = WholeApp(), app = w.app
+        await app.start()
+        let m = try #require(app.editModel() as? EditModel)
+        #expect(m.tools == EditModel.Tool.allCases && !m.isFrameFixed)
+        app.eventMode.setup = .init(); app.eventMode.setup?.pin = "1234"; app.eventMode.setup?.again = "1234"; app.eventMode.setup?.lock = true
+        app.eventMode.turnOn()
+        #expect(m.isFrameFixed && !m.tools.contains(.frame) && m.tools.count == EditModel.Tool.allCases.count - 1)
+        m.opened()
+        #expect(m.tool == .photo)
+    }
 }
