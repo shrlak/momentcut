@@ -29,6 +29,10 @@ jobs:
             destination: generic/platform=macOS
             products: Debug
             device: mac
+          - name: Languages
+            destination: generic/platform=iOS Simulator
+            products: Debug-iphonesimulator
+            device: languages
     name: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@v5
@@ -44,18 +48,23 @@ jobs:
           grep -E "(error|fatal error):" build.log | sort -u | head -9 | while IFS= read -r line; do echo "::error::${line#$PWD/}"; done || true
           grep -q "BUILD SUCCEEDED" build.log
       - name: Pictures of every screen
+        if: matrix.device != 'languages'
         run: apple/tools/show.sh ${{ matrix.device }} "build/Build/Products/${{ matrix.products }}" "pictures/${{ matrix.device }}"
       - name: iPhone, dark and with very large text
         if: matrix.device == 'iphone' && !cancelled() && steps.build.outcome == 'success'
         run: |
           some=home,pick,edit-frame,edit-photo-light,edit-text,finish,finish-more,gallery,photo,together,duo-start,duo-one,settings,settings-shoot,account,profile-new,paywall,login,market,market-item,market-upload,card,studio-background,event-frame,relay-new
           for look in dark large; do apple/tools/show.sh iphone-$look "build/Build/Products/${{ matrix.products }}" "pictures/iphone-$look" $some; done
-      # German and Russian are long, Japanese has other lines, Thai is tall.
+      # Russian has the longest words, so every screen is shown in it. German is long too, Japanese has other lines, Thai is tall.
       - name: iPhone in other languages
-        if: matrix.device == 'iphone' && !cancelled() && steps.build.outcome == 'success'
+        if: matrix.device == 'languages'
         run: |
+          show() { apple/tools/show.sh "iphone-$1" "build/Build/Products/${{ matrix.products }}" "pictures/iphone-$1" "$2" || failed=1; }
           some=home,camera-ready,pick,edit-frame,edit-photo-light,edit-text,edit-deco,finish,finish-more,gallery,photo,together,duo-start,duo-one,settings,settings-language,settings-shoot,account,plan-free,paywall,login,market,market-item,event-frame
-          for look in de ja th ru; do apple/tools/show.sh iphone-$look "build/Build/Products/${{ matrix.products }}" "pictures/iphone-$look" $some; done
+          show ru all; for look in de ja th; do show $look $some; done; exit ${failed:-0}
+      - name: iPad and Mac in Russian
+        if: (matrix.device == 'ipad' || matrix.device == 'mac') && !cancelled() && steps.build.outcome == 'success'
+        run: apple/tools/show.sh ${{ matrix.device }}-ru "build/Build/Products/${{ matrix.products }}" "pictures/${{ matrix.device }}-ru" home,edit-frame,edit-deco,finish,gallery,photo,together,duo-one,settings,settings-shoot,plan-free,market,event-frame
       - name: The iPad held upright
         if: matrix.device == 'ipad' && !cancelled() && steps.build.outcome == 'success'
         run: apple/tools/show.sh ipad-upright "build/Build/Products/${{ matrix.products }}" "pictures/ipad-upright" home,frames-all,camera-ready,pick,edit-frame,edit-deco,edit-text,finish,capsule,photo,gallery,market,market-item,market-upload,studio-text,duo-one,event-frame,settings,settings-shoot,plan-free,paywall

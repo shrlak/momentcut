@@ -53,13 +53,16 @@ struct EventKitView: View {
     }
 
     private var kinds: some View {
-        HStack(spacing: Tokens.Space.xs) {
+        // A name of two words takes two lines; then the symbols stay at one height.
+        let isTall = Self.order.contains { Self.short($0).contains(" ") }
+        return HStack(spacing: Tokens.Space.xs) {
             ForEach(Self.order) { kind in
-                let isChosen = model.form.kind == kind
+                let isChosen = model.form.kind == kind, name = Self.short(kind)
                 Button { withAnimation(Tokens.Motion.fade) { model.form.choose(kind) } } label: {
                     VStack(spacing: 4) {
                         Image(systemName: Self.symbol(kind)).imageScale(.large).frame(height: 24)
-                        Text(Self.short(kind)).type(.small).fontWeight(isChosen ? .semibold : .regular).lineLimit(1).minimumScaleFactor(0.7)
+                        Text(name).type(.small).fontWeight(isChosen ? .semibold : .regular).lineLimit(name.contains(" ") ? 2 : 1).minimumScaleFactor(0.7)
+                            .multilineTextAlignment(.center).frame(minHeight: isTall ? 32 : nil, alignment: .top)
                     }
                     .frame(maxWidth: .infinity, minHeight: 62)
                     .background(isChosen ? Tokens.Colors.fill : .clear, in: RoundedRectangle(cornerRadius: 14))

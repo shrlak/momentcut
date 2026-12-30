@@ -93,4 +93,13 @@ import Testing
             #expect(EventKind.phraseKeys.values.flatMap { $0 }.filter { (table[$0] ?? "").utf16.count > 28 } == [], "\(language)")
         }
     }
+    /// "기본 · 아이보리": under a picture stands only what comes after the dot.
+    @Test func namesOfFramesHaveTheirTwoParts() {
+        let names = (officialFrames.map(\.name) + PRESETS.map(\.name)).filter { $0.contains(" · ") }
+        #expect(names.count > 20)
+        for language in AppLanguage.allCases where language.printed != language {
+            let table = Localizer.table(language)
+            #expect(names.filter { table[$0]?.components(separatedBy: " · ").count != 2 } == [], "\(language)")
+        }
+    }
 }

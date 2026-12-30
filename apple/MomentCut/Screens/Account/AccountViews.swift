@@ -40,12 +40,16 @@ struct LoginView: View {
     private var terms: some View {
         VStack(spacing: 0) {
             Text(L("로그인하면 이용약관과 개인정보처리방침에 동의하는 거예요")).type(.small).foregroundStyle(Tokens.Colors.ink2).padding(.top, 18)
-            HStack(spacing: Tokens.Space.xl) {
-                Button(L("이용약관")) { model.openTerms() }
-                Button(L("개인정보처리방침")) { model.openPrivacy() }
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: Tokens.Space.xl) { links }
+                VStack(spacing: 0) { links }
             }
             .buttonStyle(.quiet)
         }
+    }
+    @ViewBuilder private var links: some View {
+        Button(L("이용약관")) { model.openTerms() }
+        Button(L("개인정보처리방침")) { model.openPrivacy() }
     }
 }
 

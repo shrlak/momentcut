@@ -72,8 +72,7 @@ private struct TypeModifier: ViewModifier {
     func body(content: Content) -> some View {
         let v = type.values, size = place == .phone ? v.phone : place == .wide ? v.wide : v.mac
         // Our font has Korean and plain Latin letters. The other languages would get theirs from here and there; the system's font has them all.
-        let isOurs = Localizer.shared.language.printed == Localizer.shared.language
-        content.font(isOurs ? Font.custom(Tokens.Fonts.family, size: size, relativeTo: v.style).weight(v.weight) : Font.system(size: size * grown / 100, weight: v.weight))
+        content.font(AppFonts.hasLetters ? Font.custom(Tokens.Fonts.family, size: size, relativeTo: v.style).weight(v.weight) : Font.system(size: size * grown / 100, weight: v.weight))
     }
 }
 
@@ -92,6 +91,24 @@ extension View {
 }
 
 enum AppFonts {
+    /// Whether our font has the letters of the app's language.
+    static var hasLetters: Bool { Localizer.shared.language.printed == Localizer.shared.language }
+
+    #if os(iOS)
+    /// The system draws the titles of its bars and its segmented controls itself and has to be told the typeface. Before the first screen, and again for
+    /// another language.
+    @MainActor static func dressBars() {
+        func font(_ size: CGFloat, _ weight: UIFont.Weight, _ style: UIFont.TextStyle) -> UIFont {
+            let face = UIFontDescriptor(fontAttributes: [.family: Tokens.Fonts.family, .traits: [UIFontDescriptor.TraitKey.weight: weight]])
+            return UIFontMetrics(forTextStyle: style).scaledFont(for: hasLetters ? UIFont(descriptor: face, size: size) : .systemFont(ofSize: size, weight: weight))
+        }
+        let words = font(15, .medium, .callout)
+        UISegmentedControl.appearance().setTitleTextAttributes([.font: words, .foregroundColor: UIColor(Tokens.Colors.ink2)], for: .normal)
+        UISegmentedControl.appearance().setTitleTextAttributes([.font: words, .foregroundColor: UIColor(Tokens.Colors.ink)], for: .selected)
+        UINavigationBar.appearance().titleTextAttributes = [.font: font(17, .semibold, .headline)]
+    }
+    #endif
+
     /// Makes the fonts in the app available to SwiftUI and to the code that draws the strips. Call once, before the first screen.
     static func register() {
         let urls = Bundle.main.urls(forResourcesWithExtension: "ttf", subdirectory: nil) ?? []

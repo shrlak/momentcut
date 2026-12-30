@@ -2,7 +2,7 @@
 # Takes pictures of the app's screens: apple/tools/show.sh <iphone|ipad|mac> <folder of the built app> <folder for the pictures> [screens]
 # The app shows its screens one after the other (MomentCut/Show/ShowRoom.swift); this script waits for each and takes the picture.
 # "show.sh iphone start" only starts the device, so that it is ready later. An iPad is held sideways as in design/app.
-# Looks: "ipad-upright" holds it upright, "iphone-dark" and "iphone-large" show the dark app and very large text, "iphone-de" shows it in German.
+# Looks: "ipad-upright" holds it upright, "iphone-dark" and "iphone-large" show the dark app and very large text, "iphone-de" and "mac-de" show it in German.
 set -u
 kind=$1 built=$2 out=${3:-} screens=${4:-all}
 look=; case "$kind" in *-*) look=${kind#*-} kind=${kind%%-*};; esac
@@ -33,7 +33,7 @@ SWIFT
   /usr/libexec/PlistBuddy -c "Add :$open array" -c "Add :$open:0 string $(cd "$hand" && pwd -P)/" "$rights"
   find "$bundle/Contents" \( -name "*.dylib" -o -name "*.framework" \) -prune -exec codesign --force --sign - {} \; 2>/dev/null
   codesign --force --sign - --entitlements "$rights" "$bundle" || exit 1
-  MC_SHOW=$screens MC_SHOW_DIR=$hand "$bundle/Contents/MacOS/MomentCut" >"$out/log.txt" 2>&1 & app=$!
+  MC_SHOW=$screens MC_SHOW_DIR=$hand MC_SHOW_LOOK=$look "$bundle/Contents/MacOS/MomentCut" >"$out/log.txt" 2>&1 & app=$!
 else
   device=$(find_device)
   xcrun simctl bootstatus "$device" -b >/dev/null; echo "device ready after $SECONDS s"

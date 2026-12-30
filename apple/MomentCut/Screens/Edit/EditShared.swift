@@ -35,6 +35,20 @@ struct EditWords<Value: Hashable>: View {
     @Binding var value: Value
 
     var body: some View {
+        // Long words move sideways and do not push the page aside.
+        ViewThatFits(in: .horizontal) {
+            words
+            ScrollViewReader { list in
+                ScrollView(.horizontal) { words }
+                    .scrollIndicators(.hidden)
+                    .onAppear { list.scrollTo(value) }
+                    .onChange(of: value) { withAnimation(Tokens.Motion.fade) { list.scrollTo(value) } }
+            }
+        }
+        .animation(Tokens.Motion.fade, value: value)
+    }
+
+    private var words: some View {
         HStack(spacing: Tokens.Space.m) {
             ForEach(values, id: \.0) { item in
                 let isOn = item.0 == value
@@ -43,10 +57,10 @@ struct EditWords<Value: Hashable>: View {
                 }
                 .buttonStyle(.quiet)
                 .accessibilityAddTraits(isOn ? .isSelected : [])
+                .id(item.0)
             }
         }
         .fixedSize(horizontal: true, vertical: false)
-        .animation(Tokens.Motion.fade, value: value)
     }
 }
 

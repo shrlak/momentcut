@@ -111,12 +111,7 @@ struct PhotoScreen: View {
     }
 
     private var ways: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 0) { share; Spacer(minLength: Tokens.Space.s); qr; Spacer(minLength: Tokens.Space.s); print }
-            VStack(alignment: .leading, spacing: 0) { share; qr; print }
-        }
-        .buttonStyle(.quiet)
-        .disabled(model.isBusy)
+        Ways { share; qr; print }.disabled(model.isBusy)
     }
     private var share: some View { Button(L("공유"), systemImage: "square.and.arrow.up") { Task { await model.shareOpen() } } }
     private var qr: some View { Button(L("QR로 보내기"), systemImage: "qrcode") { sending = Sending(id: photo.id, model: app.qrSend(photo)) } }

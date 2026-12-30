@@ -38,7 +38,11 @@ struct HomeView: View {
             .padding(.top, place == .phone ? 0 : 26)
             FrameCarousel(home: home).padding(.top, place == .phone ? 18 : 32).padding(.bottom, place == .phone ? 14 : 40)
             VStack(spacing: Tokens.Space.m) {
-                HStack { editions; Spacer(minLength: Tokens.Space.s); menus }
+                // Below each other where the words are long.
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 0) { editions; Spacer(minLength: Tokens.Space.m); menus }
+                    VStack(spacing: Tokens.Space.xs) { editions; menus }
+                }
                 start
                 if place == .phone { Button(friend) { app.open(.duo) }.buttonStyle(.quiet) }
             }

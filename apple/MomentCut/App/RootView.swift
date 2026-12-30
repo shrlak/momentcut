@@ -33,6 +33,9 @@ struct RootView: View {
         .environment(\.tabRoom, room)
         .environment(\.locale, Localizer.shared.locale)
         .typesettingLanguage(Localizer.shared.locale.language)
+        #if os(iOS)
+        .onChange(of: app.preferences.language) { AppFonts.dressBars() }
+        #endif
         #if os(macOS)
         .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
         #endif

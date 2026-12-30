@@ -141,14 +141,11 @@ private struct FinishStart: View {
     }
 
     private var ways: some View {
-        HStack(spacing: Tokens.Space.s) {
+        Ways {
             Button(L("공유"), systemImage: "square.and.arrow.up") { Task { await model.share() } }
-            Spacer(minLength: 0)
             Button(L("QR로 보내기"), systemImage: "qrcode") { Task { await model.openQR() } }
-            Spacer(minLength: 0)
             Button(L("인쇄"), systemImage: "printer") { Task { await model.print() } }
         }
-        .buttonStyle(.quiet)
         // Three beside each other: larger words would not fit any more.
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .disabled(model.isBusy)

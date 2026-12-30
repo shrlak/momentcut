@@ -12,31 +12,18 @@ struct MomentCutApp: App {
 
     init() {
         AppFonts.register()
-        #if os(iOS)
-        Self.dressBars()
-        #endif
         DrawingRoom.prepare(samples: Samples.couple)
         let app = AppModel(devices: .live, makers: .live)
+        #if os(iOS)
+        // The app model knows the language.
+        AppFonts.dressBars()
+        #endif
         _app = State(initialValue: app)
         ReminderTaps.shared.listen(for: app)
         #if os(macOS)
         AppLife.app = app
         #endif
     }
-
-    #if os(iOS)
-    /// The system draws these texts itself and has to be told the typeface.
-    @MainActor private static func dressBars() {
-        func font(_ size: CGFloat, _ weight: UIFont.Weight, _ style: UIFont.TextStyle) -> UIFont {
-            let face = UIFontDescriptor(fontAttributes: [.family: Tokens.Fonts.family, .traits: [UIFontDescriptor.TraitKey.weight: weight]])
-            return UIFontMetrics(forTextStyle: style).scaledFont(for: UIFont(descriptor: face, size: size))
-        }
-        let words = font(15, .medium, .callout)
-        UISegmentedControl.appearance().setTitleTextAttributes([.font: words, .foregroundColor: UIColor(Tokens.Colors.ink2)], for: .normal)
-        UISegmentedControl.appearance().setTitleTextAttributes([.font: words, .foregroundColor: UIColor(Tokens.Colors.ink)], for: .selected)
-        UINavigationBar.appearance().titleTextAttributes = [.font: font(17, .semibold, .headline)]
-    }
-    #endif
 
     var body: some Scene {
         WindowGroup {

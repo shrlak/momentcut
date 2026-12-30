@@ -85,6 +85,56 @@ extension ButtonStyle where Self == QuietButton {
     static var quietIcon: QuietButton { QuietButton(isIcon: true) }
 }
 
+/// Two or three quiet buttons with symbols beside each other, from edge to edge. In a language with long words each word stands small under its symbol;
+/// very large words stand below each other.
+struct Ways<Content: View>: View {
+    @ViewBuilder let content: Content
+    @Environment(\.dynamicTypeSize) private var size
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            Group(subviews: content) { parts in
+                HStack(spacing: 0) {
+                    ForEach(parts) { part in
+                        if part.id != parts.first?.id { Spacer(minLength: Tokens.Space.s) }
+                        part
+                    }
+                }
+            }
+            .buttonStyle(.quiet)
+            if size.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 0) { content }.buttonStyle(.quiet)
+            } else {
+                Group(subviews: content) { parts in
+                    HStack(alignment: .top, spacing: Tokens.Space.s) { ForEach(parts) { $0.frame(maxWidth: .infinity) } }
+                }
+                .buttonStyle(UnderSymbol())
+            }
+        }
+    }
+
+    private struct UnderSymbol: ButtonStyle {
+        @Environment(\.isEnabled) private var isEnabled
+
+        func makeBody(configuration: Configuration) -> some View {
+            configuration.label.labelStyle(Below())
+                .contentShape(Rectangle())
+                .opacity(!isEnabled ? 0.35 : configuration.isPressed ? 0.5 : 1)
+                .animation(Tokens.Motion.press, value: configuration.isPressed)
+        }
+    }
+    private struct Below: LabelStyle {
+        func makeBody(configuration: Configuration) -> some View {
+            VStack(spacing: Tokens.Space.xs) {
+                configuration.icon.type(.label).frame(height: 24)
+                configuration.title.type(.small).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.8)
+            }
+            .padding(.vertical, Tokens.Space.xs)
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .top)
+        }
+    }
+}
+
 /// A button that floats over a picture or beside the shutter. Buttons in a toolbar get this look from the system.
 struct FloatingButton: ButtonStyle {
     @Environment(\.place) private var place
@@ -112,9 +162,6 @@ struct Segments<Value: Hashable>: View {
     let values: [(Value, String)]
     @Binding var value: Value
     var full = false
-    #if os(iOS)
-    @Environment(\.dynamicTypeSize) private var size
-    #endif
 
     init(_ name: String, _ values: [(Value, String)], value: Binding<Value>, full: Bool = false) {
         self.name = name; self.values = values; _value = value; self.full = full
@@ -124,7 +171,7 @@ struct Segments<Value: Hashable>: View {
         #if os(macOS)
         MacSegments(values: values, value: $value, full: full).accessibilityRepresentation { picker }
         #else
-        Roomy(isOn: !full, more: CGFloat(values.count) * 14, shrinks: size.isAccessibilitySize) { picker.controlSize(.large).labelsHidden() }
+        Roomy(isOn: !full, more: CGFloat(values.count) * 14) { picker.controlSize(.large).labelsHidden() }
         #endif
     }
 
@@ -140,14 +187,13 @@ struct Segments<Value: Hashable>: View {
 /// As wide as it wants to be and a little more, so that the words of a segmented control do not touch its ends.
 private struct Roomy: Layout {
     let isOn: Bool, more: CGFloat
-    /// With very large text the words may need more than the screen has; then they are cut and not the page.
-    let shrinks: Bool
+    /// With very large text or in a language with long words it may need more than the screen has; then its words are cut and not the page.
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         guard let view = subviews.first else { return .zero }
         guard isOn else { return view.sizeThatFits(proposal) }
         let own = view.sizeThatFits(.unspecified)
         let room = proposal.width ?? .infinity
-        return CGSize(width: min(own.width + more, shrinks && room > 0 ? room : max(own.width, room)), height: own.height)
+        return CGSize(width: min(own.width + more, room > 0 ? room : own.width), height: own.height)
     }
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         subviews.first?.place(at: bounds.origin, proposal: ProposedViewSize(bounds.size))
@@ -232,11 +278,7 @@ struct Line<Control: View>: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.vertical, Tokens.Space.xs)
             } else {
-                HStack(spacing: Tokens.Space.l) {
-                    VStack(alignment: .leading, spacing: 1) { Text(name); remark }
-                    Spacer(minLength: 0)
-                    control
-                }
+                NameAndControl { Text(name); HStack(spacing: Tokens.Space.l) { control }; remark }
             }
         }
         .type(.body)
@@ -244,6 +286,48 @@ struct Line<Control: View>: View {
         .frame(minHeight: 44)
     }
     @ViewBuilder private var remark: some View { if let note { Text(note).type(.small).foregroundStyle(Tokens.Colors.ink2) } }
+}
+
+/// Name, control and perhaps a note under the name. The control stands at the right, and below them when it would leave the name too little room:
+/// a wide control in a language with long words.
+private struct NameAndControl: Layout {
+    private let gap = Tokens.Space.l, above: CGFloat = 8
+    private struct Plan { let isBeside: Bool, words: CGFloat }
+
+    private func arrange(_ width: CGFloat, _ parts: Subviews) -> Plan {
+        let name = parts[0].sizeThatFits(.unspecified).width, room = width - gap - parts[1].sizeThatFits(.unspecified).width
+        let words = max(name, parts.count > 2 ? parts[2].sizeThatFits(.unspecified).width : 0)
+        return name <= room || room >= width * 0.4 ? Plan(isBeside: true, words: min(words, room)) : Plan(isBeside: false, words: width)
+    }
+    /// The name and its note, one point apart.
+    private func height(_ width: CGFloat, _ parts: Subviews) -> CGFloat {
+        let name = parts[0].sizeThatFits(.init(width: width, height: nil)).height
+        return parts.count > 2 ? name + 1 + parts[2].sizeThatFits(.init(width: width, height: nil)).height : name
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews parts: Subviews, cache: inout ()) -> CGSize {
+        guard parts.count > 1 else { return .zero }
+        guard let width = proposal.width, width.isFinite else {
+            let sizes = parts.map { $0.sizeThatFits(.unspecified) }
+            return CGSize(width: max(sizes[0].width, parts.count > 2 ? sizes[2].width : 0) + gap + sizes[1].width, height: max(height(.infinity, parts), sizes[1].height))
+        }
+        let plan = arrange(width, parts), words = height(plan.words, parts)
+        let control = parts[1].sizeThatFits(.init(width: plan.isBeside ? width - gap - plan.words : width, height: nil)).height
+        return CGSize(width: width, height: plan.isBeside ? max(words, control) : above + words + above + control)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews parts: Subviews, cache: inout ()) {
+        guard parts.count > 1 else { return }
+        let plan = arrange(bounds.width, parts), words = ProposedViewSize(width: plan.words, height: nil)
+        let top = plan.isBeside ? bounds.midY - height(plan.words, parts) / 2 : bounds.minY + above
+        parts[0].place(at: CGPoint(x: bounds.minX, y: top), proposal: words)
+        if parts.count > 2 { parts[2].place(at: CGPoint(x: bounds.minX, y: top + parts[0].sizeThatFits(words).height + 1), proposal: words) }
+        if plan.isBeside {
+            parts[1].place(at: CGPoint(x: bounds.maxX, y: bounds.midY), anchor: .trailing, proposal: .init(width: bounds.width - gap - plan.words, height: nil))
+        } else {
+            parts[1].place(at: CGPoint(x: bounds.minX, y: bounds.maxY), anchor: .bottomLeading, proposal: .init(width: bounds.width, height: nil))
+        }
+    }
 }
 
 /// For very large text. The control stands beside its name while the name keeps enough room to be read, and below it otherwise.
@@ -293,11 +377,12 @@ struct ValueSlider: View {
     @Binding var value: Double
     var range: ClosedRange<Double> = 0...1
     var editing: (Bool) -> Void = { _ in }
-    @ScaledMetric private var width = 76.0
+    /// The names of a group of sliders are equally wide. Korean ones are short.
+    @ScaledMetric private var width = Localizer.shared.language == .ko ? 76.0 : 104
 
     var body: some View {
         HStack(spacing: Tokens.Space.l) {
-            Text(name).type(.body).frame(width: width, alignment: .leading)
+            Text(name).type(.body).minimumScaleFactor(0.8).frame(width: width, alignment: .leading)
             Slider(value: $value, in: range, onEditingChanged: editing) { Text(name) }.labelsHidden().tint(Tokens.Colors.accent)
         }
         .frame(minHeight: 44)

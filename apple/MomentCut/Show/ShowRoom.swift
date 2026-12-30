@@ -60,6 +60,9 @@ struct ShowRoom: View {
                 PreviewServer.changed = [:]
                 let app = AppModel(devices: .show(scene), makers: .show)
                 if let language = AppLanguage(rawValue: Self.look) { app.preferences.language = language }
+                #if os(iOS)
+                AppFonts.dressBars()
+                #endif
                 now = (scene, app)
                 try? await Task.sleep(for: .seconds(0.4))
                 // On a slow machine the plan can come later than a paid function waits for it, and the paywall would stand there and wait for a person.
