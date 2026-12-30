@@ -52,7 +52,7 @@ struct TogetherView: View {
                             Text(L("서로 다른 곳에 있어도 한 배경에 나란히 서요")).type(.body).foregroundStyle(Tokens.Colors.ink2)
                         }
                         Spacer(minLength: 0)
-                        Button(L("방 만들기")) { app.open(AppSheet.duo) }.buttonStyle(.main).frame(width: 150)
+                        Button(L("방 만들기")) { app.open(AppSheet.duo) }.buttonStyle(.main).frame(width: L("방 만들기").count > 12 ? 200 : 150)
                     }
                 }
                 .frame(maxWidth: 640).layoutPriority(1)
@@ -115,6 +115,7 @@ struct EntryRow: View {
                     Text(note).type(.small).foregroundStyle(Tokens.Colors.ink2)
                 }
                 .multilineTextAlignment(.leading)
+                .padding(.vertical, 5)
                 Spacer(minLength: Tokens.Space.s)
                 if isLocked { Image(systemName: "lock.fill").imageScale(.small).foregroundStyle(Tokens.Colors.ink2).accessibilityLabel(L("요금제가 필요해요")) }
                 Image(systemName: "chevron.right").imageScale(.small).foregroundStyle(Tokens.Colors.ink2).accessibilityHidden(true)

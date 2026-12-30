@@ -60,7 +60,7 @@ struct HomeView: View {
             VStack(alignment: .leading, spacing: 10) {
                 Title(home.shown.name).animation(Tokens.Motion.fade, value: home.shown.id)
                 Spacer(minLength: Tokens.Space.l)
-                HStack { editions; Spacer(minLength: Tokens.Space.s); all }
+                HStack { editions.layoutPriority(1); Spacer(minLength: Tokens.Space.s); all }
                 FrameRow(home: home, height: place == .mac ? 84 : 102)
             }
         } middle: {
@@ -203,7 +203,7 @@ private struct FramesSheet: View {
                                 StripView(frame: choice.frame).frame(height: place == .phone ? 180 : 216)
                                     .overlay(alignment: .topTrailing) { if choice.isLocked { Lock().scaleEffect(0.8, anchor: .topTrailing) } }
                                     .thumb(chosen: choice.id == home.shown.id)
-                                Text(choice.name).type(.small).lineLimit(1).minimumScaleFactor(0.8)
+                                SteadyLine(choice.name, .small)
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .contentShape(Rectangle())

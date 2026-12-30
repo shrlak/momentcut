@@ -96,7 +96,7 @@ struct Ways<Content: View>: View {
             Group(subviews: content) { parts in
                 HStack(spacing: 0) {
                     ForEach(parts) { part in
-                        if part.id != parts.first?.id { Spacer(minLength: Tokens.Space.s) }
+                        if part.id != parts.first?.id { Spacer(minLength: Tokens.Space.l) }
                         part
                     }
                 }
@@ -132,6 +132,50 @@ struct Ways<Content: View>: View {
             .padding(.vertical, Tokens.Space.xs)
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .top)
         }
+    }
+}
+
+/// Equal columns: as many as leave every view its words, `most` at best and `least` in any case. Without a given width it asks for the room of `most`.
+struct EvenColumns: Layout {
+    let most: Int
+    var least = 2
+    var gap = Tokens.Space.s, above = Tokens.Space.xs
+
+    private func measured(_ width: CGFloat?, _ parts: Subviews) -> (count: Int, cell: CGFloat, rows: [CGFloat], width: CGFloat) {
+        let widest = parts.map { $0.sizeThatFits(.unspecified).width }.max() ?? 0
+        let width = width.flatMap { $0.isFinite ? $0 : nil } ?? widest * CGFloat(most) + gap * CGFloat(most - 1)
+        func cell(_ count: Int) -> CGFloat { max(0, (width - gap * CGFloat(count - 1)) / CGFloat(count)) }
+        let count = (least...most).last { widest <= cell($0) + 0.5 } ?? least
+        let heights = parts.map { $0.sizeThatFits(.init(width: cell(count), height: nil)).height }
+        return (count, cell(count), stride(from: 0, to: heights.count, by: count).map { heights[$0..<min($0 + count, heights.count)].max() ?? 0 }, width)
+    }
+    func sizeThatFits(proposal: ProposedViewSize, subviews parts: Subviews, cache: inout ()) -> CGSize {
+        guard !parts.isEmpty else { return .zero }
+        let grid = measured(proposal.width, parts)
+        return CGSize(width: grid.width, height: grid.rows.reduce(0, +) + above * CGFloat(grid.rows.count - 1))
+    }
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews parts: Subviews, cache: inout ()) {
+        guard !parts.isEmpty else { return }
+        let grid = measured(bounds.width, parts)
+        var top = bounds.minY
+        for (row, height) in grid.rows.enumerated() {
+            for (column, part) in parts.dropFirst(row * grid.count).prefix(grid.count).enumerated() {
+                part.place(at: CGPoint(x: bounds.minX + CGFloat(column) * (grid.cell + gap), y: top + height / 2), anchor: .leading, proposal: .init(width: grid.cell, height: height))
+            }
+            top += height + above
+        }
+    }
+}
+
+/// One line of words that gets a little smaller before it is cut, and stands as high as its neighbours all the same.
+struct SteadyLine: View {
+    let text: String
+    let type: Tokens.TypeStyle
+    init(_ text: String, _ type: Tokens.TypeStyle) { self.text = text; self.type = type }
+
+    var body: some View {
+        Text(verbatim: " ").type(type).frame(maxWidth: .infinity, alignment: .leading).accessibilityHidden(true)
+            .overlay(alignment: .leading) { Text(text).type(type).lineLimit(1).minimumScaleFactor(0.8) }
     }
 }
 
@@ -224,7 +268,7 @@ private struct MacSegments<Value: Hashable>: View {
         Button { value = part } label: {
             Text(name).type(.label).lineLimit(1)
                 .foregroundStyle(part == value ? Tokens.Colors.ink : Tokens.Colors.ink2)
-                .padding(.horizontal, 14)
+                .padding(.horizontal, full ? 6 : 14)
                 .frame(maxWidth: full ? .infinity : nil, minHeight: 28)
                 .background {
                     if part == value {
@@ -304,6 +348,10 @@ private struct NameAndControl: Layout {
         let name = parts[0].sizeThatFits(.init(width: width, height: nil)).height
         return parts.count > 2 ? name + 1 + parts[2].sizeThatFits(.init(width: width, height: nil)).height : name
     }
+    /// A note of two lines keeps its distance from the next name.
+    private func margin(_ width: CGFloat, _ parts: Subviews) -> CGFloat {
+        parts.count > 2 && parts[2].sizeThatFits(.init(width: width, height: nil)).height > parts[2].sizeThatFits(.unspecified).height + 1 ? 6 : 0
+    }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews parts: Subviews, cache: inout ()) -> CGSize {
         guard parts.count > 1 else { return .zero }
@@ -313,7 +361,7 @@ private struct NameAndControl: Layout {
         }
         let plan = arrange(width, parts), words = height(plan.words, parts)
         let control = parts[1].sizeThatFits(.init(width: plan.isBeside ? width - gap - plan.words : width, height: nil)).height
-        return CGSize(width: width, height: plan.isBeside ? max(words, control) : above + words + above + control)
+        return CGSize(width: width, height: plan.isBeside ? max(words + 2 * margin(plan.words, parts), control) : above + words + above + control)
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews parts: Subviews, cache: inout ()) {
@@ -382,7 +430,7 @@ struct ValueSlider: View {
 
     var body: some View {
         HStack(spacing: Tokens.Space.l) {
-            Text(name).type(.body).minimumScaleFactor(0.8).frame(width: width, alignment: .leading)
+            Text(name).type(.body).lineLimit(1).minimumScaleFactor(0.7).frame(width: width, alignment: .leading)
             Slider(value: $value, in: range, onEditingChanged: editing) { Text(name) }.labelsHidden().tint(Tokens.Colors.accent)
         }
         .frame(minHeight: 44)

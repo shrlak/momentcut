@@ -63,14 +63,15 @@ struct PlaceReader: ViewModifier {
 
 private struct TypeModifier: ViewModifier {
     let type: Tokens.TypeStyle
+    let scale: CGFloat
     /// How much 100 points have grown with the text size.
     @ScaledMetric private var grown: CGFloat
     @Environment(\.place) private var place
 
-    init(type: Tokens.TypeStyle) { self.type = type; _grown = ScaledMetric(wrappedValue: 100, relativeTo: type.values.style) }
+    init(type: Tokens.TypeStyle, scale: CGFloat) { self.type = type; self.scale = scale; _grown = ScaledMetric(wrappedValue: 100, relativeTo: type.values.style) }
 
     func body(content: Content) -> some View {
-        let v = type.values, size = place == .phone ? v.phone : place == .wide ? v.wide : v.mac
+        let v = type.values, size = (place == .phone ? v.phone : place == .wide ? v.wide : v.mac) * scale
         // Our font has Korean and plain Latin letters. The other languages would get theirs from here and there; the system's font has them all.
         content.font(AppFonts.hasLetters ? Font.custom(Tokens.Fonts.family, size: size, relativeTo: v.style).weight(v.weight) : Font.system(size: size * grown / 100, weight: v.weight))
     }
@@ -78,7 +79,8 @@ private struct TypeModifier: ViewModifier {
 
 extension View {
     /// One of the six text styles. The size grows with the text size the person chose in the system.
-    func type(_ type: Tokens.TypeStyle) -> some View { modifier(TypeModifier(type: type)) }
+    /// `scale` is for a group of labels that all get a little smaller together, where one of them has a long word.
+    func type(_ type: Tokens.TypeStyle, scale: CGFloat = 1) -> some View { modifier(TypeModifier(type: type, scale: scale)) }
 
     /// The layer of controls that floats above content: Liquid Glass where the system has it, a blur before that.
     @ViewBuilder func glass(in shape: some Shape = Capsule()) -> some View {

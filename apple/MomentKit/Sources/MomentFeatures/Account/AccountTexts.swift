@@ -30,8 +30,8 @@ func grouped(_ count: Int) -> String {
 
 /// "1월 26일"
 func monthDay(_ date: Date) -> String {
-    let part = Day.calendar.dateComponents([.month, .day], from: date)
-    return L("{0}월 {1}일", part.month!, part.day!)
+    let language = Localizer.shared.language, part = Day.calendar.dateComponents([.month, .day], from: date)
+    return language.printed == language ? L("{0}월 {1}일", part.month!, part.day!) : AppText.shortDay(date)
 }
 
 extension Plan {

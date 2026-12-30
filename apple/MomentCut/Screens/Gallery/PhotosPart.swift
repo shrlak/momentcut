@@ -73,7 +73,8 @@ struct PhotosPart: View {
                 }
             }
         }
-        .padding(.top, line.startsDay ? (isFirst ? 0 : 28) : measure.gap)
+        // Letters with marks above them, as in Thai, reach over their line, and the list cuts what stands over its edge.
+        .padding(.top, line.startsDay ? (isFirst ? (AppFonts.hasLetters ? 0 : 4) : 28) : measure.gap)
     }
 
     private func dayTitle(_ title: String, isFirst: Bool) -> some View {

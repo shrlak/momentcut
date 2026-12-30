@@ -114,6 +114,12 @@ final class FakeServer: HTTPTransport, @unchecked Sendable {
     @Test func writesDatesInEveryLanguage() {
         let date = Day.calendar.date(from: DateComponents(year: 2026, month: 12, day: 29, hour: 15, minute: 5))!
         #expect(AppText.day(date, language: .ja) == "2026年12月29日" && AppText.day(date, language: .de).hasPrefix("29. Dez") && AppText.day(date, language: .fr) == "29 déc. 2026")
+        #expect(AppText.day(date, language: .ru) == "29 дек. 2026")
+        #expect(AppText.size(1_234_000_000, language: .ru) == "1,2\u{a0}ГБ" && AppText.size(7_100_000, language: .fr) == "7\u{a0}Mo" && AppText.size(3, language: .ja) == "1\u{a0}KB")
+        // A date that ends in a dot does not leave two at the end of a sentence.
+        let russian = Localizer(); russian.language = .ru
+        #expect(russian.text("Test {0}.", ["29 дек."]) == "Test 29 дек." && russian.text("Test {0}, {1}.", ["29 дек.", "2"]) == "Test 29 дек., 2.")
+        #expect(AppText.flowing("あ。 い。") == "あ。い。")
         for language in AppLanguage.allCases { #expect(AppText.day(date, language: language).contains("2026") && AppText.day(date, language: language).contains("29"), "\(language)") }
     }
     @Test func aMissingTextIsEnglish() {

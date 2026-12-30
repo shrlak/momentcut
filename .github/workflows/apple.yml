@@ -61,7 +61,10 @@ jobs:
         run: |
           show() { apple/tools/show.sh "iphone-$1" "build/Build/Products/${{ matrix.products }}" "pictures/iphone-$1" "$2" || failed=1; }
           some=home,camera-ready,pick,edit-frame,edit-photo-light,edit-text,edit-deco,finish,finish-more,gallery,photo,together,duo-start,duo-one,settings,settings-language,settings-shoot,account,plan-free,paywall,login,market,market-item,event-frame
-          show ru all; for look in de ja th; do show $look $some; done; exit ${failed:-0}
+          # The places where a long word is felt first
+          few=home,finish,edit-frame,edit-photo-light,studio-background,message-place,gift,duo-one,together,settings-shoot,news,market,paywall,event-frame
+          show ru all; for look in de ja th; do show $look $some,studio-background,message-place,gift,news; done
+          for look in es fr hi id it pt-BR tr vi zh-Hans zh-Hant; do show $look $few; done; exit ${failed:-0}
       - name: iPad and Mac in Russian
         if: (matrix.device == 'ipad' || matrix.device == 'mac') && !cancelled() && steps.build.outcome == 'success'
         run: apple/tools/show.sh ${{ matrix.device }}-ru "build/Build/Products/${{ matrix.products }}" "pictures/${{ matrix.device }}-ru" home,edit-frame,edit-deco,finish,gallery,photo,together,duo-one,settings,settings-shoot,plan-free,market,event-frame

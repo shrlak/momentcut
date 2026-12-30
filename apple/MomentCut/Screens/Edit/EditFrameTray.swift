@@ -11,10 +11,13 @@ struct EditFrameTray: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 0) {
-                EditWords(values: EditModel.FramePart.allCases.map { ($0, $0.name) }, value: $model.framePart)
-                Spacer(minLength: 0)
-                extra
+            // With long words the two menus stand below.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: Tokens.Space.m) { words; HStack(spacing: 0) { menus; extra } }
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack(spacing: Tokens.Space.m) { words; extra }
+                    menus.frame(minHeight: place == .phone ? 0 : 44)
+                }
             }
             .frame(minHeight: place == .phone ? 44 : 52)
             part.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -45,15 +48,20 @@ struct EditFrameTray: View {
 
     // MARK: beside the words
 
+    private var words: some View {
+        EditWords(values: EditModel.FramePart.allCases.map { ($0, $0.name) }, value: $model.framePart).frame(maxWidth: .infinity, alignment: .leading)
+    }
+    @ViewBuilder private var menus: some View {
+        if place != .phone, model.framePart == .frame {
+            HStack(spacing: Tokens.Space.m) {
+                ValueMenu(text: HomeModel.name(count: model.home.count)) { counts }
+                if model.home.shapes.count > 1 { ValueMenu(text: HomeModel.name(shape: model.home.shape)) { shapes } }
+            }
+        }
+    }
     @ViewBuilder private var extra: some View {
         switch model.framePart {
         case .frame:
-            if place != .phone {
-                HStack(spacing: Tokens.Space.m) {
-                    ValueMenu(text: HomeModel.name(count: model.home.count)) { counts }
-                    if model.home.shapes.count > 1 { ValueMenu(text: HomeModel.name(shape: model.home.shape)) { shapes } }
-                }
-            }
             Menu {
                 if place == .phone { Menu(L("사진 수")) { counts }; Menu(L("모양")) { shapes } }
                 Button(L("처음 모양으로"), systemImage: "arrow.counterclockwise", role: .destructive) { model.reset() }

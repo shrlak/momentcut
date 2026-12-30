@@ -39,8 +39,10 @@ struct EditWords<Value: Hashable>: View {
         ViewThatFits(in: .horizontal) {
             words
             ScrollViewReader { list in
-                ScrollView(.horizontal) { words }
-                    .scrollIndicators(.hidden)
+                ScrollView(.horizontal) { words.padding(.trailing, 20) }
+                    .scrollIndicators(.never)
+                    // What goes on under the edge fades out, so that one sees that it moves.
+                    .mask { HStack(spacing: 0) { Rectangle(); LinearGradient(colors: [.black, .clear], startPoint: .leading, endPoint: .trailing).frame(width: 20) } }
                     .onAppear { list.scrollTo(value) }
                     .onChange(of: value) { withAnimation(Tokens.Motion.fade) { list.scrollTo(value) } }
             }

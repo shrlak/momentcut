@@ -163,9 +163,9 @@ private struct FinishStart: View {
             .foregroundStyle(Tokens.Colors.ink2)
         }
         .buttonStyle(.quiet)
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Tokens.Space.s, alignment: .leading), count: 3), alignment: .leading, spacing: Tokens.Space.xs) {
+        EvenColumns(most: 3) {
             ForEach(model.extras.prefix(6)) { extra in
-                Button(extra.name, systemImage: extra.symbol) { Task { await model.open(extra) } }.minimumScaleFactor(0.75)
+                Button(extra.name, systemImage: extra.symbol) { Task { await model.open(extra) } }.minimumScaleFactor(0.75).frame(maxWidth: .infinity, alignment: .leading)
             }
         }
         .buttonStyle(.quiet)

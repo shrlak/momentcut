@@ -70,7 +70,12 @@ public enum AppLanguage: String, Codable, CaseIterable, Sendable {
     public func text(_ korean: String, _ values: [String]) -> String {
         let template = language == .ko ? korean : Self.table(language)[korean] ?? Self.english(korean)
         guard !values.isEmpty else { return template }
-        return values.enumerated().reduce(template) { $0.replacingOccurrences(of: "{\($1.offset)}", with: $1.element) }
+        return values.enumerated().reduce(template) { text, value in
+            let place = "{\(value.offset)}"
+            // A short date ("28 янв.") brings its own dot to the end of a sentence.
+            let text = value.element.hasSuffix(".") && language.printed != language ? text.replacingOccurrences(of: place + ".", with: value.element) : text
+            return text.replacingOccurrences(of: place, with: value.element)
+        }
     }
     static func english(_ korean: String) -> String { table(.en)[korean] ?? korean }
     public func hasEnglish(_ korean: String) -> Bool { Self.table(.en)[korean] != nil }

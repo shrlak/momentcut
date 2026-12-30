@@ -120,7 +120,7 @@ struct MakerNote: View {
     var isProblem = false
 
     var body: some View {
-        Text(text).type(.small).monospacedDigit().foregroundStyle(isProblem ? Tokens.Colors.danger : Tokens.Colors.ink2)
+        Text(AppText.flowing(text)).type(.small).monospacedDigit().foregroundStyle(isProblem ? Tokens.Colors.danger : Tokens.Colors.ink2)
             .fixedSize(horizontal: false, vertical: true).contentTransition(.opacity)
     }
 }

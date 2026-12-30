@@ -23,7 +23,8 @@ public enum AppText {
         switch language {
         case .ko: ko(parts(date))
         case .en: en(parts(date))
-        default: date.formatted(style(Date.FormatStyle(locale: language.locale, calendar: Day.calendar, timeZone: Day.calendar.timeZone)))
+        // "28 янв. 2027 г.": the sign for "year" is not needed in an app.
+        default: date.formatted(style(Date.FormatStyle(locale: language.locale, calendar: Day.calendar, timeZone: Day.calendar.timeZone))).replacingOccurrences(of: "[ \u{a0}\u{202f}]г\\.", with: "", options: .regularExpression)
         }
     }
     private static var language: AppLanguage { Localizer.shared.language }
@@ -60,13 +61,23 @@ public enum AppText {
     static func pad(_ n: Int) -> String { n < 10 ? "0\(n)" : "\(n)" }
 
     /// "1.2GB", "34MB", "1KB": GB with one decimal, MB whole, at least 1 KB; "0KB" only for nothing at all.
-    public static func size(_ bytes: Int) -> String {
+    public static func size(_ bytes: Int) -> String { size(bytes, language: language) }
+    static func size(_ bytes: Int, language: AppLanguage) -> String {
+        guard language.printed == language else {
+            // The same rule, written as in the other languages: "1,2 ГБ".
+            let plain = size(bytes, language: .en), unit = String(plain.suffix(2))
+            let own = language == .ru ? ["KB": "КБ", "MB": "МБ", "GB": "ГБ"] : language == .fr ? ["KB": "Ko", "MB": "Mo", "GB": "Go"] : [:]
+            return plain.dropLast(2).replacingOccurrences(of: ".", with: language.locale.decimalSeparator ?? ".") + "\u{a0}" + (own[unit] ?? unit)
+        }
         if bytes <= 0 { return "0KB" }
         let b = Double(bytes)
         if b >= 1e9 { let tenths = Int((b / 1e8).rounded()); return "\(tenths / 10).\(tenths % 10)GB" }
         if b >= 1e6 { return "\(Int((b / 1e6).rounded()))MB" }
         return "\(max(1, Int((b / 1e3).rounded())))KB"
     }
+
+    /// Sentences that were put together with spaces. Behind a full stop of Japanese or Chinese stands none.
+    public static func flowing(_ text: String) -> String { text.replacingOccurrences(of: "。 ", with: "。") }
 
     /// `encodeURIComponent` of the web.
     static func encoded(_ text: String) -> String {
